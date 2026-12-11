@@ -1,0 +1,19 @@
+{
+  "id": "container_study_scene",
+  "description": "All six reference container types, independent placements.",
+  "request": {
+    "scene_id": "waxworks.container_study"
+  },
+  "expect": {
+    "ok": true,
+    "schema": "waxworks.game_scene/1",
+    "placement_ids": [
+      "can_slim_250",
+      "can_standard_330",
+      "bottle_longneck_330",
+      "bottle_swing_500",
+      "bottle_bordeaux_750",
+      "tin_open_73_110"
+    ]
+  }
+}

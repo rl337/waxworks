@@ -1,0 +1,6 @@
+{
+  "id": "missing_target",
+  "description": "A request with no asset or scene is rejected.",
+  "request": {},
+  "expect": {"ok": false, "error_code": "missing_target"}
+}

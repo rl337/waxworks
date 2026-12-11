@@ -1,0 +1,34 @@
+{
+  "id": "zero_size",
+  "description": "A part whose size evaluates to zero is rejected.",
+  "request": {
+    "definition": {
+      "asset_id": "waxworks.flat",
+      "label": "Flat",
+      "summary": "A part with zero height.",
+      "parameters": [
+        {
+          "name": "width_m",
+          "kind": "number",
+          "description": "Width.",
+          "default": 0.2,
+          "minimum": 0.1,
+          "maximum": 1,
+          "unit": "m"
+        }
+      ],
+      "parts": [
+        {
+          "part_id": "slab",
+          "primitive": "box",
+          "size_x": "width_m",
+          "size_y": "width_m",
+          "size_z": "0",
+          "center_z": "0",
+          "material_role": "plastic"
+        }
+      ]
+    }
+  },
+  "expect": {"ok": false, "error_code": "non_positive_size"}
+}

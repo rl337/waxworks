@@ -1,0 +1,136 @@
+# Persona story implementation and verification plan
+
+Baseline run: 2026-12-11, `./run_checks.sh`: **61 passed**, Ruff passed,
+sdist/wheel builds passed, installed-wheel CLI/resource smoke passed.
+Local log: `build/story-baseline.log` (ignored). This is historical evidence for the pre-removal
+code, not blanket acceptance of the nine stories or a visual-quality verdict.
+This change writes the stories and plan; it does not implement the planned features.
+
+## Story coverage and gaps
+
+| Persona / story | Existing implementation and evidence | Remaining acceptance work |
+| --- | --- | --- |
+| [Harlan: instantiate](requirements/stories/foundry-operator-instantiates-asset.md) | Asset compiler, scene placement; fixture matrix, CLI tests, guided recipe tests | Add one cohesive public-command walk combining variants, placement, invalid input, and blockout comparison. Prove fresh-process recipe resume. |
+| [Dace: scene look](requirements/stories/foundry-operator-produces-scene-look.md) | Typed meta objects and office/container looks; doctests pass | Add a public-API acceptance walk comparing baseline vs overridden look, unchanged placements, deterministic repeat, and rejected overrides. No rendered-image claim. |
+| [Pete: local preview](requirements/stories/local-operator-previews-assets.md) | Six meshes, embedded viewer, local compilation; mesh/CLI/wheel/local-execution checks pass | Browser interaction and offline opening are not visually verified. Add browser smoke for geometry/material fallback and export controls; retain manual appearance review. |
+| [Fangore: injection](requirements/stories/developer-injects-local-services.md) | Config catalog rebinding and rejection pass in `test_local_execution.py` | Test nonempty custom catalog success and durable resume in a newly constructed host and separate CLI process. |
+| [Wiggle Mouse: source preservation](requirements/stories/creator-preserves-authored-source.md) | Compiler returns manifests; no authored revision workflow | Implement explicit source/candidate identity, revision creation, rejection and promotion; test interrupted writes and source hashes. |
+| [Mina: lineage](requirements/stories/librarian-traces-asset-derivatives.md) | Source provenance notes; no versioned derivative manifest | Implement artifact hashes, source and parent references, parameter/tool versions, and verification of changed/missing sources. |
+| [Peter: motion review](requirements/stories/animator-reviews-authored-motion.md) | No motion authoring implementation yet | Typed clips/tracks, deterministic evaluation, local playback and explicit review state are missing. |
+| [Quinn Avery: evidence](requirements/stories/reviewer-reports-acceptance-evidence.md) | Test output exists; no structured story report | Implement criteria/evidence mapping and fail-closed verdicts; distinguish automated checks, human visual review, and missing evidence. |
+| [Enid: readiness](requirements/stories/planner-tracks-feature-acceptance.md) | This plan and nine story documents | Add evidence freshness and status summaries after the report contract exists; no new scheduling service. |
+
+## Ordered implementation increments
+
+### 1. Prove current public workflows
+
+Owners: Harlan, Dace, Pete, Fangore. Preserve current schemas, typed meta objects,
+constructor injection, local-only execution, and original sources.
+
+Add focused acceptance tests for the gaps above, starting with actual public
+commands/APIs. Suggested modules: `tests/test_asset_story_acceptance.py`,
+`tests/test_scene_look_acceptance.py`; extend existing local-execution tests for
+resume. Use case rows for invalid inputs rather than duplicated test functions.
+Check outputs and invariants, not implementation branch structure. Change product
+code only when a failing acceptance case demonstrates a defect.
+
+Exit: H-01–H-04, D-01–D-04, P-01–P-03 (P-04 retired) and Fangore's criteria have direct evidence.
+P-05 remains explicitly pending until browser checks run. Add a lightweight local
+browser job only when its tooling is provisioned; missing tooling is not a pass.
+
+### 2. Preserve sources and trace derivatives
+
+Owners: Wiggle Mouse and Mina; Fangore handles integration.
+
+Agree one typed artifact/revision contract, then implement local source snapshots,
+candidate outputs, parent/source hashes, and explicit promotion. Bind filesystem
+services through Config. Do not treat a filename or modification time as identity.
+Sources stay under `projects/`; generated evidence stays under `build/`.
+
+Tests: temporary source → candidate → reject/promote walks; unknown provenance;
+source tampering; missing parent; interrupted output writes; identical inputs;
+assert that failures preserve usable originals. Proposed modules:
+`tests/test_asset_revisions.py`, `tests/test_artifact_provenance.py`.
+
+Exit: each Wiggle Mouse/Mina criterion passes, including failure paths. This phase
+does not add a general renderer merely to test a revision contract.
+
+### 3. Author and review procedural motion
+
+Owner: Peter Docteur. Depends on artifact identity from increment 2.
+
+Define typed clips/tracks targeting original asset placements, explicit time units,
+duration and interpolation. Implement deterministic transform evaluation and local
+playback. Preserve authored sources and record review decisions separately.
+Film/pose extraction is excluded, with future plugin adoption deferred.
+
+Tests: endpoint/midpoint transforms, invalid timing and targets, repeated evaluation,
+unchanged source geometry and review-state transitions. Proposed module:
+`tests/test_motion_review.py`. Exit: numerical tests and explicit playback evidence
+satisfy the new authored-motion story. The old extraction story is retired.
+
+### 4. Make acceptance evidence inspectable
+
+Owner: Quinn Avery. Use evidence from increments 1–3; this report can begin in
+parallel with their implementation but cannot declare them complete in advance.
+
+Implement a typed local report keyed by story and criterion, source revision/hash,
+check command, exit result, artifact references, and evidence type. Model opinions
+are advisory. Required failures or missing/unrun checks prevent completion.
+Human review may report visual findings but cannot erase deterministic failures.
+
+Tests: data-driven pass/fail/missing/unrun/stale matrices and a real failed local
+subprocess. Proposed module: `tests/test_acceptance_report.py`.
+
+Exit: verdicts are derived from observed evidence and the frozen criteria;
+partial evidence is plainly distinguishable from complete acceptance.
+
+### 5. Track readiness without another runtime
+
+Owner: Enid. Depends on increment 4.
+
+Map stable stories to personas, dependencies, criteria and reports. Add a small
+local summary command only if needed to avoid manual status drift. Validate
+unknown references and evidence freshness. Do not build an agent scheduler.
+
+Tests: missing owner/story/criterion, dependency errors, source changed after a
+passing run, failed verification and mixed completed/pending work. Proposed
+module: `tests/test_story_status.py`.
+
+Exit: summary matches underlying reports and cannot label stale or incomplete
+work finished. Update this plan and the relevant stories from actual evidence.
+
+## Commands and evidence discipline
+
+Current baseline and regression gate:
+
+```bash
+./run_checks.sh
+```
+
+Focused existing checks (after installing `.[dev,docs]`):
+
+```bash
+.venv/bin/python -m pytest -q tests/test_parameterized_assets.py tests/test_asset_commands.py tests/test_waxworks_smoke.py
+.venv/bin/python -m pytest -q tests/test_scene_objects_doctests.py tests/test_container_mesh.py
+.venv/bin/python -m pytest -q tests/test_local_execution.py
+```
+
+Add new offline tests to the existing pytest discovery and run `./run_checks.sh`
+after each functional increment. Keep browser work separately
+invocable and document their exact command when implemented. Never advertise
+proposed test files as existing runnable checks.
+
+For each criterion record the executed command, result, tested code revision/hash,
+and relevant artifacts under `build/acceptance/<run>/`. Record unrun checks with
+reasons. A fixed test count is not the acceptance target; the criterion-to-evidence
+mapping is. No commit, push, or publication is part of this plan.
+
+## Asset-pack delivery increment
+
+[Mina builds an attributed pack](requirements/stories/librarian-builds-attributed-asset-pack.md)
+is implemented for six container meshes. `tests/test_asset_pack.py` checks decoded
+GLB geometry, normals, PBR values, source definitions, licensing, hashes, optional
+OBJ, deterministic ZIPs and injected builder selection at 12/64 segments. Installed
+wheel smoke builds a pack outside the checkout. Full Khronos validation and
+third-party visual comparison remain unrun; procedural texture baking is pending.

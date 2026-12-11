@@ -1,0 +1,24 @@
+# Mina Ashton builds an attributed asset pack
+
+| Field | Value |
+| --- | --- |
+| id | `librarian_builds_attributed_asset_pack` |
+| persona | `mina_ashton` — Mina Ashton |
+| role | Asset librarian and distribution maintainer |
+
+As Mina Ashton, I want a reproducible pack of our original objects that other tools
+can load with their materials. I build the curated containers as GLB, optionally
+add OBJ compatibility copies, inspect licenses and source definitions, and verify
+that exported geometry and materials match the authored inputs before release.
+
+- PACK-STORY-1: Public CLI builds six attributed GLBs with matching geometry and PBR values.
+- PACK-STORY-2: OBJ is absent by default and present only when requested.
+- PACK-STORY-3: Source definitions, version, licenses and hashes allow inspection;
+  repeat builds are identical and failed builds preserve a prior output.
+- PACK-STORY-4: Private sources remain excluded, shading limitations are explicit,
+  and building never publishes the archive.
+
+Implemented and numerically verified in `tests/test_asset_pack.py`; source/wheel
+checks use the same packaged builder. Third-party importer visual review and the
+full Khronos validator have not been run. No pixel-parity claim is made.
+See [pack requirements](../asset-packs.md).

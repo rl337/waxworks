@@ -1,0 +1,152 @@
+"""Waxworks MechaHarness host Config — local execution + durable generator.
+
+Only this module (and thin CLI entrypoints) should import pyiv /
+mechaharness DI surfaces for production wiring. Domain types stay
+injector-agnostic when practical.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from mechaharness.config import Settings
+from mechaharness.core.access import GraphEscalate, GraphExecute
+from mechaharness.di import SettingsConfig, get_injector
+from mechaharness.durable_graph_generator import (
+    DurableGraphGenerator,
+    FileGeneratorRunStore,
+    GeneratorRunStore,
+)
+from mechaharness.harness.base import AbstractHarness
+from mechaharness.harness.pass_through import PassThroughHarness
+from pyiv import Stage
+from pyiv.files import Filesystem, RealFilesystem
+from pyiv.injector import Injector
+
+from waxworks.asset_pack.pack_builder import AssetPackBuilder
+from waxworks.assets.asset_catalog import AssetCatalog
+from waxworks.assets.builtin_catalog import builtin_catalog
+from waxworks.local_execution import LocalExecutionOnly
+from waxworks.parameterized_asset_local_work import ParameterizedAssetLocalWork
+from waxworks.paths import default_generator_store, default_workspace, repo_root
+from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
+
+
+@dataclass(frozen=True)
+class RepoRoot:
+    """Injectable repository root path."""
+
+    path: Path
+
+
+@dataclass(frozen=True)
+class WorkspaceRoot:
+    """Injectable workspace root (tools / relative paths)."""
+
+    path: Path
+
+
+class WaxworksConfig(SettingsConfig):
+    """Bind local recipes, constructor-injected services, and operator commands.
+
+    Subclass hooks to supply project-specific implementations. Default execution
+    compiles manifests locally and never invokes an inference provider.
+    """
+
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        *,
+        workspace: Path | str | None = None,
+        generator_store: Path | str | None = None,
+        filesystem: Filesystem | None = None,
+    ) -> None:
+        self._workspace = Path(workspace) if workspace else _env_workspace()
+        self._generator_store = (
+            Path(generator_store) if generator_store else _env_generator_store()
+        )
+        self._filesystem_override = filesystem
+        super().__init__(settings=settings or Settings(harness_family="pass_through"))
+
+    def get_inference_class(self) -> type[LocalExecutionOnly]:
+        """Bind local-only execution; attempts to invoke inference fail explicitly."""
+        return LocalExecutionOnly
+
+    def get_filesystem(self) -> type[Filesystem] | Filesystem:
+        """Bind the supplied filesystem override or the local filesystem implementation."""
+        if self._filesystem_override is not None:
+            return self._filesystem_override
+        return RealFilesystem
+
+    def get_grants(self) -> list[object]:
+        """Declare graph execution and caller-guidance capabilities for local recipes."""
+        return [GraphExecute, GraphEscalate]
+
+    def get_harness_class(self) -> type[AbstractHarness]:
+        """Bind the pass-through harness for deterministic local recipe work."""
+        return PassThroughHarness
+
+    def get_asset_catalog(self) -> AssetCatalog:
+        """Curated parameterized assets and scenes. Override to extend."""
+        return builtin_catalog()
+
+    def get_generator_local_work(self) -> type[ParameterizedAssetLocalWork]:
+        """Compile ``waxworks.parameterized_asset`` runs into game manifests."""
+        return ParameterizedAssetLocalWork
+
+    def graph_template_classes(self) -> dict[str, type]:
+        """Return only Waxworks recipe bindings, keyed by their stable IDs."""
+        return dict(WAXWORKS_GRAPH_TEMPLATES)
+
+    def get_generator_run_store(self) -> GeneratorRunStore:
+        """Create the parent directory and bind a local file-backed durable run store."""
+        path = self._generator_store
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return FileGeneratorRunStore(path)
+
+    def get_asset_pack_builder_class(self) -> type[AssetPackBuilder]:
+        """Select the curated asset-pack builder implementation for injection."""
+        return AssetPackBuilder
+
+    def configure(self) -> None:
+        """Register inherited bindings, workspace paths, and the curated asset catalog."""
+        super().configure()
+        self.register_instance(RepoRoot, RepoRoot(repo_root()))
+        self.register_instance(WorkspaceRoot, WorkspaceRoot(self._workspace))
+        self.register_instance(AssetCatalog, self.get_asset_catalog())
+        self.register(AssetPackBuilder, self.get_asset_pack_builder_class())
+
+
+def _env_workspace() -> Path:
+    raw = os.environ.get("MECHA_WORKSPACE")
+    return Path(raw) if raw else default_workspace()
+
+
+def _env_generator_store() -> Path:
+    raw = os.environ.get("MECHA_GENERATOR_STORE")
+    return Path(raw) if raw else default_generator_store()
+
+
+def build_injector(
+    config: WaxworksConfig | None = None,
+    *,
+    stage: Stage = Stage.DEVELOPMENT,
+) -> Injector:
+    """Build a pyiv injector from :class:`WaxworksConfig`."""
+    return get_injector(config or WaxworksConfig(), stage=stage)
+
+
+def build_generator(config: WaxworksConfig | None = None) -> DurableGraphGenerator:
+    """Inject a :class:`DurableGraphGenerator` for local CLI execution."""
+    return build_injector(config).inject(DurableGraphGenerator)
+
+
+__all__ = [
+    "RepoRoot",
+    "WaxworksConfig",
+    "WorkspaceRoot",
+    "build_generator",
+    "build_injector",
+]

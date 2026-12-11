@@ -1,0 +1,17 @@
+{
+  "id": "desk_lamp_defaults",
+  "description": "Default desk lamp binds to three parts, a floor-level bounds box, and a light toggle.",
+  "request": {"asset_id": "waxworks.desk_lamp"},
+  "expect": {
+    "ok": true,
+    "schema": "waxworks.game_asset/1",
+    "asset_id": "waxworks.desk_lamp",
+    "construction": "parametric_detail",
+    "part_ids": ["base", "stem", "shade"],
+    "bounds_min_m": [-0.12, -0.12, 0.0],
+    "bounds_max_m": [0.12, 0.12, 0.45],
+    "interaction_ids": ["toggle_light"],
+    "interaction_parts": {"toggle_light": "shade"},
+    "parameters": {"height_m": 0.45, "lit": false}
+  }
+}

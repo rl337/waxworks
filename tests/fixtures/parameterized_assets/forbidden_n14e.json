@@ -1,0 +1,6 @@
+{
+  "id": "forbidden_n14e",
+  "description": "Untitled and N14E archive ids cannot be instantiated.",
+  "request": {"asset_id": "n14e.anchor"},
+  "expect": {"ok": false, "error_code": "forbidden_archive"}
+}

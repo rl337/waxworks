@@ -1,0 +1,16 @@
+{
+  "id": "lamp_pair_scene",
+  "description": "A scene places two bindings of the same asset at different locations.",
+  "request": {"scene_id": "waxworks.lamp_pair"},
+  "expect": {
+    "ok": true,
+    "schema": "waxworks.game_scene/1",
+    "scene_id": "waxworks.lamp_pair",
+    "construction": "parametric_detail",
+    "placement_ids": ["lamp_left", "lamp_right"],
+    "placement_parameters": {
+      "lamp_left": {"lit": false, "height_m": 0.45},
+      "lamp_right": {"lit": true, "height_m": 0.62, "shade_radius_m": 0.14}
+    }
+  }
+}

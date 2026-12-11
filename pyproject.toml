@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waxworks"
+version = "0.1.0"
+description = "Agentic modelling, rendering, and animation tools with typed local assets"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-ASSETS.md"]
+requires-python = ">=3.12"
+authors = [
+  { name = "Richard Lee", email = "rlee@tokyo3.com" },
+]
+dependencies = [
+  "pyiv==1.1.1",
+  "mechaharness==0.18.0",
+]
+
+[project.urls]
+Repository = "https://github.com/rl337/waxworks"
+Documentation = "https://rl337.org/waxworks/"
+Issues = "https://github.com/rl337/waxworks/issues"
+
+[project.optional-dependencies]
+docs = ["sphinx==8.2.3"]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+  "build==1.6.1",
+  "setuptools==80.9.0",
+  "wheel==0.45.1",
+]
+
+[project.scripts]
+waxworks = "waxworks.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+waxworks = ["py.typed"]
+"waxworks.mesh_preview" = ["*.html", "*.js"]
+"waxworks.asset_pack" = ["LICENSE", "*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+

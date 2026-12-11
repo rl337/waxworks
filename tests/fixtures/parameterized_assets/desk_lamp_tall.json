@@ -1,0 +1,13 @@
+{
+  "id": "desk_lamp_tall",
+  "description": "Raising height_m lengthens the instance bounds without changing the shade radius.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "parameters": {"height_m": 0.7}
+  },
+  "expect": {
+    "ok": true,
+    "bounds_max_m": [0.12, 0.12, 0.7],
+    "parameters": {"height_m": 0.7}
+  }
+}

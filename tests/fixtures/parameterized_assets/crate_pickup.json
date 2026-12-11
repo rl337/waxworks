@@ -1,0 +1,16 @@
+{
+  "id": "crate_pickup",
+  "description": "The crate is a second asset with a lid toggle and a pickup.",
+  "request": {"asset_id": "waxworks.crate"},
+  "expect": {
+    "ok": true,
+    "schema": "waxworks.game_asset/1",
+    "asset_id": "waxworks.crate",
+    "part_ids": ["body"],
+    "bounds_min_m": [-0.2, -0.15, 0.0],
+    "bounds_max_m": [0.2, 0.15, 0.25],
+    "interaction_ids": ["toggle_lid", "pickup"],
+    "interaction_parts": {"toggle_lid": "body", "pickup": "body"},
+    "parameters": {"open": false, "width_m": 0.4}
+  }
+}

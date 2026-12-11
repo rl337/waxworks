@@ -1,0 +1,30 @@
+# Requirements
+
+Durable product and technical constraints for agents and humans.
+
+## Requirements
+
+| File | Topic |
+|------|-------|
+| [`asset-workspaces.md`](./asset-workspaces.md) | Shared objects, local Git production sources, generated outputs |
+| [`rendering-performance.md`](./rendering-performance.md) | Python, C acceleration, GPU backends and comparison budgets |
+| [`licensing.md`](./licensing.md) | MIT software and CC BY 4.0 assets |
+| [`asset-packs.md`](./asset-packs.md) | GLB delivery, optional OBJ, source preservation and attribution |
+| [`documentation.md`](./documentation.md) | Public API/action docs, executable examples, Pages gate |
+| [`requirements-style.md`](./requirements-style.md) | How to write normative requirements |
+| [`validation-and-ci.md`](./validation-and-ci.md) | `run_checks`, PR CI, `build/` |
+| [`local-env.md`](./local-env.md) | `.env/` secrets and local data |
+| [`waxworks-foundry.md`](./waxworks-foundry.md) | Local pyiv CLI, MechaHarness, execution boundaries |
+| [`parameterized-assets.md`](./parameterized-assets.md) | Definitions, meta objects (PFA-09–PFA-12), scenes, game manifests |
+| [`n14e-newsroom.md`](./n14e-newsroom.md) | Untitled archive — process only |
+
+## Conventions
+
+- One topic per file when possible.
+- Prefer **must** / **should** language; assign stable IDs.
+- Link architecture notes in `../architecture/` when a requirement implies structure.
+- Follow `.cursor/skills/write-requirements/SKILL.md`.
+
+Keep these requirements aligned with Waxworks implementation and its project skills.
+
+See also [development workflow](development-workflow.md).

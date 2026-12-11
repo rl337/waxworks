@@ -1,0 +1,30 @@
+---
+name: development-lifecycle
+description: Carry a Waxworks change from evidence gathering through acceptance, with preserved invariants and bounded repair. Use for features, migrations, refactors, or multi-step bug fixes.
+---
+
+# Development lifecycle
+
+Extracted from MechaHarness's agentic-recipe guidance and the
+`gastronomic_guided_development` / `development_acceptance` reference contracts.
+See `docs/requirements/development-workflow.md` (DEV-01–DEV-06).
+
+1. **Discover:** inspect the working tree, rules, requirements, relevant source,
+   tests, and current behavior. Distinguish found, not found, inconclusive, and failed.
+2. **Capture the contract:** record the requested behavior, acceptance evidence,
+   scope/exclusions, and working invariants that must survive. Update its user story.
+3. **Decompose:** choose small changes and their checks. Keep local-only execution,
+   typed meta objects, and constructor injection intact.
+4. **Execute:** make scoped edits, preserving unrelated work and editable sources.
+5. **Verify:** run targeted checks and `./run_checks.sh`; retain evidence under `build/`.
+6. **Diagnose:** classify observed failures and distinguish implementation, environment,
+   dependency, and incomplete evidence. Do not substitute model claims for checks.
+7. **Revise:** make a bounded correction supported by evidence; rerun affected gates.
+   Stop for a real blocker or missing user decision rather than retrying indefinitely.
+8. **Accept:** report completed, needs guidance, or failed, with changed behavior,
+   verified artifacts, preserved invariants, and remaining gaps. Failed required
+   checks cannot be overruled by an advisory reviewer.
+
+These are a development workflow, not an instruction to build another runtime or
+import MechaHarness's internal test harness. Commit/push/publication remain subject
+to the user's requested scope; this skill does not authorize them.

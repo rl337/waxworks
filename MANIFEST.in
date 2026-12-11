@@ -1,0 +1,19 @@
+include AGENTS.md .python-version run_checks.sh
+recursive-include src/waxworks *.py *.typed *.html *.js *.md
+recursive-include tests *.py *.json *.md
+recursive-include docs *.md
+recursive-include .cursor/rules *.mdc
+recursive-include .cursor/skills *.md
+recursive-include scenes *.md *.jpg
+recursive-include scripts *.py
+prune build
+prune projects
+prune .env
+prune .venv
+global-exclude __pycache__ *.py[cod] .DS_Store
+
+recursive-include docs/sphinx *.rst *.py
+prune local-assets
+
+include LICENSE LICENSE-ASSETS.md
+include src/waxworks/asset_pack/LICENSE

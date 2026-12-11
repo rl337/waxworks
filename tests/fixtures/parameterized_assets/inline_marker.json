@@ -1,0 +1,51 @@
+{
+  "id": "inline_marker",
+  "description": "A caller can create a definition inline and bind it without adding it to the catalog.",
+  "request": {
+    "definition": {
+      "asset_id": "waxworks.marker",
+      "label": "Marker",
+      "summary": "A post whose height is a parameter.",
+      "parameters": [
+        {
+          "name": "height_m",
+          "kind": "number",
+          "description": "Height of the post.",
+          "default": 1,
+          "minimum": 0.1,
+          "maximum": 3,
+          "unit": "m"
+        }
+      ],
+      "parts": [
+        {
+          "part_id": "post",
+          "primitive": "box",
+          "size_x": "0.05",
+          "size_y": "0.05",
+          "size_z": "height_m",
+          "center_z": "height_m / 2",
+          "material_role": "plastic"
+        }
+      ],
+      "interactions": [
+        {
+          "interaction_id": "inspect_post",
+          "kind": "inspect",
+          "part_id": "post",
+          "prompt": "Inspect the marker"
+        }
+      ]
+    },
+    "parameters": {"height_m": 1.5}
+  },
+  "expect": {
+    "ok": true,
+    "asset_id": "waxworks.marker",
+    "part_ids": ["post"],
+    "bounds_max_m": [0.025, 0.025, 1.5],
+    "bounds_min_m": [-0.025, -0.025, 0.0],
+    "interaction_ids": ["inspect_post"],
+    "parameters": {"height_m": 1.5}
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "bad_expression",
+  "description": "A broken dimension expression fails when the definition is created.",
+  "request": {
+    "definition": {
+      "asset_id": "waxworks.broken",
+      "label": "Broken",
+      "summary": "A part with a truncated expression.",
+      "parameters": [
+        {
+          "name": "height_m",
+          "kind": "number",
+          "description": "Height.",
+          "default": 1,
+          "minimum": 0.1,
+          "maximum": 2,
+          "unit": "m"
+        }
+      ],
+      "parts": [
+        {
+          "part_id": "post",
+          "primitive": "box",
+          "size_x": "0.1",
+          "size_y": "0.1",
+          "size_z": "height_m +",
+          "center_z": "0.5",
+          "material_role": "plastic"
+        }
+      ]
+    }
+  },
+  "expect": {"ok": false, "error_code": "bad_expr"}
+}

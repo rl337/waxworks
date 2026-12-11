@@ -1,0 +1,9 @@
+{
+  "id": "desk_lamp_height_out_of_range",
+  "description": "A height above the authored maximum is rejected.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "parameters": {"height_m": 2}
+  },
+  "expect": {"ok": false, "error_code": "out_of_range"}
+}

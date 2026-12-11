@@ -1,0 +1,22 @@
+{
+  "id": "minimalist_office_scene",
+  "description": "The office still life places the room, desk, chair, bottle, glass, lamp, and counter.",
+  "request": {"scene_id": "waxworks.minimalist_office"},
+  "expect": {
+    "ok": true,
+    "schema": "waxworks.game_scene/1",
+    "scene_id": "waxworks.minimalist_office",
+    "placement_ids": [
+      "room",
+      "door",
+      "desk",
+      "chair",
+      "bottle",
+      "tumbler",
+      "lamp",
+      "tray",
+      "counter",
+      "switch"
+    ]
+  }
+}

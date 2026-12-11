@@ -1,0 +1,93 @@
+# Waxworks agent guide
+
+Waxworks is a local-only modelling, rendering, and animation suite. Reusable
+Python code is migrated; rendering and animation execution will be developed
+here from a fresh design. Do not reintroduce Blender integration, MCP servers,
+remote provider defaults, or legacy newsroom assets.
+
+## Read first
+
+Read `.cursor/rules/`, the relevant `docs/requirements/`, and `docs/personas.md`
+when writing stories. Use the established persona ID plus a story-specific role. Inspect working-tree
+changes before editing. `docs/migration.md` records migration scope and exclusions;
+`docs/roadmap.md` distinguishes implemented behavior from future work.
+
+## Entry points and architecture
+
+- `waxworks` → `waxworks.cli:cli`, through pyiv `CommandRunner` and `WaxworksConfig`.
+- `src/waxworks/assets/`: typed physical definitions, placement, validated parameter
+  binding, manifests, and meta objects. Keep these injector-agnostic.
+- Textures, shaders, lights, cameras, and worlds are Python objects composed into
+  `SceneLook`, never dummy mesh assets or string registries. Document knobs on the
+  objects with deterministic doctests.
+- `WaxworksConfig` binds services; collaborators use constructor injection.
+  Override Config hooks for implementations; do not build global registries,
+  service locators, lazy Config caches, or Settings provider bags.
+- `waxworks.parameterized_asset`: a local MechaHarness recipe that pauses for
+  caller guidance and compiles a manifest. Default inference fails explicitly.
+- `mesh_preview/` provides procedural geometry and local preview tools.
+  Author meshes and motion from scratch. Film/pose extraction is outside core scope;
+  any future adoption belongs in a separately evaluated plugin.
+
+## Project workflows
+
+| Skill under `.cursor/skills/` | Use |
+| --- | --- |
+| `user-stories` | Persona narrative, acceptance contract, implementation/test traceability |
+| `acceptance-tests` | Observable end-to-end evidence, failure and resume paths |
+| `data-driven-tests` | Small case tables or JSON fixture matrices |
+| `di-config-ownership` | Typed bindings, constructor injection, Config extensions |
+| `development-lifecycle` | Discover, contract, plan, implement, verify, diagnose, revise, accept |
+| `agentic-recipes` | Typed local graph templates with story-backed behavior |
+| `project-docs` | Keep references, guides, requirements, and README consistent |
+| `write-requirements` | Durable requirements and matching workflow updates |
+| `parameterized-assets` | Asset definitions, meta objects, scenes, and game manifests |
+| `docker-dev-workflow` | Optional isolated execution when useful |
+
+The story/testing/DI/lifecycle guidance is adapted from the sibling MechaHarness
+project. Its internal story-sync tooling is not installed here; use the actual
+Waxworks story documents and tests. See `docs/requirements/development-workflow.md`.
+
+## Verification and artifacts
+
+Run `./run_checks.sh` after functional or public documentation changes. CI uses the same entrypoint on PRs
+into main. Use Python 3.12 and pinned direct development dependencies. Default
+checks are local and require no graphics application or network inference.
+
+Keep tests deterministic. Exercise public commands and outcomes; do not mirror
+implementation branches in assertions. Test doubles belong in Config bindings.
+Distinguish checked behavior, untested integrations, and incomplete acceptance.
+
+Keep new local creative sources under `local-assets/` (entirely ignored),
+with independent Git history and only explicitly authorized private remotes. Preserve existing `projects/`
+paths. See `docs/requirements/asset-workspaces.md`. Generated outputs and run
+state under ignored `build/`; credentials under ignored `.env/`. Shared source
+assets need provenance and redistribution rights. Never copy legacy archive
+assets, virtual environments, generated media, or credentials into tracked source.
+
+Preserve units, coordinate conventions, timing, seeds, and provenance. Future
+scene work must use bounded operations, checkpoints, cancellation, explicit
+render budgets, and both structural and visual review. Record consequential
+decisions under `docs/adr/`. Preserve unrelated user work. Commit or publish only
+within the user's requested scope.
+
+## Public documentation contract
+
+Read `docs/requirements/documentation.md`. Keep third-party API and action
+contracts in source docstrings readable through `python -m pydoc`; include
+parameters, results, errors, units and side effects where applicable. Add
+deterministic executable examples for public behavior. Maintain the curated
+Sphinx reference and API/URL fixtures when exposing new contracts. CLI help is
+generated from the actual parser. The full check entrypoint runs source and
+guide doctests, example artifact checks, strict builds and local link validation.
+Install `.[dev,docs]` for checks. Never treat a docs-only change as exempt from
+the publication gate. Publish only the curated `docs/sphinx/` site.
+
+## Execution and licensing standards
+
+Follow `docs/requirements/rendering-performance.md`: Python first; add C kernels
+for measured interpreter bottlenecks and prefer local GPU rendering behind typed
+constructor-injected interfaces. Compare identical inputs with declared tolerances
+and measured end-to-end budgets; report fallback and unsupported capabilities.
+Follow `docs/requirements/licensing.md`: software is MIT; original project creative
+assets are CC BY 4.0. Preserve third-party terms and per-asset attribution.

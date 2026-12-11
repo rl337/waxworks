@@ -1,24 +1,46 @@
-# Foundry
-/out/
+# Local creative work and generated outputs
+/projects/
+/build/
+/renders/
 /cache/
-/broadcast/
-/.foundry/cache/
-/lib/
+*.blend1
+*.blend2
 
-# Coverage
-lcov.info
-/coverage/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+/dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Env
-.env
-.env.*
-
-# Node (if used)
+# Optional frontend tooling
 node_modules/
 
-# Editors
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
+
+# Generator state, archive exclusions, and local tooling
+.mechaharness/
+Untitled/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+.cursor/mcp.json.local
+
+# Private production sources; separate local Git repository
+/local-assets/

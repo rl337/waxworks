@@ -1,0 +1,12 @@
+{
+  "id": "desk_lamp_lit_string",
+  "description": "CLI-style boolean strings coerce onto the lit parameter.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "parameters": {"lit": "true"}
+  },
+  "expect": {
+    "ok": true,
+    "parameters": {"lit": true}
+  }
+}

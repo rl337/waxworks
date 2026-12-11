@@ -1,0 +1,16 @@
+{
+  "id": "desk_lamp_blockout",
+  "description": "Blockout construction collapses named parts into one bounds box and retargets interactions.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "construction": "primitive_blockout"
+  },
+  "expect": {
+    "ok": true,
+    "construction": "primitive_blockout",
+    "part_ids": ["blockout"],
+    "bounds_min_m": [-0.12, -0.12, 0.0],
+    "bounds_max_m": [0.12, 0.12, 0.45],
+    "interaction_parts": {"toggle_light": "blockout"}
+  }
+}

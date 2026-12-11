@@ -1,0 +1,9 @@
+{
+  "id": "desk_lamp_stem_too_short",
+  "description": "In-range knobs can still fail the stem-length constraint.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "parameters": {"height_m": 0.28, "shade_height_m": 0.25}
+  },
+  "expect": {"ok": false, "error_code": "constraint"}
+}

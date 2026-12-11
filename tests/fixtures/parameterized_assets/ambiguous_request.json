@@ -1,0 +1,9 @@
+{
+  "id": "ambiguous_request",
+  "description": "An asset id and a scene id together are ambiguous.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "scene_id": "waxworks.lamp_pair"
+  },
+  "expect": {"ok": false, "error_code": "ambiguous_request"}
+}

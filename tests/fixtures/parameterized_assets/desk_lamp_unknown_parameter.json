@@ -1,0 +1,9 @@
+{
+  "id": "desk_lamp_unknown_parameter",
+  "description": "Names that are not on the definition fail closed.",
+  "request": {
+    "asset_id": "waxworks.desk_lamp",
+    "parameters": {"color": "red"}
+  },
+  "expect": {"ok": false, "error_code": "unknown_parameter"}
+}

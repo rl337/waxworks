@@ -1,0 +1,24 @@
+{
+  "id": "duplicate_placement",
+  "description": "A scene cannot place two instances under the same id.",
+  "request": {
+    "scene": {
+      "scene_id": "waxworks.duplicate_lamps",
+      "label": "Duplicate",
+      "summary": "Two placements share an id.",
+      "placements": [
+        {
+          "placement_id": "lamp",
+          "asset_id": "waxworks.desk_lamp",
+          "parameters": {}
+        },
+        {
+          "placement_id": "lamp",
+          "asset_id": "waxworks.desk_lamp",
+          "parameters": {"lit": true}
+        }
+      ]
+    }
+  },
+  "expect": {"ok": false, "error_code": "duplicate_placement"}
+}
