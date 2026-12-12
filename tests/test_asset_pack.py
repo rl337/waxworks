@@ -34,7 +34,7 @@ def decode_glb(raw):
 def values(doc, binary, index):
     accessor = doc['accessors'][index]
     view = doc['bufferViews'][accessor['bufferView']]
-    width = {'SCALAR': 1, 'VEC3': 3}[accessor['type']]
+    width = {'SCALAR': 1, 'VEC3': 3, 'VEC2': 2}[accessor['type']]
     fmt = '<' + {5126: 'f', 5125: 'I'}[accessor['componentType']] * width
     offset = view['byteOffset']
     size = struct.calcsize(fmt)
@@ -80,7 +80,7 @@ def test_pack_geometry_materials_sources_and_credits(tmp_path, include_obj, segm
             assert len(doc['meshes']) == len(originals)
             for material, shader in zip(doc['materials'], look.shaders, strict=True):
                 p = shader.bind()
-                assert material['pbrMetallicRoughness'] == {
+                assert {k: v for k, v in material['pbrMetallicRoughness'].items() if k != 'metallicRoughnessTexture'} == {
                     'baseColorFactor': [p['base_r'], p['base_g'], p['base_b'], 1.0],
                     'metallicFactor': p['metallic'], 'roughnessFactor': p['roughness']}
                 assert material['extensions']['KHR_materials_ior']['ior'] == p['ior']
@@ -91,9 +91,10 @@ def test_pack_geometry_materials_sources_and_credits(tmp_path, include_obj, segm
                 positions = values(doc, binary, primitive['attributes']['POSITION'])
                 normals = values(doc, binary, primitive['attributes']['NORMAL'])
                 indices = [v[0] for v in values(doc, binary, primitive['indices'])]
-                assert indices == [i for t in original.triangles for i in t]
-                assert len(positions) == len(original.vertices)
-                for actual, (x, y, z), normal in zip(positions, original.vertices, normals, strict=True):
+                assert indices == list(range(3 * len(original.triangles)))
+                corners = [original.vertices[i] for face in original.triangles for i in face]
+                assert len(positions) == len(corners)
+                for actual, (x, y, z), normal in zip(positions, corners, normals, strict=True):
                     assert actual == pytest.approx((x, z, -y), abs=1e-7)
                     assert math.hypot(*normal) == pytest.approx(1, abs=1e-6)
                 a = doc['accessors'][primitive['attributes']['POSITION']]

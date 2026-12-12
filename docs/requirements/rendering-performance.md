@@ -9,7 +9,9 @@
 - **PERF-03:** Prefer local GPU hardware rendering for production and interactive
   work. Take inspiration from real-time game-engine design: reuse resources,
   batch submissions, avoid repeated transfers and unnecessary full-scene work.
-  This does not select Unreal as a dependency or commit to a particular GPU API.
+  Prefer Metal for native rendering. Reserve WebGL for gallery/browser previews
+  and browser rendering validation. Python is an explicitly selected reference
+  or CPU backend; missing Metal access must not silently switch to CPU/WebGL.
   Shaders and thin native graphics bindings are appropriate implementation details.
 - **PERF-04:** Put rendering and performance-critical geometry execution behind
   typed interfaces, bound through WaxworksConfig and constructor injection.
@@ -48,7 +50,10 @@
    parity, boundary/error, memory ownership and performance checks.
 
 The current embedded WebGL container viewer is a preview foundation, not the new
-Python renderer interface. No general backend interface, C kernel or hardware
-benchmark suite is implemented by adopting this policy.
+Python renderer interface. The native inspection Renderer interface now has a Python reference and an optional
+Metal implementation preferred by default through Config. scripts/render_study.py
+explicitly selects Python for its baseline. The user-run Apple M5 Max report passed
+18 constant-surface samples, including Metal parity and timing budgets. Broader
+scenes, peak memory and visual acceptance remain unverified. No C kernel is implemented.
 
 Workflow: [DI ownership](../../.cursor/skills/di-config-ownership/SKILL.md).

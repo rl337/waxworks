@@ -24,6 +24,7 @@ Documentation = "https://rl337.org/waxworks/"
 Issues = "https://github.com/rl337/waxworks/issues"
 
 [project.optional-dependencies]
+metal = ["pyobjc-framework-Metal==13.1; sys_platform == 'darwin'"]
 docs = ["sphinx==8.2.3"]
 dev = [
   "pytest==9.2.0",
@@ -41,6 +42,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 waxworks = ["py.typed"]
+"waxworks.rendering" = ["*.metal"]
 "waxworks.mesh_preview" = ["*.html", "*.js"]
 "waxworks.asset_pack" = ["LICENSE", "*.md"]
 

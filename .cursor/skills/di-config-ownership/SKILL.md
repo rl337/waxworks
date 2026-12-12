@@ -38,3 +38,9 @@ renderer/kernel contracts through Config, with explicit capability and failure
 semantics. Compare the same scenes, timing, quality and output settings; record
 GPU-completed work and end-to-end time, not just submission latency. Keep numerical
 and visual tolerances explicit and GPU acceptance separate from offline CI.
+
+Native render consumers use the default Metal binding through RenderService.
+Reserve WebGL for gallery/browser preview rendering and browser verification.
+Select PythonRenderer explicitly through a Config override for reference tests or
+requested CPU execution; never silently fall back after a Metal device failure.
+Keep GPU-independent tests explicit about their reference binding.

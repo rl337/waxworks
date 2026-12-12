@@ -6,11 +6,12 @@ import json
 from importlib.resources import files
 from pathlib import Path
 
+from waxworks.asset_pack.material_bake import SIZE, roughness_pixels, triangle_uvs
 from waxworks.assets.asset_catalog import AssetCatalog
 from waxworks.assets.compile_foundry_request import compile_foundry_request
 from waxworks.assets.container_catalog import container_shapes
 from waxworks.assets.container_look import container_look
-from waxworks.mesh_preview.container_mesh import build_container, obj_text
+from waxworks.mesh_preview.container_mesh import obj_text
 
 
 def write_container_preview(catalog: AssetCatalog, output: Path, segments=64) -> Path:
@@ -40,12 +41,21 @@ def write_container_preview(catalog: AssetCatalog, output: Path, segments=64) ->
     """
     manifest = compile_foundry_request(catalog, {"scene_id": "waxworks.container_study"})
     look = container_look().produce(manifest)
+    texture_by_id = {t['texture_id']: t['parameters'] for t in look['textures']}
+    for shader in look['shaders']:
+        texture = texture_by_id[shader['texture_id']]
+        shader['baked_roughness'] = {'size': SIZE, 'pixels': list(roughness_pixels(shader['parameters'], texture))}
     output.mkdir(parents=True, exist_ok=True)
     assets = []
     for shape in container_shapes():
         definition = catalog.asset(shape.asset_id)
         parameters = {p.name: p.default for p in definition.parameters}
-        meshes = build_container(shape, parameters, segments)
+        meshes = shape.model(parameters).mesh(segments)
+        documents = [mesh.to_dict() for mesh in meshes]
+        shaders = {s['material_name']: s for s in look['shaders']}
+        for mesh, document in zip(meshes, documents, strict=True):
+            texture = texture_by_id[shaders[mesh.role]['texture_id']]
+            document['uvs'] = triangle_uvs(mesh.vertices, mesh.triangles, texture['scale'])
         assets.append(
             {
                 "id": shape.asset_id,
@@ -54,7 +64,7 @@ def write_container_preview(catalog: AssetCatalog, output: Path, segments=64) ->
                 "parameters": parameters,
                 "features": shape.features,
                 "source": shape.source,
-                "meshes": [mesh.to_dict() for mesh in meshes],
+                "meshes": documents,
             }
         )
         (output / f"{shape.key}.obj").write_text(obj_text(meshes), encoding="utf-8")

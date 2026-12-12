@@ -1,7 +1,7 @@
 """Procedural preview surfaces and camera for container studies.
 
-The offline renderer consumes these bound meta objects. Glass remains solid
-with Fresnel highlights; refraction and optical transmission are not simulated.
+The offline renderer consumes these bound meta objects. Glass and amber transmit light; the preview approximates transmission with
+Fresnel-weighted transparency. Refraction and volume absorption are not simulated.
 """
 
 from waxworks.assets.meta_object import (
@@ -27,10 +27,13 @@ def container_look() -> SceneLook:
     tinplate .38/.92/.14, amber .14/0/.015, green .17/0/.02,
     glass .12/0/.012, steel .22/1/.04, ceramic .24/0/.025,
     rubber .82/0/.12. IOR is 1.5 for glass and 1.45 otherwise.
-    Transmission stays zero: this is a solid-surface material preview.
-    Bump controls fine normal perturbation and grain contrast. Grain scale
-    180 cycles/m, detail 2, noise roughness .5, distortion 0. The renderer
-    stretches metallic grain into horizontal brushing.
+    Transmission is .9 for glass and .7 for amber; other surfaces remain opaque.
+    For portable PBR delivery, bump is used as roughness-grain contrast only;
+    no normals or base colours are perturbed. Grain scale is 180 cycles/m,
+    detail 2, noise roughness .5, distortion 0. Metals receive directional
+    brushing and dielectrics isotropic variation in 64-pixel linear PNG tiles.
+    Box UVs preserve physical scale with visible chart seams possible.
+    Preview and GLB use the same pixels; preview lighting is approximate.
     Camera: 45mm at (0,-1,.5), targeting (0,0,.15). World: strength .5,
     color (.03,.04,.05), exposure zero. UI roughness is a multiplier over
     these authored values; the source defaults stay unchanged.
@@ -43,6 +46,8 @@ def container_look() -> SceneLook:
     1.0
     >>> look.shaders[0].bind()['roughness']
     0.28
+    >>> [s.bind()['transmission'] for s in look.shaders if s.material_name in ('amber', 'glass')]
+    [0.7, 0.9]
     >>> look.textures[0].bind()['scale']
     180.0
     >>> look.camera.bind()['lens_mm']
@@ -83,6 +88,7 @@ def container_look() -> SceneLook:
                     roughness=roughness,
                     metallic=metallic,
                     bump=bump,
+                    transmission=0.9 if role == "glass" else 0.7 if role == "amber" else 0.0,
                     ior=1.5 if role in ("amber", "green", "glass") else 1.45,
                 ),
             )

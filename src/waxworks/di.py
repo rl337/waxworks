@@ -32,6 +32,8 @@ from waxworks.local_execution import LocalExecutionOnly
 from waxworks.parameterized_asset_local_work import ParameterizedAssetLocalWork
 from waxworks.paths import default_generator_store, default_workspace, repo_root
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
+from waxworks.rendering.metal_renderer import MetalRenderer
+from waxworks.rendering.render_contract import Renderer, RenderService
 
 
 @dataclass(frozen=True)
@@ -110,6 +112,14 @@ class WaxworksConfig(SettingsConfig):
         """Select the curated asset-pack builder implementation for injection."""
         return AssetPackBuilder
 
+    def get_renderer_class(self) -> type[Renderer]:
+        """Prefer native Metal; override with PythonRenderer for explicit CPU/reference use.
+
+        Binding is lazy: no GPU is probed until rendering. Missing Metal support
+        raises RenderUnavailable; neither CPU nor WebGL is a silent fallback.
+        """
+        return MetalRenderer
+
     def configure(self) -> None:
         """Register inherited bindings, workspace paths, and the curated asset catalog."""
         super().configure()
@@ -117,6 +127,8 @@ class WaxworksConfig(SettingsConfig):
         self.register_instance(WorkspaceRoot, WorkspaceRoot(self._workspace))
         self.register_instance(AssetCatalog, self.get_asset_catalog())
         self.register(AssetPackBuilder, self.get_asset_pack_builder_class())
+        self.register(Renderer, self.get_renderer_class())
+        self.register(RenderService, RenderService)
 
 
 def _env_workspace() -> Path:

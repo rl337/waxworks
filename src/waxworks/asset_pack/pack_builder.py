@@ -14,13 +14,13 @@ from pathlib import Path
 from waxworks.asset_pack.glb_export import encode_glb
 from waxworks.assets.container_catalog import container_shapes
 from waxworks.assets.container_look import container_look
-from waxworks.mesh_preview.container_mesh import build_container, obj_text
+from waxworks.mesh_preview.container_mesh import obj_text
 
 LIMITATIONS = [
-    'Procedural grain/bump is retained as source definitions, not baked or rendered in GLB.',
+    'Surface grain modulates roughness through embedded linear PNG maps; no normal maps or displacement.',
     'Glass is opaque as authored; no optical transmission is invented.',
     'Camera/world and shader source are retained; GLBs contain individual models without camera or lighting setups, not studio renders.',
-    'No UVs, image textures, decals, animation or rig are authored for these container meshes.',
+    'Box UV chart seams can be visible; no decals, animation or rig are authored.',
     'Reference-led profiles are approximate, not certified CAD or acoustic models.',
     'Other catalog assets have construction plans only and are not exported as substitute meshes.',
 ]
@@ -73,9 +73,10 @@ class AssetPackBuilder:
                        'camera': look.camera.to_dict(), 'world': look.world.to_dict()}
         content['sources/container-look.json'] = _json(source_look)
         resources = files('waxworks')
-        source_modules = ['assets/container_catalog.py', 'assets/container_look.py',
+        source_modules = [
+            'models/containers/parameters.py', 'models/base.py', 'models/containers/container.py', 'models/containers/components.py', 'models/containers/__init__.py', 'models/__init__.py','assets/container_catalog.py', 'assets/container_look.py',
                           'mesh_preview/container_mesh.py', 'asset_pack/glb_export.py',
-                          'asset_pack/pack_builder.py', 'mesh_preview/material_renderer.js']
+                          'asset_pack/pack_builder.py', 'asset_pack/material_bake.py', 'mesh_preview/material_renderer.js']
         for name in source_modules:
             content['sources/software/' + name] = resources.joinpath(name).read_bytes()
         for name in ('LICENSE', 'LICENSE-ASSETS.md'):
@@ -88,11 +89,11 @@ class AssetPackBuilder:
         for shape in container_shapes():
             definition = shape.definition()
             parameters = {p.name: p.default for p in definition.parameters}
-            meshes = build_container(shape, parameters, segments)
+            meshes = shape.model(parameters).mesh(segments)
             name = f'meshes/{shape.key}.glb'
-            content[name] = encode_glb(meshes, bound, {**credit, 'asset_id': shape.asset_id})
+            content[name] = encode_glb(meshes, bound, {**credit, 'asset_id': shape.asset_id}, textures=[{'texture_id': t.texture_id, 'parameters': t.bind()} for t in look.textures])
             content[f'sources/{shape.key}.json'] = _json({
-                'definition': definition.to_dict(), 'shape': asdict(shape), 'parameters': parameters})
+                'definition': definition.to_dict(), 'shape': {**asdict(shape), 'model_class': shape.model_class.__name__}, 'parameters': parameters})
             if include_obj:
                 content[f'obj/{shape.key}.obj'] = obj_text(meshes).encode()
             entries.append({'id': shape.asset_id, 'label': shape.label, 'file': name,
@@ -101,7 +102,7 @@ class AssetPackBuilder:
                             'vertices': sum(len(m.vertices) for m in meshes),
                             'triangles': sum(len(m.triangles) for m in meshes)})
         content['ATTRIBUTION.md'] = ('# Asset attribution\n\n' + credit['copyright']
-            + '\n\nOriginal meshes: Richard Lee / Waxworks. CC BY 4.0:\n'
+            + '\n\nOriginal meshes and baked material textures: Richard Lee / Waxworks. CC BY 4.0:\n'
             + credit['license_url'] + '\nSource: ' + credit['source']
             + '\nRetain credit, license link and indications of modifications.\n'
             + 'Dimension references are identified in manifest.json; no reference photographs are bundled.\n'

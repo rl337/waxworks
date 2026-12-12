@@ -5,21 +5,26 @@ import json
 import math
 import struct
 
+from waxworks.asset_pack.material_bake import png_bytes, roughness_pixels, triangle_uvs
 from waxworks.mesh_preview.container_mesh import Mesh
 
 
-def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict) -> bytes:
+def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, textures: list[dict] | None = None) -> bytes:
     """Encode triangulated geometry and bound PBR surfaces into one GLB.
 
     Source coordinates are metres, right-handed Z up; output uses glTF Y up
     via (x, z, -y). Area-weighted normals match the preview's smoothing scheme.
-    IOR uses KHR_materials_ior. Procedural grain remains source metadata, not a
-    baked image or executable shader. No image textures are claimed.
+    Transmission uses KHR_materials_transmission with OPAQUE alpha coverage;
+    consumers without the extension fall back to opaque surfaces.
+    IOR uses KHR_materials_ior. Optional linear roughness PNGs use box UVs.
+    Delivery vertices split at face boundaries, preserving smooth normals and
+    geometric triangles. No normal map or displacement is baked.
 
     Args:
         meshes: Named mesh parts with material roles and triangle indices.
         shaders: Bound Shader documents, keyed by material_name.
         attribution: JSON-compatible asset credit and license details.
+        textures: Bound texture documents; omit for constant PBR materials.
 
     Returns:
         Complete GLB bytes with embedded vertex/index buffers and no external URI.
@@ -33,7 +38,9 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict) -> by
            'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [],
            'materials': [], 'accessors': [], 'bufferViews': [],
            'extensionsUsed': ['KHR_materials_ior'], 'extras': attribution}
+    texture_by_id = {t['texture_id']: t['parameters'] for t in (textures or [])}
     roles = {}
+    scales = {}
     for shader in shaders:
         p = shader['parameters']
         roles[shader['material_name']] = len(doc['materials'])
@@ -45,7 +52,27 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict) -> by
             'alphaMode': 'OPAQUE', 'doubleSided': False,
             'extensions': {'KHR_materials_ior': {'ior': p['ior']}},
             'extras': {'waxworks_shader': shader,
-                       'procedural_texture_rendering': 'not baked; see source definitions'}})
+                       'surface_detail': 'roughness texture only; no normal perturbation'}})
+        if p.get('transmission', 0) > 0:
+            extension = 'KHR_materials_transmission'
+            if extension not in doc['extensionsUsed']:
+                doc['extensionsUsed'].append(extension)
+            doc['materials'][-1]['extensions'][extension] = {'transmissionFactor': p['transmission']}
+        if textures is not None and shader.get('texture_id'):
+            texture = texture_by_id[shader['texture_id']]
+            if texture['distortion'] != 0:
+                raise ValueError('Portable baking does not support texture distortion')
+            scales[shader['material_name']] = texture['scale']
+            image = png_bytes(roughness_pixels(p, texture))
+            binary.extend(b'\0' * (-len(binary) % 4))
+            view = len(doc['bufferViews'])
+            doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': len(image)})
+            binary.extend(image)
+            index = len(doc.setdefault('images', []))
+            doc['images'].append({'bufferView': view, 'mimeType': 'image/png'})
+            doc.setdefault('textures', []).append({'source': index, 'sampler': 0})
+            doc['samplers'] = [{'magFilter': 9729, 'minFilter': 9729, 'wrapS': 10497, 'wrapT': 10497}]
+            doc['materials'][-1]['pbrMetallicRoughness']['metallicRoughnessTexture'] = {'index': index, 'texCoord': 0}
 
     def accessor(rows, kind, component, target):
         while len(binary) % 4:
@@ -91,15 +118,25 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict) -> by
         if any(math.hypot(*n) == 0 for n in normals):
             raise ValueError('Undefined vertex normal')
         normals = [[v / math.hypot(*n) for v in n] for n in normals]
+        uv = None
+        faces = mesh.triangles
+        if mesh.role in scales:
+            uv = triangle_uvs(mesh.vertices, faces, scales[mesh.role])
+            vertices = [vertices[i] for face in faces for i in face]
+            normals = [normals[i] for face in faces for i in face]
+            faces = [tuple(range(i, i + 3)) for i in range(0, len(vertices), 3)]
         primitive = {'attributes': {
             'POSITION': accessor(vertices, 'VEC3', 5126, 34962),
             'NORMAL': accessor(normals, 'VEC3', 5126, 34962)},
-            'indices': accessor([(i,) for face in mesh.triangles for i in face], 'SCALAR', 5125, 34963),
+            'indices': accessor([(i,) for face in faces for i in face], 'SCALAR', 5125, 34963),
             'material': roles[mesh.role], 'mode': 4}
+        if uv is not None:
+            primitive['attributes']['TEXCOORD_0'] = accessor(uv, 'VEC2', 5126, 34962)
         index = len(doc['meshes'])
         doc['meshes'].append({'name': mesh.name, 'primitives': [primitive]})
         doc['nodes'].append({'name': mesh.name, 'mesh': index})
         doc['scenes'][0]['nodes'].append(index)
+    binary.extend(b'\0' * (-len(binary) % 4))
     doc['buffers'] = [{'byteLength': len(binary)}]
     metadata = json.dumps(doc, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
     metadata += b' ' * (-len(metadata) % 4)
