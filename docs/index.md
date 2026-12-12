@@ -20,3 +20,7 @@
 - [Software and asset licensing](requirements/licensing.md)
 
 - [GLB asset-pack builds](sphinx/asset-packs.rst) and [pack contract](requirements/asset-packs.md)
+
+- [Public object gallery requirements](requirements/object-gallery.md)
+
+- [Parameterized mesh object architecture](requirements/mesh-object-model.md)

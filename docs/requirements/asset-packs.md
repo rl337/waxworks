@@ -27,11 +27,24 @@
 `waxworks assets build-pack` exports six container models with resolved mesh
 geometry. Other catalog assets currently have construction plans, not supported
 export meshes. Per-object GLBs contain geometry and PBR materials; camera/world
-settings remain in source definitions. Procedural grain/bump remains source data,
-not baked textures, so exported shading is smoother than the custom preview.
-Glass stays opaque as authored. There are no authored image textures, decals,
-rigs or animation in this first pack. A broader exporter and procedural texture
-baking are future work; shader extras are provenance, not an executable glTF shader.
+settings remain in source definitions. Surface detail is baked to embedded linear
+metallic/roughness PNGs with box-projected UVs; green modulates roughness and blue
+preserves metalness. Source bump controls roughness contrast, not normal offsets.
+Glass and amber export authored transmission via KHR_materials_transmission;
+unsupported importers fall back to opaque. The browser preview approximates depth-sorted surface transparency without
+refraction or volume absorption; intersecting transparent geometry remains approximate. Normal maps, displacement, decals, rigs and animation remain
+unsupported; chart seams may be visible. Shader extras are provenance, not code.
+
+- **PACK-10:** Materials MUST use glTF metallic/roughness PBR properties and
+  supported extensions. Bake procedural surface detail into portable image maps;
+  never require custom executable shaders to display exports. Document colour
+  spaces, channels, UV conventions and unsupported features. Preview and export
+  MUST share baked pixel data and material values. Test decoded images and UVs.
+- **PACK-11:** Every public container material MUST appear in the materials gallery
+  on a common sample mesh with identical lighting, labelled fallback, PBR settings,
+  downloadable GLB, texture, source definition and CC BY attribution. Keep the
+  preview's approximate lighting distinct from glTF importer visual verification.
+
 
 Build: `waxworks assets build-pack --include-obj`
 Default: `build/asset-packs/waxworks-containers.zip`.

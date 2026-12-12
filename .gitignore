@@ -44,3 +44,6 @@ credentials.json
 
 # Private production sources; separate local Git repository
 /local-assets/
+
+# Image-generation scratch originals; approved artwork lives in docs assets
+/generated_images/

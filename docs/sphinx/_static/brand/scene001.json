@@ -1,0 +1,74 @@
+{
+  "scene_id": "waxworks.scene001_tasklight",
+  "title": "First light",
+  "release": "initial documentation composition; not a published release tag",
+  "creator": "Richard Lee / Waxworks",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "objects": [
+    "industrial desk",
+    "Type 75-inspired task lamp",
+    "Issues-labelled amber bottle with liquid",
+    "removed screw cap"
+  ],
+  "image": "masthead-scene001.png",
+  "camera": {
+    "eye_m": [
+      0.55,
+      -1.2,
+      0.9
+    ],
+    "target_m": [
+      0.55,
+      0,
+      0.9
+    ],
+    "output_px": [
+      1600,
+      400
+    ],
+    "supersampling": 2,
+    "internal_focal_px": 1800,
+    "vertical_center_fraction": 0.34
+  },
+  "renderer": "NumPy raster with approximate glass transmission; optical-study Snell/Fresnel/Beer-Lambert photon maps on tabletop and cap; emitted bulb and aimed direct illumination",
+  "source": "Original local Scene 001 geometry; creator-owned Issues SVG; no source photographs embedded",
+  "composition": {
+    "bottle_translation_m": [
+      0.15,
+      -0.27,
+      0
+    ],
+    "bottle_yaw_rad": -0.7,
+    "cap_translation_m": [
+      0.1275,
+      -0.2675,
+      0
+    ],
+    "lamp_translation_m": [
+      0.35,
+      -0.28,
+      0
+    ],
+    "cord_translation_m": [
+      0.35,
+      -0.28,
+      0
+    ],
+    "lamp_pose_degrees": {
+      "shoulder": -65,
+      "elbow": 145,
+      "shade": 58,
+      "yaw": -25.7
+    },
+    "cord_route": "Bezier from base socket over rear desk edge",
+    "desk_width_scale": 1.8
+  },
+  "logo": {
+    "file": "waxworks-logo.png",
+    "source": "OpenAI image generation for this project: amber sculpted ribbon W and waxworks wordmark",
+    "license": "CC-BY-4.0"
+  },
+  "future_releases": "Add one owned object; preserve previous versioned image and composition record.",
+  "layout": "Scene left; transparent logo overlay right, centred at 67% masthead height over grey desktop, width 44%; no backing panel or tagline"
+}

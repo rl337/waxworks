@@ -28,3 +28,9 @@ Durable product and technical constraints for agents and humans.
 Keep these requirements aligned with Waxworks implementation and its project skills.
 
 See also [development workflow](development-workflow.md).
+
+- [Public object gallery](object-gallery.md): complete coverage and animated rig demonstrations.
+
+- [Mesh object model](mesh-object-model.md): semantic inheritance, parameterization and mesh-only construction.
+
+- [Reference-led scene production](reference-scene-workflow.md): Scene 001, product-to-mesh/material/rig workflow and optical acceptance.

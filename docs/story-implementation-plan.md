@@ -134,3 +134,18 @@ GLB geometry, normals, PBR values, source definitions, licensing, hashes, option
 OBJ, deterministic ZIPs and injected builder selection at 12/64 segments. Installed
 wheel smoke builds a pack outside the checkout. Full Khronos validation and
 third-party visual comparison remain unrun; procedural texture baking is pending.
+
+## Native renderer increment
+
+[Fangore selects a native renderer](requirements/stories/developer-selects-native-renderer.md)
+tracks Config substitution, deterministic CPU output and bounded failures in
+`tests/test_native_rendering.py`. The user-run M5 Max study passed Metal execution
+and parity; broader scenes, memory measurement and visual acceptance remain incomplete; use `scripts/render_study.py --metal` on a
+process with GPU access. Current scope is constant-surface inspection.
+
+## First official scene
+
+[Harlan builds Scene 001](requirements/stories/modeller-builds-first-reference-scene.md)
+uses specific product references and a local source-led mesh/material/rig build.
+Local tests and generated GIF/GLB evidence are described in the scene brief.
+Native optical rendering and final visual acceptance remain pending.

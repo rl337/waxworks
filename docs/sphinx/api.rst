@@ -114,3 +114,72 @@ meta-object docstrings describe units, defaults and examples.
 
 .. autoclass:: waxworks.commands.assets.AssetsBuildPackCommand
    :members:
+
+.. autoclass:: waxworks.models.base.MeshObject
+   :members:
+
+.. autoclass:: waxworks.models.containers.container.Container
+   :members:
+
+.. autoclass:: waxworks.models.containers.container.ProfiledContainer
+   :members:
+
+.. autoclass:: waxworks.models.containers.container.Can
+   :members:
+
+.. autoclass:: waxworks.models.containers.container.Bottle
+   :members:
+
+.. autoclass:: waxworks.models.containers.container.SwingTopBottle
+   :members:
+
+.. autoclass:: waxworks.models.containers.container.OpenTin
+   :members:
+
+.. autoclass:: waxworks.models.containers.components.ContainerAccessory
+   :members:
+
+.. autoclass:: waxworks.models.containers.components.CanLid
+   :members:
+
+.. autoclass:: waxworks.models.containers.components.PullTab
+   :members:
+
+.. autoclass:: waxworks.models.containers.components.SwingClosure
+   :members:
+
+Native rendering
+----------------
+
+.. autoclass:: waxworks.rendering.render_contract.RenderCapabilities
+   :members:
+
+.. autoclass:: waxworks.rendering.render_contract.RenderRequest
+   :members:
+
+.. autoclass:: waxworks.rendering.render_contract.RenderResult
+   :members:
+
+.. autoclass:: waxworks.rendering.render_contract.Renderer
+   :members:
+
+.. autoclass:: waxworks.rendering.render_contract.RenderService
+   :members:
+
+.. autoclass:: waxworks.rendering.render_contract.RenderUnavailable
+   :members:
+
+.. autoclass:: waxworks.rendering.render_contract.RenderStopped
+   :members:
+
+.. autoclass:: waxworks.rendering.python_renderer.PythonRenderer
+   :members:
+
+.. autoclass:: waxworks.rendering.metal_renderer.MetalRenderer
+   :members:
+
+.. autoclass:: waxworks.models.lathe_profile.RadialProfile
+   :members:
+
+.. autoclass:: waxworks.models.lathe_profile.BezierProfile
+   :members:

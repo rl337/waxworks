@@ -91,3 +91,11 @@ constructor-injected interfaces. Compare identical inputs with declared toleranc
 and measured end-to-end budgets; report fallback and unsupported capabilities.
 Follow `docs/requirements/licensing.md`: software is MIT; original project creative
 assets are CC BY 4.0. Preserve third-party terms and per-asset attribution.
+
+## Mesh modelling boundary
+
+Read `docs/requirements/mesh-object-model.md`. Waxworks owns explicit meshes and
+subdivision surfaces; Efficio owns CSG. Prefer semantic inheritance, polymorphic
+mesh construction and typed parameters over public helper dispatchers. Compose
+owned parts; keep numerical helpers internal. The documented hierarchy is a target
+until migration tests demonstrate it is implemented.

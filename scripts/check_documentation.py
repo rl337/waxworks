@@ -132,6 +132,9 @@ def main():
         if path.exists():
             shutil.rmtree(path)
     shutil.copytree(ROOT / 'docs/sphinx', source)
+    from build_gallery import build_gallery
+    gallery_ids = build_gallery(source)
+    assert gallery_ids == {a.asset_id for a in assets.builtin_catalog().assets}
     sections = ['CLI reference\n=============\n\nGenerated from the installed public parser; no copied option lists.\n']
     for path in command_paths():
         output = io.StringIO()

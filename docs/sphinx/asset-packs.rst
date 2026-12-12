@@ -19,7 +19,7 @@ the matching installed Waxworks package and are MIT licensed. Original creative
 assets are CC BY 4.0. Third-party dimension references are linked, not bundled.
 Private production sources are never scanned.
 
-GLBs preserve positions, triangle indices, named parts, smooth normals, material
+GLBs preserve positions, geometric triangles, named parts, smooth normals, material
 roles and PBR base colour/metalness/roughness/opacity. IOR uses KHR_materials_ior;
 viewers without that extension may use their default IOR. Coordinates convert
 from source metres/Z up to glTF metres/Y up. OBJ remains metres/Z up and contains
@@ -28,11 +28,17 @@ geometry only, without MTL or texture files.
 Preservation limits
 -------------------
 
-Procedural grain/bump and full shader definitions are retained as source data,
-not baked image textures or portable executable shaders. GLB surfaces therefore
-look smoother than the custom WebGL preview. Glass remains opaque as authored.
-Camera/world settings are retained in sources but are not applied to the individual
-GLBs. This collection has no authored image textures, decals, animation or rigs.
+Surface grain is baked into embedded 64 × 64 linear PNG metallic/roughness maps.
+Green modulates roughness; blue preserves metalness. Box-projected UVs use metres
+and split delivery vertices at face boundaries, preserving smooth normals and
+triangle geometry. Chart seams may be visible. Source bump controls roughness
+contrast only; no normal perturbation or displacement is baked. See the
+:doc:`materials` gallery for each surface and downloadable demonstration GLBs.
+
+Glass and amber use KHR_materials_transmission; viewers without support show
+opaque surfaces. Preview transparency is approximate, without refraction or volume
+absorption. Camera/world settings remain in sources but
+are not applied to individual GLBs. Decals, animation and rigs are not authored.
 The office and lamp construction plans are outside this mesh pack.
 
 Decoded-buffer tests compare original geometry and material values, validate
