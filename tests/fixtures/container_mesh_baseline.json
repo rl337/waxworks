@@ -1,0 +1,266 @@
+[
+  {
+    "asset_id": "waxworks.can_slim_250",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.053,
+      "height_m": 0.134,
+      "wall_m": 0.00015
+    },
+    "sha256": "e4c2f36f1947bc5b16f0fe4cc5750a9bf7ef7f67c069660c8ed527730c451d26",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_slim_250",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.06359999999999999,
+      "height_m": 0.1608,
+      "wall_m": 0.00017999999999999998
+    },
+    "sha256": "8d43a5f6331c7bea0eb860d5cb6bd1a543f26907bcbae750ed9e23d30fda1e8a",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_slim_250",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.053,
+      "height_m": 0.134,
+      "wall_m": 0.00015
+    },
+    "sha256": "5db184c708e115ce80de7160ca8829b4c7a01cac35280a46608d382843182606",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_slim_250",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.06359999999999999,
+      "height_m": 0.1608,
+      "wall_m": 0.00017999999999999998
+    },
+    "sha256": "fd9e7562bbfbf1dde5b17bcf59ffb07cccd2f43a732258fb0c8c26694c7e6b53",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_standard_330",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.066,
+      "height_m": 0.115,
+      "wall_m": 0.00015
+    },
+    "sha256": "c7d49d353fcac0c774c59b16aaddae416177f906654c422575c25640c1819c55",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_standard_330",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.0792,
+      "height_m": 0.138,
+      "wall_m": 0.00017999999999999998
+    },
+    "sha256": "329d0faae43fad92b5115e79fbaa112d32262cfa05d8bd935a6d79a4e928e188",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_standard_330",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.066,
+      "height_m": 0.115,
+      "wall_m": 0.00015
+    },
+    "sha256": "48c06961fa1430a24b3d46251e710b84ee579ff6974f294d09850882557b756a",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.can_standard_330",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.0792,
+      "height_m": 0.138,
+      "wall_m": 0.00017999999999999998
+    },
+    "sha256": "fc490b57a4fc99371b0c3ba78006664a1fd23f773377ebccc5e2667c9d802cb3",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_longneck_330",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.0603,
+      "height_m": 0.2265,
+      "wall_m": 0.0022
+    },
+    "sha256": "20cce6db0ce1be09e26f24cd154b2239616690e34c36451dab40f3de86c9c97a",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_longneck_330",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.07236,
+      "height_m": 0.2718,
+      "wall_m": 0.00264
+    },
+    "sha256": "51e8cf9005245fce8eb1443c6e50ca63ddc61a78e5e3fcb2cb9b6dd675500854",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_longneck_330",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.0603,
+      "height_m": 0.2265,
+      "wall_m": 0.0022
+    },
+    "sha256": "2784047869ed1c11a43b238fa7613ac9c581dd24ce647ae577768920dac89f28",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_longneck_330",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.07236,
+      "height_m": 0.2718,
+      "wall_m": 0.00264
+    },
+    "sha256": "f63f7f98ac2c1db22c7d3dd479c18bce725057c64a731fc8a8db82506372d949",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_swing_500",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.0697,
+      "height_m": 0.265,
+      "wall_m": 0.0028
+    },
+    "sha256": "73180662e9e2983fc6ac35c051dfa010cc1474bcbb26092cb6f24510c8c4cdca",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_swing_500",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.08363999999999999,
+      "height_m": 0.318,
+      "wall_m": 0.0033599999999999997
+    },
+    "sha256": "b573a2c490ca7cf0909abd6ea4b827741c39464d128ef489e94213426a246774",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_swing_500",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.0697,
+      "height_m": 0.265,
+      "wall_m": 0.0028
+    },
+    "sha256": "691156c9056ae6085a3bee686c97e37071317e0a466f02069d66c03a946821d8",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_swing_500",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.08363999999999999,
+      "height_m": 0.318,
+      "wall_m": 0.0033599999999999997
+    },
+    "sha256": "482512fae4467419416f6ba32fa4e945071cead3955b24a957997456abb100af",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_bordeaux_750",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.0763,
+      "height_m": 0.297,
+      "wall_m": 0.0025
+    },
+    "sha256": "b6d820e1823c6b4440cd972a3bc1e223b874eb7dfe120eb2ff0d12edf64c88a2",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_bordeaux_750",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.09156,
+      "height_m": 0.3564,
+      "wall_m": 0.003
+    },
+    "sha256": "8c6d2ca9a51878ac62386d3f422d2587251b240831c6755f419e2c5a8cc68556",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_bordeaux_750",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.0763,
+      "height_m": 0.297,
+      "wall_m": 0.0025
+    },
+    "sha256": "17db805a27e211d950401e65c3703165a816f091d5f4d24b137815c3f78fde29",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.bottle_bordeaux_750",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.09156,
+      "height_m": 0.3564,
+      "wall_m": 0.003
+    },
+    "sha256": "6769c501f7ff718c05fa85fad2a82d035909129fb85f41ace5c5a22ca725ba5a",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.tin_open_73_110",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.073,
+      "height_m": 0.11,
+      "wall_m": 0.00022
+    },
+    "sha256": "3d6cae8b0538452fe1219075c83eb09e521156ca98cd7c21c68a92a5025f80f6",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.tin_open_73_110",
+    "segments": 12,
+    "parameters": {
+      "diameter_m": 0.0876,
+      "height_m": 0.132,
+      "wall_m": 0.000264
+    },
+    "sha256": "aed1c75c9c1b4216f801d637b31a4cb9f12fd66cadca832b9a688cb337d3d617",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.tin_open_73_110",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.073,
+      "height_m": 0.11,
+      "wall_m": 0.00022
+    },
+    "sha256": "b36f8011090b37ef97e7b3dd9d78db05987840f9522715f763f854c10a78024a",
+    "position_precision_m": 1e-09
+  },
+  {
+    "asset_id": "waxworks.tin_open_73_110",
+    "segments": 64,
+    "parameters": {
+      "diameter_m": 0.0876,
+      "height_m": 0.132,
+      "wall_m": 0.000264
+    },
+    "sha256": "c815ae01ff470d56042d41e92242f5c7c37c4e330895cdd5c5c009f6787b249f",
+    "position_precision_m": 1e-09
+  }
+]

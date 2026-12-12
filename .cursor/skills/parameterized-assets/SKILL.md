@@ -110,3 +110,45 @@ or approximate a missing feature, and never publish as a side effect of building
 Asset releases use manual `workflow_dispatch` only (PACK-08–09). Default to an
 artifact-only build; publishing requires the operator's explicit publish selection.
 Do not introduce push/tag-triggered object publication. Test packs are not releases.
+
+## Public gallery
+
+Follow `docs/requirements/object-gallery.md` (GAL-01–05). Every public object must
+appear in the Pages gallery with a preview, source and truthful status. Add coverage
+when introducing file-based assets beyond the catalog. For rigged assets include
+animated GIF demonstrations of the real controls/deformations, a static alternative,
+and motion labels; verify frame content and perform visual review. Never scan
+private assets to populate the gallery.
+
+## Mesh object hierarchy
+
+Follow `docs/requirements/mesh-object-model.md` (MESH-01–08). Define semantic
+MeshObject subclasses with typed constructor parameters and polymorphic mesh()
+behavior; use component objects for owned parts. Keep lathe/sweep arithmetic
+internal. Do not branch on catalog names, make a class for every fixed-size preset,
+or introduce CSG/boolean solids. Distinguish generic parameters, real standards,
+and concrete use-site instances. Preserve existing parameter validation and verify
+custom dimensions through both previews and exports. Subdivision control topology
+must remain distinct from triangulated delivery meshes.
+
+## Portable materials and swatches
+
+Follow PACK-10–11: use glTF metallic/roughness properties, bake procedural detail
+into portable linear maps, and share pixels/UVs between preview and export.
+Check PNG channels, UV coverage and geometric preservation after vertex splits.
+Add every public container material to the generated materials gallery with
+source, GLB, texture, attribution and labelled no-WebGL fallback. Record chart
+seams and unsupported normal/transmission effects; don't claim importer parity
+from decoded-buffer checks.
+
+## Reference-led production scenes
+
+Follow `docs/requirements/reference-scene-workflow.md` (SCENE-01–08). Start each
+production object with a dated, specific product and dimension/estimate ledger.
+Carry it through explicit mesh, original material/texture, functional rigid rig,
+scene placement and separate visual review. Link a lamp emitter to its shade and
+switch; show drawer motion and hollow glass topology with observable evidence.
+Keep personal scene sources under local-assets and run outputs under build.
+Scene 001 is `scenes/001_tasklight/SCENE_BRIEF.md`; do not mark its optical final
+complete using WebGL or constant-surface reference images. Preserve the remaining
+refraction/absorption/caustics gates and do not promote sources automatically.

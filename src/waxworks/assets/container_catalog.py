@@ -10,9 +10,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from waxworks.assets.asset_definition import AssetDefinition
-from waxworks.assets.parameter_spec import ParameterSpec
+from waxworks.assets.asset_instance import resolve_instance
 from waxworks.assets.part_spec import PartSpec
 from waxworks.assets.scene_composition import Placement, SceneComposition
+from waxworks.models.containers import (
+    Bottle,
+    Can,
+    Container,
+    OpenTin,
+    ProfiledContainer,
+    SwingTopBottle,
+)
+from waxworks.models.containers.parameters import CONTAINER_CONSTRAINTS, dimension_specs
 
 
 @dataclass(frozen=True)
@@ -26,32 +35,23 @@ class ContainerShape:
     profile: tuple[tuple[float, float], ...]
     source: str
     features: str
+    model_class: type[Container] = ProfiledContainer
+
+    def model(self, parameters=None) -> Container:
+        """Bind overrides with existing validation and construct the typed family."""
+        p = resolve_instance(self.definition(), parameters or {}).parameters
+        return self.model_class(profile=self.profile, role=self.role, **p)
 
     @property
     def asset_id(self) -> str:
         return f"waxworks.{self.key}"
 
     def definition(self) -> AssetDefinition:
-        def length(name: str, value: float, low: float, high: float) -> ParameterSpec:
-            return ParameterSpec(
-                name,
-                "number",
-                name.replace("_", " "),
-                value,
-                minimum=low,
-                maximum=high,
-                unit="m",
-            )
-
         return AssetDefinition(
             asset_id=self.asset_id,
             label=self.label,
             summary=self.features,
-            parameters=(
-                length("diameter_m", self.diameter_m, 0.02, 0.2),
-                length("height_m", self.height_m, 0.03, 0.6),
-                length("wall_m", self.wall_m, 0.00005, 0.005),
-            ),
+            parameters=dimension_specs(self.diameter_m, self.height_m, self.wall_m),
             parts=(
                 PartSpec(
                     "body",
@@ -63,7 +63,7 @@ class ContainerShape:
                     self.role,
                 ),
             ),
-            constraints=("diameter_m - wall_m * 20", "height_m - wall_m * 20"),
+            constraints=CONTAINER_CONSTRAINTS,
         )
 
 
@@ -158,6 +158,7 @@ def container_shapes() -> tuple[ContainerShape, ...]:
             can,
             orora,
             "Tapered heel, necked shoulder, rolled seam, open drinking aperture and pull tab.",
+            model_class=Can,
         ),
         ContainerShape(
             "can_standard_330",
@@ -169,6 +170,7 @@ def container_shapes() -> tuple[ContainerShape, ...]:
             can,
             orora,
             "Wide cylindrical body, recessed end, rolled seam and pull tab.",
+            model_class=Can,
         ),
         ContainerShape(
             "bottle_longneck_330",
@@ -180,6 +182,7 @@ def container_shapes() -> tuple[ContainerShape, ...]:
             longneck,
             "https://sbi4beer.com/wp-content/uploads/2020/12/Longneck-33cl-190g-LW-0340643-TS.pdf",
             "Rounded shoulder, tapered long neck, crown lip and open bore.",
+            model_class=Bottle,
         ),
         ContainerShape(
             "bottle_swing_500",
@@ -191,6 +194,7 @@ def container_shapes() -> tuple[ContainerShape, ...]:
             swing,
             "https://www.croxsons.com/our-products/500ml-maurer-swing-top/",
             "Broad shoulder, short neck, wire bail and ceramic stopper swung aside.",
+            model_class=SwingTopBottle,
         ),
         ContainerShape(
             "bottle_bordeaux_750",
@@ -202,6 +206,7 @@ def container_shapes() -> tuple[ContainerShape, ...]:
             bordeaux,
             "https://www.croxsons.com/our-products/750ml-traditional-bordeaux/",
             "Straight body, high shoulder and narrow BVS-style neck rings; open mouth.",
+            model_class=Bottle,
         ),
         ContainerShape(
             "tin_open_73_110",
@@ -213,6 +218,7 @@ def container_shapes() -> tuple[ContainerShape, ...]:
             tuple(tin),
             "https://www.envases.mx/en/products/food/o73-3pc-round-2/",
             "Eight shallow reinforcing beads, rolled rim, closed bottom and fully open top.",
+            model_class=OpenTin,
         ),
     )
 

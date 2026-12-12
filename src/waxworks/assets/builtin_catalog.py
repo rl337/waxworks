@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from waxworks.assets.asset_catalog import AssetCatalog
 from waxworks.assets.asset_definition import AssetDefinition
-from waxworks.assets.container_catalog import container_scene, container_shapes
 from waxworks.assets.interaction_spec import InteractionSpec
 from waxworks.assets.minimalist_office_catalog import (
     MINIMALIST_OFFICE_ASSETS,
@@ -21,6 +20,8 @@ from waxworks.assets.scene_composition import Placement, SceneComposition
 
 def builtin_catalog() -> AssetCatalog:
     """Return the foundry's curated asset and scene catalog."""
+    from waxworks.assets.container_catalog import container_scene, container_shapes
+
     return AssetCatalog(
         assets=(desk_lamp_definition(), crate_definition(), *MINIMALIST_OFFICE_ASSETS,
                 *(shape.definition() for shape in container_shapes())),
