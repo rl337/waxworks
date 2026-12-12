@@ -47,3 +47,32 @@ credentials.json
 
 # Image-generation scratch originals; approved artwork lives in docs assets
 /generated_images/
+
+# Test environments, caches, and coverage reports
+.tox/
+.nox/
+.hypothesis/
+.cache/
+.coverage.*
+/coverage/
+/coverage.xml
+/junit.xml
+
+# Packaging and documentation build intermediates
+.eggs/
+*.egg
+/docs/_build/
+/docs/sphinx/_build/
+
+# Notebook checkpoints and editor recovery files
+.ipynb_checkpoints/
+*.swp
+*.swo
+*~
+Thumbs.db
+
+# Root-level runtime logs; fixture logs can still be versioned
+/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
