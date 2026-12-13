@@ -29,6 +29,7 @@ authoring, and a synchronized audio/visual production adapter are not yet shippe
 
    productions/index
    production-workflow
+   production-management
    scene-history
    gallery
    materials

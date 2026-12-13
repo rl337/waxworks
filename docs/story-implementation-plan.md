@@ -161,3 +161,10 @@ Native optical rendering and final visual acceptance remain pending.
 
 See [production-led milestones](release-milestones.md) and the
 [measurement record](research/2026-12-13-dependable-rendering-study.md).
+
+## Production source management
+
+`librarian_manages_production_sources`: `tests/test_production_management.py` covers
+CLI round trips, Config substitution, validation and refusal paths. First Light
+and Riverbed Resonance are registered in place with declared legacy blockers;
+actual legacy renderer relocation remains unaccepted until those paths are migrated.

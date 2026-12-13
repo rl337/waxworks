@@ -189,3 +189,18 @@ Shared dielectric materials
 
 .. autoclass:: waxworks.rendering.dielectric.DielectricMaterial
    :members:
+
+Production management
+---------------------
+
+.. autoclass:: waxworks.production.project.ProductionWorkspace
+   :members:
+
+.. autoclass:: waxworks.production.project.ProductionManifest
+   :members:
+
+.. autoclass:: waxworks.production.manager.ProductionManager
+   :members:
+
+.. autoclass:: waxworks.commands.projects.ProjectsCommand
+   :members:

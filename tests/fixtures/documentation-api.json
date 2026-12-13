@@ -60,5 +60,9 @@
   "waxworks.rendering.metal_renderer.MetalRenderer",
   "waxworks.models.lathe_profile.RadialProfile",
   "waxworks.models.lathe_profile.BezierProfile",
-  "waxworks.rendering.dielectric.DielectricMaterial"
+  "waxworks.rendering.dielectric.DielectricMaterial",
+  "waxworks.production.project.ProductionWorkspace",
+  "waxworks.production.project.ProductionManifest",
+  "waxworks.production.manager.ProductionManager",
+  "waxworks.commands.projects.ProjectsCommand"
 ]

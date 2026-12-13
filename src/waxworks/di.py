@@ -31,6 +31,8 @@ from waxworks.assets.builtin_catalog import builtin_catalog
 from waxworks.local_execution import LocalExecutionOnly
 from waxworks.parameterized_asset_local_work import ParameterizedAssetLocalWork
 from waxworks.paths import default_generator_store, default_workspace, repo_root
+from waxworks.production.manager import ProductionManager
+from waxworks.production.project import ProductionWorkspace
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
 from waxworks.rendering.metal_renderer import MetalRenderer
 from waxworks.rendering.render_contract import Renderer, RenderService
@@ -125,6 +127,14 @@ class WaxworksConfig(SettingsConfig):
         """Bind checkout task execution; override in isolated CLI tests."""
         return RepositoryTasks
 
+    def get_production_workspace(self) -> ProductionWorkspace:
+        """Select the checkout containing managed public/private production roots."""
+        return ProductionWorkspace(self._workspace)
+
+    def get_production_manager_class(self) -> type[ProductionManager]:
+        """Bind production management; override for a host-specific implementation."""
+        return ProductionManager
+
     def configure(self) -> None:
         """Register inherited bindings, workspace paths, and the curated asset catalog."""
         super().configure()
@@ -135,6 +145,8 @@ class WaxworksConfig(SettingsConfig):
         self.register(Renderer, self.get_renderer_class())
         self.register(RenderService, RenderService)
         self.register(RepositoryTasks, self.get_repository_tasks_class())
+        self.register_instance(ProductionWorkspace, self.get_production_workspace())
+        self.register(ProductionManager, self.get_production_manager_class())
 
 
 def _env_workspace() -> Path:

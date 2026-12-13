@@ -164,3 +164,11 @@ Review the result at website size with the logo overlay. Do not treat an existin
 build file as a reproducible source or publish as a side effect of rendering.
 Use [production rendering](../production-rendering/SKILL.md) for film execution,
 performance evidence and soundtrack delivery.
+
+## Whole-production source moves
+
+Selected-asset copying remains ASSET-04. For explicit relocation of a complete
+production, follow [production management](../production-management/SKILL.md) and
+PROD-01–07 instead. Use manifests and stable dependency IDs, inspect a move preview,
+and leave Git operations manual. Never treat a successful legacy manifest check
+as proof that path-dependent scripts can be relocated.

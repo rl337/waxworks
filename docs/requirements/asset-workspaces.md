@@ -19,7 +19,7 @@ rebuildable outputs.
 - **ASSET-04:** Intentionally distributed source meshes and provenance belong in
   `assets/`, reproducible original demos in `examples/`, and minimal fixtures in
   `tests/fixtures/`. Built-in procedural definitions remain in `src/waxworks/`.
-  Promotion MUST be an explicit reviewed copy with author/source, licence,
+  Asset promotion MUST be an explicit reviewed copy with author/source, licence,
   modifications, units and intended use; preserve the local original.
 - **ASSET-05:** Derived previews, renders and exports MUST use outer `build/`,
   preferably `build/assets/<project>/<run>/`. Credentials MUST use outer `.env/`.
@@ -79,3 +79,12 @@ that proof. Requirements describe the intended contract, not completed migration
 
 Workflows: [production rendering](../../.cursor/skills/production-rendering/SKILL.md)
 and [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL.md).
+
+## Managed production relocation
+
+Complete source productions use `productions/` and `local-assets/productions/`
+under [PROD-01–07](production-management.md). An explicit `projects move --apply`
+relocates a validated production as requested, rather than copying selected assets.
+This is distinct from ASSET-04 asset promotion. Git work remains manual; old public
+history and deployments are not removed. Legacy sources keep their paths until
+relocation readiness is proven.

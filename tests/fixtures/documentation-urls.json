@@ -53,7 +53,11 @@
     "waxworks.models.containers.components.SwingClosure",
     "waxworks.models.lathe_profile.RadialProfile",
     "waxworks.models.lathe_profile.BezierProfile",
-    "waxworks.rendering.dielectric.DielectricMaterial"
+    "waxworks.rendering.dielectric.DielectricMaterial",
+    "waxworks.production.project.ProductionWorkspace",
+    "waxworks.production.project.ProductionManifest",
+    "waxworks.production.manager.ProductionManager",
+    "waxworks.commands.projects.ProjectsCommand"
   ],
   "python-api.html": [
     "compile-asset-example",
@@ -87,5 +91,6 @@
   "productions/001-riverbed.html": [
     "production-001"
   ],
-  "production-workflow.html": []
+  "production-workflow.html": [],
+  "production-management.html": []
 }
