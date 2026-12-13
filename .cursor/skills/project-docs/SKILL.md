@@ -53,3 +53,14 @@ After public behavior changes: update `docs/reference/` (or requirements) first,
 - Prefer relative links inside `docs/`.
 - Meta-object knob write-ups stay in the object's docstring (PFA-10).
   `docs/reference/scene-objects.md` lists the document schema only.
+
+## Production cards
+
+For an official production, add a curated page under `docs/sphinx/productions/`
+and link it from the section index. Follow DOC-09: keep the numbered permalink
+stable, register it in the URL fixture, include actual timestamped stills,
+production notes, attempted experiments and outcomes, edition details and credits.
+Keep private sources and masters outside the published tree. Generate QR assets
+for the canonical production URL, preserve the quiet zone, and keep the logo
+separate. Validate the live destination and scan a final encoded frame before
+distributing the video; local Sphinx success does not prove deployment.

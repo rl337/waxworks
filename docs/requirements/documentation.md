@@ -30,11 +30,22 @@ Submediant publication method without importing its audio runtime or private con
   No deployment is implied by local validation; configure repository Pages to
   GitHub Actions for initial publication.
 - **DOC-07:** Only curated `docs/sphinx/` content may be published. Keep personal
-  creative sources, credentials, generated media and private requirements out.
+  creative sources, credentials, bulk generated media and private requirements out.
+  Explicitly selected production stills and end-card assets may be promoted into
+  the curated public tree with credits and provenance.
 - **DOC-08:** Cross-project guides must distinguish working integrations from plans.
   Future Submediant exchanges must specify asset IDs, provenance, units, coordinate
   frames, frame/sample rates, duration and timing origins with executable examples.
   There is currently no implemented Waxworks/Submediant adapter.
+
+- **DOC-09:** Each official production must have a production card with a stable
+  numbered permalink, title, synopsis, production notes, actual example stills
+  with timestamps, experiments and outcomes, render/audio editions, and credits.
+  Preserve the permalink across title and edition changes. Register it in the URL
+  inventory. QR assets must encode that canonical HTTPS address, retain their
+  quiet zone, and remain separate from the project logo. Check the live page and
+  scan the final encoded video frame before distributing a QR-bearing edition.
+  Do not imply that a local build has deployed the page or published the film.
 
 ## Verification and evidence
 
