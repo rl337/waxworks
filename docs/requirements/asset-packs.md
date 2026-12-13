@@ -64,3 +64,58 @@ Workflow: [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL
 Workflow: `.github/workflows/asset-pack-release.yml`. It must reach the default
 branch before GitHub's manual trigger is available. No dispatch or release has
 been performed during local implementation. GitHub execution remains unverified.
+
+## Production-scoped releases (target contract)
+
+- **PACK-12:** Replace the cumulative catalog release with one self-contained,
+  versioned pack per released production. Initially register First Light
+  (original masthead) and Riverbed Resonance (Scene v1); do not create an
+  all-productions archive. A single explicit local command or manual workflow
+  evaluates every registered production. Routine CI and documentation builds
+  must not generate or publish release packs; bounded temporary test fixtures
+  remain permitted. Publication is a separate explicit decision.
+- **PACK-13:** Each production has a maintained Python recipe exercising current
+  public APIs with its originally accepted parameters, seeds and authored inputs.
+  Generate concrete objects, meshes, materials, textures, decals, scene
+  composition, camera/light tracks, rigs and animation data as applicable.
+  Preserve original provenance and immutable approved baselines independently
+  of the recipe. Promote private inputs only through explicit licensed review.
+  Do not substitute catalog approximations or include rendered movies.
+- **PACK-14:** All runtime resource references must resolve inside each pack
+  using portable relative paths or manifest IDs. Include schema versions,
+  units, coordinate conventions, dependency graph, hashes, licenses, and
+  generator/API documentation references (informational, not runtime dependencies).
+  Deduplicate identical resources within a pack; never require another pack
+  or a network fetch to reconstruct the scene data. Retain GLB delivery where
+  supported and document renderer/runtime requirements and unsupported features.
+- **PACK-15:** Validate decoded final exported geometry, surface attributes,
+  transforms, material/texture assignments, rig pose samples and dependency
+  closure against independently approved production baselines. Allow only
+  explicitly versioned numerical tolerances and geometric equivalence; visual
+  tests are supplementary for optical/shading behaviour, not mandatory
+  exhaustive turntables. Fail closed on structural or regression failures.
+  Intentional changes require explicit production approval and a new retained
+  baseline; never automatically refresh expected results or waive integrity.
+- **PACK-16:** Manual builds must be incremental per production. Compute a
+  deterministic input fingerprint from the recipe and its complete transitive
+  dependencies: resource content, generator implementation, exporter/validator
+  and schema versions, relevant toolchain/locked dependencies, configuration,
+  seeds, accepted baseline and build options. Use content hashes, not timestamps
+  or the repository commit alone. Shared changes invalidate all affected
+  productions; unrelated changes do not. If dependency completeness cannot be
+  established, rebuild conservatively. Reuse an unchanged pack only when its
+  prior successful validation record matches the fingerprint and its archive
+  hash verifies; missing/corrupt outputs or changed validation inputs require
+  rebuilding. Provide an explicit force-rebuild option. Report built, reused,
+  failed and reasons per production; a failed build must not replace an accepted
+  artifact or silently publish a partial release. Preserve provenance of reused
+  packs rather than claiming they were regenerated at the new commit.
+- **PACK-17:** Target at most 100 MB (100,000,000 bytes) compressed per production
+  pack; exceeding the target requires explicit approval, not silent fidelity
+  reduction. Report compressed/uncompressed size, duplication and growth.
+  Prefer scene tracks/instancing to per-frame geometry when faithful.
+
+Implementation pending: production recipes and exact dependency manifests must
+be extracted from the local maintained production sources. Existing container
+pack command and manual workflow are legacy until this migration is implemented
+and validated. The requirements above supersede legacy cumulative release scope.
