@@ -67,3 +67,25 @@ def test_composite_soil_has_stable_attachment_and_palette(monkeypatch):
     delta = (triangles + displaced[ids, None, :]) - (triangles + centres[ids, None, :])
     assert np.allclose(delta[ids == 1], [0, 0.2, 0])
     assert not delta[ids == 0].any()
+
+
+def test_soil_surface_origins_follow_supports(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("imageio_ffmpeg")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from soil_macro import surface_records
+
+    centres = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    records = surface_records(centres, 44, [1, 0], 3)
+    assert records.shape == (93, 4) and records.nbytes == 93 * 16
+    assert not records[:3].any()
+    assert np.all(records[3:23, 3] < 0)
+    assert np.all(records[23:47, 3] > 0)
+    assert np.allclose(records[-2:, :3], centres[::-1] * 0.001)
+    centres[1, 1] += 0.25
+    moved = surface_records(centres, 44, [1, 0], 3)
+    assert np.array_equal(moved[:47], records[:47])
+    assert np.allclose((moved - records)[47:-1], [0, 0.00025, 0, 0])
+    assert np.array_equal(moved[-1], records[-1])

@@ -168,6 +168,21 @@ def seedling(t):
     return plant
 
 
+def surface_records(centres, faces_per_clod, owners, plant_count):
+    """Attach texture coordinates to translating clods and their debris."""
+    records = np.zeros(
+        (plant_count + len(centres) * faces_per_clod + len(owners), 4), dtype="<f4"
+    )
+    split = plant_count + len(centres) * faces_per_clod
+    clods = records[plant_count:split].reshape(len(centres), faces_per_clod, 4)
+    clods[:, :, :3] = centres[:, None, :] * 0.001
+    clods[:, :20, 3] = -0.48
+    clods[:, 20:, 3] = 0.38
+    records[split:, :3] = centres[owners] * 0.001
+    records[split:, 3] = 0.23
+    return records
+
+
 def run(out):
     out.mkdir(parents=True, exist_ok=True)
     gpu = MetalMotionProbe()
@@ -207,7 +222,14 @@ def run(out):
                 topology=(shoot.topology, len(palette)),
             )
             rgba = gpu.render_macro(
-                pose, palette.tobytes(), *size, samples=64, **camera(t)
+                pose,
+                palette.tobytes(),
+                *size,
+                samples=64,
+                surfaces=surface_records(
+                    centres, offsets.shape[1], owners, len(rgb)
+                ).tobytes(),
+                **camera(t),
             )
             timings.append(gpu.last_gpu_seconds)
             writer.send(np.frombuffer(rgba, np.uint8).reshape(-1, 4)[:, :3].tobytes())

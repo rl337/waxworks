@@ -228,3 +228,11 @@ supporting aggregate. Long pieces can intersect neighbours because the
 study omits independent rotation, bending and debris collisions. This is
 a generic emergence proxy with an accelerated simulation clock. Species
 morphology, seed coat separation and measured soil properties remain open.
+
+The matte soil pass uses texture origins in metres attached to the moving
+aggregates. Clods blend the face normal towards a radial normal before
+applying relief at 86, 27 and 11 micrometre lattice spacings. Crumbs use
+the same texture with weaker bumps. Organic fragments and minerals use
+the gentlest setting. Bump shading leaves contact geometry, silhouettes
+and the seedling material unchanged. The specular weight for soil and
+debris is 0.003, down from 0.075.
