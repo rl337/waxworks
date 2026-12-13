@@ -21,6 +21,30 @@ direct lighting. The optical study supplies refracted photon maps for caustics
 on the tabletop and cap. Full camera-ray refraction and general scene occlusion
 remain incomplete in this masthead renderer.
 
+Rain Scene v1 — A keepsake from the riverbed
+--------------------------------------------
+
+The first completed *Cave of Small Hours* film contributes a Lowbank peach tin
+to the desk: ribbed metal, a weathered illustrated label with a lifted corner,
+and a few clinging water beads. It sits just behind and to the left of the
+Issues bottle, leaving the orange W clear on the right.
+
+.. image:: _static/brand/masthead-scene001-v1.png
+   :alt: The original lamp and bottle composition with a weathered Lowbank peach tin.
+   :width: 100%
+
+The 216-second film was rendered as 5,184 frames at 24 fps, 960 × 540,
+using the native Metal renderer at Normal/128 quality. Its private Scene v1
+source record preserves the exact score and animation timing. The score is named
+``cave-of-small-hours-submediant-0.1.0-handoff-v4``. Version 0.1.0 is the version
+declared by Submediant main when archived; no GitHub release was published.
+Original handoff source hashes preserve the synthesis provenance independently
+of that version label.
+
+This masthead retains the existing approximate still renderer and photon bake;
+it is not a frame from the native Metal film. The previous image above is kept
+as the first edition.
+
 Release artwork
 ---------------
 
