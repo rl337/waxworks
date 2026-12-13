@@ -11,7 +11,7 @@ Waxworks
        </a>
          <div class="brand-overlay"><img class="brand" src="_static/brand/waxworks-logo.png" alt="Waxworks — amber sculpted W logo" width="300"><p class="tagline">Model the details. Build the scene.</p></div>
        </div>
-       <figcaption>First light · Rain Scene v1 joins the desk. <a href="scene-history.html">Follow the scene →</a></figcaption>
+       <figcaption>First light · Riverbed Resonance joins the desk. <a href="scene-history.html">Follow the scene →</a></figcaption>
      </figure>
    </section>
 
@@ -27,6 +27,7 @@ authoring, and a synchronized audio/visual production adapter are not yet shippe
 .. toctree::
    :maxdepth: 2
 
+   productions/index
    scene-history
    gallery
    materials

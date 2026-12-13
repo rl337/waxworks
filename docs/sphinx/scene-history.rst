@@ -24,7 +24,7 @@ remain incomplete in this masthead renderer.
 Rain Scene v1 — A keepsake from the riverbed
 --------------------------------------------
 
-The first completed *Cave of Small Hours* film contributes a Lowbank peach tin
+The first completed film, :doc:`Riverbed Resonance <productions/001-riverbed>`, contributes a Lowbank peach tin
 to the desk: ribbed metal, a weathered illustrated label with a lifted corner,
 and a few clinging water beads. It sits just behind and to the left of the
 Issues bottle, leaving the orange W clear on the right.

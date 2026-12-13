@@ -80,5 +80,11 @@
   "native-rendering.html": [
     "native-inspection-rendering"
   ],
-  "scene-history.html": []
+  "scene-history.html": [],
+  "productions/index.html": [
+    "production-cards"
+  ],
+  "productions/001-riverbed.html": [
+    "production-001"
+  ]
 }

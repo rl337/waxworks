@@ -68,3 +68,42 @@ and transmitted paths may cross multiple objects. Renderer quality limits and
 unsupported media/roughness features must be explicit. The reusable
 ``DielectricMaterial`` contract is implemented; the local WebGL triangle-BVH
 prototype consumes it. Legacy inspection renderers are not yet migrated.
+
+## Film optimisation evidence
+
+- **PERF-09 — Matching quality and representative work:** Optimisation parity
+  MUST use equal aperture/film samples, shutter samples, glass-path budgets,
+  adaptive policy, seeds and other image-affecting options. Normal/128 versus
+  High/256 is a quality study, not an implementation-parity test. Measure reduced
+  budgets separately with explicit visual review. Benchmark sets MUST cover
+  expensive and inexpensive views, optical overlap, extreme DOF, weather/particle
+  peaks and camera transitions, including adjacent frames for temporal artifacts.
+  A passing opening clip MUST NOT establish whole-film acceptance.
+- **PERF-10 — Attribution:** Profiling MUST distinguish CPU preparation, transfer,
+  command submission, GPU waits, completed GPU execution, readback and encoding.
+  GPU optimisation studies SHOULD add timestamps/counters for individual passes.
+  Use equivalent instrumented conditions and report measurement overhead. Wait
+  duration MUST NOT be labelled utilisation; device allocation MUST NOT be labelled
+  total peak system memory. Mark unavailable metrics as unavailable. Use section
+  timings and distributions, not just a single average, to prioritize work.
+- **PERF-11 — Reuse and ownership:** Persistent resources and cached computations
+  MUST declare their dependencies, invalidation keys, lifetime and memory budget.
+  Include scene/material/geometry, lights, camera or time only as applicable to
+  the cached quantity. Reuse MUST verify those keys; file existence is insufficient.
+  Overlapped submissions MUST prevent CPU mutation or resource release before
+  dependent GPU work completes, including cancellation/error paths. Selective
+  ray shortcuts MUST retain declared behavior for edges, grazing incidence,
+  near-coincident surfaces and different media; exercise these cases against the
+  reference before bypassing compatibility handling.
+
+Acceptance anchors: compare an optimisation at equal settings and a separate
+quality reduction; inspect representative adjacent-frame residuals; invalidate a
+cache after changing each declared dependency; interrupt an in-flight workload
+without buffer reuse corruption; report per-pass timings or their absence.
+
+The completed private rain film is evidence for its particular Metal pipeline,
+not broad acceptance of the public inspection-renderer interface. Its mean GPU
+wait dominated CPU preparation, supporting GPU profiling before introducing C.
+Per-pass attribution and hardware utilisation remain unmeasured.
+
+Workflow: [production rendering](../../.cursor/skills/production-rendering/SKILL.md).

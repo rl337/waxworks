@@ -28,3 +28,9 @@ See `docs/requirements/development-workflow.md` (DEV-01–DEV-06).
 These are a development workflow, not an instruction to build another runtime or
 import MechaHarness's internal test harness. Commit/push/publication remain subject
 to the user's requested scope; this skill does not authorize them.
+
+For render jobs or performance changes, follow
+[production rendering](../production-rendering/SKILL.md) alongside this lifecycle.
+Capture RENDER-01–06 and PERF-09–11 evidence before adopting an optimisation.
+Keep missing resume, profiling and source-rebuild capabilities in the implementation
+status rather than presenting newly written requirements as implemented features.
