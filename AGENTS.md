@@ -31,6 +31,12 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 
 ## Project workflows
 
+Initialize every new creative production with `waxworks projects init` before
+writing its sources; validate the scaffold, then work within it. Default to private.
+Use `--visibility public` only on the user's explicit instruction for that production.
+Continue existing registered productions in place. See PROD-08 in
+`docs/requirements/production-management.md` and the production-management workflow.
+
 | Skill under `.cursor/skills/` | Use |
 | --- | --- |
 | `user-stories` | Persona narrative, acceptance contract, implementation/test traceability |

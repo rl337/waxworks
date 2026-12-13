@@ -21,6 +21,11 @@ Look document: `docs/reference/scene-objects.md`.
 - Binding parameters, placing instances, or writing a game manifest
 - Wiring `waxworks assets`, `waxworks.parameterized_asset`, or a local renderer
 
+For each new creative production, first follow
+[production management](../production-management/SKILL.md) and PROD-08: initialize
+with `waxworks projects init`, validate the scaffold, and default to private unless
+the user explicitly requests public sources. Continue registered projects in place.
+
 ## Source ownership
 
 Follow `docs/requirements/asset-workspaces.md` (ASSET-01–06). Default personal
@@ -169,6 +174,6 @@ performance evidence and soundtrack delivery.
 
 Selected-asset copying remains ASSET-04. For explicit relocation of a complete
 production, follow [production management](../production-management/SKILL.md) and
-PROD-01–07 instead. Use manifests and stable dependency IDs, inspect a move preview,
+PROD-01–08 instead. Use manifests and stable dependency IDs, inspect a move preview,
 and leave Git operations manual. Never treat a successful legacy manifest check
 as proof that path-dependent scripts can be relocated.

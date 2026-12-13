@@ -1,18 +1,25 @@
 ---
 name: production-management
-description: Create, inventory, validate or move public/private production source packages through waxworks projects. Use for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
+description: Create, inventory, validate or move public/private production source packages through waxworks projects. Use whenever starting a new creative project, film, still, scene or production study, and for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
 ---
 
 # Production management
 
-Read `docs/requirements/production-management.md` (PROD-01–07) and
+Read `docs/requirements/production-management.md` (PROD-01–08) and
 `docs/reference/production-structure.md` before changing source locations.
 
 1. Inspect `waxworks projects list` and `show ID`. A public scene brief/card is not
    the private working source. Preserve permanent IDs and published URLs.
-2. Default new work to `projects init ID --title ... --author ...`; use the standard
-   source/assets/notes/scores/editions roles and outer build outputs. For legacy
-   registration, describe actual paths and declare fixed-path blockers honestly.
+2. Initialize every new production before authoring sources (PROD-08): run
+   `waxworks projects init ID --title ... --author ...`, then validate the scaffold.
+   Omit visibility to use the private default. Add `--visibility public` only when
+   the user explicitly requests public sources for this production. Do not ask
+   for a visibility decision when none was specified: proceed privately. A demo,
+   website image or eventual release does not authorize public sources.
+   Use the standard source/assets/notes/scores/editions roles and outer build outputs;
+   do not substitute a freeform directory or handwritten scaffold. Continue an
+   existing registered project without reinitializing it. For legacy registration,
+   describe actual paths and declare fixed-path blockers honestly.
 3. Run `projects validate ID`; inspect warnings as well as the exit code. Strict
    mode treats warnings as failures. Declare cross-production references by ID;
    never hide private inputs under workspace paths or symlinks.

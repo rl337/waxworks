@@ -7,6 +7,11 @@ description: Prepare, validate, benchmark, render or resume a local film, verify
 
 Read `docs/requirements/production-rendering.md` (RENDER-01–06),
 `rendering-performance.md` (PERF-06–11), and `asset-workspaces.md` (ASSET-07–08).
+For each new creative production, first follow
+[production management](../production-management/SKILL.md) and PROD-08: initialize
+with `waxworks projects init`, validate the scaffold, and default to private unless
+the user explicitly requests public sources. Continue registered projects in place.
+
 Use the following sequence; preserve an existing active job unless the task
 requires replacing it. Do not launch competing GPU jobs by accident.
 

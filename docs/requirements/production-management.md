@@ -42,6 +42,16 @@ Git history and publication remain manual operations outside this interface.
   these legacy sources relocatable. Stop builds/editors writing a tree before moving;
   the management lock serializes CLI mutations, not arbitrary external processes.
 
+- **PROD-08:** Every new creative project (film, still, scene or production study)
+  MUST be initialized with `waxworks projects init` before authoring its maintained
+  sources. Initialization MUST default to private; agents MUST use public visibility
+  only when the user explicitly requests it for that production. A public repository,
+  documentation/demo purpose, or planned public release does not imply permission
+  to make sources public. Do not create freeform production directories or hand-write
+  a replacement scaffold. Reuse an existing registered production when continuing it;
+  legacy registration remains PROD-07. Validate the initialized scaffold before
+  adding production content. Git operations remain manual under PROD-06.
+
 ## Acceptance
 
 `tests/test_production_management.py` exercises real pyiv commands, Config overrides,

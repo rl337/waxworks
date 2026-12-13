@@ -32,6 +32,17 @@ Render outputs stay under ``build/productions/<id>/<run>/``. Existing production
 can retain their historical output locations and explicitly declared legacy paths.
 No build script is executed during discovery or validation.
 
+Starting a production
+---------------------
+
+Initialize every new film, still, scene or production study with
+``waxworks projects init`` before authoring sources, then validate its scaffold.
+The default is private. Use ``--visibility public`` only when the user explicitly
+requests public sources for that production. A planned public demo, documentation
+image or release does not change this default. Continue existing registered
+productions without reinitializing them; legacy registration preserves their paths.
+Git work remains manual.
+
 Commands
 --------
 
