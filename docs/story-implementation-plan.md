@@ -149,3 +149,15 @@ process with GPU access. Current scope is constant-surface inspection.
 uses specific product references and a local source-led mesh/material/rig build.
 Local tests and generated GIF/GLB evidence are described in the scene brief.
 Native optical rendering and final visual acceptance remain pending.
+
+## Production reliability and shared weather (2026-12-13)
+
+| Story / criteria | Implementation | Evidence | Open acceptance |
+| --- | --- | --- | --- |
+| `producer_recovers_film_render` 1–2 | Content identities, frame receipts, explicit private resume command | `tests/test_production_checkpoints.py`; real Metal recovery study | Legacy runs intentionally not adopted |
+| `producer_recovers_film_render` 3–4 | Fail-closed image gate, drained cancellation, atomic verified MP4 delivery | Private `test_sequence.py`; watcher recovery study | Full-film musical/visual review remains distinct |
+| `producer_recovers_film_render` 5 | Representative pairs and diagnostic pass timings | Ten-frame paired Metal study, exact parity | Low-overhead hardware counters and general backend promotion |
+| `animator_shares_weather_state` all foundation criteria | Immutable weather timeline and explicit dependency keys | `tests/test_weather_timeline.py`, cache tests | Scene binding, material wetness, GPU/ray geometry parity and demonstration |
+
+See [production-led milestones](release-milestones.md) and the
+[measurement record](research/2026-12-13-dependable-rendering-study.md).

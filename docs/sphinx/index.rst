@@ -28,6 +28,7 @@ authoring, and a synchronized audio/visual production adapter are not yet shippe
    :maxdepth: 2
 
    productions/index
+   production-workflow
    scene-history
    gallery
    materials

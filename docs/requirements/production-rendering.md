@@ -67,7 +67,7 @@ the implementation status below is separate from that contract.
 5. RENDER-06: A reviewer can associate every delivery with exact sources, inputs,
    settings and measurements without relying on a running process or chat history.
 
-## Implementation status — 2026-12-13
+## Original film checkpoint — before reliability implementation
 
 The private rain production completed 5,184 frames at Normal/128 with 90
 matching-quality image checks and an encoded, decode-checked soundtrack MP4.
@@ -76,10 +76,10 @@ and bounded GPU work exist. This is production-specific evidence, not proof that
 the public renderer supports the entire film pipeline.
 
 The new overnight runner retains frames but requires a new job ID: automatic
-resume and its interruption/recovery tests remain incomplete. Dedicated final
+resume and its interruption/recovery tests were incomplete at that checkpoint. Dedicated final
 stream/frame-count verification, per-pass GPU profiling and full audiovisual
-review are also remaining gates. These requirements do not claim those gaps
-have been implemented or accepted.
+review were also open. The implementation update below supersedes the mechanical
+recovery/delivery status; visual and musical-sync acceptance remain separate.
 
 ## Out of scope
 
@@ -90,3 +90,18 @@ continues to follow the user's task scope.
 Workflow: [production rendering](../../.cursor/skills/production-rendering/SKILL.md).
 Related: [performance](rendering-performance.md), [asset workspaces](asset-workspaces.md),
 [validation](validation-and-ci.md).
+
+## Reliability implementation update
+
+New runs use content-hashed frame receipts and immutable identity checks. The
+private `render-overnight --resume-id ID` command resumes its selected variant;
+legacy runs without receipts are refused. Audio defaults to the archived v5
+camera-following WAV, pinned by hash before rendering. Encoding verifies every
+frame, decodes/counts delivered video and checks audio format/duration before
+promoting the MP4. Musical-sync and visual approval remain separate.
+
+Diagnostic per-pass profiling uses serialized Metal command buffers with preserved
+attachments. It must pass paired image checks and report overhead; it is not the
+normal production scheduling mode or hardware utilisation telemetry. Native
+low-overhead counter sampling remains planned. See the recovery story and
+[release milestones](../release-milestones.md) for scope and remaining gates.

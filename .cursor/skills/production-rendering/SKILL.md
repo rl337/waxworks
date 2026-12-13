@@ -50,8 +50,10 @@ explicitly rather than weakening requirements to fit the current prototype.
 ## Known rain-production limits
 
 The 2026-12-13 overnight run passed 90 matching-quality checks and completed its
-soundtrack MP4. Its new runner saves frames but does not automatically resume.
-Per-pass GPU counters and final stream/count checks remain work to implement.
+soundtrack MP4. That original runner saved frames without verified resume. New runs use the
+recovery workflow below; legacy runs remain unchanged. Native per-pass GPU
+counters remain planned; diagnostic pass timing and final stream/count checks
+now have implementation and tests.
 Consult current code and run evidence before reusing these historical facts.
 
 ## Research adoption and priority
@@ -71,3 +73,19 @@ Implement the next ready priority as a bounded slice. Record a profiling-backed
 reorder or a blocked prerequisite instead of silently dropping a planned feature.
 Keep history/reconstruction modes explicit and preserve raw authored output and
 score timing. Never turn a cited FPS or speed multiplier into a Waxworks promise.
+
+## Verified recovery and environment foundations
+
+For new rain jobs, use `production render-overnight --resume-id ID`; never adopt
+legacy PNG-only runs as verified checkpoints. Run `production recovery-study`
+after changing persistence, cancellation or encoding. Run `production
+reliability-study` after timing or submission changes, inspect paired image gates
+and report diagnostic overhead. Do not enable serialized pass profiling in a full
+film by default. Keep native counter sampling and general backend promotion open.
+
+For Living environments, author shared weather with explicit seconds, world XYZ
+metres/second, rainfall mm/hour and cloud fractions. Check random-access sampling
+and cumulative rain independently of render order. Declare cache dependencies;
+static surface properties omit the camera while wetness/lighting caches include
+relevant weather/light state. Do not describe accumulated rain as simulated
+surface wetness. Follow `docs/release-milestones.md` for the next integration gates.
