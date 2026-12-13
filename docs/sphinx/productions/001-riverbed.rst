@@ -123,27 +123,3 @@ in progress; it does not imply a released general-purpose animation API or
 complete fluid and acoustic simulation. The peach tin added to
 :doc:`../scene-history` is a keepsake from the film; that masthead image uses
 a separate still-rendering pipeline.
-
-Credits and video end card
---------------------------
-
-Concept, art direction and production: **Richard Lee**.
-Visual modelling and rendering: **Waxworks**.
-Original score, synthesis and camera-following audio: **Submediant**,
-*Cave of Small Hours*.
-
-Selected production stills and Waxworks brand artwork are shared under
-`CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>`_. Private production
-sources and full audio/video masters are not included in the documentation.
-
-.. image:: ../_static/productions/001-riverbed/production-qr.png
-   :alt: QR code for the permanent Riverbed Resonance production page.
-   :width: 180px
-
-Download the :download:`QR PNG <../_static/productions/001-riverbed/production-qr.png>`
-or :download:`QR SVG <../_static/productions/001-riverbed/production-qr.svg>` and
-pair it with the :download:`Waxworks logo <../_static/brand/waxworks-logo.png>`
-in the final video assembly. Keep the QR's white quiet zone intact and place
-the logo beside it, not over its modules. Verify the published page and scan
-the encoded final-video frame before distributing an edition with this card.
-The QR identifies the production, so later editions keep the same destination.

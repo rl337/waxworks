@@ -59,7 +59,9 @@ After public behavior changes: update `docs/reference/` (or requirements) first,
 For an official production, add a curated page under `docs/sphinx/productions/`
 and link it from the section index. Follow DOC-09: keep the numbered permalink
 stable, register it in the URL fixture, include actual timestamped stills,
-production notes, attempted experiments and outcomes, edition details and credits.
+production notes, attempted experiments and outcomes, and edition details.
+Keep credits and licensing in asset provenance rather than requiring a public
+credits or video end-card section. Leave final video assembly to the user.
 Keep private sources and masters outside the published tree. Generate QR assets
 for the canonical production URL, preserve the quiet zone, and keep the logo
 separate. Validate the live destination and scan a final encoded frame before

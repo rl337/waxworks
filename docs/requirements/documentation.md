@@ -40,7 +40,9 @@ Submediant publication method without importing its audio runtime or private con
 
 - **DOC-09:** Each official production must have a production card with a stable
   numbered permalink, title, synopsis, production notes, actual example stills
-  with timestamps, experiments and outcomes, render/audio editions, and credits.
+  with timestamps, experiments and outcomes, and render/audio editions.
+  Keep credits and licensing in asset provenance; a public credits or video
+  end-card section is not required. Video assembly remains separate from the card.
   Preserve the permalink across title and edition changes. Register it in the URL
   inventory. QR assets must encode that canonical HTTPS address, retain their
   quiet zone, and remain separate from the project logo. Check the live page and
