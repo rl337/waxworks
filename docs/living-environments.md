@@ -236,3 +236,16 @@ the same texture with weaker bumps. Organic fragments and minerals use
 the gentlest setting. Bump shading leaves contact geometry, silhouettes
 and the seedling material unchanged. The specular weight for soil and
 debris is 0.003, down from 0.075.
+
+The rounded soil pass applies Loop subdivision to the rendered cages
+after placing debris. It leaves the solver radii and contact tracks alone.
+Near clods and attached crumbs use two levels. Distant clods and sand
+use one. The split uses the initial positions for the entire shot to
+avoid shape changes during the pullback. Small variations in local radius
+break up the rounded outlines. Metal interpolates shared area-weighted
+normals before applying the original bump textures. Secondary rays still
+start from an offset along the geometric normal.
+
+At 720p on the M5 Max, 1,839,340 triangles took a median 25.67 ms of
+GPU time per frame versus 25.02 ms for the earlier matte pass. These
+measurements exclude host preparation, transfers and video encoding.

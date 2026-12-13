@@ -89,3 +89,32 @@ def test_soil_surface_origins_follow_supports(monkeypatch):
     assert np.array_equal(moved[:47], records[:47])
     assert np.allclose((moved - records)[47:-1], [0, 0.00025, 0, 0])
     assert np.array_equal(moved[-1], records[-1])
+
+
+def test_rounded_grains_share_edge_positions_and_normals(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("imageio_ffmpeg")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from soil_macro import soil
+    from soil_rounding import refine
+
+    _, offsets, _ = soil(np.array([0.2, 0.23]))
+    triangles, normals, parent = refine(
+        np.array([[0.0, 0, 0], [8.0, 0, 0]]), offsets[:2]
+    )
+    assert np.array_equal(np.bincount(parent), [16] * 44 + [4] * 44)
+    assert normals.dtype == np.int8 and normals.shape == triangles.shape
+    assert np.allclose(np.linalg.norm(normals.astype(float), axis=-1), 127, atol=1)
+    for start, end, vertices in [(0, 320, 162), (320, 384, 34)]:
+        points = triangles[start:end].reshape(-1, 3)
+        unique, ids = np.unique(points, axis=0, return_inverse=True)
+        assert len(unique) == vertices
+        directions = normals[start:end].reshape(-1, 3)
+        assert len(np.unique(np.column_stack((points, directions)), axis=0)) == vertices
+        faces = ids.reshape(-1, 3)
+        edges = np.sort(
+            np.vstack([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1
+        )
+        assert np.all(np.unique(edges, axis=0, return_counts=True)[1] == 2)

@@ -6,6 +6,7 @@ import imageio_ffmpeg
 import numpy as np
 from emergence_study import FPS, N, axis, ease, leaves, meshes
 from soil_litter import litter
+from soil_rounding import refine, rounded
 
 from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.metal_motion import MetalMotionProbe
@@ -189,7 +190,18 @@ def run(out):
     track, r = simulate()
     outer, offsets, colors = soil(r)
     owners, fragments, tints, counts = litter(np.vstack((track[0], outer)), offsets)
-    colors = colors * 0.69
+    refined, normals, parent = refine(np.vstack((track[0], outer)), offsets)
+    clod_ids = parent // offsets.shape[1]
+    colors = colors[parent] * 0.69
+    # Litter begins with the sand tetrahedra, followed by the larger debris.
+    end = 4 * counts["sand"]
+    grit, grit_normals = rounded(fragments[:end].reshape(-1, 4, 3, 3), 1)
+    corner_bytes = (
+        normals.tobytes() + grit_normals.tobytes() + bytes(9 * (len(owners) - end))
+    )
+    fragments = np.concatenate((grit.reshape(-1, 3, 3), fragments[end:]))
+    owners = np.concatenate((np.repeat(owners[:end], 4), owners[end:]))
+    tints = np.concatenate((np.repeat(tints[:end], 4, axis=0), tints[end:]))
     size = (1280, 720)
     path = out / "macro.partial.mp4"
     writer = imageio_ffmpeg.write_frames(
@@ -203,7 +215,17 @@ def run(out):
             plant = seedling(t)
             shoot = RayGeometry.sample(plant)
             centres = np.vstack((p, outer))
-            triangles = ((offsets + centres[:, None, None, :]) * 0.001).astype("<f4")
+            triangles = (refined + centres.astype("<f4")[clod_ids, None, :]) * 0.001
+            surfaces = surface_records(
+                centres, offsets.shape[1], owners, len(shoot.order)
+            )
+            packed = np.concatenate(
+                (
+                    surfaces[: len(shoot.order)],
+                    surfaces[len(shoot.order) + parent],
+                    surfaces[-len(owners) :],
+                )
+            )
             rgb = np.array(
                 [
                     c
@@ -226,9 +248,8 @@ def run(out):
                 palette.tobytes(),
                 *size,
                 samples=64,
-                surfaces=surface_records(
-                    centres, offsets.shape[1], owners, len(rgb)
-                ).tobytes(),
+                surfaces=packed.tobytes(),
+                normals=bytes(9 * len(rgb)) + corner_bytes,
                 **camera(t),
             )
             timings.append(gpu.last_gpu_seconds)
