@@ -247,18 +247,22 @@
       "persona": "harlan_jessop",
       "path": "docs/requirements/stories/modeller-grows-plants.md",
       "evidence": [
-        "docs/living-environments.md"
+        "docs/living-environments.md",
+        "tests/test_mesh_motion.py",
+        "scripts/emergence_study.py"
       ],
-      "limits": "Planned. Component experiments do not satisfy production acceptance."
+      "limits": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
     },
     {
       "id": "modeller_displaces_soil",
       "persona": "harlan_jessop",
       "path": "docs/requirements/stories/modeller-displaces-soil.md",
       "evidence": [
-        "docs/living-environments.md"
+        "docs/living-environments.md",
+        "tests/test_mesh_motion.py",
+        "scripts/emergence_study.py"
       ],
-      "limits": "Planned. Component experiments do not satisfy production acceptance."
+      "limits": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
     },
     {
       "id": "animator_directs_pollinator",
@@ -284,9 +288,11 @@
       "persona": "pete",
       "path": "docs/requirements/stories/operator-budgets-living-scene.md",
       "evidence": [
-        "docs/living-environments.md"
+        "docs/living-environments.md",
+        "tests/test_mesh_motion.py",
+        "scripts/emergence_study.py"
       ],
-      "limits": "Planned. Component experiments do not satisfy production acceptance."
+      "limits": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
     },
     {
       "id": "reviewer_checks_continuous_take",

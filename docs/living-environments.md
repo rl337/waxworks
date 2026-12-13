@@ -115,3 +115,41 @@ to the rear target and back to the marker. At four seconds the marker drops
   demonstrate real lens breathing, autofocus, shadow fidelity, production
   mesh throughput, or Metal parity. Before asset work, repeat with a tilted
   mesh crossing the focus plane, a moving target in depth and contact geometry.
+
+## Emergence cross-section · LIVE-03, LIVE-04 and LIVE-07
+
+Run `python scripts/emergence_study.py` with Waxworks, NumPy, Pillow,
+imageio-ffmpeg and Clang. The ignored output directory is
+`build/productions/reed-bed/emergence/`. The 144-frame comparison uses
+a study-only CPU rasteriser reading the same triangle packets prepared
+for ray geometry. The Python inspection renderer independently checks
+four poses per treatment. Metal inspection attempts the same requests.
+Read the report for device availability, pixel differences and timing.
+A matching inspection frame would still leave the film renderer untested.
+
+Each 8 mm section starts with the same 97 grain centres and radii. The
+prescribed shoot drives circular contact constraints in the XZ plane.
+Grains fall under retimed gravity. Weak pairs and a connected surface with
+a shear failure limit stand in for damp and crusted material. These are
+illustrative constraints, not moisture measurements. The fixed-topology
+stem and leaves deform in 3D. Grain rotation, root feedback, wetting,
+out-of-plane escape and self-shadowing remain open.
+
+| Trial | Peak lift | Largest final shift | Broken bonds |
+| --- | ---: | ---: | ---: |
+| Loose | 4.21 mm | 0.61 mm | 0 |
+| Damp pairs | 0.56 mm | 0.78 mm | 0 |
+| Crust | 4.21 mm | 0.86 mm | 5 |
+
+In this placement a grain rides the unfolding leaves and falls off in the
+loose and crust cases. The paired bed opens to the side. Earlier trials
+produced an implausibly suspended chain until the shear limit was introduced.
+Peak disk overlap remains about 0.015 mm. This measures contact proxies,
+not true mesh separation. Saved particle tracks support pose replay, not
+an interrupted solver restart.
+
+Next, update both visible meshes and ray acceleration geometry from one
+shutter pose on a Metal device. Check before, during and after emergence
+with grazing rays and shadow silhouettes. Measure rebuild and refit time
+on the same input and reject stale ray hits. The analytic camera study,
+this independent preview and packing a vertex buffer cannot prove that gate.

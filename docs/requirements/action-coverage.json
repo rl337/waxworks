@@ -530,11 +530,11 @@
     },
     {
       "story": "modeller_grows_plants",
-      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+      "reason": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
     },
     {
       "story": "modeller_displaces_soil",
-      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+      "reason": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
     },
     {
       "story": "animator_directs_pollinator",
@@ -546,7 +546,7 @@
     },
     {
       "story": "operator_budgets_living_scene",
-      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+      "reason": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
     },
     {
       "story": "reviewer_checks_continuous_take",
