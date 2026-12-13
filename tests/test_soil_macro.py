@@ -118,3 +118,24 @@ def test_rounded_grains_share_edge_positions_and_normals(monkeypatch):
             np.vstack([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1
         )
         assert np.all(np.unique(edges, axis=0, return_counts=True)[1] == 2)
+
+
+def test_river_stone_is_flat_smooth_and_rescaled(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from soil_litter import river_pebble
+
+    from waxworks.environment.river_stones import pebble
+
+    mesh, family = pebble(16, 0.001, level=4)
+    assert family == "flat"
+    points, normals = river_pebble(16, 0.61, np.zeros(3), *np.eye(3))
+    assert len(points) == len(mesh.triangles) == 5120
+    assert np.ptp(points[:, :, 0]) == pytest.approx(0.61)
+    assert np.max(np.abs(points[:, :, 2])) < 0.16
+    assert np.allclose(np.linalg.norm(normals.astype(float), axis=-1), 127, atol=1)
+    assert len(
+        np.unique(np.concatenate((points, normals), axis=2).reshape(-1, 6), axis=0)
+    ) == len(mesh.vertices)

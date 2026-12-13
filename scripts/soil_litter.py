@@ -2,13 +2,40 @@
 
 import numpy as np
 
+from waxworks.environment.river_stones import pebble
 
-def litter(centres, offsets):
+
+def river_pebble(index, length, origin, direction, across, up):
+    """Scale a Riverbed Resonance stone to a local length in mm."""
+    mesh, _ = pebble(index, 0.001, level=4 if index == 16 else 2)
+    points = np.asarray(mesh.vertices)
+    # Remove the riverbed embed offset and centre the stone in its new bed.
+    points -= (points.max(0) + points.min(0)) * 0.5
+    points *= length / np.ptp(points[:, 0])
+    points = points @ np.stack((direction, across, up))
+    faces = np.asarray(mesh.triangles)
+    a, b, c = points[faces].transpose(1, 0, 2)
+    face_normals = np.cross(b - a, c - a)
+    normals = np.zeros_like(points)
+    for column in faces.T:
+        np.add.at(normals, column, face_normals)
+    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+    return points[faces] + origin, np.rint(normals[faces] * 127).astype("i1")
+
+
+def litter(centres, offsets, *, with_normals=False):
     rng = np.random.default_rng(314)
     groups = []
     counts = {}
+    corner_normals = []
 
-    def add(kind, ids, verts, colors):
+    def add(kind, ids, verts, colors, normals=None):
+        if with_normals:
+            corner_normals.append(
+                bytes(9 * len(ids) * verts.shape[1])
+                if normals is None
+                else normals.tobytes()
+            )
         counts[kind] = counts.get(kind, 0) + len(ids)
         groups.append(
             (
@@ -129,28 +156,18 @@ def litter(centres, offsets):
                     a, b = rows[k][2] + up * 0.006, rows[k + 2][j] + up * 0.006
                     face(a, b, a + direction * 0.022, color * 1.45)
         elif kind == "pebble":
-            rows = []
-            for z in np.linspace(-1.49, 1.49, 8):
-                rows.append(
-                    [
-                        origin
-                        + direction * 0.5 * length * np.cos(z) * np.cos(a)
-                        + across * width * np.cos(z) * np.sin(a)
-                        + up * width * (0.65 * np.sin(z) + 0.14 * np.cos(a) * np.cos(z))
-                        + direction * width * 0.16 * np.cos(3 * a) * np.cos(z)
-                        for a in np.linspace(0, 2 * np.pi, 14)
-                    ]
-                )
+            number = counts.get("pebble", 0)
+            index = 16 + number
+            stone, normals = river_pebble(index, length, origin, direction, across, up)
             color = np.array(
                 rng.choice(
                     [[0.17, 0.15, 0.126], [0.067, 0.061, 0.053], [0.31, 0.245, 0.158]]
                 )
             )
-            strip(rows, color)
-            for row in (rows[0], rows[-1]):
-                centre = np.mean(row[:-1], axis=0)
-                for a, b in zip(row, row[1:]):
-                    face(centre, a, b, color)
+            # Preserve the seeded scatter after replacing the 7 x 13 quad grid.
+            rng.random(7 * 13)
+            add(kind, [anchor], stone[None], color, normals)
+            return
         else:
             wood = kind == "twig"
             color = np.array(
@@ -200,4 +217,5 @@ def litter(centres, offsets):
                 continue
             length = rng.uniform(low, high)
             place(kind, x, y, rng.uniform(0, 6.28), length, length * ratio)
-    return (*[np.concatenate(v) for v in zip(*groups)], counts)
+    result = (*[np.concatenate(v) for v in zip(*groups)], counts)
+    return (*result, b"".join(corner_normals)) if with_normals else result

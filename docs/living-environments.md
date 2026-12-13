@@ -249,3 +249,13 @@ start from an offset along the geometric normal.
 At 720p on the M5 Max, 1,839,340 triangles took a median 25.67 ms of
 GPU time per frame versus 25.02 ms for the earlier matte pass. These
 measurements exclude host preparation, transfers and video encoding.
+
+### Water-worn pebbles
+
+Riverbed Resonance and the macro bed share the deterministic stone generator
+in `waxworks.environment.river_stones`. The original production imports remain
+available through `productions/rain_cave/pebbles.py`. The pale foreground
+stone uses the flat family, index 16, at subdivision level four. Remove the
+riverbed placement offset before scaling to 0.61 mm long. All 50 stones
+use welded, area-weighted normals, with level two on the background stones.
+The macro palette and surface relief remain local to the soil study.

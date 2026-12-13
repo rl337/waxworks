@@ -189,7 +189,9 @@ def run(out):
     gpu = MetalMotionProbe()
     track, r = simulate()
     outer, offsets, colors = soil(r)
-    owners, fragments, tints, counts = litter(np.vstack((track[0], outer)), offsets)
+    owners, fragments, tints, counts, debris_normals = litter(
+        np.vstack((track[0], outer)), offsets, with_normals=True
+    )
     refined, normals, parent = refine(np.vstack((track[0], outer)), offsets)
     clod_ids = parent // offsets.shape[1]
     colors = colors[parent] * 0.69
@@ -197,7 +199,7 @@ def run(out):
     end = 4 * counts["sand"]
     grit, grit_normals = rounded(fragments[:end].reshape(-1, 4, 3, 3), 1)
     corner_bytes = (
-        normals.tobytes() + grit_normals.tobytes() + bytes(9 * (len(owners) - end))
+        normals.tobytes() + grit_normals.tobytes() + debris_normals[9 * end :]
     )
     fragments = np.concatenate((grit.reshape(-1, 3, 3), fragments[end:]))
     owners = np.concatenate((np.repeat(owners[:end], 4), owners[end:]))
