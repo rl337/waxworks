@@ -145,6 +145,13 @@ class MovingRays(ProductionCommand):
     def get_description(cls):return 'Verify Metal ray refits against animated CPU geometry'
     def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--metal-job',self.args.job_id]
 
+class SoilComparison(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'soil-comparison'
+    @classmethod
+    def get_description(cls):return 'Compare three 3D soil treatments with a fixed camera'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--compare-soil','--metal-job',self.args.job_id]
+
 class SoilMacro(ProductionCommand):
     @classmethod
     def get_name(cls):return 'soil-macro'
@@ -393,7 +400,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

@@ -139,3 +139,44 @@ def test_river_stone_is_flat_smooth_and_rescaled(monkeypatch):
     assert len(
         np.unique(np.concatenate((points, normals), axis=2).reshape(-1, 6), axis=0)
     ) == len(mesh.vertices)
+
+
+def test_soil_links_resist_slip_and_break_permanently(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from soil_bonds import Bonds
+
+    p = np.array([[0.0, 0.0, 0.0], [0.4, 0.0, 0.0], [0.0, 0.0, -1.0]])
+    bonds = Bonds("crust", p, np.full(3, 0.2))
+    assert len(bonds.active) == 1
+    p[1, 1] = 0.05
+    bonds.solve(p)
+    assert 0 < p[0, 1] < p[1, 1] < 0.05
+    p[1, 1] = 0.3
+    bonds.solve(p)
+    assert not bonds.active.any()
+    p[1, 1] = 0.04
+    before = p.copy()
+    bonds.solve(p)
+    assert np.array_equal(before, p)
+
+
+def test_soil_comparison_starts_from_identical_settled_positions(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("imageio_ffmpeg")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    import soil_macro
+
+    monkeypatch.setattr(soil_macro, "N", 3)
+    dry, r = soil_macro.simulate()
+    for treatment in ("damp", "crust"):
+        stats = {}
+        track, radii = soil_macro.simulate(treatment, stats)
+        assert np.array_equal(track[0], dry[0])
+        assert np.array_equal(radii, r)
+        assert stats["links"] > 0
+        assert np.isfinite(track).all()

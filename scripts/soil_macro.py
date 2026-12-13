@@ -27,7 +27,10 @@ def contacts(p, r, t):
     p += d[rows, k] * (np.maximum(depth[rows, k], 0) / dist[rows, k])[:, None]
 
 
-def simulate():
+def simulate(mode="dry", stats=None):
+    from soil_bonds import Bonds
+
+    bonds = None
     rng = np.random.default_rng(340)
     grid = np.indices((11, 11, 3)).reshape(3, -1).T
     p = (grid - [5, 5, 2]) * 0.42 + rng.uniform(-0.055, 0.055, grid.shape)
@@ -37,6 +40,8 @@ def simulate():
     frames = []
     for step in range(-96, N * 4):
         t = max(0, step / (4 * FPS))
+        if step == 1 and mode != "dry":
+            bonds = Bonds(mode, p, r)
         prev = p.copy()
         v[:, 2] -= 0.018
         p += v
@@ -51,12 +56,25 @@ def simulate():
             diff = d[ix] * (0.43 * push[ix] / dist[ix])[:, None]
             np.add.at(p, a[ix], diff)
             np.add.at(p, b[ix], -diff)
+            if bonds is not None:
+                bonds.solve(p)
             p[:, :2] = np.clip(p[:, :2], r[:, None] - 2.35, 2.35 - r[:, None])
             p[:, 2] = np.maximum(p[:, 2], r - 1.13)
+            contacts(p, r, t)
+        if bonds is not None:
+            # Resist small lateral slips while leaving vertical lift free.
+            shift = p[:, :2] - prev[:, :2]
+            slip = np.linalg.norm(shift, axis=1, keepdims=True)
+            p[:, :2] -= shift * np.minimum(1, 0.00065 / np.maximum(slip, 1e-12))
             contacts(p, r, t)
         v = np.clip((p - prev) * [0.61, 0.61, 0.84], -0.065, 0.065)
         if step >= 0 and step % 4 == 0:
             frames.append(p.copy())
+    if stats is not None:
+        stats.update(
+            links=len(bonds.active) if bonds else 0,
+            broken=int((~bonds.active).sum()) if bonds else 0,
+        )
     return np.array(frames), r
 
 
@@ -184,15 +202,13 @@ def surface_records(centres, faces_per_clod, owners, plant_count):
     return records
 
 
-def run(out):
-    out.mkdir(parents=True, exist_ok=True)
-    gpu = MetalMotionProbe()
-    track, r = simulate()
+def render_frames(gpu, tracks, r, size, view, summary=None):
+    """Yield each treatment at a shared instant before advancing the shoot."""
     outer, offsets, colors = soil(r)
     owners, fragments, tints, counts, debris_normals = litter(
-        np.vstack((track[0], outer)), offsets, with_normals=True
+        np.vstack((tracks[0][0], outer)), offsets, with_normals=True
     )
-    refined, normals, parent = refine(np.vstack((track[0], outer)), offsets)
+    refined, normals, parent = refine(np.vstack((tracks[0][0], outer)), offsets)
     clod_ids = parent // offsets.shape[1]
     colors = colors[parent] * 0.69
     # Litter begins with the sand tetrahedra, followed by the larger debris.
@@ -204,18 +220,14 @@ def run(out):
     fragments = np.concatenate((grit.reshape(-1, 3, 3), fragments[end:]))
     owners = np.concatenate((np.repeat(owners[:end], 4), owners[end:]))
     tints = np.concatenate((np.repeat(tints[:end], 4, axis=0), tints[end:]))
-    size = (1280, 720)
-    path = out / "macro.partial.mp4"
-    writer = imageio_ffmpeg.write_frames(
-        str(path), size, fps=FPS, quality=9, codec="libx264", macro_block_size=1
-    )
-    writer.send(None)
-    timings = []
-    try:
-        for i, p in enumerate(track):
-            t = i / FPS
-            plant = seedling(t)
-            shoot = RayGeometry.sample(plant)
+    if summary is not None:
+        summary.update(litter=counts, static=len(outer))
+    for i in range(N):
+        t = i / FPS
+        plant = seedling(t)
+        shoot = RayGeometry.sample(plant)
+        for track in tracks:
+            p = track[i]
             centres = np.vstack((p, outer))
             triangles = (refined + centres.astype("<f4")[clod_ids, None, :]) * 0.001
             surfaces = surface_records(
@@ -252,10 +264,29 @@ def run(out):
                 samples=64,
                 surfaces=packed.tobytes(),
                 normals=bytes(9 * len(rgb)) + corner_bytes,
-                **camera(t),
+                **view(t),
             )
+            if summary is not None:
+                summary["triangles"] = len(palette)
+            yield i, np.frombuffer(rgba, np.uint8).reshape(-1, 4)[:, :3].tobytes()
+
+
+def run(out):
+    out.mkdir(parents=True, exist_ok=True)
+    gpu = MetalMotionProbe()
+    track, r = simulate()
+    size = (1280, 720)
+    path = out / "macro.partial.mp4"
+    writer = imageio_ffmpeg.write_frames(
+        str(path), size, fps=FPS, quality=9, codec="libx264", macro_block_size=1
+    )
+    writer.send(None)
+    timings = []
+    summary = {}
+    try:
+        for i, rgb in render_frames(gpu, [track], r, size, camera, summary):
             timings.append(gpu.last_gpu_seconds)
-            writer.send(np.frombuffer(rgba, np.uint8).reshape(-1, 4)[:, :3].tobytes())
+            writer.send(rgb)
             if i % 24 == 0:
                 print(i, timings[-1], flush=True)
     finally:
@@ -269,9 +300,7 @@ def run(out):
             device=str(gpu.device.name()),
             frames=N,
             dynamic=len(r),
-            litter=counts,
-            static=len(outer),
-            triangles=len(palette),
+            **summary,
             median_gpu_seconds=float(np.median(timings)),
             max_motion_mm=float(np.linalg.norm(track - track[0], axis=-1).max()),
         ),

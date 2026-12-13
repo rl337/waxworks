@@ -259,3 +259,21 @@ stone uses the flat family, index 16, at subdivision level four. Remove the
 riverbed placement offset before scaling to 0.61 mm long. All 50 stones
 use welded, area-weighted normals, with level two on the background stones.
 The macro palette and surface relief remain local to the soil study.
+
+### Locked-camera soil comparison
+
+Submit `soil-comparison` through the operations watcher. The worker writes
+`comparison.mp4` and `report.json` in the job directory under
+`build/productions/reed-bed/soil-comparison/`. Three panels share the
+settled bed, prescribed shoot, surface colours, light, lens and timing.
+Frame zero must match pixel for pixel before encoding.
+
+Dry uses the original loose solver. Both alternatives resist small lateral
+slips. Damp adds sparse weak links throughout the bed. Crust connects
+nearby surface particles with a stronger shear limit and leaves the deeper
+bed unbonded. A failed link stays broken. These are qualitative proxies
+for soil behaviour. Neither water content nor bulk density is calibrated.
+The report measures each moving clod's greatest distance from its initial
+position and takes the median within each starting horizontal radius
+band (inner below 1 mm, outer at least 2 mm). The fixed surround is
+excluded. Sphere overlap is reported separately as a solver limitation.
