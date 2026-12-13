@@ -208,6 +208,11 @@ perspective macro camera, 3D soil, production materials and scale tests.
 
 ### Composite soil and perspective emergence
 
+Reed Bed uses the damp, cohesive treatment by default. The moving-camera
+study keeps the matte materials and uses the same weak bonds and lateral
+slip resistance as the middle panel of the locked-camera comparison.
+The render report records the treatment, initial link count and broken links.
+
 Run the following with the operations watcher active.
 
 ```sh

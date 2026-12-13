@@ -27,7 +27,7 @@ def contacts(p, r, t):
     p += d[rows, k] * (np.maximum(depth[rows, k], 0) / dist[rows, k])[:, None]
 
 
-def simulate(mode="dry", stats=None):
+def simulate(mode="damp", stats=None):
     from soil_bonds import Bonds
 
     bonds = None
@@ -72,6 +72,7 @@ def simulate(mode="dry", stats=None):
             frames.append(p.copy())
     if stats is not None:
         stats.update(
+            treatment=mode,
             links=len(bonds.active) if bonds else 0,
             broken=int((~bonds.active).sum()) if bonds else 0,
         )
@@ -274,7 +275,8 @@ def render_frames(gpu, tracks, r, size, view, summary=None):
 def run(out):
     out.mkdir(parents=True, exist_ok=True)
     gpu = MetalMotionProbe()
-    track, r = simulate()
+    summary = {}
+    track, r = simulate(stats=summary)
     size = (1280, 720)
     path = out / "macro.partial.mp4"
     writer = imageio_ffmpeg.write_frames(
@@ -282,7 +284,6 @@ def run(out):
     )
     writer.send(None)
     timings = []
-    summary = {}
     try:
         for i, rgb in render_frames(gpu, [track], r, size, camera, summary):
             timings.append(gpu.last_gpu_seconds)

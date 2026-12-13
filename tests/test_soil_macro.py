@@ -172,11 +172,17 @@ def test_soil_comparison_starts_from_identical_settled_positions(monkeypatch):
     import soil_macro
 
     monkeypatch.setattr(soil_macro, "N", 3)
-    dry, r = soil_macro.simulate()
+    dry, r = soil_macro.simulate("dry")
+    default_stats = {}
+    default, _ = soil_macro.simulate(stats=default_stats)
+    assert default_stats["treatment"] == "damp"
     for treatment in ("damp", "crust"):
         stats = {}
         track, radii = soil_macro.simulate(treatment, stats)
         assert np.array_equal(track[0], dry[0])
         assert np.array_equal(radii, r)
         assert stats["links"] > 0
+        if treatment == "damp":
+            assert np.array_equal(default, track)
+            assert default_stats == stats
         assert np.isfinite(track).all()
