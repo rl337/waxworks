@@ -73,3 +73,25 @@ cannot enumerate a device; the user terminal can.
 Peak memory and visual acceptance are separately pending.
 
 See :doc:`api` for the public contracts.
+
+Shared dielectric parameters
+----------------------------
+
+``waxworks.rendering.dielectric.DielectricMaterial`` describes a medium using
+its refractive index and linear RGB absorption coefficients per metre. Glass
+geometry is independent of this material: bottles, panes and other closed
+shells can share the same parameters and transport equations. Colour comes
+from travelled distance through the medium, not an opacity override.
+
+The local browser optical prototype uses these parameters and shared Fresnel
+and Beer–Lambert shader equations. It traces interactions between glass meshes
+using a triangle acceleration structure. This is not yet a capability of the
+native inspection renderers or the legacy material gallery. Roughness, spectral
+dispersion and nested overlapping volumes remain unsupported in that prototype.
+
+.. doctest::
+
+   >>> from waxworks.rendering.dielectric import DielectricMaterial
+   >>> glass = DielectricMaterial(1.52, (850., 180., 1100.))
+   >>> tuple(round(v, 3) for v in glass.transmittance(.004))
+   (0.033, 0.487, 0.012)

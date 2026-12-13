@@ -183,3 +183,9 @@ Native rendering
 
 .. autoclass:: waxworks.models.lathe_profile.BezierProfile
    :members:
+
+Shared dielectric materials
+---------------------------
+
+.. autoclass:: waxworks.rendering.dielectric.DielectricMaterial
+   :members:

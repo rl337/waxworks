@@ -57,3 +57,14 @@ explicitly selects Python for its baseline. The user-run Apple M5 Max report pas
 scenes, peak memory and visual acceptance remain unverified. No C kernel is implemented.
 
 Workflow: [DI ownership](../../.cursor/skills/di-config-ownership/SKILL.md).
+
+## Shared dielectric transport
+
+New glass optical renderers must consume geometry-independent dielectric
+parameters: refractive index and RGB absorption per metre. Closed shells supply
+inner/outer boundaries; material colour must not select separate transport
+algorithms. Scene intersection must include other glass instances so reflected
+and transmitted paths may cross multiple objects. Renderer quality limits and
+unsupported media/roughness features must be explicit. The reusable
+``DielectricMaterial`` contract is implemented; the local WebGL triangle-BVH
+prototype consumes it. Legacy inspection renderers are not yet migrated.

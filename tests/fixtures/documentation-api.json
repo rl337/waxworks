@@ -59,5 +59,6 @@
   "waxworks.rendering.python_renderer.PythonRenderer",
   "waxworks.rendering.metal_renderer.MetalRenderer",
   "waxworks.models.lathe_profile.RadialProfile",
-  "waxworks.models.lathe_profile.BezierProfile"
+  "waxworks.models.lathe_profile.BezierProfile",
+  "waxworks.rendering.dielectric.DielectricMaterial"
 ]

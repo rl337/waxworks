@@ -52,7 +52,8 @@
     "waxworks.models.containers.components.PullTab",
     "waxworks.models.containers.components.SwingClosure",
     "waxworks.models.lathe_profile.RadialProfile",
-    "waxworks.models.lathe_profile.BezierProfile"
+    "waxworks.models.lathe_profile.BezierProfile",
+    "waxworks.rendering.dielectric.DielectricMaterial"
   ],
   "python-api.html": [
     "compile-asset-example",
