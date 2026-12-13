@@ -1,0 +1,55 @@
+import contextlib
+import io
+from pathlib import Path
+import subprocess
+import unittest
+import cli
+import watcher
+
+class RecordingProcess(cli.LocalProcess):
+    calls=[]
+    def execute(self,script,arguments):self.calls.append((script,arguments))
+
+class TestConfig(cli.ProductionConfig):
+    def get_local_process_class(self):return RecordingProcess
+
+class OperationsTests(unittest.TestCase):
+    def setUp(self):RecordingProcess.calls=[]
+    def run_command(self,args):
+        with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(cli.main(args,TestConfig()),0)
+        return RecordingProcess.calls[-1]
+    def test_normal_and_high(self):
+        for quality,samples in [('normal','128'),('high','256')]:
+            script,args=self.run_command(['render-film','--quality',quality,'--job-id','test'])
+            self.assertEqual(script,cli.PRODUCTION/'native/render.py')
+            self.assertEqual(args[args.index('--samples')+1],samples)
+            self.assertIn('--frames',args)
+    def test_default_normal(self):
+        _,args=self.run_command(['render-film'])
+        self.assertEqual(args[args.index('--samples')+1],'128')
+    def test_benchmark_dispatch(self):
+        script,args=self.run_command(['benchmark','--variant','hardware-rays','--frames','1'])
+        self.assertEqual(script,cli.PRODUCTION/'native_experiments/run_suite.py')
+        self.assertEqual(args,['--frames','1','--variant','hardware-rays'])
+    def test_fresh_entry_process(self):
+        argv,budget=watcher.command({'id':'test','task':'benchmark','args':['--help'],'timeout_seconds':30})
+        result=subprocess.run(argv,capture_output=True,text=True,cwd=cli.ROOT)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('--variant',result.stdout)
+        self.assertEqual(budget,30)
+    def test_unknown_command_fails_in_entrypoint(self):
+        argv,_=watcher.command({'id':'test','task':'not-registered'})
+        result=subprocess.run(argv,capture_output=True,text=True,cwd=cli.ROOT)
+        self.assertEqual(result.returncode,2)
+    def test_reject_injected_requests(self):
+        for request in [
+            {'id':'../escape','task':'benchmark'},
+            {'id':'test','task':'../script.py'},
+            {'id':'test','task':'benchmark','args':['--job-id=override']},
+            {'id':'test','task':'benchmark','args':'shell text'},
+            {'id':'test','task':'benchmark','timeout_seconds':0},
+            {'id':'test','task':'benchmark','executable':'/bin/sh'},
+        ]:
+            with self.assertRaises(ValueError):watcher.command(request)
+
+if __name__=='__main__':unittest.main()

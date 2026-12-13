@@ -1,0 +1,120 @@
+{
+  "scene_id": "waxworks.scene001_tasklight",
+  "title": "Scene 001 \u2014 Tasklight",
+  "author": "Richard Lee / Waxworks",
+  "units": "metres; right-handed Z up",
+  "license": "CC-BY-4.0 for original authored scene and meshes; manufacturer references retain their terms",
+  "reference_date": "2026-12-11",
+  "products": {
+    "desk": {
+      "name": "ULINE H-9730 Double Pedestal Industrial Office Desk, Gray Top",
+      "url": "https://www.uline.com/Product/Detail/H-9730/Office-Desks/Industrial-Steel-Desk-66-x-30",
+      "published": {
+        "actual_width_in": 66.125,
+        "actual_depth_in": 29.5,
+        "actual_height_in": 29.5,
+        "top_thickness_in": 1,
+        "kneehole_width_in": 34.25,
+        "grommet_diameter_in": 2.375
+      },
+      "materials": [
+        "gray laminate top",
+        "black powder-coated steel base",
+        "metal drawer pulls"
+      ],
+      "estimates": [
+        "pedestal external widths",
+        "panel layout",
+        "drawer travel",
+        "feet",
+        "bevel widths",
+        "handle geometry",
+        "telescoping drawer runners"
+      ],
+      "pending": [
+        "locks",
+        "grommet openings",
+        "precise gauge and edge construction"
+      ]
+    },
+    "lamp": {
+      "name": "Anglepoise Type 75 Desk Lamp",
+      "url": "https://www.anglepoise.com/product/type-75-desk-lamp-jet-black/",
+      "published": {
+        "base_diameter_m": 0.195,
+        "shade_diameter_m": 0.145,
+        "shade_height_m": 0.192,
+        "cable_length_m": 2.5,
+        "horizontal_reach_m": 0.71,
+        "vertical_reach_m": 0.9
+      },
+      "materials": [
+        "matt painted aluminium shade and arms",
+        "chrome fittings",
+        "cast iron base with aluminium cover"
+      ],
+      "estimates": [
+        "32cm lower and 31cm upper link lengths fitted to dimension drawing",
+        "pivot offsets",
+        "spring yoke and tie bar geometry",
+        "shade sampled radial profile",
+        "joint limits"
+      ],
+      "pending": [
+        "exact multi-link mechanism and spring-force calibration",
+        "shade vents",
+        "full 2.5m cable and plug",
+        "collision limits"
+      ],
+      "note": "Replaces Original 1227 reference. Dimensions use Type 75 EU V5 datasheet. Spring yoke is a photo-fitted geometric linkage, not a force simulation or exact engineering reconstruction."
+    },
+    "bottle": {
+      "name": "ULINE S-15651 / S-25843 16 oz amber Boston-round glass bottle",
+      "url": "https://www.uline.com/PDF/RS-15651-SPFR.pdf",
+      "published": {
+        "height_in": 6.64,
+        "diameter_in": 2.94,
+        "neck_finish": "28-400",
+        "nominal_capacity_oz": 16
+      },
+      "materials": [
+        "amber Type III soda-lime glass"
+      ],
+      "estimates": [
+        "2mm wall thickness",
+        "4mm bottom thickness",
+        "shoulder curve",
+        "neck bore",
+        "thread geometry",
+        "absorption coefficients"
+      ],
+      "pending": [
+        "dimensioned inner profile",
+        "neck threads",
+        "capacity validation"
+      ],
+      "note": "Cap removed for the initial optical study; a separate lift control demonstrates rigid assembly motion. No liquid."
+    }
+  },
+  "policy": "Original procedural meshes only. Product URLs and measured facts are references, not imported CAD or redistributed manufacturer photographs. No logos or exact-replica claim.",
+  "reference_images": [
+    {
+      "url": "https://www.anglepoise.com/wp-content/uploads/2021/12/T75-desk-lamp-black.jpg",
+      "rights": "Anglepoise manufacturer reference, local study only; excluded from CC BY original mesh license",
+      "retrieved": "2026-12-11",
+      "cache_path": "references/first-light/type75-full.jpg"
+    },
+    {
+      "url": "https://www.anglepoise.com/wp-content/uploads/2021/10/type_75_desk_lamp_jet_black_3.jpg",
+      "rights": "Anglepoise manufacturer reference, local study only; excluded from CC BY original mesh license",
+      "retrieved": "2026-12-11",
+      "cache_path": "references/first-light/type75-linkage.jpg"
+    },
+    {
+      "url": "https://www.anglepoise.com/wp-content/uploads/2022/03/type-75-desk-lamp-dimensions-web-artwork-uk-eu-v1-detail-dimensions.png",
+      "rights": "Anglepoise manufacturer reference, local study only; excluded from CC BY original mesh license",
+      "retrieved": "2026-12-11",
+      "cache_path": "references/first-light/type75-dimensions.png"
+    }
+  ]
+}

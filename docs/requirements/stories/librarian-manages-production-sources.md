@@ -49,3 +49,10 @@ import and shader-generation cases; those are not full GPU-render acceptance.
 The rule to initialize before authoring and explicit user intent are agent/review
 obligations, not something a filesystem test can prove. Git stays manual. Temporary
 fixtures clean up after tests; real private productions and caches are preserved.
+
+Public promotion evidence: both First Light and Riverbed Resonance were explicitly
+authorized and moved through ProjectActions with pinned plan digests. Both public
+source trees validate with zero warnings; shared labels and the frozen v1 edition
+are included, downloaded references and generated deliveries remain in build.
+The copied-source relocation check still passes at public-root depth. This is
+source publication, not a new rendered-film acceptance.

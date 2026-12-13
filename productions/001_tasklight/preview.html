@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene 001 · Tasklight</title>
+<style>body{background:#172027;color:#e7ecef;font:16px system-ui;margin:0}main{max-width:1120px;margin:auto;padding:24px}h1{font-size:32px;margin-bottom:6px}.sub{color:#a8bbc7;max-width:75ch;line-height:1.5}canvas{width:100%;height:640px;display:block;border:1px solid #425563;border-radius:12px;margin:20px 0;background:#cad0d4}label{display:inline-block;margin:8px 20px 8px 0}select,button{padding:8px;font:inherit}a{color:#9bd6f4}.cards{display:flex;gap:20px;flex-wrap:wrap}.cards article{flex:1;min-width:220px;background:#23313b;padding:18px;border-radius:12px}.cards img{width:100%;image-rendering:auto}input{vertical-align:middle}footer{margin-top:24px;font-size:13px;color:#a8bbc7}</style>
+<main><h1>Scene 001 · Tasklight</h1><p class="sub">A product-reference modelling study: industrial steel desk, articulated task lamp, and hollow amber bottle. First mesh/material/rig pass. WebGL inspection lighting; refraction and caustics are not rendered here.</p>
+<label>Motion <select id="clip"><option value="rest">Rest assembly</option><option value="drawers">Drawer slides</option><option value="lamp">Lamp articulation</option><option value="springs">Upper arm / spring deformation</option><option value="cord">Bézier cord flex</option><option value="bottle">Bottle lift</option></select></label>
+<label>Lamp colour <input id="lamp-color" type="color" value="#202124"></label><button id="play">Play</button><label>Frame <input id="frame" type="range" min="0" max="15" value="0"></label>
+<label>Orbit <input id="yaw" type="range" min="-180" max="180" value="-25"></label><label>Elevation <input id="pitch" type="range" min="-75" max="75" value="25"></label><label>Zoom <input id="zoom" type="range" min="120" max="700" value="420"></label>
+<canvas id="view" aria-label="Scene 001 three-dimensional material and rig preview"></canvas><p id="status" role="status">Loading preview…</p>
+<p><a href="reference-fit.html">Reference photos and fit review</a> · <a href="scene.glb">Scene GLB (static pose)</a> · <a href="scene.obj">OBJ geometry</a> · <a href="look.json">Authored look</a> · <a href="references.json">Product references and estimates</a> · <a href="report.json">Build report</a></p>
+<div class="cards"><article><h2>Industrial desk</h2><p>ULINE H-9730 reference. Five sliding open-top drawers on telescoping rails; gray laminate and painted steel.</p><a href="desk.glb">Desk GLB</a> · <a href="drawers-poses.json">Drawer poses</a></article><article><h2>Task lamp</h2><p>Anglepoise Type 75 reference. Shoulder, elbow, shade and base controls. Connected base pedestal and Bézier cord over the desk edge. Linkage details are estimated.</p><a href="lamp.glb">Lamp GLB</a> · <a href="lamp-poses.json">Lamp poses</a></article><article><h2>Hollow bottle</h2><p>ULINE amber Boston-round reference. Real cavity and mouth; 2 mm wall is an estimate. Issues paper label; removed screw cap rests on the desk. 65% liquid fill; static meniscus study.</p><a href="bottle.glb">Bottle GLB</a> · <a href="bottle-poses.json">Bottle poses</a></article></div>
+<p class="sub">Motion is paused initially. GIF demonstrations: <a href="drawers-rig.gif">drawers</a> · <a href="lamp-rig.gif">lamp</a> · <a href="bottle-rig.gif">bottle</a> · <a href="cord-rig.gif">cord</a> · <a href="springs-rig.gif">spring deformation closeup</a>. <a href="assembly-reference.png">Static CPU geometry review</a> is available without WebGL. No automatic GIF playback. Colour picker changes the live preview; export colours use build_scene.py --lamp-color &quot;#RRGGBB&quot;.</p>
+<footer>Original meshes/materials: Richard Lee / Waxworks · CC BY 4.0. Product references retain their own terms. No manufacturer CAD or logos are bundled. Reference photographs are separately attributed, for local study only.</footer></main>
+<script src="preview-data.js"></script><script src="material_renderer.js"></script><script>
+const canvas=document.querySelector('#view'),ctx=canvas.getContext('2d'),renderer=createMaterialRenderer({look:scene.look});
+const controls=['clip','frame','yaw','pitch','zoom'].map(id=>document.getElementById(id));
+let playing=false,last=0;
+function draw(){const w=canvas.clientWidth,h=640,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+for(let y=0;y<h;y+=20)for(let x=0;x<w;x+=20){ctx.fillStyle=(x/20+y/20)%2?'#c5cbd0':'#d9dee2';ctx.fillRect(x,y,20,20);}
+const [clip,frame,yaw,pitch,zoom]=controls,asset=clip.value==='rest'?scene.rest:scene.motions[clip.value][Number(frame.value)];
+if(renderer){renderer.draw(ctx,[{x:0,asset}],w,h,dpr,Number(zoom.value),h*.9,Number(yaw.value)*Math.PI/180,Number(pitch.value)*Math.PI/180,false,true,1,-.6);document.querySelector('#status').textContent='WebGL inspection · '+(clip.value==='rest'?'rest pose':clip.value+' frame '+frame.value)+' · optical final pending';}
+else document.querySelector('#status').textContent='WebGL unavailable; use the static geometry review below.';}
+const colour=document.querySelector('#lamp-color');colour.value=scene.lamp_color;
+colour.addEventListener('input',()=>{const p=scene.look.shaders.find(s=>s.material_name==='lamp_paint').parameters;
+const values=[1,3,5].map(i=>parseInt(colour.value.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+['r','g','b'].forEach((a,i)=>p['base_'+a]=values[i]);draw();});
+controls.forEach(c=>c.addEventListener('input',draw));window.addEventListener('resize',draw);
+document.querySelector('#play').onclick=()=>{playing=!playing;document.querySelector('#play').textContent=playing?'Pause':'Play';};
+function tick(t){if(playing&&t-last>=125){controls[1].value=(Number(controls[1].value)+1)%16;last=t;draw();}requestAnimationFrame(tick);}draw();requestAnimationFrame(tick);
+</script></html>

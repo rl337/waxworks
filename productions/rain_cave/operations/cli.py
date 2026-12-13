@@ -1,0 +1,281 @@
+"""Local production CLI using the project's pyiv command/config conventions.
+
+Commands are explicitly registered. Each watcher job starts a fresh process, so
+adding commands here does not require a watcher restart. No shell strings or
+arbitrary script paths are accepted from queued requests.
+"""
+from __future__ import annotations
+from waxworks.paths import repo_root
+from waxworks.production.manager import ProductionManager
+from waxworks.production.project import ProductionWorkspace
+import argparse
+import os
+from pathlib import Path
+import re
+import sys
+from pyiv.command import CLICommand, CommandRunner
+from waxworks.di import WaxworksConfig, build_injector
+
+ROOT=repo_root()
+PRODUCTION=ProductionManager(ProductionWorkspace(ROOT)).source('riverbed-resonance')
+QUALITY={'normal':128,'high':256}
+
+def job_id(value):
+    if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}',value):raise argparse.ArgumentTypeError('Invalid job ID')
+    return value
+
+class LocalProcess:
+    """Replace this job with a fixed production script, retaining its process group."""
+    def execute(self,script: Path,arguments: list[str]):
+        script=script.resolve()
+        if not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        os.chdir(ROOT)
+        os.execv(sys.executable,[sys.executable,str(script),*arguments])
+
+class ProductionConfig(WaxworksConfig):
+    def get_local_process_class(self):return LocalProcess
+    def configure(self):
+        super().configure()
+        self.register(LocalProcess,self.get_local_process_class())
+
+class ProductionCommand(CLICommand):
+    @classmethod
+    def add_args(cls,parser):parser.add_argument('--job-id',type=job_id,default='manual')
+    def run(self):
+        script,arguments=self.invocation()
+        self.injector.inject(LocalProcess).execute(PRODUCTION/script,arguments)
+
+class Preflight(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'preflight'
+    @classmethod
+    def get_description(cls):return 'Verify native Metal device access'
+    def invocation(self):return 'native/metal_preflight.py',['--report',str(ROOT/'build/ci/metal/results'/f'{self.args.job_id}-preflight.json')]
+
+class Diagnose(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'diagnose'
+    @classmethod
+    def get_description(cls):return 'Run geometry and shader diagnostics'
+    def invocation(self):return 'native/diagnose.py',[]
+
+class References(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'references'
+    @classmethod
+    def get_description(cls):return 'Render five optical reference views'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser);parser.add_argument('--quality',choices=QUALITY,default='normal')
+    def invocation(self):return 'native/render.py',['--references','--samples',str(QUALITY[self.args.quality]),'--output',str(ROOT/'build/renders'/f'references-{self.args.quality}-{self.args.job_id}')]
+
+class QualityReferences(References):
+    @classmethod
+    def get_name(cls):return 'references-quality'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser);parser.set_defaults(quality='high')
+
+class Film(References):
+    @classmethod
+    def get_name(cls):return 'render-film'
+    @classmethod
+    def get_description(cls):return 'Render the full film with soundtrack; Normal=128, High=256'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser);parser.add_argument('--render-id',type=job_id,help='Reuse an existing render ID to resume matching checkpoints')
+    def invocation(self):return 'native/render.py',['--frames','5184','--samples',str(QUALITY[self.args.quality]),'--output',str(ROOT/'build/renders'/f'rain-cave-{self.args.quality}-{self.args.render_id or self.args.job_id}')]
+
+class Benchmark(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'benchmark'
+    @classmethod
+    def get_description(cls):return 'Run isolated comparisons against saved production frames'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--variant',choices=['hardware-rays','samples-128','adaptive-2px','surface-cache'])
+        parser.add_argument('--frames',type=int,choices=range(1,86),default=85)
+    def invocation(self):
+        args=['--frames',str(self.args.frames)]
+        if self.args.variant:args+=['--variant',self.args.variant]
+        return 'native_experiments/run_suite.py',args
+
+class ScriptCommand(ProductionCommand):
+    """Compatibility adapter for an existing fixed script; forward flags after --."""
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('arguments',nargs=argparse.REMAINDER,help='Existing script arguments after --')
+    def invocation(self):
+        args=self.args.arguments
+        return self.script,args[1:] if args[:1]==['--'] else args
+
+class AgingStudy(ScriptCommand):
+    script='aging/study.py'
+    @classmethod
+    def get_name(cls):return 'aging-study'
+    @classmethod
+    def get_description(cls):return 'Run aging-study; legacy options follow --'
+
+class AgingComponents(ScriptCommand):
+    script='aging/render_components.py'
+    @classmethod
+    def get_name(cls):return 'aging-components'
+    @classmethod
+    def get_description(cls):return 'Run aging-components; legacy options follow --'
+
+class ExportServer(ScriptCommand):
+    script='export_server.py'
+    @classmethod
+    def get_name(cls):return 'export-server'
+    @classmethod
+    def get_description(cls):return 'Run export-server; legacy options follow --'
+
+class DebrisBuild(ScriptCommand):
+    script='debris_particles.py'
+    @classmethod
+    def get_name(cls):return 'build-debris'
+    @classmethod
+    def get_description(cls):return 'Run build-debris; legacy options follow --'
+
+class CameraOptics(ScriptCommand):
+    script='camera_optics.py'
+    @classmethod
+    def get_name(cls):return 'camera-optics'
+    @classmethod
+    def get_description(cls):return 'Run camera-optics; legacy options follow --'
+
+class GlassStudy(ScriptCommand):
+    script='glass_study.py'
+    @classmethod
+    def get_name(cls):return 'glass-study'
+    @classmethod
+    def get_description(cls):return 'Run glass-study; legacy options follow --'
+
+class LabelAtlas(ScriptCommand):
+    script='build_label_atlas.py'
+    @classmethod
+    def get_name(cls):return 'build-label-atlas'
+    @classmethod
+    def get_description(cls):return 'Run build-label-atlas; legacy options follow --'
+
+class PrepareScene(ScriptCommand):
+    script='native/scene_package.py'
+    @classmethod
+    def get_name(cls):return 'prepare-scene'
+    @classmethod
+    def get_description(cls):return 'Run prepare-scene; legacy options follow --'
+
+class BuildShader(ScriptCommand):
+    script='native/build_shader.py'
+    @classmethod
+    def get_name(cls):return 'build-shader'
+    @classmethod
+    def get_description(cls):return 'Run build-shader; legacy options follow --'
+
+class RenderFrames(ScriptCommand):
+    script='native/render.py'
+    @classmethod
+    def get_name(cls):return 'render-frames'
+    @classmethod
+    def get_description(cls):return 'Run render-frames; legacy options follow --'
+
+class AdaptiveStudy(ScriptCommand):
+    script='native_optimization/study.py'
+    @classmethod
+    def get_name(cls):return 'adaptive-study'
+    @classmethod
+    def get_description(cls):return 'Run adaptive-study; legacy options follow --'
+
+class ExperimentStudy(ScriptCommand):
+    script='native_experiments/study.py'
+    @classmethod
+    def get_name(cls):return 'experiment-study'
+    @classmethod
+    def get_description(cls):return 'Run experiment-study; legacy options follow --'
+
+class RayAudit(ScriptCommand):
+    script='native_experiments/ray_geometry_audit.py'
+    @classmethod
+    def get_name(cls):return 'audit-rays'
+    @classmethod
+    def get_description(cls):return 'Run audit-rays; legacy options follow --'
+
+class CheckPort(ScriptCommand):
+    script='native/check_port.py'
+    @classmethod
+    def get_name(cls):return 'check-port'
+    @classmethod
+    def get_description(cls):return 'Run check-port; legacy options follow --'
+
+class TasklightBuild(ScriptCommand):
+    script=ProductionManager(ProductionWorkspace(repo_root())).source('first-light','build_scene.py')
+    @classmethod
+    def get_name(cls):return 'build-tasklight'
+    @classmethod
+    def get_description(cls):return 'Run build-tasklight; legacy options follow --'
+
+class Watch(ScriptCommand):
+    script='operations/watcher.py'
+    @classmethod
+    def get_name(cls):return 'watch'
+    @classmethod
+    def get_description(cls):return 'Run watch; legacy options follow --'
+
+class PipelineBenchmark(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'pipeline-benchmark'
+    @classmethod
+    def get_description(cls):return 'Compare GPU work reuse, draw lists, ray acceleration and sampling budgets'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--frames',type=int,choices=range(1,86),default=1)
+        parser.add_argument('--variant',choices=['buffer-ring','draw-lists','selective-rays','gpu-convergence','gpu-debris','separate-budgets','combined-normal','combined-adaptive'])
+    def invocation(self):
+        args=['--frames',str(self.args.frames)]
+        if self.args.variant:args+=['--variant',self.args.variant]
+        return 'native_pipeline/run_suite.py',args
+
+class OvernightRender(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'render-overnight'
+    @classmethod
+    def get_description(cls):return 'Validate optimized Normal optics, render the full film, and mux the soundtrack'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--resume-id',type=job_id)
+        parser.add_argument('--sequence-frames',type=int,default=5184)
+        parser.add_argument('--deadline-seconds',type=int,default=21600)
+    def invocation(self):
+        arguments=['--job-id',self.args.job_id,'--sequence-frames',str(self.args.sequence_frames),'--deadline-seconds',str(self.args.deadline_seconds)]
+        if self.args.resume_id:arguments+=['--resume-id',self.args.resume_id]
+        return 'native_pipeline/overnight.py',arguments
+
+class ReliabilityStudy(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'reliability-study'
+    @classmethod
+    def get_description(cls):return 'Measure representative Metal passes and verify matching-quality images'
+    def invocation(self):return 'native_pipeline/reliability_study.py',['--job-id',self.args.job_id]
+
+
+class RecoveryStudy(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'recovery-study'
+    @classmethod
+    def get_description(cls):return 'Verify real Metal interruption, resume and short film delivery'
+    def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
+
+
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy]}
+
+def main(argv=None,config=None):
+    config=config or ProductionConfig()
+    parser=CommandRunner(config=config).create_parser(prog='waxworks-production',description=__doc__,commands=COMMANDS)
+    args=parser.parse_args(argv)
+    return COMMANDS[args.command](args,injector=build_injector(config)).execute()
+
+if __name__=='__main__':raise SystemExit(main())

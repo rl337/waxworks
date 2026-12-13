@@ -77,20 +77,24 @@ Existing productions
 --------------------
 
 **First Light** (``first-light``) is registered in its existing
-``local-assets/productions/001_tasklight/`` directory. Its latest masthead uses
+``productions/001_tasklight/`` directory. Its latest masthead uses
 Riverbed Resonance's Lowbank tin. Its active paths now resolve production IDs
 and declared dependencies rather than assuming sibling directory names.
 
-**Riverbed Resonance** (``riverbed-resonance``) remains in
-``local-assets/productions/rain_cave/``. Active scripts resolve the workspace and
+**Riverbed Resonance** (``riverbed-resonance``) is public in
+``productions/rain_cave/``. Active scripts resolve the workspace and
 production ID; archived editions retain historical paths. Copied-source checks cover
-renamed private paths and public-root depth, without a GPU rerender. Private
-dependencies and source caches still block a public move. Strict validation treats
-warnings as failures.
+renamed private paths and public-root depth, without a GPU rerender. Both real
+productions now validate publicly without warnings or private dependencies. Original
+labels and frozen v1 scene/score sources are included. Generated audio, delivery
+archives and control caches remain under ``build/productions/riverbed-resonance``;
+``generated-deliveries.json`` pins their hashes. Strict validation treats warnings
+as failures.
 
 The public ``scenes/`` directories contain briefs and review notes, not duplicate
 working productions. Production Cards are curated documentation, separate from
-source visibility. Neither real production is moved or published by registration.
+source visibility. Publication was separately authorized and applied through the
+project move actions; registration alone never publishes a production.
 
 Python example
 --------------

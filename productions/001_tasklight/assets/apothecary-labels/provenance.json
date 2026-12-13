@@ -1,0 +1,17 @@
+{
+  "status": "draft \u2014 wording review pending",
+  "creator": "Richard Lee",
+  "source": "Creator-supplied reference: original pencil sketch (1997), subsequently recreated in POV-Ray, Midjourney, and OpenAI image-to-image for lettering correction. Authorship confirmed by creator in conversation.",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "dimensions_mm": [
+    80,
+    96
+  ],
+  "artwork": "Editable SVG text, solid cream stock, rectangular double borders and straight rules. No raster images, ageing, filters or external resources.",
+  "fonts": "Georgia bold/regular with Times New Roman and generic serif fallbacks; fonts not embedded.",
+  "transcription_notes": [
+    "Concern: \u201cquper\u201d retained pending creator correction."
+  ],
+  "modifications": "Reconstructed as clean standard printed labels; removed simulated paper ageing, distorted edges, curved rules and ink wear; normalized Life capitalization and heading hierarchy."
+}

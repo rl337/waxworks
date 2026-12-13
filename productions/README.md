@@ -14,7 +14,12 @@ files only after validation. Review rights and dependencies first. Git staging,
 commits, pushes and deployment remain manual. Moving something private does not
 remove it from public Git history or a previously deployed website.
 
-The First Light and Riverbed Resonance working sources remain private and keep
-their existing paths. Public `scenes/` folders are historical briefs, not duplicate
-source packages. See `docs/reference/production-structure.md` for their inventory
-and migration blockers.
+Public productions:
+
+- `001_tasklight/` — First Light, with original apothecary labels.
+- `rain_cave/` — Riverbed Resonance, with source score editions and render records.
+
+Both retain legacy layouts and stable IDs. Public `scenes/` folders contain
+historical briefs. Generated deliveries stay in build; Riverbed's
+`generated-deliveries.json` records exact hashes and expected cache locations.
+See `docs/reference/production-structure.md` for the source inventory.

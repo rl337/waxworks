@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "title": "First light \u2014 Rain Scene v1 keepsake",
+  "original_image": "docs/sphinx/_static/brand/masthead-scene001.png",
+  "image": "docs/sphinx/_static/brand/masthead-scene001-v1.png",
+  "contribution": {
+    "asset": "Lowbank peach tin",
+    "source": "../rain_cave/tins/lowbank.svg",
+    "scene": "../../scenes/rain-cave/v1/scene.json",
+    "diameter_m": 0.099,
+    "height_m": 0.119,
+    "centre_m": [
+      0.162,
+      -0.245,
+      0.7493
+    ],
+    "label": "worn illustrated paper with lifted corner",
+    "moisture": "three small clinging beads"
+  },
+  "author": "Richard Lee",
+  "licence": "CC-BY-4.0",
+  "renderer": "Explicit offline NumPy inspection renderer; approximate transmission and photon caustic bake",
+  "photon_bake": "Reused original unchanged lamp/bottle composition bake explicitly; tin shadows are approximate"
+}

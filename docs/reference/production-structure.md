@@ -75,11 +75,16 @@ CLI, watcher, pipeline startup and First Light's shared tin dependency. These ar
 startup/import checks, not a new full-film render. Original score handoff code and
 v1 edition paths remain frozen historical provenance.
 
-First Light still declares private Issues artwork and the Riverbed tin dependency;
-Riverbed still declares its private v1 edition. These dependencies must be handled
-explicitly before any public move. Neither real production has been moved. The
-seven downloaded lamp, bottle and tin reference files now live under build/references;
-manifests retain their URLs and purposes. Reed Bed remains unregistered.
+First Light is public at `productions/001_tasklight/`, including its original
+Issues/Concern label artwork. Riverbed Resonance is public at
+`productions/rain_cave/`, including its frozen v1 scene and score sources under
+`editions/v1`. Neither production has a private source dependency. The explicit
+user-authorized moves were applied through the production actions after validation.
+The seven downloaded reference files remain under build/references; manifests
+retain URLs and purposes. Rendered audio, the large delivery archive and generated
+spatial controls remain under build/productions/riverbed-resonance with exact hashes
+in generated-deliveries.json. These optional build dependencies are needed for
+playback/movie assembly, not source validation. Reed Bed remains unregistered.
 
 ## Commands and transaction boundary
 

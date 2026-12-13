@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Hollow bottle · internal refraction study</title>
+<style>body{background:#171c22;color:#eee;font:16px system-ui;margin:24px}canvas{width:min(100%,960px);display:block;margin-top:18px}label{margin-right:18px}select,input{font:inherit}p{max-width:960px;color:#bbc4cc}</style>
+<h1>Hollow bottle · internal refraction</h1>
+<label>Geometry <select id="shell"><option value="0">Hollow bottle</option><option value="1">Solid glass comparison</option></select></label>
+<label>Glass <select id="colour"><option value="0">Clear</option><option value="1">Green</option><option value="2">Amber</option></select></label>
+<label>Water height <input id="fill" type="range" min="0" max="90" value="55"><span id="level">55%</span></label>
+<p><label>Surface <select id="imperfections"><option value="0">Ideal smooth glass</option><option value="1">25 µm mould waviness</option></select></label>
+<label>Trace <select id="quality"><option value="1">Fine · 2 µm / 48 events</option><option value="0">Fast · 8 µm / 12 events</option></select></label>
+<label>View <select id="diagnostic"><option value="0">Optical image</option><option value="1">Glass distance · 20 mm scale</option><option value="2">Interface count · 12 scale</option><option value="3">Unresolved · magenta steps / yellow bounces</option></select></label></p>
+<canvas width="720" height="540"></canvas><p id="status">Loading…</p>
+<p>Progressive dielectric path tracing: air 1.0003 · glass 1.52 · water 1.333. Two millimetre walls and a four millimetre base. Switch to solid glass to compare the distortion. Water height is measured inside the cavity, not by volume.</p>
+<p>Study limits: smooth stationary water surface (no meniscus yet), procedural lighting and checkerboard surroundings, up to 48 interface events per ray, no micro-scratch scattering, dispersion or diffuse caustic receiver. This is isolated from the full-scene preview.</p>
+<script src="study.js"></script>

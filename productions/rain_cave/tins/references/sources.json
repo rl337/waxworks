@@ -1,0 +1,14 @@
+{
+  "references": [
+    {
+      "url": "https://www.envases.mx/en/products/food/o99-3pc-round/",
+      "use": "Metal reflectance bands, rolled edges and coated end; third-party reference only",
+      "cache_path": "references/riverbed-resonance/envases-99x60.png"
+    },
+    {
+      "url": "https://www.jfe-steel.co.jp/en/products/sheets/catalog/b1e-006.pdf",
+      "use": "Tinplate material and finish families"
+    }
+  ],
+  "status": "Original shader interpretation, not measured material calibration"
+}
