@@ -18,7 +18,10 @@ def contacts(p, r, t):
     shapes = [(x, 0, z, 0.18) for x, z in tip[::2]]
     for sign in (-1, 1):
         shapes.extend((x, 0, z, w) for x, z, w in leaves(t, sign))
-    shapes = np.array(shapes)
+    resolve_contacts(p, r, np.array(shapes))
+
+
+def resolve_contacts(p, r, shapes):
     d = p[:, None, :] - shapes[None, :, :3]
     dist = np.sqrt((d * d).sum(-1) + 1e-12)
     depth = r[:, None] + shapes[:, 3] - dist
@@ -27,7 +30,7 @@ def contacts(p, r, t):
     p += d[rows, k] * (np.maximum(depth[rows, k], 0) / dist[rows, k])[:, None]
 
 
-def simulate(mode="damp", stats=None):
+def simulate(mode="damp", stats=None, *, frames=None, collider=None):
     from soil_bonds import Bonds
 
     bonds = None
@@ -37,11 +40,12 @@ def simulate(mode="damp", stats=None):
     r = rng.uniform(0.156, 0.248, len(p))
     v = np.zeros_like(p)
     rows, cols = np.triu_indices(len(p), 1)
-    frames = []
-    for step in range(-96, N * 4):
+    snapshots = []
+    for step in range(-96, (frames if frames is not None else N) * 4):
         t = max(0, step / (4 * FPS))
         if step == 1 and mode != "dry":
             bonds = Bonds(mode, p, r)
+        shapes = collider(t) if collider is not None else None
         prev = p.copy()
         v[:, 2] -= 0.018
         p += v
@@ -60,23 +64,29 @@ def simulate(mode="damp", stats=None):
                 bonds.solve(p)
             p[:, :2] = np.clip(p[:, :2], r[:, None] - 2.35, 2.35 - r[:, None])
             p[:, 2] = np.maximum(p[:, 2], r - 1.13)
-            contacts(p, r, t)
+            if shapes is None:
+                contacts(p, r, t)
+            else:
+                resolve_contacts(p, r, shapes)
         if bonds is not None:
             # Resist small lateral slips while leaving vertical lift free.
             shift = p[:, :2] - prev[:, :2]
             slip = np.linalg.norm(shift, axis=1, keepdims=True)
             p[:, :2] -= shift * np.minimum(1, 0.00065 / np.maximum(slip, 1e-12))
-            contacts(p, r, t)
+            if shapes is None:
+                contacts(p, r, t)
+            else:
+                resolve_contacts(p, r, shapes)
         v = np.clip((p - prev) * [0.61, 0.61, 0.84], -0.065, 0.065)
         if step >= 0 and step % 4 == 0:
-            frames.append(p.copy())
+            snapshots.append(p.copy())
     if stats is not None:
         stats.update(
             treatment=mode,
             links=len(bonds.active) if bonds else 0,
             broken=int((~bonds.active).sum()) if bonds else 0,
         )
-    return np.array(frames), r
+    return np.array(snapshots), r
 
 
 def soil(r):
@@ -203,7 +213,18 @@ def surface_records(centres, faces_per_clod, owners, plant_count):
     return records
 
 
-def render_frames(gpu, tracks, r, size, view, summary=None):
+def render_frames(
+    gpu,
+    tracks,
+    r,
+    size,
+    view,
+    summary=None,
+    *,
+    plant_packet=None,
+    indices=None,
+    additional_view=None,
+):
     """Yield each treatment at a shared instant before advancing the shoot."""
     outer, offsets, colors = soil(r)
     owners, fragments, tints, counts, debris_normals = litter(
@@ -223,10 +244,25 @@ def render_frames(gpu, tracks, r, size, view, summary=None):
     tints = np.concatenate((np.repeat(tints[:end], 4, axis=0), tints[end:]))
     if summary is not None:
         summary.update(litter=counts, static=len(outer))
-    for i in range(N):
+    for i in range(len(tracks[0])) if indices is None else indices:
         t = i / FPS
-        plant = seedling(t)
-        shoot = RayGeometry.sample(plant)
+        if plant_packet is None:
+            plant = seedling(t)
+            shoot = RayGeometry.sample(plant)
+            rgb = np.array(
+                [
+                    c
+                    for m, c in zip(
+                        plant,
+                        [(0.23, 0.49, 0.035), (0.13, 0.43, 0.014), (0.33, 0.61, 0.027)],
+                    )
+                    for _ in m.triangles
+                ]
+            )
+            plant_normals = bytes(9 * len(rgb))
+            bumps = 0
+        else:
+            shoot, rgb, plant_normals, bumps = plant_packet(t)
         for track in tracks:
             p = track[i]
             centres = np.vstack((p, outer))
@@ -241,32 +277,24 @@ def render_frames(gpu, tracks, r, size, view, summary=None):
                     surfaces[-len(owners) :],
                 )
             )
-            rgb = np.array(
-                [
-                    c
-                    for m, c in zip(
-                        plant,
-                        [(0.23, 0.49, 0.035), (0.13, 0.43, 0.014), (0.33, 0.61, 0.027)],
-                    )
-                    for _ in m.triangles
-                ]
-            )
+            packed[: len(rgb), 3] = bumps
             debris = ((fragments + centres[owners, None, :]) * 0.001).astype("<f4")
             palette = np.vstack((rgb, colors, tints)).astype("<f4")
             pose = SimpleNamespace(
                 vertices=shoot.vertices + triangles.tobytes() + debris.tobytes(),
                 order=range(len(palette)),
                 topology=(shoot.topology, len(palette)),
+                corner_materials=getattr(shoot,"corner_materials",b""),
             )
+            buffers = dict(
+                surfaces=packed.tobytes(), normals=plant_normals + corner_bytes
+            )
+            colors_bytes = palette.tobytes()
             rgba = gpu.render_macro(
-                pose,
-                palette.tobytes(),
-                *size,
-                samples=64,
-                surfaces=packed.tobytes(),
-                normals=bytes(9 * len(rgb)) + corner_bytes,
-                **view(t),
+                pose, colors_bytes, *size, samples=64, **buffers, **view(t)
             )
+            if additional_view is not None:
+                additional_view(i, pose, colors_bytes, buffers)
             if summary is not None:
                 summary["triangles"] = len(palette)
             yield i, np.frombuffer(rgba, np.uint8).reshape(-1, 4)[:, :3].tobytes()

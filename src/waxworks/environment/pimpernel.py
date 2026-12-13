@@ -1,0 +1,324 @@
+"""Absolute-time scarlet pimpernel blocking poses in millimetres.
+
+The growth curves are screen choreography. The shell split, root path and
+release are inferred, not measured time series. NumPy is a study dependency.
+"""
+
+from functools import lru_cache
+from math import cos, pi, sin
+
+import numpy as np
+
+from waxworks.mesh_preview.curve_deformer import CurveDeformer
+from waxworks.mesh_preview.weighted_mesh import WeightedMesh
+
+DURATION = 15
+UP = np.array([0.0, 0.0, 1.0])
+NECK = np.array([0.23, -0.08, 0.345])
+
+
+def ramp(t, a, b):
+    u = min(1.0, max(0.0, (t - a) / (b - a)))
+    return u * u * (3 - 2 * u)
+
+
+def root(t, s):
+    """Trace a fixed curved path by extending the tip along it."""
+    u = np.asarray(s) * (0.015 + 0.985 * ramp(t, 3, 7.6))
+    # Only the exposed collar straightens. Buried coordinates stay fixed.
+    bend = ramp(t, 5.35, 7.8) * np.maximum(0, 1 - u / 0.28) ** 3
+    return NECK + np.stack(
+        [
+            0.33 * (1 - np.exp(-7 * u)) + 0.043 * np.sin(9 * u) + 0.226 * bend,
+            -0.13 * np.sin(4 * u),
+            -1.43 * u**1.18,
+        ],
+        axis=-1,
+    )
+
+
+def shoot(t):
+    rise = ramp(t, 5.1, 9.7)
+    straight = ramp(t, 5.25, 7.65)
+    hook = sin(pi * straight)
+    node = np.array(
+        [
+            -0.18 + 0.64 * straight,
+            -0.04 + 0.045 * straight,
+            0.42 + 0.32 * straight + 2.35 * rise,
+        ]
+    )
+    second = node + np.array([-0.15, 0.12, 1.52]) * (0.012 + 0.988 * ramp(t, 9.1, 14))
+    apex = second + UP * (0.012 + 0.45 * ramp(t, 12.1, 14.7))
+    u = np.linspace(0, 1, 31)[:, None]
+    stem = (
+        (1 - u) * root(t, 0.0)
+        + u * node
+        + np.sin(pi * u)
+        * np.array(
+            [0.14 * hook + 0.082 * straight, -0.09 * straight, 0.07 + 0.58 * hook]
+        )
+    )
+    return stem, node, second, apex
+
+
+def collar_weights(indices):
+    """Procedural vertex weights. Every vertex in a ring shares two weights."""
+    u = np.clip((np.asarray(indices) - 30) / 17, 0, 1)
+    stem = u * u * (3 - 2 * u)
+    return np.stack([1 - stem, stem], axis=-1)
+
+
+def weighted_axis(t):
+    """Blend the free collar between two tangent handles before curve deformation.
+
+    The Hermite basis matches both incoming directions. Applying weights
+    to the centreline keeps the cross sections from shrinking at the bend.
+    """
+    stem, node, second, apex = shoot(t)
+    path = np.vstack((root(t, np.linspace(0, 1, 41))[::-1], stem[1:]))
+    a, b = 30, 47
+    indices = np.arange(a, b + 1)
+    u = ((indices - a) / (b - a))[:, None]
+    handles = path[[a, b]]
+    slopes = np.array([path[a] - path[a - 1], path[b + 1] - path[b]])
+    slopes /= np.linalg.norm(slopes, axis=1, keepdims=True)
+    scale = np.linalg.norm(handles[1] - handles[0])
+    tangents = u * (1 - u) * ((1 - u) * slopes[0] - u * slopes[1])
+    path[a : b + 1] = collar_weights(indices) @ handles + scale * tangents
+    return path, node, second, apex
+
+
+def contact_shapes(t):
+    """Spherical contact proxies for the swelling coat and growing radicle."""
+    swell = ramp(t, 0.45, 2.8)
+    split = ramp(t, 2.6, 6.5)
+    beads = weighted_axis(t)[0][40::-2]
+    coat = [
+        (
+            x - 0.12 * split,
+            side * 0.23 * split,
+            0.35 - 0.065 * split,
+            (0.29 + 0.052 * swell - 0.04 * split) * scale,
+        )
+        for side in (-1, 1)
+        for x, scale in [(-0.6, 0.82), (-0.3, 1), (0.02, 0.82)]
+    ]
+    return np.vstack(
+        (np.column_stack((beads, np.linspace(0.102, 0.04, len(beads)))), coat)
+    )
+
+
+@lru_cache(None)
+def grid(rows, cols, closed):
+    a = (
+        np.arange(rows - 1)[:, None] * cols + np.arange(cols if closed else cols - 1)
+    ).ravel()
+    b = a + 1
+    if closed:
+        b = np.where(b % cols == 0, b - cols, b)
+    return np.stack([a, b, b + cols, a, b + cols, a + cols], axis=1).reshape(-1, 3)
+
+
+def surface(name, points, color, closed=False, bump=0.0):
+    faces = grid(*points.shape[:2], closed)
+    verts = points.reshape(-1, 3)
+    triangles = verts[faces]
+    a, b, c = triangles.transpose(1, 0, 2)
+    normals = np.zeros_like(verts)
+    cross = np.cross(b - a, c - a)
+    for j in faces.T:
+        np.add.at(normals, j, cross)
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-22)
+    rgb = np.broadcast_to(color, points.shape).reshape(-1, 3)[faces].mean(axis=1)
+    return name, triangles, rgb, np.rint(normals[faces] * 127).astype("i1"), bump
+
+
+@lru_cache(maxsize=1)
+def axis_deformer():
+    """Straight unit-radius rest mesh, weighted once from root to apex."""
+    rings = 90
+    a = np.linspace(0, 2 * pi, 16, endpoint=False)
+    z = np.arange(rings)
+    points = np.stack(np.broadcast_arrays(np.cos(a), np.sin(a), z[:, None]), axis=-1)
+    masks = collar_weights(z).repeat(16, axis=0)
+    mesh = WeightedMesh(
+        points.reshape(-1, 3),
+        grid(rings, 16, True),
+        {"root": masks[:, 0], "shoot": masks[:, 1]},
+        regions={"radicle": (0, 40 * 32), "stem": (40 * 32, (rings - 1) * 32)},
+    )
+    # Move only the transverse coordinates towards a four-sided stem.
+    offset = points * (-0.075 * np.cos(4 * a))[:, None]
+    offset[:, :, 2] = 0
+    return CurveDeformer(mesh.displace("shoot", offset.reshape(-1, 3)), anchor=30)
+
+
+def coat(t, sign):
+    swelling = ramp(t, 0.45, 2.8)
+    release = ramp(t, 4.3, 6.9)
+    split = ramp(t, 2.45, 4.9)
+    # Shared, ragged longitudinal seam, peeling away from the radicle end.
+    u = np.linspace(0.004, pi - 0.004, 57)[:, None]
+    v = np.linspace(0, pi, 45)[None, :]
+    x = np.cos(u)
+    az = sign * v + 0.046 * np.sin(17 * u) + 0.029 * np.cos(27 * u)
+    radius = np.sin(u) ** 0.82 * (1 - 0.14 * x) * (0.97 + 0.074 * np.cos(4 * az + 0.4))
+    ridge = (0.5 + 0.5 * np.cos(35 * u + 1.9 * np.sin(13 * az))) ** 5
+    net = (0.5 + 0.5 * np.cos(38 * az + 2 * np.cos(19 * u))) ** 6
+    relief = np.maximum(ridge, net)
+    radius *= 1 + 0.044 * relief
+    y = 0.47 * radius * np.sin(az)
+    z = 0.40 * radius * np.cos(az)
+    theta = sign * (split * (0.26 + 0.24 * x) + (0.52 + 0.11 * sign) * release)
+    scale = 1 + 0.145 * swelling
+    pts = np.stack(
+        [
+            np.broadcast_to(-0.29 + 0.63 * x * scale - 0.165 * release, y.shape),
+            scale * (y * np.cos(theta) + z * np.sin(theta))
+            + sign * (split * (0.095 + 0.093 * x) + 0.12 * release),
+            0.39
+            + 0.05 * swelling
+            - 0.14 * release
+            + (1 - 0.42 * release) * scale * (z * np.cos(theta) - y * np.sin(theta)),
+        ],
+        axis=-1,
+    )
+    pigment = (
+        np.array([0.115, 0.038, 0.013])
+        * (0.36 + 1.65 * relief[:, :, None])
+        * (1 - 0.69 * np.exp(-(u[:, :, None] ** 2) / 0.056))
+    )
+    return surface("coat" + str(sign), pts, pigment, bump=0.36)
+
+
+def blade(name, base, theta, length, width, angle, age, seed_leaf):
+    # A folded blade opens around its midrib. Transverse curvature and
+    # secondary veins are expressed in the evolving blade's own coordinates.
+    u = np.linspace(0, 1, 33)[:, None]
+    v = np.linspace(-1, 1, 25)[None, :]
+    along = np.array([cos(theta), sin(theta), 0])
+    side = np.cross(UP, along)
+    span = (0.013 + np.sin(pi * u) ** (0.62 if seed_leaf else 0.87)) * (
+        0.77 + 0.42 * u if seed_leaf else 1.15 - 0.34 * u
+    )
+    fold = (1 - age) * 1.06 + 0.12
+    transverse = v * width * span
+    w = transverse * np.cos(fold)
+    bend = length * (u * sin(angle) + (0.095 * age) * np.sin(pi * u))
+    edge = (
+        abs(transverse) * sin(fold) + width * 0.055 * np.sin(5 * u + theta) * v * span
+    )
+    veins = np.exp(
+        -(((u - 0.23 * abs(v) + 0.025 * np.sin(4 * v)) * 5 % 1 - 0.5) ** 2) * 330
+    )
+    rib = np.exp(-v * v * 170) + 0.52 * veins
+    lift = edge + 0.025 * width * rib * span
+    pts = (
+        base
+        + (u * length * cos(angle) - lift * sin(angle))[:, :, None] * along
+        + w[:, :, None] * side
+        + (bend + lift * cos(angle))[:, :, None] * UP
+    )
+    pigment = np.array([0.161, 0.392, 0.024] if seed_leaf else [0.068, 0.293, 0.017])
+    pigment = pigment * (
+        1 + 0.22 * (1 - age) + 0.105 * np.sin(8 * u + theta)[:, :, None]
+    ) + rib[:, :, None] * [0.136, 0.137, 0.028]
+    return surface(name, pts, pigment)
+
+
+def growth_curve(t):
+    """Sample the guide curve, taper and leaf attachments at presentation time."""
+    if not 0 <= t <= DURATION:
+        raise ValueError("Time outside pimpernel study")
+    stem, node, second, apex = weighted_axis(t)
+    age = ramp(t, 5.2, 10)
+    s = np.linspace(0, 1, 41)
+    # Weld the radicle and shoot at one fixed neck ring. Preserve each
+    # organ's own triangle range for identity and diagnostics.
+    path = np.vstack(
+        (
+            stem,
+            np.linspace(node, second, 13)[1:],
+            np.linspace(second, apex, 8)[1:],
+        )
+    )
+    neck = 0.051 + 0.064 * ramp(t, 3, 6)
+    radius = np.r_[
+        neck * (1 - 0.94 * s[::-1] ** 3),
+        np.linspace(neck, 0.027 + 0.037 * age, len(path) - len(s)),
+    ]
+    return path, radius, node, second, apex
+
+
+def plant_axis(t):
+    """Deform the same straight mesh at any growth time."""
+    path, radius, node, second, apex = growth_curve(t)
+    return axis_deformer().deform(path, radius), node, second, apex
+
+
+def pose(t, *, corner_attributes=None):
+    """Sample persistent organs at arbitrary shutter times in seconds."""
+    mesh, node, second, apex = plant_axis(t)
+    # Fourth channel controls the leaf-lighting contribution independently
+    # of the actual pigment. Expand only at the ray buffer boundary.
+    rgba = mesh.blend({"root": [0.70, 0.55, 0.26, 0], "shoot": [0.26, 0.43, 0.046, 1]})[
+        mesh.faces
+    ]
+    if corner_attributes is not None:
+        corner_attributes.append(rgba.astype("<f4"))
+    normals = np.rint(mesh.normals()[mesh.faces] * 127).astype("i1")
+    organs = [
+        (
+            "root-to-tip",
+            mesh.vertices[mesh.faces],
+            rgba[:, :, :3].mean(axis=1),
+            normals,
+            0.052,
+        ),
+        coat(t, -1),
+        coat(t, 1),
+    ]
+    for sign in [-1, 1]:
+        turn = pi if sign < 0 else 0
+        opening = ramp(t, 6.75 + 0.23 * sign, 10.35 + 0.18 * sign)
+        grow = ramp(t, 5.55, 10.95)
+        organs.append(
+            blade(
+                "cotyledon" + str(sign),
+                node,
+                0.94 + turn,
+                0.15 + 2.32 * grow,
+                0.035 + 0.64 * grow,
+                1.43 - 1.52 * opening + 0.07 * sign,
+                opening,
+                True,
+            )
+        )
+        expand = ramp(t, 9.28 + 0.21 * sign, 14.08 + 0.15 * sign)
+        organs.append(
+            blade(
+                "true" + str(sign),
+                second,
+                0.94 + pi / 2 + turn,
+                0.022 + 2.92 * expand,
+                0.008 + 1.02 * expand,
+                1.385 - 1.19 * expand + 0.075 * sign,
+                expand,
+                False,
+            )
+        )
+        bud = ramp(t, 12, 14.88)
+        organs.append(
+            blade(
+                "tip" + str(sign),
+                apex,
+                0.95 + turn,
+                0.009 + 0.85 * bud,
+                0.003 + 0.27 * bud,
+                1.41 - 0.52 * bud,
+                bud * 0.53,
+                False,
+            )
+        )
+    return organs

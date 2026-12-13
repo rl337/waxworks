@@ -249,11 +249,14 @@
       "evidence": [
         "docs/living-environments.md",
         "tests/test_mesh_motion.py",
+        "tests/test_pimpernel.py",
+        "tests/test_weighted_mesh.py",
+        "scripts/pimpernel_study.py",
         "scripts/soil_macro.py",
         "tests/test_soil_macro.py",
         "scripts/emergence_study.py"
       ],
-      "limits": "Generic shoot and damp 3D soil studies only. Continuous pimpernel growth from seed swelling to true leaves and the full lifecycle action remain open."
+      "limits": "Pimpernel seed-to-juvenile render study only. Full lifecycle action, branching, flowering and fruit remain open."
     },
     {
       "id": "modeller_displaces_soil",

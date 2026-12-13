@@ -60,7 +60,7 @@ final-quality evidence.
 
 ## 3 · Asset work after the experiments
 
-### Next milestone · Seed swelling, germination and early growth
+### First plant milestone · Seed swelling, germination and early growth
 
 Follow one scarlet pimpernel on the chosen damp bed in a single take.
 The current shoot study starts with plant geometry already under the soil.
@@ -302,3 +302,85 @@ The report measures each moving clod's greatest distance from its initial
 position and takes the median within each starting horizontal radius
 band (inner below 1 mm, outer at least 2 mm). The fixed surround is
 excluded. Sphere overlap is reported separately as a solver limitation.
+
+### Scarlet pimpernel · seed to first true leaves
+
+The first single-plant study compresses the opening into 15 seconds
+at 24 fps. It leaves the 210-second film plan unchanged. With the Metal
+watcher running, submit the following from the checkout.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit germination --timeout-seconds 360
+```
+
+Append `-- --proof` for twelve stills. The full run writes the 720p
+pullback, a synchronized locked view and a seven-second root section
+under `build/productions/reed-bed/germination/ID/`. The section spans
+seconds 2–9 and hides foreground clods by initial centre to expose the
+radicle. It samples the same poses and damp-bed tracks. The two main
+views revisit frames 263, 127, 55 and 196 and compare raw pixel hashes
+before accepting the clips.
+
+| Screen time | Evidence and interpretation |
+| --- | --- |
+| 0–3 s | [IDTools](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html) informed the brown ridged seed and approximately 1.26 mm length. Swelling by 14.5% is an artistic estimate. |
+| 3–7 s | [Primula vulgaris, figure 6](https://purews.inbo.be/ws/portalfiles/portal/5612152/Jacquemyn_etal_2009_JEcol.pdf#page=17) supplies family-level sequencing. The seam, coat peeling and settling, hook and root trajectory are inferred. |
+| 7–11 s | [Lysimachia tyrrhenia, p. 48](https://obv-na.fr/ofsa/ressources/6_conservation/Etude_Lysimachia_tyrrhenia_VF.pdf#page=49) informs the paired cotyledon pose by analogy. |
+| 11–15 s | [UC IPM scarlet pimpernel](https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/) informs the opposite leaves and growing tip. Use the final rooted pose as the starting point for later growth. |
+
+The root and shoot share one indexed mesh. Procedural weights move from
+100% root at ring 30 to 100% shoot at ring 47. A cubic Hermite blend
+matches both tangents on the guide curve. Ring radii are independent.
+The same weights blend colour. The damp solver uses the weighted collar
+and root to move contact proxies. The growth path drives the soil in one
+direction. Root deflection from obstacles, exact coat fracture and measured
+water uptake remain open. Seeking reuses stored soil poses, not a solver
+restart. Each frame samples one growth instant with multiple lens rays.
+
+#### A reusable straight mesh and growth curve
+
+`WeightedMesh` stores one indexed surface with overlapping named masks.
+A displacement can use a mask independently. A material blend normalizes
+only the masks participating in that blend. Face regions are labels and
+share vertices and normals across their boundaries. The macro shader
+interpolates vertex RGB and foliage response at the ray hit.
+
+`CurveDeformer` maps each distinct rest Z to one sample on a path. Author
+the object straight along +Z. Animate the path positions and transverse
+scales independently. A reference direction at one curve sample fixes roll.
+Parallel transport carries the local axes in both directions so every
+pose can be reconstructed without the previous frame. A reversed segment
+or an ambiguous roll reference fails explicitly.
+
+The study uses 90 rings of 16 vertices from root to growing tip. The
+straight rest shape is cached once, with the shoot mask gradually shaping
+the round root into a four-sided stalk. Rings 70, 82 and 89 carry the
+leaf attachments. The coat and leaf blades remain separate surfaces.
+The solver consumes the same path as the mesh. This deformer follows an
+authored growth curve and does not solve for plant forces.
+
+### Curve deformation terminology for code and posts
+
+For a general audience, use this description.
+
+> I modelled the root and stem as one straight mesh. As the plant grows,
+> a curve deformer bends that mesh along an animated guide curve. Vertex
+> weights soften the change from a round root to a four-sided stem and
+> blend the colours across the same stretch of tissue.
+
+| Term | Meaning in Waxworks | Reference |
+| --- | --- | --- |
+| Rest mesh, rest position | The original mesh and each vertex's coordinates before deformation. | [Houdini Rest Position](https://www.sidefx.com/docs/houdini/nodes/sop/rest.html) |
+| Curve deformer | A direct deformation of existing geometry along a guide curve. Use the product's own name when discussing a particular application. | [Blender Curve Modifier](https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/curve.html), [Maya Curve Warp](https://help.autodesk.com/cloudhelp/2022/ENU/Maya-CharacterAnimation/files/GUID-C3C6DF01-C240-4668-ADFD-27762257C5A8.htm), [Houdini Path Deform](https://www.sidefx.com/docs/houdini/nodes/sop/pathdeform.html) |
+| Parallel transport frame | The local orientation carried along the curve from an initial up vector. It limits unwanted twisting. | [Houdini Curve Animate](https://www.sidefx.com/docs/houdini/nodes/sop/curveanimate.html) |
+| Vertex weights, weight masks | Scalar values on vertices that control the influence of an operation. In this study a function generates the weights. Weight painting is the brush-based authoring technique. | [Blender Weight Paint](https://docs.blender.org/manual/en/5.2/sculpt_paint/weight_paint/introduction.html) |
+| Vertex attributes, face corners | Values shared at a vertex can be copied to each incident triangle corner for rendering. Independent corner values can instead represent a seam. In USD, interpolation describes this distinction. | [OpenUSD primvars](https://openusd.org/release/user_guides/primvars.html) |
+| Barycentric interpolation | The shader combines three corner values at the ray hit to get a continuous colour and material response. | [Metal Shading Language specification](https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf) |
+
+Use **sweep** when generating a surface from a profile along a path
+([Houdini Sweep](https://www.sidefx.com/docs/houdini/nodes/sop/sweep.html)).
+Reserve **spline IK** for a bone chain constrained to a curve
+([Blender Spline IK](https://docs.blender.org/manual/en/3.0/animation/constraints/tracking/spline_ik.html)).
+Use **skin weights** for the influence of joints on a skinned mesh
+([Maya smooth skinning](https://help.autodesk.com/cloudhelp/2018/ENU/MayaLT-CharacterAnimation/files/GUID-59BB9F41-8B3E-446F-83D3-9EE6810D17D1.htm)).
+The pimpernel scene deforms vertices directly and has no skeleton.

@@ -145,6 +145,17 @@ class MovingRays(ProductionCommand):
     def get_description(cls):return 'Verify Metal ray refits against animated CPU geometry'
     def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--metal-job',self.args.job_id]
 
+class Germination(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'germination'
+    @classmethod
+    def get_description(cls):return 'Render scarlet pimpernel from swelling through the first true leaves'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--proof',action='store_true')
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--germination','proof' if self.args.proof else 'take','--metal-job',self.args.job_id]
+
 class SoilComparison(ProductionCommand):
     @classmethod
     def get_name(cls):return 'soil-comparison'
@@ -400,7 +411,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

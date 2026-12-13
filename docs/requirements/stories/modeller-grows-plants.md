@@ -34,3 +34,14 @@ offered to inspection and ray geometry before attempting GPU acceleration.
 - Record the reference basis for each transition, especially coat release.
   Hand the rooted juvenile pose to maturation. Flowering and fruit remain
   later acceptance checks for LIVE-03.
+
+### Curve deformation and vertex weights
+
+- Author one straight indexed mesh through the root and stalk. Keep shared
+  vertex IDs, normals and masks across the collar. Use face labels to
+  inspect the root and shoot separately without cutting the surface.
+- Drive bending and growth with a sampled path and independent cross-section
+  scales. Anchor roll and verify that replaying a pose preserves attachment
+  positions and orientation. Keep leaves attached as stem segments elongate.
+- Apply overlapping weights to deformation and material response. Verify
+  that a second operation preserves unrelated weights and connectivity.
