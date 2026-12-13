@@ -152,3 +152,15 @@ Keep personal scene sources under local-assets and run outputs under build.
 Scene 001 is `scenes/001_tasklight/SCENE_BRIEF.md`; do not mark its optical final
 complete using WebGL or constant-surface reference images. Preserve the remaining
 refraction/absorption/caustics gates and do not promote sources automatically.
+
+## Scene and masthead editions
+
+Apply ASSET-07–08 in `docs/requirements/asset-workspaces.md`. Preserve a scene
+edition with exact revisions, score/timeline and synthesis provenance; distinguish
+archival version labels from the generator version. Keep generated movies in build
+output by default. For masthead contributions, retain the old image, pin the new
+asset/placement/look/renderer, and verify hashes and dependencies of reused bakes.
+Review the result at website size with the logo overlay. Do not treat an existing
+build file as a reproducible source or publish as a side effect of rendering.
+Use [production rendering](../production-rendering/SKILL.md) for film execution,
+performance evidence and soundtrack delivery.

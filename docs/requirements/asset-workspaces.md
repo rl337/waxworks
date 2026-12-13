@@ -44,3 +44,38 @@ This layout defines source organization, not a new runtime loader or decal API.
 Unlike Submediant's README exception, the entire nested Git directory is ignored;
 shared instructions live in `docs/reference/local-assets.md`. This prevents outer
 Git from treating the private repository as an embedded repository or gitlink.
+
+## Scene editions and release artwork
+
+- **ASSET-07 — Reproducible scene editions:** Each retained scene edition MUST
+  identify immutable scene and renderer revisions, authored inputs, seeds, units,
+  coordinate conventions, frame rate/range, resolution and quality settings.
+  Preserve score/composition, sample-precise timeline, original synthesis-source
+  references or snapshots, audio identity/hashes and compact validation records.
+  Distinguish upstream published release, declared package version, commit and
+  archival date; an archival version label MUST NOT imply it generated older
+  audio. Record unknown generation versions explicitly. Generated films/audio
+  remain build artifacts by default; maintain sources outside disposable build
+  paths, with licensed provenance and an explicitly authorized source remote.
+- **ASSET-08 — Masthead editions:** Preserve accepted prior artwork. Each new
+  edition MUST have a versioned image and composition record naming the contributed
+  asset, source scene edition, dimensions, placement, material/label parameters,
+  lighting/camera settings or pinned source revision, renderer and licence.
+  Reused photon/texture bakes MUST record hashes and relevant dependency keys and
+  pass invalidation checks (PERF-11). Do not overwrite the prior image or depend
+  on an unidentified file in `build/`. Review the rendered composition at website
+  size with its logo overlay before updating the public page. Source promotion
+  and publication MUST remain explicit and separate from rendering.
+
+Acceptance anchors: recover an edition's score and source revision without its
+original build directory; distinguish recorded-version metadata from generation
+provenance; rebuild a masthead from its pinned inputs and validated caches; verify
+that the previous artwork remains available and the site uses the new edition.
+
+Current gap: the first rain-film edition pins sources and score hashes, but the
+masthead's explicitly reused photon bake lacks complete dependency metadata.
+Rebuild/invalidation proof remains incomplete; the existence of its image is not
+that proof. Requirements describe the intended contract, not completed migration.
+
+Workflows: [production rendering](../../.cursor/skills/production-rendering/SKILL.md)
+and [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL.md).

@@ -1,0 +1,55 @@
+---
+name: production-rendering
+description: Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, render progress or failure diagnosis, audiovisual exports, and scene editions.
+---
+
+# Production rendering
+
+Read `docs/requirements/production-rendering.md` (RENDER-01–06),
+`rendering-performance.md` (PERF-06–11), and `asset-workspaces.md` (ASSET-07–08).
+Use the following sequence; preserve an existing active job unless the task
+requires replacing it. Do not launch competing GPU jobs by accident.
+
+1. **Prepare.** Inspect working-tree changes, current watcher heartbeat, pending
+   jobs and outputs. Find the registered pyiv command through CLI help. Use
+   `.venv/bin/python -m waxworks.cli` when the executable is absent from PATH.
+   Check the device from the actual worker context, available disk space, source
+   inputs, audio and deadline. Do not mistake sandbox device denial for missing
+   hardware or silently select another backend. Pin quality and all effect budgets.
+2. **Validate.** Freeze reference hashes, samples, seeds and numerical tolerances.
+   Select glass-heavy and inexpensive views, rain/particle peaks, transitions,
+   foreground occlusion and extreme DOF, including adjacent frames. Keep quality
+   reductions separate from implementation parity. Do not use a High reference
+   to judge a Normal optimisation. If no matching baseline exists, create one.
+3. **Benchmark.** Run a bounded startup test, then representative clips. Record
+   cold/warm setup and completed GPU work. Separate CPU preparation, uploads,
+   per-pass GPU time, waits, readback, encoding and memory. Mark missing counters
+   unavailable; wait time is not GPU utilisation and allocation is not peak RAM.
+   Preserve unchanged inputs when comparing individual and combined changes.
+   Test ray edges, grazing hits and competing surfaces before bypassing refinement.
+4. **Render or resume.** Queue a registered command with typed arguments. Let the
+   job advance only through its recorded gate policy. Confirm it actually starts.
+   Before claiming resume support, exercise interruption, corrupt-frame detection
+   and changed-manifest rejection on a short sequence. If resume is absent, state
+   that limitation and retain complete frames; do not invent a resume command.
+   Stop runtime failures and cancellation rather than silently starting over.
+5. **Verify.** Check every expected frame, soundtrack identity and timing, final
+   stream metadata and full decode. Review motion, optical edges and scored
+   contacts separately. Report encoded, numerically checked and visually accepted
+   as distinct states. Read live status before answering a progress request.
+6. **Archive.** Pin scene and renderer revisions, inputs, score/timeline, original
+   synthesis sources and output hashes. Distinguish a current declared version
+   from the version used to synthesize the score. Apply ASSET-07–08 to scene and
+   masthead editions; keep generated video out of source commits by default.
+   Commit or publish only within the user's authorized scope.
+
+Keep evidence under `build/benchmarks/` or `build/renders/`. Run targeted checks
+and `./run_checks.sh` after implementation changes. Record unimplemented gates
+explicitly rather than weakening requirements to fit the current prototype.
+
+## Known rain-production limits
+
+The 2026-12-13 overnight run passed 90 matching-quality checks and completed its
+soundtrack MP4. Its new runner saves frames but does not automatically resume.
+Per-pass GPU counters and final stream/count checks remain work to implement.
+Consult current code and run evidence before reusing these historical facts.

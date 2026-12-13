@@ -28,3 +28,11 @@ Use [user-stories](../user-stories/SKILL.md) for traceability and
 Track criterion-level coverage in `docs/story-implementation-plan.md`. Treat
 browser appearance and authored-motion playback evidence as separate gates; passing numerical
 tests cannot close those criteria. Keep proposed test paths labelled as proposed.
+
+For production films, apply RENDER-03–06 and PERF-09–11 through
+[production rendering](../production-rendering/SKILL.md). Exercise interruption,
+resume, truncated-frame replacement, incompatible-manifest rejection and GPU
+resource lifetime on short jobs before claiming unattended recovery. Compare
+optimisations at matching quality; evaluate quality reductions separately.
+Include representative adjacent frames and check soundtrack streams/timing.
+Keep numerical parity, full decode and audiovisual review as separate outcomes.

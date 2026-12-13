@@ -2,7 +2,11 @@
 
 Scene 001 — Tasklight is the first official end-to-end practice scene. The source
 brief is [Scene 001](../../scenes/001_tasklight/SCENE_BRIEF.md). Existing office and
-container galleries remain demonstrations; the rain-cave brief stays future work.
+container galleries remain demonstrations. As of 2026-12-13, the private rain
+production has completed a 216-second native Metal film with its soundtrack and
+has a source-pinned Scene v1 edition. Its numerical/delivery checks do not close
+all visual-realism milestones or establish a general public production renderer.
+See [production rendering](production-rendering.md) for current implementation gaps.
 
 - **SCENE-01:** Each production object MUST have a specific real product reference,
   source URL and date, measured dimensions with units, material observations and a
@@ -38,3 +42,6 @@ lighting; Peter (`peter_docteur`) motion; Pete (`pete`) budgets; Quinn Avery
 Workflow: [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL.md).
 Acceptance: local production tests in the scene brief; reusable library checks
 remain GPU-independent and cannot depend on private production sources.
+
+For multi-frame delivery and source editions, apply RENDER-01–06 and ASSET-07–08
+through [production rendering](../../.cursor/skills/production-rendering/SKILL.md).

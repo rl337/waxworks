@@ -8,6 +8,7 @@ Durable product and technical constraints for agents and humans.
 |------|-------|
 | [`asset-workspaces.md`](./asset-workspaces.md) | Shared objects, local Git production sources, generated outputs |
 | [`rendering-performance.md`](./rendering-performance.md) | Python, C acceleration, GPU backends and comparison budgets |
+| [`production-rendering.md`](./production-rendering.md) | Bounded film jobs, watcher, checkpoint/resume and soundtrack delivery |
 | [`licensing.md`](./licensing.md) | MIT software and CC BY 4.0 assets |
 | [`asset-packs.md`](./asset-packs.md) | GLB delivery, optional OBJ, source preservation and attribution |
 | [`documentation.md`](./documentation.md) | Public API/action docs, executable examples, Pages gate |

@@ -42,6 +42,7 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 | `project-docs` | Keep references, guides, requirements, and README consistent |
 | `write-requirements` | Durable requirements and matching workflow updates |
 | `parameterized-assets` | Asset definitions, meta objects, scenes, and game manifests |
+| `production-rendering` | Film preflight, matching-quality benchmarks, overnight jobs, resume, soundtrack verification and source editions |
 | `docker-dev-workflow` | Optional isolated execution when useful |
 
 The story/testing/DI/lifecycle guidance is adapted from the sibling MechaHarness
