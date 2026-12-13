@@ -86,3 +86,32 @@ from Submediant sources into the shared build tree. After F, verify the 210 s
 mix, run matching-quality hero samples and agree the wall-time budget. Render
 in recoverable ranges, decode the assembled film, inspect transitions and the
 last frame, then record provenance and review outcomes. Publication is separate.
+
+## Macro camera study · LIVE-02
+
+Run `python scripts/macro_camera_study.py` with the repository package installed,
+Clang and imageio-ffmpeg available. Outputs go under
+`build/productions/reed-bed/macro/`. The six-second shot uses a 15 mm field,
+a 1.3 mm copper marker, 1 mm graduations, a moving striped occluder and a
+rear target. The camera slides laterally while focus moves from the stripe
+to the rear target and back to the marker. At four seconds the marker drops
+40 mm under gravity at 12× slow motion. Camera descent eases over the final
+6 mm. Contact is a hard stop. The marker's projected diameter is about 55 px.
+
+- The shared mesh projection accepts a finite aperture offset and compensates
+  for it at the selected axial focus distance. The CPU mesh test compares
+  opposing pupil positions at three depths and checks the projected width
+  across a 15–600–15 mm sweep. The mesh renderer still renders one sample
+  per call.
+- The clip uses a separate analytic CPU test scene, with ideal perspective
+  and fixed framing at the marker plane. Its circular pupil radius is 1.9 mm.
+  Each frame averages 192 linear-light rays per pixel with camera and subject
+  motion sampled across the shutter. Five repeated frames must match their
+  original uncompressed hashes. The report records those hashes.
+- Compare shutters.png left to right at frame 119 for 0°, 60° and 180°.
+  Watch the ruler during tracking. The centre of the marker has little
+  screen motion until the final ease, so blur belongs mainly on the scenery.
+- The 600 mm excursion is a separate projection test. The clip does not
+  demonstrate real lens breathing, autofocus, shadow fidelity, production
+  mesh throughput, or Metal parity. Before asset work, repeat with a tilted
+  mesh crossing the focus plane, a moving target in depth and contact geometry.

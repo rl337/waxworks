@@ -236,9 +236,11 @@
       "path": "docs/requirements/stories/artist-tracks-macro-focus.md",
       "evidence": [
         "docs/living-environments.md",
-        "scripts/seed_drop_study.py"
+        "scripts/seed_drop_study.py",
+        "scripts/macro_camera_study.py",
+        "tests/test_macro_lens.py"
       ],
-      "limits": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+      "limits": "CPU lens calibration and analytic motion study only. Production camera action, full mesh sequence and GPU parity remain open."
     },
     {
       "id": "modeller_grows_plants",
