@@ -18,6 +18,11 @@ class OperationsTests(unittest.TestCase):
     def run_command(self,args):
         with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(cli.main(args,TestConfig()),0)
         return RecordingProcess.calls[-1]
+    def test_moving_rays_requires_native_job(self):
+        script,args=self.run_command(['moving-rays','--job-id','motion-1'])
+        self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+        self.assertEqual(args,['--metal-job','motion-1'])
+
     def test_normal_and_high(self):
         for quality,samples in [('normal','128'),('high','256')]:
             script,args=self.run_command(['render-film','--quality',quality,'--job-id','test'])

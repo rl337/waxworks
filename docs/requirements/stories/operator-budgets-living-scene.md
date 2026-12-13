@@ -11,3 +11,14 @@ As Pete, I want to know whether the animated patch fits the workstation before f
 - Compare ray and visible geometry at shutter time. Cancel and resume a short sequence, invalidate edited dependencies, and estimate 5,040 frames from measured shot costs. Stop on missing capability or budget.
 
 See [the exploration plan](../../living-environments.md) for evidence and open work.
+
+### Moving ray geometry
+
+- At the same shutter instant, derive visible positions and ray triangles
+  from a single pose. A moved object must stop blocking the old light path
+  and appear along the new reflected path.
+- Compare refitting fixed connectivity with a fresh build. Rebuild on changed
+  indices or object order. Reject invalid geometry before replacing good state.
+  Revisit an earlier pose and compare the resulting intersections.
+- Report CPU and Metal separately. Require device hit tests before claiming
+  native parity. A rendered CPU preview cannot establish GPU performance.

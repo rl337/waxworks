@@ -28,7 +28,7 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script != ROOT/"scripts/moving_ray_study.py" and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
@@ -138,6 +138,12 @@ class SnowBenchmark(ProductionCommand):
         if self.args.frames:
             args.extend(["--frames", *map(str, self.args.frames)])
         return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
+class MovingRays(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'moving-rays'
+    @classmethod
+    def get_description(cls):return 'Verify Metal ray refits against animated CPU geometry'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--metal-job',self.args.job_id]
 
 class Preflight(ProductionCommand):
     @classmethod
@@ -364,7 +370,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

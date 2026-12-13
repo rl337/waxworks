@@ -153,3 +153,35 @@ shutter pose on a Metal device. Check before, during and after emergence
 with grazing rays and shadow silhouettes. Measure rebuild and refit time
 on the same input and reject stale ray hits. The analytic camera study,
 this independent preview and packing a vertex buffer cannot prove that gate.
+
+### LIVE-07 moving shadows and reflections
+
+Run `PYTHONPATH=src python scripts/moving_ray_study.py` with clang, NumPy
+and imageio-ffmpeg. The six-second diagnostic places an angled mirror on
+the right and a teal shadow receiver behind the soil. Both use the same
+sampled triangles as the camera. The final frame holds the last pose.
+The clip and measurements go under `build/productions/reed-bed/rays/`.
+
+For 3,548 triangles over 144 frames at 640×360, median CPU refit took
+5.67 ms and tracing took 29.98 ms on the study host. Nine frames matched
+fresh builds byte for byte. All 75,264 camera, light, reflected and grazing
+probes matched exhaustive traversal using the same triangle routine.
+Three backward seeks reproduced the original frame hashes.
+
+With the operations watcher running, submit the required-device check
+from the checkout root.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit moving-rays --timeout-seconds 300
+```
+
+The worker runs `waxworks production moving-rays --job-id ID` and writes to
+`build/productions/reed-bed/rays/metal/ID/`. Missing Metal fails this job.
+On Apple M5 Max all 144 poses and three backward seeks matched exhaustive
+CPU triangle IDs. Maximum depth error was 5.59 nm against a 100 nm limit.
+Use double precision for CPU intersection products and break equal float32
+depth ties by triangle ID so traversal order cannot change the colour.
+
+The CPU clip illustrates the geometry. The Metal compute check measures
+intersections only. Production renderer integration, full 3D soil, fur
+and film-scale performance remain open.
