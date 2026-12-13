@@ -519,6 +519,38 @@
     {
       "story": "librarian_traces_asset_derivatives",
       "reason": "Planned capability: no complete source-revision, derivative-lineage or motion-authoring workflow exists yet; no placeholder action or acceptance claim."
+    },
+    {
+      "story": "animator_retimes_growth",
+      "reason": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+    },
+    {
+      "story": "artist_tracks_macro_focus",
+      "reason": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+    },
+    {
+      "story": "modeller_grows_plants",
+      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+    },
+    {
+      "story": "modeller_displaces_soil",
+      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+    },
+    {
+      "story": "animator_directs_pollinator",
+      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+    },
+    {
+      "story": "animator_releases_seeds",
+      "reason": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+    },
+    {
+      "story": "operator_budgets_living_scene",
+      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
+    },
+    {
+      "story": "reviewer_checks_continuous_take",
+      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
     }
   ]
 }

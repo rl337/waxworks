@@ -1,0 +1,88 @@
+# Living Environments · path to a continuous take
+
+The proposed cut lasts 210 seconds at 24 fps (5,040 frames, numbered 0–5,039).
+The subject starts and ends on soil within a 15 mm field of view. Pull back to
+600 mm as plants mature. Show a large fuzzy bumblebee near real time, then
+stay with one flower as it becomes a fruit. The final seeds land beside the
+opening landmark. Keep one continuous camera and separate clocks for biology,
+wind, contact and falling seeds. Sound follows presentation time.
+
+[Eight stories and their acceptance criteria](requirements/living-environments.md)
+define the target. The weather timeline, inspection renderer, production paths
+and checkpoint machinery are existing foundations. None establishes that the
+film can yet be rendered. Each step below produces evidence for the next.
+
+## 1 · Build capabilities in small increments
+
+| Order | Story | Build first | Disposable render test and decision |
+| --- | --- | --- | --- |
+| A | LIVE-01, 02, 06 | Rate curves, subframe sampling, camera target and lens control | Drop a marker through depth marks. Compare fixed and tracking views, then a focus pull with a foreground blocker. Require a readable fall and sharp impact. |
+| B | LIVE-03, 04 | Persistent IDs, branching surfaces, growth and shared wind, local contacts | Push a flexible tapered shoot through the same loose, damp and crusted patch. Compare settled poses before and after seeking. Keep a fixed side view to distinguish growth from camera motion. |
+| C | LIVE-03, 07 | Instancing, distance detail and animated geometry updates | Sweep from 15 to 600 mm across four stand-in growth habits. Compare silhouettes, shadows and reflections at shutter time. Reject detail popping or sliding roots. |
+| D | LIVE-05 | Joint constraints, flexible stem, rooted strands, wing blur and pollen contacts | Land a weighted articulated stand-in on a spring. Check foot slip, stem recovery, hair compression and pollen transfer against backlight. A fly-by is a creative fallback requiring review. |
+| E | LIVE-06, 04 | Capsule articulation, particle release and persistent soil | Compare two flat valves with a separate opening cap. Release angular solids over the patch from B. Check velocity continuity, collisions and final resting poses. |
+| F | LIVE-07, 08 | Checkpoint all dynamic state, bound work, report unsupported features | Interrupt and resume a motion strip. Compare decoded frames with uninterrupted output. Price each shot from matching-quality samples before committing to a full run. |
+
+Each implementation should expose the operation through shared actions, map
+its story to acceptance tests, and save reviewable frames and measurements.
+Use the Python baseline first. A production backend needs measured parity.
+Keep experiments under the ignored production build directory. Record seed,
+units, camera, rates, backend, quality, peak memory and elapsed time for each
+production benchmark. Review failed trials before promoting any geometry.
+
+## 2 · First exploration results
+
+Run `python scripts/seed_drop_study.py` in the installed development environment.
+Review `build/productions/reed-bed/drop-study/report.json` and adjacent PNGs.
+The CPU inspection renderer receives independent static 320 × 180 meshes.
+A 1.3 mm sphere falls 40 mm from rest under 9.81 m/s², with a hard stop at
+contact. The last sample is clamped to the endpoint. No drag or bounce.
+
+| View | Playback | Frames including endpoints | Measured width | Vertical centre, pixels |
+| --- | --- | ---: | ---: | --- |
+| 90 mm fixed | real time | 4 | 4 px | 18, 49, 140, 160 |
+| 90 mm fixed | 12× slower | 28 | 4 px | 18 to 160 |
+| 15 mm tracking | 12× slower | 28 | 28 px | 90 throughout |
+| 15 mm eased, scale marks | 6× slower | 15 | 28 px | 90 to 154 |
+| 15 mm eased, scale marks | 12× slower | 28 | 28 px | 90 to 154 |
+
+Fifteen repeated samples matched the original PNG hashes. The real-time version
+jumps 91 pixels between adjacent frames. Slowing the fall helps timing but
+leaves a tiny subject. Exact tracking enlarges it but removes all sense of
+descent against a screen-fixed background. Stationary marks every 5 mm and a
+camera that slows over the last 6 mm give the eye a reference. The marker
+stays large and reaches the lower edge without leaving frame. Use the 12×
+version for the first blocking pass. The scale ticks and final line are
+visual references only. Next, test a true landing surface and rotation,
+shutter samples and a focus pull on the production backend. These trials
+provide no depth of field, deformation, contact, GPU throughput or
+final-quality evidence.
+
+## 3 · Asset work after the experiments
+
+1. After A and B, author one seed, one anchored shoot and the cracked soil
+   landmark. Keep the opening and closing compositions side by side.
+2. After C, build spring draba and scarlet pimpernel through their growth
+   stages, then low hair-grass and juvenile bluegrass. Record whether each
+   reference is direct, same genus, same family or inferred.
+3. After D, groom the featured bumblebee. Prioritise believable feet, silhouette,
+   antennae and pollen. Add a smaller visitor only if the cut has room.
+4. After E, match the opening seed family to the closing capsule. Test the
+   combined patch before increasing particle counts.
+
+## 4 · Animation and delivery
+
+| Screen seconds | Action and review point |
+| --- | --- |
+| 0–45 | Bare soil, germination and first pullback. Check grain scale and root contact. |
+| 45–90 | Mature the patch at staggered rates. Leave the landing area clear. |
+| 90–120 | White flowers give way to scarlet. Hold the wide view before the push. |
+| 120–150 | Reserve about 20 seconds for the featured bee. Ease growth down before landing, then resume on the same flower. |
+| 150–190 | Follow the curving stalk into capsule ripening. Line up the descent. |
+| 190–210 | Open the lid, retime only the short fall, and hold after settling. |
+
+Review a full low-resolution silent cut before locking sound cues. Build sound
+from Submediant sources into the shared build tree. After F, verify the 210 s
+mix, run matching-quality hero samples and agree the wall-time budget. Render
+in recoverable ranges, decode the assembled film, inspect transitions and the
+last frame, then record provenance and review outcomes. Publication is separate.
