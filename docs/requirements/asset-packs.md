@@ -96,20 +96,27 @@ been performed during local implementation. GitHub execution remains unverified.
   exhaustive turntables. Fail closed on structural or regression failures.
   Intentional changes require explicit production approval and a new retained
   baseline; never automatically refresh expected results or waive integrity.
-- **PACK-16:** Manual builds must be incremental per production. Compute a
-  deterministic input fingerprint from the recipe and its complete transitive
-  dependencies: resource content, generator implementation, exporter/validator
-  and schema versions, relevant toolchain/locked dependencies, configuration,
-  seeds, accepted baseline and build options. Use content hashes, not timestamps
-  or the repository commit alone. Shared changes invalidate all affected
-  productions; unrelated changes do not. If dependency completeness cannot be
-  established, rebuild conservatively. Reuse an unchanged pack only when its
-  prior successful validation record matches the fingerprint and its archive
-  hash verifies; missing/corrupt outputs or changed validation inputs require
-  rebuilding. Provide an explicit force-rebuild option. Report built, reused,
-  failed and reasons per production; a failed build must not replace an accepted
-  artifact or silently publish a partial release. Preserve provenance of reused
-  packs rather than claiming they were regenerated at the new commit.
+- **PACK-16:** Every explicitly triggered release build must regenerate each
+  registered production twice, once from the previous accepted release source
+  revision and once from the candidate revision, in isolated reproducible
+  environments with their respective pinned recipes and toolchains. Compare
+  canonical unpacked export payloads directly, not predicted dependencies,
+  timestamps, Git diffs or ZIP container bytes. Exports must be deterministic
+  for identical inputs; canonicalize ordering, serialization and incidental
+  metadata, but retain meaningful geometry, scene, material, texture, rig,
+  animation, schema and licensing changes. Record source revision and build
+  timestamps separately from the content comparison identity. Verify the
+  reconstructed previous payload against its accepted manifest/hashes; fail
+  closed if it cannot be reproduced. Validate every candidate against the
+  approved production baseline and structural contract, even when unchanged.
+  Generate a new ZIP only for a new production or a changed canonical payload;
+  retain the previously accepted archive and provenance for unchanged outputs.
+  Report changed, unchanged, new and failed productions, with per-resource
+  differences and hashes. Missing/corrupt retained archives require explicit
+  recovery from verified equivalent payloads; do not silently publish a partial
+  or failing release. A first production without a previous baseline requires
+  explicit initial acceptance. Dependency fingerprints may support diagnostics
+  but must never be used to skip generation or validation in a release build.
 - **PACK-17:** Target at most 100 MB (100,000,000 bytes) compressed per production
   pack; exceeding the target requires explicit approval, not silent fidelity
   reduction. Report compressed/uncompressed size, duplication and growth.
