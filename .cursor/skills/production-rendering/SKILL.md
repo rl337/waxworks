@@ -1,6 +1,6 @@
 ---
 name: production-rendering
-description: Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, render progress or failure diagnosis, audiovisual exports, and scene editions.
+description: Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, rendering research triage and feature planning, render progress or failure diagnosis, audiovisual exports, and scene editions.
 ---
 
 # Production rendering
@@ -53,3 +53,18 @@ The 2026-12-13 overnight run passed 90 matching-quality checks and completed its
 soundtrack MP4. Its new runner saves frames but does not automatically resume.
 Per-pass GPU counters and final stream/count checks remain work to implement.
 Consult current code and run evidence before reusing these historical facts.
+
+## Research adoption and priority
+
+For a research digest or requested optimisation roadmap, follow RDA-01–05 in
+`docs/requirements/rendering-research-adoption.md`. Preserve the original source;
+map every item, splitting portable concepts from engine/platform-specific work.
+Reject out-of-scope work explicitly. Keep relevant but unverified ideas planned
+with a source/API/licence verification task; do not call them false or accepted
+performance evidence. Give every retained item an owner, dependencies and exit
+criteria, and use the RF-01–RF-16 order in the linked assessment.
+
+Implement the next ready priority as a bounded slice. Record a profiling-backed
+reorder or a blocked prerequisite instead of silently dropping a planned feature.
+Keep history/reconstruction modes explicit and preserve raw authored output and
+score timing. Never turn a cited FPS or speed multiplier into a Waxworks promise.
