@@ -530,7 +530,7 @@
     },
     {
       "story": "modeller_grows_plants",
-      "reason": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
+      "reason": "Generic shoot and damp 3D soil studies only. Continuous pimpernel growth from seed swelling to true leaves and the full lifecycle action remain open."
     },
     {
       "story": "modeller_displaces_soil",

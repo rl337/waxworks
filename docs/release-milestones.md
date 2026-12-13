@@ -50,10 +50,13 @@ by the scene author. Consumers share the timeline rather than separate clocks.
 
 **Next build sequence:**
 
-1. Test the pimpernel capsule opening and seed fall over bare soil. Block out
-   the growth stages and test the zoom against a fixed-camera view.
-2. Animate staggered germination, leaf growth, flowering and pod development.
-   Keep the same plant anchored and the flower-to-pod transition legible.
+1. **Seed swelling, germination and early growth.** Follow one scarlet
+   pimpernel from a resting seed on damp soil through its first expanded
+   true leaves in one continuous render. Review the pullback alongside a
+   fixed view. See the [acceptance criteria](requirements/stories/modeller-grows-plants.md).
+2. Extend the same growth system to spring draba and stagger the patch.
+   Continue into mature branching, flowering and pod development. Keep
+   the same plant anchored and the flower-to-pod transition legible.
 3. Test the pod split, seed release, descent and soil contact at close range.
    Compare the final seed and soil scale with the opening frame.
 4. Check motion at shutter time across raster and ray views. Use shared weather

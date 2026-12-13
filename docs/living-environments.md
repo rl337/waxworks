@@ -60,11 +60,31 @@ final-quality evidence.
 
 ## 3 · Asset work after the experiments
 
-1. After A and B, author one seed, one anchored shoot and the cracked soil
-   landmark. Keep the opening and closing compositions side by side.
-2. After C, build spring draba and scarlet pimpernel through their growth
-   stages, then low hair-grass and juvenile bluegrass. Record whether each
-   reference is direct, same genus, same family or inferred.
+### Next milestone · Seed swelling, germination and early growth
+
+Follow one scarlet pimpernel on the chosen damp bed in a single take.
+The current shoot study starts with plant geometry already under the soil.
+This milestone begins above ground with a visible resting seed and ends
+when its first true leaves have expanded and the next growth is visible.
+
+| Beat | What the viewer should see |
+| --- | --- |
+| Swelling | The seed takes up water, changes shape and stays in contact with the same grains. |
+| Germination | The coat splits and the first root enters the soil. Follow its path in a separate diagnostic view where the soil hides it. |
+| Emergence | The shoot rises, displaces nearby crumbs and unfolds its seed leaves (cotyledons). Keep the coat visible until it settles or is naturally obscured. |
+| Early growth | The stem lengthens and distinct true leaves expand from the growing tip. Ease the camera back to keep the plant and its soil landmark in view. |
+
+Review the whole transition together using the [plant growth criteria](requirements/stories/modeller-grows-plants.md).
+Use one biological timeline with variable rates. Keep the film’s opening
+time allocation provisional until the continuous render has been reviewed.
+
+### Follow-on asset work
+
+1. Carry the final rooted pose into later maturation and branching. Retain
+   the seed model and soil landmark for the closing composition.
+2. After C, adapt the growth stages to spring draba and stagger the two
+   species, then add low hair-grass and juvenile bluegrass. Record whether
+   each reference is direct, same genus, same family or inferred.
 3. After D, groom the featured bumblebee. Prioritise believable feet, silhouette,
    antennae and pollen. Add a smaller visitor only if the cut has room.
 4. After E, match the opening seed family to the closing capsule. Test the
@@ -74,7 +94,7 @@ final-quality evidence.
 
 | Screen seconds | Action and review point |
 | --- | --- |
-| 0–45 | Bare soil, germination and first pullback. Check grain scale and root contact. |
+| 0–45 | Seed swelling, germination and early growth on damp soil. Pull back through the first true leaves. |
 | 45–90 | Mature the patch at staggered rates. Leave the landing area clear. |
 | 90–120 | White flowers give way to scarlet. Hold the wide view before the push. |
 | 120–150 | Reserve about 20 seconds for the featured bee. Ease growth down before landing, then resume on the same flower. |
