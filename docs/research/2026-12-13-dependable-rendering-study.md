@@ -69,3 +69,14 @@ samples seeded spatial gusts without replaying prior frames. Static and
 weather-dependent cache domains are explicit. The Reed Bed working brief and
 180-second weather source live in the private production workspace. There is no
 claim of a fluid solver, material wetness response or GPU vegetation integration.
+
+## Final gate result
+
+The registered overnight command completed its full 90-image gate with the
+single-slot candidate, then encoded and verified a four-frame delivery using the
+pinned spatial WAV. This was a bounded acceptance run, not a full-film rerender.
+Evidence: `build/renders/rain-cave-overnight-20261213-080022-e73f371d/`.
+
+The preserved v5 spatial full-film MP4 was independently decoded again: 5,184
+frames, 24 fps, 960 × 540, 216 seconds, with successful audio decode. Evidence:
+`build/benchmarks/dependable-full-film-delivery.json`. It remains unchanged.
