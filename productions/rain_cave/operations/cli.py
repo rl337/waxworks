@@ -156,6 +156,13 @@ class Germination(ProductionCommand):
         parser.add_argument('--proof',action='store_true')
     def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--germination','proof' if self.args.proof else 'take','--metal-job',self.args.job_id]
 
+class VegetativeGrowth(Germination):
+    @classmethod
+    def get_name(cls):return 'vegetative-growth'
+    @classmethod
+    def get_description(cls):return 'Render branching scarlet pimpernel through closed flower buds'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--vegetative-growth','proof' if self.args.proof else 'take','--metal-job',self.args.job_id]
+
 class SoilComparison(ProductionCommand):
     @classmethod
     def get_name(cls):return 'soil-comparison'
@@ -411,7 +418,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

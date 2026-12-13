@@ -224,6 +224,7 @@ def render_frames(
     plant_packet=None,
     indices=None,
     additional_view=None,
+    rebuild=False,
 ):
     """Yield each treatment at a shared instant before advancing the shoot."""
     outer, offsets, colors = soil(r)
@@ -291,7 +292,7 @@ def render_frames(
             )
             colors_bytes = palette.tobytes()
             rgba = gpu.render_macro(
-                pose, colors_bytes, *size, samples=64, **buffers, **view(t)
+                pose, colors_bytes, *size, samples=64, rebuild=rebuild, **buffers, **view(t)
             )
             if additional_view is not None:
                 additional_view(i, pose, colors_bytes, buffers)

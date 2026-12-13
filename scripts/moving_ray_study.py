@@ -268,6 +268,7 @@ def run(out, require_metal=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metal-job")
+    parser.add_argument("--vegetative-growth", choices=["proof", "take"])
     parser.add_argument("--germination", choices=["proof", "take"])
     parser.add_argument("--compare-soil", action="store_true")
     parser.add_argument("--macro", action="store_true")
@@ -281,7 +282,14 @@ if __name__ == "__main__":
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", job):
             parser.error("Invalid Metal job ID")
         out = out / "metal" / job
-    if args.germination and job:
+    if args.vegetative_growth and job:
+        from vegetative_study import run as grow
+
+        grow(
+            Path("build/productions/reed-bed/vegetative-growth") / job,
+            args.vegetative_growth == "proof",
+        )
+    elif args.germination and job:
         from pimpernel_study import run as germinate
 
         germinate(

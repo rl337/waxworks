@@ -136,10 +136,9 @@ def surface(name, points, color, closed=False, bump=0.0):
     return name, triangles, rgb, np.rint(normals[faces] * 127).astype("i1"), bump
 
 
-@lru_cache(maxsize=1)
-def root_shoot_deformer():
+@lru_cache(maxsize=2)
+def root_shoot_deformer(rings=90):
     """Straight unit-radius rest mesh, weighted once from root to apex."""
-    rings = 90
     a = np.linspace(0, 2 * pi, 16, endpoint=False)
     z = np.arange(rings)
     points = np.stack(np.broadcast_arrays(np.cos(a), np.sin(a), z[:, None]), axis=-1)
@@ -194,16 +193,20 @@ def coat(t, sign):
     return surface("coat" + str(sign), pts, pigment, bump=0.36)
 
 
-def blade(name, base, theta, length, width, angle, age, seed_leaf):
+def blade(
+    name, base, theta, length, width, angle, age, seed_leaf, maturity=0.0, detail=1
+):
     # A folded blade opens around its midrib. Transverse curvature and
     # secondary veins are expressed in the evolving blade's own coordinates.
-    u = np.linspace(0, 1, 33)[:, None]
-    v = np.linspace(-1, 1, 25)[None, :]
+    u = np.linspace(0, 1, 32 * detail + 1)[:, None]
+    v = np.linspace(-1, 1, 24 * detail + 1)[None, :]
     along = np.array([cos(theta), sin(theta), 0])
     side = np.cross(UP, along)
     span = (0.013 + np.sin(pi * u) ** (0.62 if seed_leaf else 0.87)) * (
         0.77 + 0.42 * u if seed_leaf else 1.15 - 0.34 * u
     )
+    # Mature ovate blades widen towards the base, with a pointed apex.
+    span += maturity * (0.012 + 2.05 * u**0.51 * (1 - u) ** 0.88 * 1.23 - span)
     fold = (1 - age) * 1.06 + 0.12
     transverse = v * width * span
     w = transverse * np.cos(fold)
@@ -215,6 +218,22 @@ def blade(name, base, theta, length, width, angle, age, seed_leaf):
         -(((u - 0.23 * abs(v) + 0.025 * np.sin(4 * v)) * 5 % 1 - 0.5) ** 2) * 330
     )
     rib = np.exp(-v * v * 170) + 0.52 * veins
+    # Paired, arching lateral veins taper before reaching the margin.
+    d = abs(v)
+    veins_mature = np.exp(
+        -(((u - 0.36 * d + 0.055 * d * d - 0.025 * v + 0.1) % 0.21 - 0.105) ** 2) * 2800
+    )
+    rib += maturity * (np.exp(-v * v * 240) + 0.59 * veins_mature * (1 - d**3) - rib)
+    edge += (
+        maturity
+        * width
+        * span
+        * (
+            0.13 * v * v
+            + 0.09 * v * np.sin(5 * u + theta)
+            + 0.022 * np.cos(12 * u + theta) * v * v
+        )
+    )
     lift = edge + 0.025 * width * rib * span
     pts = (
         base
@@ -226,6 +245,18 @@ def blade(name, base, theta, length, width, angle, age, seed_leaf):
     pigment = pigment * (
         1 + 0.22 * (1 - age) + 0.105 * np.sin(8 * u + theta)[:, :, None]
     ) + rib[:, :, None] * [0.136, 0.137, 0.028]
+    pigment += maturity * (
+        np.array([0.025, 0.113, 0.019])
+        * (
+            1
+            + 0.14 * np.sin(6 * u + theta)
+            + 0.12 * v * v
+            + 0.045 * np.sin(28 * u + theta) * np.cos(19 * v)
+            + 0.045 * np.sin(13 * u + 6 * v)
+        )[:, :, None]
+        + rib[:, :, None] * [0.081, 0.114, 0.017]
+        - pigment
+    )
     return surface(name, pts, pigment)
 
 
@@ -262,25 +293,7 @@ def plant_axis(t):
 def pose(t, *, corner_attributes=None):
     """Sample persistent organs at arbitrary shutter times in seconds."""
     mesh, node, second, apex = plant_axis(t)
-    # Fourth channel controls the leaf-lighting contribution independently
-    # of the actual pigment. Expand only at the ray buffer boundary.
-    material_attributes = mesh.blend(
-        {"root": [0.70, 0.55, 0.26, 0], "shoot": [0.26, 0.43, 0.046, 1]}
-    )[mesh.faces]
-    if corner_attributes is not None:
-        corner_attributes.append(material_attributes.astype("<f4"))
-    normals = np.rint(mesh.vertex_normals()[mesh.faces] * 127).astype("i1")
-    organs = [
-        (
-            "root-to-tip",
-            mesh.vertices[mesh.faces],
-            material_attributes[:, :, :3].mean(axis=1),
-            normals,
-            0.052,
-        ),
-        coat(t, -1),
-        coat(t, 1),
-    ]
+    organs = axis_and_coat(mesh, t, corner_attributes)
     for sign in [-1, 1]:
         turn = pi if sign < 0 else 0
         opening = ramp(t, 6.75 + 0.23 * sign, 10.35 + 0.18 * sign)
@@ -324,3 +337,25 @@ def pose(t, *, corner_attributes=None):
             )
         )
     return organs
+
+
+def axis_and_coat(mesh, t, corner_attributes):
+    # Fourth channel controls the leaf-lighting contribution independently
+    # of the actual pigment. Expand only at the ray buffer boundary.
+    material_attributes = mesh.blend(
+        {"root": [0.70, 0.55, 0.26, 0], "shoot": [0.26, 0.43, 0.046, 1]}
+    )[mesh.faces]
+    if corner_attributes is not None:
+        corner_attributes.append(material_attributes.astype("<f4"))
+    normals = np.rint(mesh.vertex_normals()[mesh.faces] * 127).astype("i1")
+    return [
+        (
+            "root-to-tip",
+            mesh.vertices[mesh.faces],
+            material_attributes[:, :, :3].mean(axis=1),
+            normals,
+            0.052,
+        ),
+        coat(t, -1),
+        coat(t, 1),
+    ]

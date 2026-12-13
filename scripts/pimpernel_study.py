@@ -20,9 +20,9 @@ SIZE = (1280, 720)
 LOCK = (768, 576)
 
 
-def packet(t):
+def packet(t, sample_pose=pose):
     corner_attributes = []
-    organs = pose(t, corner_attributes=corner_attributes)
+    organs = sample_pose(t, corner_attributes=corner_attributes)
     topology = tuple((name, len(faces)) for name, faces, *_ in organs)
     points = np.concatenate([o[1] for o in organs])
     rgb = np.concatenate([o[2] for o in organs])

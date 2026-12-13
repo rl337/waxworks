@@ -386,3 +386,36 @@ Reserve **spline IK** for a bone chain constrained to a curve
 Use **skin weights** for the influence of joints on a skinned mesh
 ([Maya smooth skinning](https://help.autodesk.com/cloudhelp/2018/ENU/MayaLT-CharacterAnimation/files/GUID-59BB9F41-8B3E-446F-83D3-9EE6810D17D1.htm)).
 The pimpernel scene deforms vertices directly and has no skeleton.
+
+### Scarlet pimpernel branching and closed buds
+
+The Metal study continues the same rooted seedling for 24 seconds at 24 fps.
+Run the worker as for germination and submit either the sparse proof or the take.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit vegetative-growth --timeout-seconds 480 -- --proof
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit vegetative-growth --timeout-seconds 480
+```
+
+The take writes `vegetative.mp4` (576 frames) and `seed-to-buds.mp4`
+(936 frames) under `build/productions/reed-bed/vegetative-growth/ID/`.
+Both use one expanded bed generated from source. The same simulated soil
+centres persist after germination. Compare `handoff.png` with `pose-000.png`
+to inspect the join. The final move favours two closed buds over the lower
+branches. The sparse proof covers that move and the join without encoding.
+
+The [UC IPM photographs](https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/)
+guide the spreading habit, opposite leaf pairs, square stems and axillary
+pedicels. The model alternates successive leaf pairs by about a quarter turn.
+The main guide curve continues the seedling's indexed root and stem.
+Each lateral shoot starts at a sampled node. Its separate swept surface
+overlaps the main stem at the junction. Folded leaves expand around the
+midrib and develop arched lateral veins. Five sepals surround each closed
+corolla. The metal renderer rebuilds the acceleration structure for each
+pose as the small folded organs expand.
+
+Internode lengths, branching order, bud timing, pigment changes, wind and
+the bend under foliage load are art directed. The study has no leaf collision
+solver, force simulation or calibrated transmission model. It stops before
+anthesis. Inspect overlapping leaves, the calyx and silhouette against the
+reference photographs again when adding open flowers.
