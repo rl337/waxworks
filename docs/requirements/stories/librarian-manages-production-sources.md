@@ -23,3 +23,29 @@ identity while leaving all Git decisions to me.
 Implementation: `waxworks.production.project`, `waxworks.production.manager`,
 `waxworks.commands.projects`, Config hooks. Tests: `tests/test_production_management.py`.
 Actual private manifests are reviewed separately; CI uses synthetic owned sources.
+
+## Initialization, references and portability
+
+As Mina, I start each new production through the project command before adding
+sources. My work stays private unless I explicitly ask for public sources. I keep
+research links and what they informed, without putting downloaded photographs in
+source history. When folders change, my scene still finds its declared inputs.
+
+6. PROD-STORY-6 (PROD-08): Initialize every new production with the CLI, validate
+   the scaffold, and default to private. Public needs an explicit instruction;
+   continuing an existing production does not recreate it.
+7. PROD-STORY-7 (PROD-09): Record reference IDs, permalinks and purposes in the
+   manifest; optional downloads remain under build/references/<id>. Missing cache
+   files are allowed, validation performs no network requests, and downloaded
+   reference media in maintained sources fails validation. Original artwork stays.
+8. PROD-STORY-8 (PROD-10): Resolve production IDs and declared dependencies after
+   directory renames and public/private moves; reject traversal, symlinks,
+   undeclared dependencies and private-input leaks. Frozen provenance is unchanged.
+
+Evidence: `tests/test_production_management.py` exercises source resolution,
+reference metadata/cache exclusion and CLI round trips. `tests/test_operator_commands.py`
+covers injected command dispatch. Private copied-source checks verified 13 startup,
+import and shader-generation cases; those are not full GPU-render acceptance.
+The rule to initialize before authoring and explicit user intent are agent/review
+obligations, not something a filesystem test can prove. Git stays manual. Temporary
+fixtures clean up after tests; real private productions and caches are preserved.

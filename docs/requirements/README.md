@@ -38,3 +38,11 @@ See also [development workflow](development-workflow.md).
 - [Reference-led scene production](reference-scene-workflow.md): Scene 001, product-to-mesh/material/rig workflow and optical acceptance.
 
 - [Production source management](production-management.md): manifests, validation and explicit public/private moves without Git operations.
+
+## Feature story coverage
+
+Every new feature is story-driven under DEV-07–09. The explicit
+[coverage index](story-coverage.json) maps active requirements to selected-persona
+stories, evidence paths and limitations. `scripts/check_story_coverage.py` checks
+structure and runs through pytest in the standard gate; semantic coverage and
+acceptance still require review. See the [audit and implementation plan](../story-implementation-plan.md).

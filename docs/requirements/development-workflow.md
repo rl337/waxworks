@@ -3,7 +3,7 @@
 Adapted from the sibling MechaHarness project's user-story, case-matrix, DI, and
 agentic-recipe guidance. Waxworks uses its own local commands and story paths.
 
-- **DEV-01:** Changed user-visible behavior MUST have a stable persona story with
+- **DEV-01:** Every new feature or changed user-visible behavior MUST have a stable persona story with
   an operational narrative, implementation pointers, and validation evidence. Select
   its stable identity from `../personas.md` and state the role separately; preserve
   source identity and mark new responsibilities as local adaptations.
@@ -23,4 +23,20 @@ Workflow skills: `user-stories`, `acceptance-tests`, `data-driven-tests`,
 `di-config-ownership`, `development-lifecycle`, and `agentic-recipes` under
 `.cursor/skills/`. MechaHarness's generated-suite commands and HTTP/live story
 modes are not imported. Existing Waxworks stories live under `stories/` and link
-to local pytest checks. Model inference and general scene rendering are unimplemented.
+to local pytest checks. Default model inference and a general public scene renderer remain unimplemented.
+
+- **DEV-07:** Features MUST be story-driven before implementation, including API,
+  CLI, rendering, performance, workflow, documentation and publication behaviour.
+  Select an existing persona and explicit role; define inputs, actions, observable
+  success/failure outcomes, source preservation and cleanup. Extend an existing
+  story for the same outcome; use a new stable ID for a distinct outcome.
+- **DEV-08:** Every active normative requirement ID MUST appear explicitly in
+  `story-coverage.json`, mapped to existing persona stories with acceptance criteria,
+  real evidence paths and stated gaps. New requirement documents/IDs, unknown stories,
+  unselected personas and broken evidence links MUST fail the local/CI gate.
+  Retired or index documents need an explicit exclusion reason. No wildcard coverage.
+- **DEV-09:** Feature PRs MUST identify affected story IDs, requirement IDs and
+  changed acceptance/evidence. Refactors and fixes MAY reuse stories but MUST explain
+  the preserved outcome. Coverage is not acceptance: automated structure checks do
+  not prove semantic completeness, live publication, GPU parity or visual quality.
+  Unrun, stale or private-only evidence MUST remain explicit; never invent passed tests.

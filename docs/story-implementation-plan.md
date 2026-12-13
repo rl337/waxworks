@@ -164,7 +164,36 @@ See [production-led milestones](release-milestones.md) and the
 
 ## Production source management
 
-`librarian_manages_production_sources`: `tests/test_production_management.py` covers
-CLI round trips, Config substitution, validation and refusal paths. First Light
-and Riverbed Resonance are registered in place with declared legacy blockers;
-actual legacy renderer relocation remains unaccepted until those paths are migrated.
+`librarian_manages_production_sources` criteria 1–8 now cover PROD-01–10:
+initialization/private default, CLI round trips, reference permalink/cache policy,
+portable source resolution, Config substitution and refusal paths. Public tests
+are in `tests/test_production_management.py` and `tests/test_operator_commands.py`.
+The 13 private copied-source checks passed imports, CLI startup and identical Metal
+shader generation after relocation. They do not establish full-render portability.
+Private dependencies and caches still block real public moves; neither source moved.
+
+## Feature story coverage audit — 2026-12-13
+
+The explicit inventory is `requirements/story-coverage.json`; the normal pytest
+gate checks every active normative requirement ID and every story file. This is
+coverage, not a retroactive acceptance claim or automated evidence-freshness system.
+
+| Gap found | Story coverage added or extended | Evidence and remaining limits |
+| --- | --- | --- |
+| Mandatory private initialization, reference cache, portable paths | Mina: `librarian_manages_production_sources`, criteria 6–8 | Public CLI/API tests and private copied-source study; user-intent policy remains review-enforced |
+| Mesh hierarchy, continuous lathe and shared glass optics | Harlan: `modeller_builds_optical_meshes` | Model/lathe/dielectric tests; full hierarchy and visual optics remain partial |
+| Material baking and manual asset releases | Mina: `librarian_builds_attributed_asset_pack`, criteria 5–6 | Decoded maps/UV/pack tests; importer appearance and release dispatch are separate |
+| Public object/material galleries | Dace: `artist_inspects_public_galleries` | Gallery coverage/data tests; visual and future rig-animation review open |
+| Executable docs, production cards and QR handoff | Mina: `reader_inspects_production_documentation` | Documentation/API/URL gate; final video QR scan and live deployment separate |
+| Research-led releases and story coverage | Enid: `planner_tracks_feature_acceptance`, criteria 4–6 | Coverage gate with negative cases; RF experiments/demo acceptance remain planned |
+
+Cross-cutting licensing, local execution, private workspace and verification
+requirements map to existing librarian/operator/integration/reviewer stories.
+The index excludes only the requirements README and archived newsroom context;
+active no-import behaviour maps through WX-05. Planned source-revision, lineage,
+motion and acceptance-report stories stay planned rather than being marked done.
+
+For every feature PR: identify selected persona and story IDs, list changed
+requirement IDs/criteria, link actual evidence, and state remaining gaps. Code-only
+behaviour changes still require this semantic review even if the structural index
+has no new IDs to detect. No automatic publisher or scheduler is introduced.

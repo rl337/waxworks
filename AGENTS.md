@@ -31,6 +31,12 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 
 ## Project workflows
 
+Every new feature starts with a selected-persona story and observable acceptance
+criteria before implementation. Extend the matching story for fixes/refactors.
+Update docs/requirements/story-coverage.json, requirement IDs, evidence and explicit
+gaps in the same PR. Include story/requirement IDs in its description. The coverage
+gate checks traceability, not feature acceptance; never label unrun evidence passed.
+
 Initialize every new creative production with `waxworks projects init` before
 writing its sources; validate the scaffold, then work within it. Default to private.
 Use `--visibility public` only on the user's explicit instruction for that production.
