@@ -115,8 +115,14 @@ been performed during local implementation. GitHub execution remains unverified.
   differences and hashes. Missing/corrupt retained archives require explicit
   recovery from verified equivalent payloads; do not silently publish a partial
   or failing release. A first production without a previous baseline requires
-  explicit initial acceptance. Dependency fingerprints may support diagnostics
-  but must never be used to skip generation or validation in a release build.
+  explicit initial acceptance. Maintain explicit, automatically generated dependency graphs and content
+  fingerprints for documentation, impact analysis and diagnostics, including
+  transitive generator/API, mesh, material, texture, decal and scene references.
+  Publish the public-safe graph with production and asset documentation, with
+  forward dependencies and reverse production usage links. Validate graph
+  references against the exported manifest; exclude private paths and sources.
+  Dependency predictions must never skip generation or validation in a release
+  build; actual canonical output comparison determines changed packs.
 - **PACK-17:** Target at most 100 MB (100,000,000 bytes) compressed per production
   pack; exceeding the target requires explicit approval, not silent fidelity
   reduction. Report compressed/uncompressed size, duplication and growth.
