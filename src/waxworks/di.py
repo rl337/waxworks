@@ -34,6 +34,7 @@ from waxworks.paths import default_generator_store, default_workspace, repo_root
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
 from waxworks.rendering.metal_renderer import MetalRenderer
 from waxworks.rendering.render_contract import Renderer, RenderService
+from waxworks.repository_tasks import RepositoryTasks
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,10 @@ class WaxworksConfig(SettingsConfig):
         """
         return MetalRenderer
 
+    def get_repository_tasks_class(self) -> type[RepositoryTasks]:
+        """Bind checkout task execution; override in isolated CLI tests."""
+        return RepositoryTasks
+
     def configure(self) -> None:
         """Register inherited bindings, workspace paths, and the curated asset catalog."""
         super().configure()
@@ -129,6 +134,7 @@ class WaxworksConfig(SettingsConfig):
         self.register(AssetPackBuilder, self.get_asset_pack_builder_class())
         self.register(Renderer, self.get_renderer_class())
         self.register(RenderService, RenderService)
+        self.register(RepositoryTasks, self.get_repository_tasks_class())
 
 
 def _env_workspace() -> Path:

@@ -11,7 +11,7 @@ Use Python 3.12; the checked-in .python-version records the tested patch release
    ./run_checks.sh
 
 Documentation is part of the same gate. Run only documentation checks with
-``python scripts/check_documentation.py``. Outputs go to ``build/docs/html``.
+``python -m waxworks.cli check documentation``. Outputs go to ``build/docs/html``.
 No credentials, graphics application, model downloads, or inference server are
 required. Dependency installation is a separate setup operation.
 
@@ -31,3 +31,30 @@ For a fresh checkout, run ``git init -b main local-assets`` explicitly. Use
 ``git -C local-assets status`` to inspect the private repository. It is not a
 submodule; do not force-add it or inherit the outer GitHub remote. Local Git alone
 is not an off-machine backup.
+
+Operator commands
+-----------------
+
+Python operator tools use the pyiv-backed ``waxworks`` command tree::
+
+   waxworks check all
+   waxworks check documentation --source-only
+   waxworks check distribution
+   waxworks render-study --output build/render-study
+   waxworks render-study --metal
+
+``check`` commands require a source checkout. Distribution validation expects
+artifacts already built under ``build/dist``. The old ``scripts/check_*.py`` and
+``scripts/render_study.py`` launch paths remain compatibility aliases.
+``run_checks.sh`` remains the shared CI pipeline, also reachable through
+``waxworks check all``.
+
+A checkout may additionally contain a private production command tree::
+
+   waxworks production help
+
+The production dispatcher fails explicitly when local production sources are
+absent; no private creative assets are included in the package. It forwards
+arguments and exit status to the local pyiv entry point. Compatibility commands
+with legacy options accept those options after ``--``. Production jobs use their
+own documented output paths, budgets and device requirements.

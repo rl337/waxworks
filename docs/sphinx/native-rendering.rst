@@ -58,8 +58,8 @@ Reproduce the comparison
 
 From the repository root::
 
-   .venv/bin/python scripts/render_study.py
-   .venv/bin/python scripts/render_study.py --metal
+   .venv/bin/python -m waxworks.cli render-study
+   .venv/bin/python -m waxworks.cli render-study --metal
 
 This explicitly removes grain from the authored glass, amber and steel surfaces
 to form constant-surface studies. It writes PNGs, hashes, cold/warm timings and

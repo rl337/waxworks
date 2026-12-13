@@ -11,9 +11,11 @@ from waxworks.commands import ROOT_COMMANDS
 from waxworks.di import WaxworksConfig, build_injector
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    """Dispatch ``waxworks <command>`` via pyiv CommandRunner."""
-    config = WaxworksConfig()
+def main(
+    argv: Optional[List[str]] = None, *, config: WaxworksConfig | None = None
+) -> int:
+    """Dispatch arguments via pyiv; optionally use an explicit host/test Config."""
+    config = config or WaxworksConfig()
     runner = CommandRunner(config=config)
     parser = runner.create_parser(
         prog="waxworks",

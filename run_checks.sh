@@ -11,5 +11,5 @@ export PYTHONDONTWRITEBYTECODE=1
 "$python" -m ruff check src tests scripts scenes docs/sphinx
 "$python" -m pytest -q -o cache_dir=build/pytest-cache
 "$python" -m build --no-isolation --outdir build/dist
-"$python" scripts/check_distribution.py
-"$python" scripts/check_documentation.py
+"$python" -m waxworks.cli check distribution
+"$python" -m waxworks.cli check documentation

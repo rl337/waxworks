@@ -1,7 +1,6 @@
 """Build public documentation and execute its API/action examples and URL checks."""
 from __future__ import annotations
 
-import argparse
 import contextlib
 import doctest
 import importlib
@@ -118,13 +117,10 @@ def check_html(html):
     print(f'Checked {len(pages)} pages and retained URL inventory.')
 
 
-def main():
+def main(source_only=False):
     """Run full checks; --source-only is diagnostic and never a deployment gate."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-only', action='store_true')
-    args = parser.parse_args()
     check_sources()
-    if args.source_only:
+    if source_only:
         return
     source = BUILD / 'source'
     html = BUILD / 'html'
@@ -132,7 +128,7 @@ def main():
         if path.exists():
             shutil.rmtree(path)
     shutil.copytree(ROOT / 'docs/sphinx', source)
-    from build_gallery import build_gallery
+    build_gallery = runpy.run_path(str(ROOT / "scripts/build_gallery.py"))["build_gallery"]
     gallery_ids = build_gallery(source)
     assert gallery_ids == {a.asset_id for a in assets.builtin_catalog().assets}
     sections = ['CLI reference\n=============\n\nGenerated from the installed public parser; no copied option lists.\n']
@@ -166,4 +162,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(cli(['check', 'documentation', *sys.argv[1:]]))

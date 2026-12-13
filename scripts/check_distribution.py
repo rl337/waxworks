@@ -96,4 +96,5 @@ with zipfile.ZipFile('build/pack.zip') as pack:
 
 
 if __name__ == "__main__":
-    main()
+    from waxworks.cli import main as cli
+    raise SystemExit(cli(["check", "distribution", *sys.argv[1:]]))

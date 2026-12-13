@@ -12,10 +12,18 @@ from pyiv.command import Command
 from waxworks.commands.assets import AssetsCommand
 from waxworks.commands.generator import GeneratorCommand
 from waxworks.commands.info import InfoCommand
+from waxworks.commands.operator_tools import (
+    CheckCommand,
+    ProductionCommand,
+    RenderStudyCommand,
+)
 from waxworks.commands.recipes import RecipesCommand
 
 ROOT_COMMANDS: Dict[str, Type[Command]] = {
     "info": InfoCommand,
+    "check": CheckCommand,
+    "render-study": RenderStudyCommand,
+    "production": ProductionCommand,
     "assets": AssetsCommand,
     "recipes": RecipesCommand,
     "generator": GeneratorCommand,
