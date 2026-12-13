@@ -32,7 +32,7 @@ tracked in [production requirements](requirements/production-rendering.md).
 ## Ordered rendering features
 
 The [research adoption assessment](research/2026-12-13-rendering-adoption-assessment.md)
-accounts for every item in the supplied digest, records explicit rejections, and
+accounts for every item in the supplied digest, separates goal overlap from implementation fit, and
 sets the accepted feature order. All RF items are planned; existing private
 implementations are starting points for their stated extensions.
 
@@ -56,7 +56,8 @@ implementations are starting points for their stated extensions.
 Use each item's dependencies and exit criteria; record evidence for any priority
 change. Source verification is a feature's first task where evidence is incomplete.
 Do not adopt a candidate that fails its image, timing, memory or fidelity gates.
-Rejected integrations are outside this queue, not deferred features. See
+Unselected integrations are outside this queue; their transferable intent remains
+in its mapped feature. Reference algorithms are inspiration, not mandatory designs. See
 [adoption requirements](requirements/rendering-research-adoption.md).
 
 Public production interfaces, procedural animation and general scene delivery

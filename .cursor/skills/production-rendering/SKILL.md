@@ -58,10 +58,13 @@ Consult current code and run evidence before reusing these historical facts.
 
 For a research digest or requested optimisation roadmap, follow RDA-01–05 in
 `docs/requirements/rendering-research-adoption.md`. Preserve the original source;
-map every item, splitting portable concepts from engine/platform-specific work.
-Reject out-of-scope work explicitly. Keep relevant but unverified ideas planned
+For every item, identify the problem it addresses, whether that purpose overlaps
+Waxworks goals, its transferable principle, and a project-native experiment.
+Label inferred intent. Then assess implementation fit independently: hardware or
+engine mismatch alone does not reject inspiration. Reject a whole reference only
+with a documented lack of goal overlap; keep unselected integrations separate. Keep relevant but unverified ideas planned
 with a source/API/licence verification task; do not call them false or accepted
-performance evidence. Give every retained item an owner, dependencies and exit
+performance evidence. Give every retained outcome an owner, dependencies and exit
 criteria, and use the RF-01–RF-16 order in the linked assessment.
 
 Implement the next ready priority as a bounded slice. Record a profiling-backed

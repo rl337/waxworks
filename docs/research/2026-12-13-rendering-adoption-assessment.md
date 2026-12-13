@@ -1,14 +1,17 @@
 # Rendering research: scope decisions and feature order
 
 Decision date: 2026-12-13. Scope authorized by Richard: assess the entire digest,
-explicitly reject out-of-scope items and plan every remaining feature in priority
-order. This assessment does not claim the features are implemented.
+assess intent before rejecting an idea, retain inspiration where its purpose overlaps
+Waxworks goals, and plan project-native responses in priority order. Updated after
+Richard clarified that platform mismatch is not a reason to discard inspiration.
+This assessment does not claim the features are implemented.
 
 Input: [Grok's original digest](2026-12-13-yearly-top-3d-rendering-optimization.md),
 retrieved unchanged from remote main at `cc3abdd9cd583fd3533d67f2d7c83a7af1649b60`.
 The digest is a discovery list, not verified benchmark evidence. Every named item,
-practical bullet and recurring theme is accounted for below. Split decisions keep
-portable ideas while explicitly excluding an incompatible product integration.
+practical bullet and recurring theme is accounted for below. Source mechanisms are
+examples, not implementation prescriptions. Distinguish retaining an objective
+from choosing the source implementation.
 
 ## Scope and evidence
 
@@ -24,41 +27,63 @@ speed claim is not established; **unverified** means the digest supplies too lit
 primary evidence. Unverified does not mean false or out of scope. Relevant ideas
 remain planned, with source/API/license verification as their first task.
 
+## Intent-first assessment
+
+For each reference, ask: what cost, limitation or user experience is it trying to
+improve; does that purpose overlap ours; what principle transfers; and what is the
+smallest Waxworks-native experiment that tests it? Only then choose implementation.
+The intent column below is our interpretation of the supplied material, not a
+claim about an author's unstated motives. For unverified posts it remains a
+hypothesis to check. Keep that distinction when writing feature tasks.
+
+Examples: competitive latency work suggests responsive scene editing and bounded
+queues; frame generation suggests decoupling interaction feedback from expensive
+render cadence; VoroTracing suggests co-designing derived representations and
+traversal for optical effects. None requires adopting the original SDK, generating
+final film frames, or abandoning editable meshes. Unreal fixes can reveal resource
+or scheduling costs that a native Metal backend must address differently.
+
 ## Complete digest disposition
 
-| ID | Digest item | Decision and scope | Planned feature | Evidence |
-| --- | --- | --- | --- | --- |
-| D01 | AMD tetrahedral cages and TetCageAPI | Plan cage deformation for dense vegetation; adapt the method, not a new DXR/Vulkan backend | RF-11 | Primary checked [S1]; supplied samples are not a Metal implementation |
-| D02 | ReSTIR PT Enhanced | Plan reservoir-based path reuse, reconnection, duplication control and unified DI/GI experiments | RF-09 | Primary checked [S2]; no inherited speedup promise |
-| D03 | Compatibility-guided ReSTIR neighbors | Plan geometry/material/path-aware spatial reuse | RF-09 | Primary checked [S3] |
-| D04 | RTX Mega Geometry | Reject direct NVIDIA-specific API integration; retain reusable geometry-cluster design | RF-10 | Partial; Microsoft describes the vendor relationship [S4] |
-| D05 | Microsoft Clustered Geometry / Partitioned TLAS | Reject DirectX backend adoption; plan Metal-compatible scene partitioning and changed-region updates | RF-04, RF-10 | Primary checked [S4, S5]; no claim of Metal feature equivalence |
-| D06 | GenSS generative supersampling | Plan an opt-in experimental preview reconstruction feature, never an automatic film default | RF-16 | Primary checked [S6]; research prototype, cost and fidelity unproven for our scenes |
-| D07 | Variable Rate Ray Tracing / MW4 | Plan GPU ray-budget allocation and instability detection; reject competitive-multiplayer integration | RF-05, RF-08 | Primary checked course description [S7] |
-| D08 | VoroTracing | Reject trained novel-view reconstruction and replacement of authored meshes; retain general memory-locality/coherent-execution ideas | RF-02, RF-03 | Primary checked author repository [S8]; its representation is not ours |
-| D09 | Unnamed Chinese 59% ray-tracing claim | Identified as BMA; plan an exactness-preserving software-traversal study, not a change inside opaque hardware BVHs | RF-03 | Primary checked paper [S9]; CPU Embree study, not demonstrated Metal acceleration |
-| D10 | three-mesh-bvh GPU performance doubling | Plan relevant BVH layouts, query types and browser traversal improvements; do not promise 2x | RF-03, RF-14 | Partial; upstream changes checked [S10], specific doubling post not established |
-| D11 | WebGPU / Three.js path tracers | Plan a capability-tested compute preview alongside the existing browser path | RF-14 | Primary checked author demo [S11]; it dates to 2024, outside the digest's stated year |
-| D12 | @idobbins billion-voxel scene | Reject reproducing a voxel-engine/physics showcase or replacing mesh assets; plan sparse auxiliary spatial grids | RF-12 | Unverified performance claim; no exact post/code in digest |
-| D13 | @zivnadav custom UE path-traced lighting | Reject Unreal/DLSS integration; plan portable multi-bounce transport, photon caustics and dynamic acceleration concepts | RF-04, RF-07 | Unverified post claims; use existing Waxworks optical references and source verification |
-| D14 | @anxuanng 16k mesh-copy instancing | Plan shared mesh instances and GPU instance submission, not a target tied to that FPS claim | RF-02, RF-04 | Post unverified; Metal instancing independently supported [S5] |
-| D15 | Static batching | Plan/promote pass-aware batching and culling without breaking transparency/material boundaries | RF-02 | Existing private pass lists; broader claim is generic |
-| D16 | Vertex-shader animation | Plan/promote shared GPU animation evaluation with consistent ray-visible geometry | RF-02, RF-04 | Existing private grass/debris work; not yet a general contract |
-| D17 | Time-sliced streaming | Plan bounded asynchronous asset decode/upload and explicit readiness | RF-13 | Generic digest suggestion, no quantified benefit established |
-| D18 | gltfpack | Plan an optional licensed asset-optimisation adapter and fidelity checks | RF-13 | Tool/version/license review remains an implementation prerequisite |
-| D19 | Frame generation / Reflex / competitive latency | Reject synthetic in-between delivery frames, input-latency SDKs and game FPS targets | None | Out of authored-film scope regardless of benchmark validity |
-| D20 | Neural upscaling / ray reconstruction / Cyberpunk and Apex claims | Plan portable, explicit denoising/reconstruction modes; reject game-specific integration and implied RTX support on Metal | RF-15, RF-16 | Partial through [S6, S11]; game claims unverified |
-| D21 | GTA VI PC reverse-engineering / port optimisations | Reject the port, reverse-engineering and game-specific patches; retain resource-binding cache and GPU-driven geometry concepts | RF-02, RF-10 | Unverified game claims; no such code needed |
-| D22 | Apple Silicon UE5.9 core routing, memory, MetalFX, VSM fixes | Reject Unreal/Lumen/VSM patches and unmeasured core-affinity tuning; plan native resource profiling and optional Metal-capable reconstruction | RF-01, RF-02, RF-15 | Version-specific claims unverified; native API support must be probed |
-| D23 | Hardware/software co-design: BLAS refit, two-level BVH, any-hit, Russian roulette | Plan explicit query contracts, instanced update policies and statistically tested path termination | RF-03, RF-04, RF-07 | Metal instancing/refit checked [S5]; other methods require dedicated studies |
-| D24 | Recurring spatiotemporal reuse and neural reconstruction | Plan separate reusable history and reconstruction capabilities with strict rejection rules | RF-08, RF-09, RF-15, RF-16 | [S2, S3, S6]; ordinary single-layer reprojection is insufficient for our glass/DOF |
-| D25 | Cross-API texture sharing experiments | Plan portable resource interchange and capability probing for previews; reject assuming browser access to native Metal allocations | RF-14 | Unverified interoperability claim; copying is an explicit baseline |
-| D26 | Dynamic geometry memory/update costs as a recurring theme | Plan measured instancing, changed-region updates and cages, not an assumed current bottleneck | RF-01, RF-04, RF-10, RF-11 | [S1, S4, S5] |
+| ID | Digest item | Interpreted intent / goal overlap | Waxworks direction and implementation boundary | Planned feature | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| D01 | AMD tetrahedral cages and TetCageAPI | Reduce the cost of independently deforming detailed objects | Plan cage deformation for dense vegetation; adapt the method, not a new DXR/Vulkan backend | RF-11 | Primary checked [S1]; supplied samples are not a Metal implementation |
+| D02 | ReSTIR PT Enhanced | Obtain more useful lighting information from each expensive sample | Plan reservoir-based path reuse, reconnection, duplication control and unified DI/GI experiments | RF-09 | Primary checked [S2]; no inherited speedup promise |
+| D03 | Compatibility-guided ReSTIR neighbors | Reuse information only where it remains relevant | Plan geometry/material/path-aware spatial reuse | RF-09 | Primary checked [S3] |
+| D04 | RTX Mega Geometry | Make detailed geometry affordable by reusing smaller units | Retain reusable geometry-cluster inspiration; direct NVIDIA-specific API integration is not selected | RF-10 | Partial; Microsoft describes the vendor relationship [S4] |
+| D05 | Microsoft Clustered Geometry / Partitioned TLAS | Update changed regions instead of rebuilding unrelated work | Plan Metal-native scene partitioning and changed-region updates; DirectX backend adoption is not selected | RF-04, RF-10 | Primary checked [S4, S5]; no claim of Metal feature equivalence |
+| D06 | GenSS generative supersampling | Make sparse observations useful for fast visual feedback | Plan an opt-in experimental preview reconstruction feature, never an automatic film default | RF-16 | Primary checked [S6]; research prototype, cost and fidelity unproven for our scenes |
+| D07 | Variable Rate Ray Tracing / MW4 | Spend work where instability threatens visible quality | Plan GPU ray-budget allocation and instability detection; apply predictable-work principles to authoring previews rather than game integration | RF-05, RF-08 | Primary checked course description [S7] |
+| D08 | VoroTracing | Co-design representation and traversal to retain optical flexibility | Plan co-designed derived render representations, traversal and locality while preserving authored source meshes; trained novel-view reconstruction is not selected | RF-02, RF-03, RF-10, RF-12 | Primary checked author repository [S8]; its representation is not ours |
+| D09 | Unnamed Chinese 59% ray-tracing claim | Avoid repeatedly discovering similar spatial relationships | Identified as BMA; plan an exactness-preserving software-traversal study, not a change inside opaque hardware BVHs | RF-03 | Primary checked paper [S9]; CPU Embree study, not demonstrated Metal acceleration |
+| D10 | three-mesh-bvh GPU performance doubling | Reduce traversal and memory overhead for interactive queries | Plan relevant BVH layouts, query types and browser traversal improvements; do not promise 2x | RF-03, RF-14 | Partial; upstream changes checked [S10], specific doubling post not established |
+| D11 | WebGPU / Three.js path tracers | Make rich rendering accessible in the browser | Plan a capability-tested compute preview alongside the existing browser path | RF-14 | Primary checked author demo [S11]; it dates to 2024, outside the digest's stated year |
+| D12 | @idobbins billion-voxel scene | Make large spatial workloads sparse, coherent and bounded | Plan sparse spatial work and auxiliary grids; reproducing the showcase or replacing authored mesh sources is not selected | RF-12 | Unverified performance claim; no exact post/code in digest |
+| D13 | @zivnadav custom UE path-traced lighting | Combine convincing light transport with usable feedback speed | Plan native multi-bounce transport, photon caustics and dynamic acceleration; Unreal/DLSS integration is not selected | RF-04, RF-07 | Unverified post claims; use existing Waxworks optical references and source verification |
+| D14 | @anxuanng 16k mesh-copy instancing | Avoid paying full geometry cost for repeated objects | Plan shared mesh instances and GPU instance submission, not a target tied to that FPS claim | RF-02, RF-04 | Post unverified; Metal instancing independently supported [S5] |
+| D15 | Static batching | Amortize repeated submission and state work | Plan/promote pass-aware batching and culling without breaking transparency/material boundaries | RF-02 | Existing private pass lists; broader claim is generic |
+| D16 | Vertex-shader animation | Evaluate motion near its consumer without repeated CPU transfers | Plan/promote shared GPU animation evaluation with consistent ray-visible geometry | RF-02, RF-04 | Existing private grass/debris work; not yet a general contract |
+| D17 | Time-sliced streaming | Prevent asset loading from causing long interaction stalls | Plan bounded asynchronous asset decode/upload and explicit readiness | RF-13 | Generic digest suggestion, no quantified benefit established |
+| D18 | gltfpack | Reduce delivery and processing costs while retaining useful detail | Plan an optional licensed asset-optimisation adapter and fidelity checks | RF-13 | Tool/version/license review remains an implementation prerequisite |
+| D19 | Frame generation / Reflex / competitive latency | Keep interaction feedback responsive when expensive rendering lags | Plan latest-state scheduling, bounded queues and optional history-based interaction feedback; SDK adoption and synthetic final frames are not selected | RF-02, RF-08, RF-15 | Intent overlaps interactive authoring; specific performance claims remain unverified |
+| D20 | Neural upscaling / ray reconstruction / Cyberpunk and Apex claims | Recover useful visual quality from a constrained render budget | Plan portable, explicit denoising/reconstruction modes; retain the quality-per-budget objective without assuming game integration or RTX support | RF-15, RF-16 | Partial through [S6, S11]; game claims unverified |
+| D21 | GTA VI PC reverse-engineering / port optimisations | Find and remove bottlenecks when workloads meet a different platform | Retain profiling-led adaptation, resource-binding reuse and GPU-driven geometry; the game port and its patches are not selected | RF-01, RF-02, RF-10 | Unverified game claims; no such code needed |
+| D22 | Apple Silicon UE5.9 core routing, memory, MetalFX, VSM fixes | Align scheduling, memory and rendering work with the target machine | Plan target-native scheduling, resource profiling and reconstruction; use evidence before affinity changes, without adopting Unreal patches | RF-01, RF-02, RF-15 | Version-specific claims unverified; native API support must be probed |
+| D23 | Hardware/software co-design: BLAS refit, two-level BVH, any-hit, Russian roulette | Choose representations and query work together with hardware behavior | Plan explicit query contracts, instanced update policies and statistically tested path termination | RF-03, RF-04, RF-07 | Metal instancing/refit checked [S5]; other methods require dedicated studies |
+| D24 | Recurring spatiotemporal reuse and neural reconstruction | Avoid recomputing information that remains useful across samples | Plan separate reusable history and reconstruction capabilities with strict rejection rules | RF-08, RF-09, RF-15, RF-16 | [S2, S3, S6]; ordinary single-layer reprojection is insufficient for our glass/DOF |
+| D25 | Cross-API texture sharing experiments | Avoid unnecessary copies and ownership transitions between consumers | Plan portable resource interchange and capability probing for previews; test actual sharing capabilities rather than assuming browser access to native allocations | RF-14 | Unverified interoperability claim; copying is an explicit baseline |
+| D26 | Dynamic geometry memory/update costs as a recurring theme | Make scene update costs follow the amount of actual change | Plan measured instancing, changed-region updates and cages, not an assumed current bottleneck | RF-01, RF-04, RF-10, RF-11 | [S1, S4, S5] |
 
-Rejected items are excluded from the core roadmap, not silently placed at its end.
-No direct DXR, Vulkan, CUDA, Unreal or proprietary RTX dependency is authorized by
-this plan. A future backend request would require its own scope decision. Portable
-algorithms remain eligible even when their published implementation uses another API.
+All 26 references retain a goal-level connection after this review. No whole
+reference is rejected merely because its hardware, engine or representation differs.
+The earlier blanket exclusion of competitive-latency/frame-generation inspiration
+is withdrawn. Concrete integrations listed as “not selected” remain outside the
+current implementation plan; they are not judgments that the references lack value.
+
+If a future reference has no overlapping purpose, record that goal-level reason
+before rejecting it. A speculative overlap should be labelled as such, not inflated
+into a compulsory implementation. A planned feature owns the Waxworks outcome;
+its algorithm can change as experiments reveal a better way to achieve it.
 
 ## Priority order
 
@@ -88,6 +113,10 @@ Estimate later priorities from these measurements; record any reorder explicitly
 ### RF-02 — Resident resources, batched and coherent GPU work
 
 Priority 2. Depends: RF-01. Owner: resource/submission backend.
+For interactive authoring, add latest-state scheduling and bounded queues so stale
+preview work cannot dominate input-to-visible latency. Measure that latency directly;
+retain every required frame in offline film jobs. This adopts the latency objective,
+not a competitive-gaming SDK.
 Promote the private renderer's ring buffers, GPU debris, static material caches and
 pass-specific lists into reusable injected components. Add stable resource-binding
 caches, instance batching, conservative culling and coherent work ordering where
@@ -159,6 +188,10 @@ all light transport in the completed film.
 ### RF-08 — Temporal visibility, history and sample validity
 
 Priority 8. Depends: RF-04–07. Owner: temporal data / sampler.
+Evaluate an optional low-latency interaction preview that reuses valid history while
+fresh samples arrive. Decouple display feedback cadence from expensive sampling,
+label stale/reprojected feedback, and discard invalid history immediately. Exact
+scored delivery frames continue to use their declared render path.
 Add instance/material IDs, motion/visibility data and history-reset reasons.
 Track sample time and lens origin: foreground DOF, multiple refracted surfaces,
 particle births and camera cuts cannot share a simplistic single depth history.
@@ -183,7 +216,10 @@ path classes. Report cost of reservoirs and validation, not only reduced ray cou
 
 Priority 10. Depends: RF-02, RF-04. Owner: geometry/acceleration backend.
 Represent reusable bounded mesh clusters and spatial update partitions through
-Metal capabilities or an explicitly measured portable implementation. Evaluate
+Metal capabilities or an explicitly measured portable implementation. Treat the
+render representation as a derived product of authored meshes: choose layouts for
+the actual traversal and optical workload instead of copying a research format.
+Evaluate
 Metal mesh/object shaders and indirect/GPU-driven scheduling where available;
 never relabel a software
 partition as hardware CLAS/PTLAS. Include cluster/LOD error limits for close glass.
@@ -225,7 +261,9 @@ invalid bindings and no partially loaded geometry in final film frames.
 Priority 14. Depends: RF-02, RF-03, RF-13. Owner: browser preview.
 Evaluate a WebGPU compute/BVH path and transferable scene/material assets alongside
 the existing WebGL preview. Start resource interchange with an explicit copy;
-add sharing only where actual browser/native APIs support it. Preserve a labelled
+add sharing only where actual browser/native APIs support it. The shared goal is
+lower end-to-end transfer cost; batching, ownership changes or fewer conversions
+may solve it better than literal cross-API sharing. Preserve a labelled
 capability fallback and shader/label/geometry consistency with native output.
 Exit: supported-browser tests, unavailable-feature behavior, measured upload cost
 and preview parity. Metal remains the native film renderer.
