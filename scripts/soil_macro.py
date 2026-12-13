@@ -225,13 +225,15 @@ def render_frames(
     indices=None,
     additional_view=None,
     rebuild=False,
+    initial_centres=None,
 ):
     """Yield each treatment at a shared instant before advancing the shoot."""
     outer, offsets, colors = soil(r)
+    initial = tracks[0][0] if initial_centres is None else initial_centres
     owners, fragments, tints, counts, debris_normals = litter(
-        np.vstack((tracks[0][0], outer)), offsets, with_normals=True
+        np.vstack((initial, outer)), offsets, with_normals=True
     )
-    refined, normals, parent = refine(np.vstack((tracks[0][0], outer)), offsets)
+    refined, normals, parent = refine(np.vstack((initial, outer)), offsets)
     clod_ids = parent // offsets.shape[1]
     colors = colors[parent] * 0.69
     # Litter begins with the sand tetrahedra, followed by the larger debris.

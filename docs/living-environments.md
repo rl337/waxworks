@@ -419,3 +419,53 @@ the bend under foliage load are art directed. The study has no leaf collision
 solver, force simulation or calibrated transmission model. It stops before
 anthesis. Inspect overlapping leaves, the calyx and silhouette against the
 reference photographs again when adding open flowers.
+
+### Flower to seed and four-species composition studies
+
+Run the worker as for germination. The proof renders three patch views and
+twelve reproductive poses. Omit the trailing `-- --proof` to encode both clips.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit fruit-study --timeout-seconds 480 -- --proof
+```
+
+The output directory is `build/productions/reed-bed/fruit-study/ID/`.
+It contains the two takes, review frames and a report of seed landing heights.
+The renderer rebuilds the outer terrain from source. It reuses the initial
+soil positions to place litter and the settled positions to render the bed.
+
+#### Reproductive shoot
+
+`fruit.mp4` continues from the last rendered growth pose for 24 seconds.
+Four pedicels follow the original axils. Five scarlet lobes spread around
+a darker eye, five anthers and a central style. As the flowers fade the
+pedicels bend and the calyx remains around a developing capsule.
+The featured capsule separates along a transverse seam. Its distal lid
+detaches and the proximal bowl remains on the plant. See the
+[UC IPM photographs](https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/)
+and [capsule detail in figure 3](https://www.jardibotanic-gombren.cat/docs/ANAGALLIS%20ARVENSIS.pdf).
+
+Check 5.8 seconds for lobe separation, 15.5 for the green capsule and
+19.5 for the exposed seeds. The packing test bounds twelve irregular seeds
+inside a 4.2 mm capsule and checks pairwise clearance. The descent uses
+12× slow motion. The landing model samples the terrain under a 0.46 mm
+contact envelope at each endpoint. Lateral scatter, cap motion and bounce
+are choreographed. There is no coupled collision solver or bee visit in
+this take. The leaves hold their final vegetative pose. The bud shell
+recedes as the petals unfold and the spent petals contract during ripening.
+
+#### Mixed planting
+
+`patch.mp4` is a separate ten-second composition test, with one pimpernel,
+five spring drabas, seven early hair-grass tufts and three juvenile annual
+bluegrass clumps. Look for the difference between the fine rolled blades
+and the broader folded grass blades. Both stay below the flowering stems.
+The white [spring draba](https://www.minnesotawildflowers.info/flower/spring-whitlow-grass)
+flowers have four cleft petals and six anthers. The grass references are
+[early hair-grass](https://linnet.geog.ubc.ca/Atlas/Atlas.aspx?sciname=Aira+praecox)
+and [annual bluegrass](https://ipm.ucanr.edu/weeds-identification-gallery/annual-bluegrass/).
+
+This small planting tests silhouette, colour and sightlines. The neighbours
+use staggered whole-plant scaling with fixed bases. Draba starts in bloom.
+Its own germination, bolting, senescence and two-valved fruit still need
+animation. The two grasses remain vegetative in the intended composition.

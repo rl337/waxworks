@@ -1,0 +1,231 @@
+"""Paired Metal studies of the reproductive shoot and its neighbours."""
+
+from contextlib import ExitStack
+from functools import lru_cache
+
+import imageio_ffmpeg
+import numpy as np
+from PIL import Image
+from pimpernel_study import SIZE, N, packet
+from soil_macro import FPS, render_frames, simulate, soil
+from soil_rounding import rounded
+from vegetative_study import camera as growth_camera
+from vegetative_study import surroundings
+
+from waxworks.environment.pimpernel import contact_shapes, ramp, surface
+from waxworks.environment.pimpernel_fruit import (
+    GRAVITY,
+    RELEASE,
+    SECONDS,
+    flower_frame,
+    pose,
+)
+from waxworks.environment.plant_patch import neighbours
+from waxworks.production.checkpoints import atomic_json
+from waxworks.rendering.metal_motion import MetalMotionProbe
+
+COUNT = SECONDS * FPS
+MIXED = 10 * FPS
+KEYS = [0, 63, 140, 223, 299, 371, 445, 467, 484, 490, 504, 575]
+WIDE = [0, 90, 200]
+
+
+@lru_cache(maxsize=1)
+def bed():
+    """Extend the distant soil and subdivide the landing patch."""
+    vertices, colors, normals = surroundings()
+    rng = np.random.default_rng(613)
+    base = np.frombuffer(vertices, "<f4").reshape(-1, 3, 3) * 1000
+    n = len(normals) // 9
+    # The existing outer floor follows the clod triangles.
+    count = (n - 2 * 159 * 185) // 20
+    cages = base[: count * 20].reshape(-1, 20, 3, 3)
+    centre = cages.mean((1, 2))
+    near = np.linalg.norm(centre[:, :2] - [30, -6], axis=1) < 13
+    fine, fn = rounded(cages[near], 2)
+    keep = np.r_[np.repeat(~near, 20), np.ones(n - count * 20, bool)]
+    # Sand and small aggregates partially bury the larger clods.
+    _, offsets, palette = soil(np.zeros(0))
+    ids = rng.integers(0, 4000, 3200)
+    xy = rng.uniform([18, -16], [42, 5], (len(ids), 2))
+    z = (
+        -0.19
+        + 0.22 * np.sin(0.75 * xy[:, 0])
+        + 0.16 * np.cos(xy[:, 1])
+        + rng.normal(0, 0.11, len(ids))
+    )
+    grit, gn = rounded(
+        offsets[ids, :20] * rng.uniform(0.44, 1.26, (len(ids), 1, 1, 1)), 1
+    )
+    grit += np.column_stack([xy, z])[:, None, None, :]
+    x, y = np.meshgrid(np.linspace(-260, 260, 301), np.linspace(-120, 360, 301))
+    height = rng.normal(-1.68, 0.52, x.shape) + 0.54 * np.sin(x * 0.29) * np.cos(
+        y * 0.42
+    )
+    floor = surface(
+        "terrain",
+        np.stack([x, y, height], axis=-1),
+        np.array([0.064, 0.027, 0.011]) * rng.uniform(0.26, 1.74, x.shape + (1,)),
+    )
+    xy = rng.uniform([-139, -74], [139, 213], (17000, 2))
+    xy = xy[(abs(xy[:, 0]) > 72) | (xy[:, 1] > 121) | (xy[:, 1] < -36)]
+    indices = rng.integers(0, 4000, len(xy))
+    outer = offsets[indices, :20] * rng.uniform(2.3, 6.4, (len(xy), 1, 1, 1))
+    on = outer / np.linalg.norm(outer, axis=-1, keepdims=True)
+    outer += np.column_stack([xy, rng.normal(-0.72, 0.51, len(xy))])[:, None, None, :]
+    points = np.vstack(
+        [
+            base[keep],
+            fine.reshape(-1, 3, 3),
+            grit.reshape(-1, 3, 3),
+            floor[1],
+            outer.reshape(-1, 3, 3),
+        ]
+    )
+    shades = palette.reshape(-1, 44, 3)[:, 0]
+    rgb = np.vstack(
+        [
+            colors[keep],
+            np.repeat(colors[: count * 20 : 20][near], fine.shape[1], 0),
+            np.repeat(shades[ids] * 0.79, grit.shape[1], 0),
+            floor[2],
+            np.repeat(shades[indices] * 0.61, 20, 0),
+        ]
+    )
+    packed = (
+        np.frombuffer(normals, "i1").reshape(-1, 9)[keep].tobytes()
+        + fn.tobytes()
+        + gn.tobytes()
+        + floor[3].tobytes()
+        + np.rint(on * 127).astype("i1").tobytes()
+    )
+    return (points * 0.001).astype("<f4").tobytes(), rgb, packed
+
+
+@lru_cache(maxsize=1)
+def landing_heights():
+    # Sample the rendered clods beneath a spherical seed contact envelope.
+    ground = np.frombuffer(bed()[0], "<f4").reshape(-1, 3, 3) * 1000
+    triangles = ground[
+        (ground[:, :, 0].max(1) > 21)
+        & (ground[:, :, 0].min(1) < 38)
+        & (abs(ground[:, :, 1].mean(1) + 6) < 9)
+    ]
+    samples = np.array([[i, j, 8 - i - j] for i in range(9) for j in range(9 - i)]) / 8
+    points = (samples @ triangles).reshape(-1, 3)
+    heights = []
+    for name, vertices, *_ in pose(24):
+        if name.startswith("seed-"):
+            xy = (vertices.min((0, 1)) + vertices.max((0, 1)))[:2] / 2
+            distance = np.sum((points[:, :2] - xy) ** 2, axis=1)
+            mask = distance < 0.46**2
+            heights.append(np.max(points[mask, 2] + np.sqrt(0.46**2 - distance[mask])))
+    return np.array(heights)
+
+
+def sample(t, *, corner_attributes):
+    if t < 0:
+        return pose(t + 10, corner_attributes=corner_attributes) + list(
+            neighbours(t + 10)
+        )
+    return pose(t, heights=landing_heights(), corner_attributes=corner_attributes)
+
+
+def render_packet(t):
+    scene, rgb, normals, bumps = packet(t - 10, sample)
+    vertices, colors, extra = bed()
+    scene.vertices += vertices
+    scene.order = range(len(rgb) + len(colors))
+    return (
+        scene,
+        np.vstack([rgb, colors]),
+        normals + extra,
+        np.r_[bumps, np.full(len(colors), 0.31)],
+    )
+
+
+def camera(t):
+    if t < 10:
+        return dict(
+            target_x=0,
+            target_z=0.032,
+            span=0.169 - 0.012 * ramp(t, 0, 10),
+            tilt=0.78,
+            distance=0.228,
+            aperture=0.00168,
+        )
+    t -= 10
+    start = growth_camera(24 - 1 / FPS)
+    path, _, _, axis = flower_frame(1, t)
+    x, y, z = path[-1] + axis * (1.2 + 0.9 * ramp(t, 8, 15))
+    tilt = 0.69 - 0.345 * ramp(t, 8, 15) + 1.18 * ramp(t, 19, 21.4)
+    drop = max(0, t - RELEASE - 0.095)
+    z = max(0.7, z - 0.5 * GRAVITY * drop**2)
+    span = 24 - 10 * ramp(t, 10, 17) + 5 * ramp(t, 18, 20) - 5.6 * ramp(t, 20.6, 23)
+    target = dict(
+        target_x=(x + 0.22 * y) * 0.001,
+        target_z=(z + tilt * y) * 0.001,
+        span=span * 0.001,
+        tilt=tilt,
+        distance=(span * 1.86 - y) * 0.001,
+        aperture=0.00036 - 0.0002 * ramp(t, 18, 21),
+        focus_offset=y * np.sqrt(1 + 0.22**2 + tilt**2) * 0.001,
+    )
+    w = ramp(t, 1, 6.3)
+    return {k: start[k] * (1 - w) + target[k] * w for k in target}
+
+
+def run(out, proof=False):
+    out.mkdir(parents=True, exist_ok=True)
+    track, r = simulate(stats={}, frames=N, collider=contact_shapes)
+    frames = np.broadcast_to(track[-1], (MIXED + COUNT, *track.shape[1:]))
+    stats = {}
+    selected = WIDE + [MIXED + i for i in KEYS]
+    movies = [("patch", MIXED), ("fruit", COUNT)]
+    with ExitStack() as stack:
+        writers = []
+        if not proof:
+            for name, _ in movies:
+                writer = imageio_ffmpeg.write_frames(
+                    str(out / (name + ".partial.mp4")),
+                    SIZE,
+                    fps=FPS,
+                    quality=9,
+                    codec="libx264",
+                    macro_block_size=1,
+                )
+                writer.send(None)
+                stack.callback(writer.close)
+                writers.append(writer)
+        for i, pixels in render_frames(
+            MetalMotionProbe(),
+            [frames],
+            r,
+            SIZE,
+            camera,
+            stats,
+            plant_packet=render_packet,
+            rebuild=True,
+            initial_centres=track[0],
+            indices=selected if proof else range(MIXED + COUNT),
+        ):
+            if i in selected:
+                name = f"patch-{i:03}" if i < MIXED else f"fruit-{i - MIXED:03}"
+                Image.frombytes("RGB", SIZE, pixels).save(out / (name + ".png"))
+            if not proof:
+                writers[int(i >= MIXED)].send(pixels)
+    if not proof:
+        for name, n in movies:
+            path = out / (name + ".partial.mp4")
+            if imageio_ffmpeg.count_frames_and_secs(str(path))[0] != n:
+                raise RuntimeError("Incomplete " + name + " take")
+            path.replace(out / (name + ".mp4"))
+    atomic_json(
+        out / "report.json",
+        dict(
+            stats,
+            frames=len(selected) if proof else COUNT + MIXED,
+            fps=FPS,
+            landing_mm=landing_heights().tolist(),
+        ),
+    )
