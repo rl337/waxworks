@@ -268,6 +268,7 @@ def run(out, require_metal=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metal-job")
+    parser.add_argument("--macro", action="store_true")
     parser.add_argument("--deliver", action="store_true")
     parser.add_argument("--resume-id")
     parser.add_argument("--limit", type=int, default=N)
@@ -278,7 +279,11 @@ if __name__ == "__main__":
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", job):
             parser.error("Invalid Metal job ID")
         out = out / "metal" / job
-    if args.deliver:
+    if args.macro and job:
+        from soil_macro import run as macro
+
+        macro(Path("build/productions/reed-bed/macro") / job)
+    elif args.deliver:
         from mesh_delivery import deliver
 
         ident = args.resume_id or job

@@ -205,3 +205,26 @@ The renderer shares the vertex buffer between shading and acceleration.
 This cutaway uses an orthographic camera, opaque flat colours, one
 directional light and a planar mirror. The full film still needs a
 perspective macro camera, 3D soil, production materials and scale tests.
+
+### Composite soil and perspective emergence
+
+Run the following with the operations watcher active.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit soil-macro --timeout-seconds 300
+```
+
+The worker writes a six-second 720p preview and measurements beneath
+`build/productions/reed-bed/macro/ID/`. Each pixel samples 64 pupil
+positions and soft lighting directions. The focus target rises with the
+shoot while the horizontal field expands from 5 to 11.6 mm. The camera
+test projects the whole plant through the pullback to check headroom.
+
+The central 363 clods use sphere contacts in three dimensions with a
+prescribed shoot, damped motion and four steps per frame. The surrounding
+bed is static. Crumbs, sand, mineral pebbles, forked twigs, fine roots
+and torn leaf pieces have separate geometry. Each fragment follows one
+supporting aggregate. Long pieces can intersect neighbours because the
+study omits independent rotation, bending and debris collisions. This is
+a generic emergence proxy with an accelerated simulation clock. Species
+morphology, seed coat separation and measured soil properties remain open.

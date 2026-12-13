@@ -292,11 +292,13 @@
         "tests/test_mesh_motion.py",
         "tests/test_moving_geometry.py",
         "tests/test_mesh_animation.py",
+        "tests/test_soil_macro.py",
+        "scripts/soil_macro.py",
         "scripts/mesh_delivery.py",
         "scripts/moving_ray_study.py",
         "scripts/emergence_study.py"
       ],
-      "limits": "Checkpointed Metal cutaway verified. No full-scene budget action, 3D soil solver or full film budget."
+      "limits": "Checkpointed cutaway and local 3D soil study verified. Full-scene budget action and film-scale measurements pending."
     },
     {
       "id": "reviewer_checks_continuous_take",

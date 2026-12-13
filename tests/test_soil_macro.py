@@ -1,0 +1,69 @@
+"""Guard focus framing, independent of Metal availability."""
+
+import pytest
+
+
+def test_emergence_headroom(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("imageio_ffmpeg")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from soil_macro import FPS, N, camera, seedling
+
+    for i in range(N):
+        t = i / FPS
+        c = camera(t)
+        forward = np.array([-0.22, 1, -c["tilt"]])
+        forward /= np.linalg.norm(forward)
+        right = np.cross(forward, [0, 0, 1])
+        right /= np.linalg.norm(right)
+        up = np.cross(right, forward)
+        points = np.vstack([m.vertices for m in seedling(t)]) - [
+            c["target_x"],
+            0,
+            c["target_z"],
+        ]
+        projected = points @ up * c["distance"] / (points @ forward + c["distance"])
+        assert projected.max() * 16 / 9 / c["span"] < 0.45, i
+
+
+def test_macro_rejects_invalid_budget_before_dispatch():
+    from waxworks.rendering.metal_motion import MetalMotionProbe
+
+    renderer = object.__new__(MetalMotionProbe)
+    with pytest.raises(ValueError, match="budget"):
+        renderer.render_macro(
+            None,
+            b"",
+            1280,
+            720,
+            samples=0,
+            target_x=0,
+            target_z=0,
+            distance=0.01,
+            tilt=0.2,
+            aperture=0.001,
+            span=0.01,
+        )
+
+
+def test_composite_soil_has_stable_attachment_and_palette(monkeypatch):
+    from pathlib import Path
+
+    np = pytest.importorskip("numpy")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from soil_litter import litter
+
+    centres = np.array([[0, 0, 0], [1, 0, 0]], float)
+    offsets = np.random.default_rng(5).normal(size=(2, 20, 3, 3)) * 0.15
+    ids, triangles, rgb, counts = litter(centres, offsets)
+    assert set(counts) == {"leaf", "root", "twig", "sand", "pebble"}
+    assert len(ids) == len(triangles) == len(rgb)
+    assert np.isfinite(triangles).all() and np.isfinite(rgb).all()
+    assert set(ids) == {0, 1}
+    displaced = centres.copy()
+    displaced[1, 1] += 0.2
+    delta = (triangles + displaced[ids, None, :]) - (triangles + centres[ids, None, :])
+    assert np.allclose(delta[ids == 1], [0, 0.2, 0])
+    assert not delta[ids == 0].any()
