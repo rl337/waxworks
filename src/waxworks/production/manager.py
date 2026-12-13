@@ -12,6 +12,7 @@ from waxworks.production.project import (
     ProductionManifest,
     ProductionWorkspace,
     production_id,
+    relative_path,
 )
 
 _FORBIDDEN = {
@@ -136,6 +137,50 @@ class ProductionManager:
             raise ValueError(f"Expected one production {ident!r}; found {len(matches)}")
         return matches[0]
 
+    def source(self, ident: str, relative: str = "") -> Path:
+        """Resolve an existing source by stable ID, independent of directory name.
+
+        Optional relative is a bounded POSIX path within the production. Missing
+        files, duplicate IDs, traversal and symlinks raise ValueError. No files
+        are created or executed; public/private relocation is resolved each call.
+        """
+        root = Path(self.get(ident)["path"])
+        path = root / relative_path(relative) if relative else root
+        _safe(path, self.workspace.root)
+        if not path.exists():
+            raise ValueError(f"Missing production source: {path}")
+        return path
+
+    def dependency(self, ident: str, scope: str, target: str, relative: str = "") -> Path:
+        """Resolve a declared maintained dependency, rejecting undeclared inputs.
+
+        Production targets are stable IDs; workspace/private targets are bounded
+        paths from the manifest. Optional relative selects a contained file.
+        Missing files, symlinks, traversal, build scope and private dependencies
+        of public sources raise ValueError. No filesystem changes are performed.
+        """
+        row = self.get(ident)
+        if not any(d["scope"] == scope and d["target"] == target
+                   for d in row["manifest"]["dependencies"]):
+            raise ValueError(f"Undeclared dependency: {scope}:{target}")
+        if scope == "production":
+            dependency = self.get(target)
+            if row["visibility"] == "public" and dependency["visibility"] == "private":
+                raise ValueError("Public production depends on private source")
+            return self.source(target, relative)
+        if scope not in ("workspace", "private"):
+            raise ValueError("Resolve maintained inputs, not generated build outputs")
+        if scope == "private" and row["visibility"] == "public":
+            raise ValueError("Public production depends on private source")
+        base = self.workspace.root / ("local-assets" if scope == "private" else "")
+        path = base / relative_path(target)
+        if relative:
+            path /= relative_path(relative)
+        _safe(path, self.workspace.root)
+        if not path.exists():
+            raise ValueError(f"Missing dependency: {path}")
+        return path
+
     def validate(self, ident: str) -> dict:
         """Check declared files, graph dependencies and source hygiene without execution.
 
@@ -173,7 +218,15 @@ class ProductionManager:
                         )
                 except ValueError as exc:
                     errors.append(str(exc))
-            _, hygiene = _inventory(path, hashes=False)
+            inventory, hygiene = _inventory(path, hashes=False)
+            cached_names = {Path(r["cache_path"]).name
+                            for r in data.get("references", []) if "cache_path" in r}
+            for item in inventory:
+                relative = Path(item["path"])
+                if (relative.name in cached_names or
+                        ("references" in relative.parts and relative.suffix.lower()
+                         in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf", ".mp4", ".wav"})):
+                    errors.append(f"Reference media belongs under build/, not sources: {relative}")
             if hygiene:
                 warnings.append(
                     "Excluded runtime/metadata/linked paths present: "
@@ -305,6 +358,7 @@ class ProductionManager:
                 for name in ("source", "assets", "notes", "scores", "editions")
             },
             "dependencies": [],
+            "references": [],
             "relocation": {"ready": True, "notes": "Relative self-contained scaffold."},
             "publication": {
                 "reviewed": True,

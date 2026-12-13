@@ -6,9 +6,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+from waxworks.production.manager import ProductionManager
+
 
 class RepositoryTasks:
     """Execute fixed repository tools; package-only installs fail explicitly."""
+
+    def __init__(self, productions: ProductionManager):
+        self.productions = productions
 
     def all_checks(self, root: Path) -> int:
         """Run the fixed, shared local/CI validation pipeline in this checkout."""
@@ -28,7 +33,8 @@ class RepositoryTasks:
 
     def production(self, root: Path, arguments: list[str]) -> int:
         """Dispatch the private production pyiv tree if present in this checkout."""
-        entry = root / "local-assets/productions/rain_cave/operations/cli.py"
-        if not entry.is_file():
-            raise RuntimeError("This checkout has no local production command entry point")
+        try:
+            entry = self.productions.source("riverbed-resonance", "operations/cli.py")
+        except ValueError as exc:
+            raise RuntimeError("This checkout has no local production command entry point") from exc
         return subprocess.call([sys.executable, str(entry), *arguments], cwd=root)

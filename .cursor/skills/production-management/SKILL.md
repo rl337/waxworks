@@ -5,7 +5,7 @@ description: Create, inventory, validate or move public/private production sourc
 
 # Production management
 
-Read `docs/requirements/production-management.md` (PROD-01–08) and
+Read `docs/requirements/production-management.md` (PROD-01–10) and
 `docs/reference/production-structure.md` before changing source locations.
 
 1. Inspect `waxworks projects list` and `show ID`. A public scene brief/card is not
@@ -34,3 +34,19 @@ Read `docs/requirements/production-management.md` (PROD-01–08) and
 6. Keep First Light and Riverbed Resonance at their registered legacy paths until
    path/dependency migration is proven. Do not move accepted editions or generated
    films as a side effect of registration. Run management tests and the full gate.
+
+## Reference media and portable paths
+
+Apply PROD-09–10 whenever researching or rebinding production inputs. Record a
+reference's stable ID, permalink and specific modelling purpose in production.json.
+Keep downloads only at outer build/references/<production-id>/; record cache_path
+relative to build and optional download_url. Never stage downloaded references in
+either repository, even if redistribution would be permitted. Missing caches are
+optional and must not cause implicit downloads. Preserve original authored assets.
+When migrating existing references, verify cached bytes before removing the source
+copy; leave Git staging and history operations manual.
+
+Resolve runtime sources with ProductionManager.source and declared inputs with
+ProductionManager.dependency. Test renamed copies and changed root depth. Keep
+archived score sources and recorded old paths immutable; describe them as provenance,
+not current entry points. Report startup/import checks separately from GPU renders.

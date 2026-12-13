@@ -27,7 +27,7 @@ explicitly declared. Moving a source package never moves those dependencies.
 (still/film/study), `status` (draft/active/complete/archived), `author`, `licenses`
 (software/artwork), `units` (`metres`), `coordinates` (`right-handed-z-up`),
 `layout` (standard/legacy), `paths`, `dependencies`, `relocation` and `publication`.
-Optional fields are `description`, `card`, `frame_rate` and `duration_seconds`.
+Optional fields are `description`, `card`, `frame_rate`, `duration_seconds` and `references`.
 Unknown fields and nonfinite time values are rejected. `card` is a relative
 `productions/*.html` permalink and does not follow the source folder on a move.
 
@@ -50,24 +50,36 @@ arbitrary script semantics. `publication` contains boolean `reviewed` and `notes
 It records redistribution review of the whole source tree, including third-party
 references. Update it when adding unreviewed content. It is not a publication action.
 
+## References and runtime paths
+
+`references` is a list of objects with `id`, `permalink` and `purpose`; optional
+`download_url` points to a direct file and `cache_path` is relative to outer build,
+restricted to `references/<production-id>/...`. IDs are unique within the production.
+Use HTTP(S) URLs without credentials. The cache is optional; validation does not
+fetch references. New scaffolds have an empty list. Older manifests may omit it.
+Downloaded reference media must never be checked into either repository. Validation
+rejects recorded cache filenames found in sources and media under reference folders;
+it cannot infer the origin of every arbitrary renamed binary.
+
+Use `ProductionManager.source(id, relative)` for existing maintained paths and
+`dependency(id, scope, target, relative)` for declared inputs. Both reject missing
+paths and symlinks; dependency resolution checks visibility. Resolve again after
+moving a production instead of retaining old absolute paths.
+
 ## Existing productions
 
-| ID / title | Current maintained source | Registration / blockers |
-| --- | --- | --- |
-| `first-light` / First Light | `local-assets/productions/001_tasklight/` | Legacy layout; fixed masthead path, parent-relative Issues decal, cross-production Lowbank tin; reference-image rights review remains open |
-| `riverbed-resonance` / Riverbed Resonance | `local-assets/productions/rain_cave/` | Legacy layout; fixed production root and parent depths, external v1 scene/score edition; maintained reference/score rights review remains open |
+First Light and Riverbed Resonance retain their legacy working directory names.
+Their active launchers resolve stable IDs and workspace roots. A copied-source
+study checks renamed private directories and Riverbed at public-root depth, including
+CLI, watcher, pipeline startup and First Light's shared tin dependency. These are
+startup/import checks, not a new full-film render. Original score handoff code and
+v1 edition paths remain frozen historical provenance.
 
-First Light's current masthead depends on Riverbed Resonance for the Lowbank tin.
-The reciprocal visual contribution is not a dependency on First Light's source.
-The `scenes/001_tasklight/` and `scenes/rain_cave/` trees are public briefs and
-review notes. They are not relocated or duplicated. Scene editions and v4/v5
-score provenance retain their original IDs and source paths. Reed Bed is still
-an unregistered planning directory, which discovery reports explicitly.
-
-Both real manifests validate with warnings at their current locations. Neither is
-marked ready to move or publish; migration must rebind path-dependent code and
-review redistributed inputs first. A generic move of a portable production is
-implemented and tested, rather than pretending these legacy scripts are portable.
+First Light still declares private Issues artwork and the Riverbed tin dependency;
+Riverbed still declares its private v1 edition. These dependencies must be handled
+explicitly before any public move. Neither real production has been moved. The
+seven downloaded lamp, bottle and tin reference files now live under build/references;
+manifests retain their URLs and purposes. Reed Bed remains unregistered.
 
 ## Commands and transaction boundary
 

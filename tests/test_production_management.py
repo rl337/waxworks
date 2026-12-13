@@ -368,3 +368,56 @@ def test_standard_config_workspace_override_is_respected(tmp_path, capsys):
         == 0
     )
     assert Path(json.loads(capsys.readouterr().out)["path"]).is_relative_to(tmp_path)
+
+
+def test_source_and_declared_dependency_follow_renamed_and_moved_projects(manager, workspace):
+    manager.create('props', 'Props', 'Artist')
+    manager.create('film', 'Film', 'Artist')
+    change(manager, 'film', lambda d: d['dependencies'].append(
+        {'scope': 'production', 'target': 'props', 'purpose': 'Shared original mesh'}))
+    mesh = manager.source('props') / 'assets/mesh.txt'
+    mesh.write_text('original mesh')
+    renamed = workspace.directory('private') / 'different-directory'
+    manager.source('props').rename(renamed)
+    assert manager.dependency('film', 'production', 'props', 'assets/mesh.txt').read_text() == 'original mesh'
+    manager.move('props', 'public', apply=True)
+    assert manager.dependency('film', 'production', 'props', 'assets/mesh.txt') == workspace.directory('public') / 'different-directory/assets/mesh.txt'
+    with pytest.raises(ValueError, match='Undeclared'):
+        manager.dependency('film', 'private', 'unlisted')
+    with pytest.raises(ValueError, match='Unsafe'):
+        manager.source('props', '../film')
+    (manager.source('props') / 'linked').symlink_to(mesh)
+    with pytest.raises(ValueError, match='Symlinks'):
+        manager.source('props', 'linked')
+
+
+def test_references_remain_metadata_with_optional_build_cache(manager, workspace):
+    manager.create('study', 'Study', 'Artist')
+    reference = {'id': 'bottle', 'permalink': 'https://example.com/bottle',
+                 'purpose': 'Neck proportions', 'cache_path': 'references/study/bottle.jpg'}
+    change(manager, 'study', lambda d: d['references'].append(reference))
+    assert manager.validate('study')['valid']  # Download is optional; no network access.
+    cache = workspace.root / 'build/references/study/bottle.jpg'
+    cache.parent.mkdir(parents=True)
+    cache.write_bytes(b'cached reference')
+    manager.move('study', 'public', apply=True)
+    assert cache.read_bytes() == b'cached reference'
+    assert not (manager.source('study') / 'assets/bottle.jpg').exists()
+    (manager.source('study') / 'assets/bottle.jpg').write_bytes(cache.read_bytes())
+    assert not manager.validate('study')['valid']
+    assert not manager.move('study', 'private')['can_move']
+
+
+@pytest.mark.parametrize('field,value', [
+    ('cache_path', '../reference.jpg'), ('cache_path', 'assets/reference.jpg'),
+    ('cache_path', 'references/another-production/reference.jpg'),
+    ('permalink', 'file:///tmp/reference.jpg'), ('permalink', 'https://user:secret@example.com'),
+    ('purpose', ''),
+])
+def test_invalid_reference_metadata_is_rejected(manager, field, value):
+    manager.create('study', 'Study', 'Artist')
+    data = manager.get('study')['manifest']
+    data['references'] = [{'id': 'ref', 'permalink': 'https://example.com/ref',
+                           'purpose': 'Shape study', field: value}]
+    with pytest.raises(ValueError):
+        ProductionManifest.parse(data)

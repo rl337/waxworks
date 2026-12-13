@@ -174,6 +174,11 @@ performance evidence and soundtrack delivery.
 
 Selected-asset copying remains ASSET-04. For explicit relocation of a complete
 production, follow [production management](../production-management/SKILL.md) and
-PROD-01–08 instead. Use manifests and stable dependency IDs, inspect a move preview,
+PROD-01–10 instead. Use manifests and stable dependency IDs, inspect a move preview,
 and leave Git operations manual. Never treat a successful legacy manifest check
 as proof that path-dependent scripts can be relocated.
+
+For downloaded modelling references, follow PROD-09: retain only reference IDs,
+permalinks and usage notes in the production manifest. Store media under outer
+build/references/<production-id>/ and never commit it, including in private history.
+Original authored textures, labels and meshes remain maintained assets.

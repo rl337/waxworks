@@ -78,14 +78,15 @@ Existing productions
 
 **First Light** (``first-light``) is registered in its existing
 ``local-assets/productions/001_tasklight/`` directory. Its latest masthead uses
-Riverbed Resonance's Lowbank tin. The fixed masthead path, parent-relative label
-and cross-production imports must be migrated before relocation.
+Riverbed Resonance's Lowbank tin. Its active paths now resolve production IDs
+and declared dependencies rather than assuming sibling directory names.
 
 **Riverbed Resonance** (``riverbed-resonance``) remains in
-``local-assets/productions/rain_cave/``. Its scripts and archived editions reference
-that path and fixed parent depths. Those bindings and reference/source rights
-need review before a public move. Both validate in place with explicit warnings;
-strict validation treats those warnings as failures.
+``local-assets/productions/rain_cave/``. Active scripts resolve the workspace and
+production ID; archived editions retain historical paths. Copied-source checks cover
+renamed private paths and public-root depth, without a GPU rerender. Private
+dependencies and source caches still block a public move. Strict validation treats
+warnings as failures.
 
 The public ``scenes/`` directories contain briefs and review notes, not duplicate
 working productions. Production Cards are curated documentation, separate from
@@ -117,4 +118,20 @@ rebind ``WaxworksConfig.get_production_workspace`` and
    >>> moved = manager.move('demo', 'public', apply=True, expected_digest=plan['digest'])
    >>> moved['applied'], manager.get('demo')['id']
    (True, 'demo')
+   >>> manager.source('demo', 'README.md').is_file()
+   True
    >>> temporary.cleanup()
+
+Reference media
+---------------
+
+Keep downloaded modelling references out of both public and private source
+repositories. Record them in ``production.json`` as ``references`` entries with
+``id``, ``permalink`` and ``purpose``. Optional ``download_url`` identifies the
+file; ``cache_path`` is relative to outer ``build/`` and must begin with
+``references/<production-id>/``. Missing downloads are allowed and validation
+never fetches them. Original authored assets and score inputs remain sources.
+
+Resolve active source paths with ``ProductionManager.source`` and declared inputs
+with ``ProductionManager.dependency`` so directory renames and visibility changes
+do not require hardcoded source paths. Archived provenance retains its old paths.

@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
 
 
 def _text(value: object, name: str) -> str:
@@ -98,7 +99,7 @@ class ProductionManifest:
             "relocation",
             "publication",
         }
-        optional = {"description", "card", "frame_rate", "duration_seconds"}
+        optional = {"description", "card", "frame_rate", "duration_seconds", "references"}
         if (
             not isinstance(data, dict)
             or not required <= data.keys()
@@ -149,6 +150,30 @@ class ProductionManifest:
             raise ValueError(
                 "Standard layout needs source/assets/notes/scores/editions"
             )
+        references = data.get("references", [])
+        if not isinstance(references, list):
+            raise ValueError("references must be a list")
+        reference_ids = set()
+        for reference in references:
+            if (not isinstance(reference, dict)
+                    or not {"id", "permalink", "purpose"} <= reference.keys()
+                    or set(reference) - {"id", "permalink", "purpose", "download_url", "cache_path"}):
+                raise ValueError("Reference needs id, permalink and purpose")
+            key = production_id(reference["id"])
+            if key in reference_ids:
+                raise ValueError("Duplicate reference ID")
+            reference_ids.add(key)
+            _text(reference["purpose"], "reference purpose")
+            for field in ("permalink", "download_url"):
+                if field not in reference:
+                    continue
+                url = urlsplit(_text(reference[field], field))
+                if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
+                    raise ValueError("References require public HTTP(S) URLs without credentials")
+            if "cache_path" in reference:
+                cache = relative_path(reference["cache_path"])
+                if not cache.startswith(f"references/{data['id']}/"):
+                    raise ValueError("Reference cache_path must be build-relative references/<production-id>/...")
         dependencies = data["dependencies"]
         if not isinstance(dependencies, list):
             raise ValueError("dependencies must be a list")

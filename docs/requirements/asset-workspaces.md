@@ -88,3 +88,8 @@ relocates a validated production as requested, rather than copying selected asse
 This is distinct from ASSET-04 asset promotion. Git work remains manual; old public
 history and deployments are not removed. Legacy sources keep their paths until
 relocation readiness is proven.
+
+Downloaded research/reference media is not maintained creative source: PROD-09 in
+[production management](production-management.md) requires manifest permalinks and
+purpose notes, with media cached only under outer `build/references/`. This applies
+to both public and private repositories, independent of redistribution rights.

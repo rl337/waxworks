@@ -52,6 +52,22 @@ Git history and publication remain manual operations outside this interface.
   legacy registration remains PROD-07. Validate the initialized scaffold before
   adding production content. Git operations remain manual under PROD-06.
 
+- **PROD-09:** Downloaded reference media MUST NOT be committed to public or private
+  production repositories. Record each reference in `production.json` with a stable
+  `id`, `permalink` and specific `purpose`. Optional `download_url` and `cache_path`
+  locate the original download and an ignored cache relative to outer `build/`,
+  under `references/<production-id>/`. Source validation MUST reject known cached
+  media copied into a production and media in its reference directories. Missing
+  downloads MUST NOT invalidate a production or trigger network requests. Original
+  authored meshes, labels, scores and numerical render baselines are not downloaded
+  reference media. Removing working files does not erase existing Git history.
+- **PROD-10:** Runtime production paths MUST resolve stable production IDs and
+  declared dependencies through the workspace manager, never fixed directory names
+  or checkout-depth assumptions. Launchers MUST locate the checkout independently
+  of public/private source depth. Preserve frozen provenance paths as historical
+  records; do not rewrite archived handoffs to make them look freshly generated.
+  Verify relocation using isolated source copies before declaring readiness.
+
 ## Acceptance
 
 `tests/test_production_management.py` exercises real pyiv commands, Config overrides,
