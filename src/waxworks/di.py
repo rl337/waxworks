@@ -45,6 +45,7 @@ from waxworks.paths import (
     default_workspace,
     repo_root,
 )
+from waxworks.production.handoffs import ProductionHandoffs
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
@@ -151,6 +152,10 @@ class WaxworksConfig(SettingsConfig):
         """Select the shared operator application actions for CLI and acceptance hosts."""
         return OperatorActions
 
+    def get_production_handoffs_class(self) -> type[ProductionHandoffs]:
+        """Select the local artifact-exchange service for all project action callers."""
+        return ProductionHandoffs
+
     def get_project_actions_class(self) -> type[ProjectActions]:
         """Select the shared project application actions for CLI and acceptance hosts."""
         return ProjectActions
@@ -175,6 +180,7 @@ class WaxworksConfig(SettingsConfig):
         self.register(RepositoryTasks, self.get_repository_tasks_class())
         self.register_instance(ProductionWorkspace, self.get_production_workspace())
         self.register(ProductionManager, self.get_production_manager_class())
+        self.register(ProductionHandoffs, self.get_production_handoffs_class())
         self.register(AssetActions, self.get_asset_actions_class())
         self.register(GeneratorActions, self.get_generator_actions_class())
         self.register(InfoActions, self.get_info_actions_class())

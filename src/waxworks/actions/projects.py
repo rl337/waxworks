@@ -4,14 +4,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from waxworks.production.handoff_model import (
+    ArtifactClock,
+    ArtifactKey,
+    CoordinateFrame,
+)
+from waxworks.production.handoffs import ProductionHandoffs
 from waxworks.production.manager import ProductionManager
 
 
 class ProjectActions:
     """Shared project workflows; CLI presentation and parsing are caller-owned."""
 
-    def __init__(self, manager: ProductionManager):
+    def __init__(self, manager: ProductionManager, handoffs: ProductionHandoffs):
         self.manager = manager
+        self.handoffs = handoffs
 
     def list(self) -> list[dict]:
         """Inventory registered/unregistered sources without executing their code."""
@@ -54,6 +61,13 @@ class ProjectActions:
                             else [],
                         )
                     )
+        for row in rows:
+            if row.get("id") and row["valid"]:
+                try:
+                    row["handoffs"] = self.handoffs.inspect(row["id"])
+                except (ValueError, OSError) as exc:
+                    row["valid"] = False
+                    row["errors"].append(str(exc))
         return dict(
             valid=all(r["valid"] and (not strict or not r["warnings"]) for r in rows),
             productions=rows,
@@ -87,3 +101,67 @@ class ProjectActions:
     ) -> Path:
         """Locate declared maintained inputs, rejecting private leaks and undeclared paths."""
         return self.manager.dependency(ident, scope, target, relative)
+
+    def handoff_verify(
+        self,
+        descriptor: Path,
+        producer_root: Path,
+        producer_build_root: Path | None = None,
+    ) -> dict:
+        """Verify selected foreign bytes and return the descriptor digest; no writes."""
+        return self.handoffs.verify(descriptor, producer_root, producer_build_root)
+
+    def handoff_consume(
+        self,
+        ident: str,
+        descriptor: Path,
+        producer_root: Path,
+        expected_digest: str,
+        producer_build_root: Path | None = None,
+    ) -> dict:
+        """Copy a reviewed handoff into private sources; reject changed bytes/digest."""
+        return self.handoffs.consume(
+            ident, descriptor, producer_root, expected_digest, producer_build_root
+        )
+
+    def handoff_inspect(self, ident: str) -> dict:
+        """Verify stored receipt bytes offline and return artifact provenance."""
+        return self.handoffs.inspect(ident)
+
+    def handoff_export(self, ident: str, selectors: list[str], output: Path) -> dict:
+        """Export selected edition/artifact tokens to a new self-contained build folder."""
+        return self.handoffs.export(ident, selectors, output)
+
+    def artifact_record(
+        self,
+        ident: str,
+        source: str,
+        edition: str,
+        artifact_id: str,
+        role: str,
+        format: str,
+        *,
+        parents=(),
+        clock=None,
+        space=None,
+        storage: str = "project",
+        coverage_policy: str = "full",
+    ) -> dict:
+        """Snapshot an authored interchange artifact; mappings use the neutral schema.
+
+        Parents are key mappings, clock and space are optional schema mappings.
+        Values are validated before writing; invalid input raises ValueError.
+        """
+        return self.handoffs.record(
+            ident,
+            source,
+            edition,
+            artifact_id,
+            role,
+            format,
+            parents=tuple(ArtifactKey.from_dict(p) for p in parents),
+            clock=ArtifactClock.from_dict(clock) if clock is not None else None,
+            space=CoordinateFrame.from_dict(space) if space is not None else None,
+            storage=storage,
+            coverage_policy=coverage_policy,
+        )

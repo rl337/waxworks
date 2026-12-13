@@ -72,5 +72,6 @@
   "waxworks.actions.projects.ProjectActions",
   "waxworks.actions.scene.SceneActions",
   "waxworks.actions.frames.FrameActions",
-  "waxworks.actions.frames.FrameSessionActions"
+  "waxworks.actions.frames.FrameSessionActions",
+  "waxworks.production.handoffs.ProductionHandoffs"
 ]

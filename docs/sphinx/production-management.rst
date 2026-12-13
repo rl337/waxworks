@@ -135,3 +135,65 @@ never fetches them. Original authored assets and score inputs remain sources.
 Resolve active source paths with ``ProductionManager.source`` and declared inputs
 with ``ProductionManager.dependency`` so directory renames and visibility changes
 do not require hardcoded source paths. Archived provenance retains its old paths.
+
+Artifact exchange with Submediant
+---------------------------------
+
+Waxworks reads and writes the neutral ``production.handoff/1`` contract. Each
+artifact key contains producer, project, edition, artifact ID and SHA-256.
+Changed bytes require a new edition. Ancestors describe provenance; only selected
+root payloads are verified and copied. Old intact editions remain valid.
+
+Verify a handoff before consuming its exact displayed digest::
+
+   waxworks projects handoff verify --handoff /path/bundle/handoff.json --producer-root /path/bundle
+   waxworks projects handoff consume riverbed-resonance --handoff /path/bundle/handoff.json --producer-root /path/bundle --expect-digest DIGEST
+   waxworks projects handoff inspect riverbed-resonance
+   waxworks projects validate riverbed-resonance
+
+For roots marked ``build``, provide ``--producer-build-root`` explicitly. No
+command searches sibling checkouts or executes producer scripts. Consumption and
+recording require private working sources. Files are stored in immutable receipt
+directories under ``editions/exchanges``; a completed directory becomes visible
+atomically. An interrupted process may leave an unaccepted ``.handoff-*`` staging
+directory; inspect it before manual removal. Source moves preserve receipts.
+Publication snapshots are a separate, future operation.
+
+Record an authored camera interchange payload and export it::
+
+   waxworks projects artifact riverbed-resonance camera source/camera.json --edition scene-v2 --role camera --format waxworks.camera/1 --parents '[{"producer":"submediant","project":"music","edition":"score-v1","id":"score","sha256":"REPLACE_WITH_VERIFIED_PARENT_HASH"}]' --clock '{"timeline":"film","rate":[24,1],"origin":0,"frames":5184,"offset":[0,1]}'
+   waxworks projects handoff export riverbed-resonance --artifact scene-v2/camera --output build/riverbed-scene-v2
+
+Replace example paths and parent keys with actual inspected artifacts. Parents
+must already be present in verified receipts. ``--clock``, ``--space`` and
+``--parents`` accept inline JSON. ``--storage build`` selects a source path relative
+to the checkout's build directory. Record only explicit interchange payloads,
+not entire render directories or downloaded references. Recording intentionally
+keeps a source snapshot even when the selected input was generated under build.
+
+An exported directory includes ``handoff.json`` and its selected payloads. Pass
+that exported directory as the consumer's producer root. Repeated exports to new
+directories have identical descriptor bytes. Existing destinations are rejected.
+
+Clocks use exact rational rates and signed offsets, with
+``t = offset + (frame - origin) / rate`` in seconds. The extent is half-open.
+Parents must cover the output interval; ``--coverage-policy overlap`` explicitly
+permits partial overlap but never disjoint intervals or different timelines.
+Spatial mappings are finite invertible affine row-major 4×4 matrices multiplying
+column vectors into metres/right-handed Z-up. Directions exclude translation.
+These declarations are contracts, not a measurement of audiovisual correctness.
+
+All operations use ``ProjectActions`` and an injected ``ProductionHandoffs``
+service; override ``WaxworksConfig.get_production_handoffs_class`` to replace the
+service. Invalid data raises ``ValueError``; filesystem failures raise ``OSError``.
+Limits are 8 MB metadata, 4 GiB payloads per exchange, 128 roots, 1024 graph nodes
+and 64 ancestor levels. Git and deployment remain manual.
+
+.. doctest::
+
+   >>> from waxworks.production.handoff_model import ArtifactClock
+   >>> clock = ArtifactClock('riverbed', (24, 1), 1, 5184)
+   >>> clock.seconds(25)
+   Fraction(1, 1)
+   >>> clock.interval
+   (Fraction(0, 1), Fraction(216, 1))

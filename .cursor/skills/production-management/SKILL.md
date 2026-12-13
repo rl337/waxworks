@@ -50,3 +50,16 @@ Resolve runtime sources with ProductionManager.source and declared inputs with
 ProductionManager.dependency. Test renamed copies and changed root depth. Keep
 archived score sources and recorded old paths immutable; describe them as provenance,
 not current entry points. Report startup/import checks separately from GPU renders.
+
+## Cross-project handoffs
+
+For HAND-01–04, read `docs/requirements/production-handoffs.md` and the artifact
+exchange section of `docs/sphinx/production-management.rst`. Use shared project
+actions to verify a descriptor, then consume with its exact digest into private
+working sources. Select authored payloads only; never import downloaded reference
+media. Record new outputs with explicit parent keys, clocks and spatial mappings.
+Use a new edition for changed bytes. Export into a new build directory and pass
+that directory as the producer root. Inspect saved receipts offline before using
+them. Report verified root bytes separately from ancestor provenance. Do not
+execute producer code or alter accepted historical handoffs to retrofit metadata.
+Git and publication stay manual; snapshots and generated cards are follow-ups.

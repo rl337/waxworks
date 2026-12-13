@@ -352,6 +352,56 @@
         "tests/test_action_acceptance.py"
       ],
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.artifact_record",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_verify",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_consume",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_inspect",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_export",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
     }
   ],
   "unimplemented": [

@@ -231,3 +231,9 @@ Application actions
 
 .. autoclass:: waxworks.actions.frames.FrameSessionActions
    :members:
+
+Artifact exchange
+-----------------
+
+.. autoclass:: waxworks.production.handoffs.ProductionHandoffs
+   :members:

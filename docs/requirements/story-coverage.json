@@ -197,6 +197,15 @@
         "tests/test_action_acceptance.py"
       ],
       "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
+    },
+    {
+      "id": "librarian_exchanges_production_artifacts",
+      "persona": "mina_ashton",
+      "path": "docs/requirements/stories/librarian-exchanges-production-artifacts.md",
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Action fixtures prove offline interchange, not audiovisual quality; real Riverbed interoperability is separately recorded."
     }
   ],
   "requirements": [
@@ -475,6 +484,18 @@
         "foundry_operator_instantiates_asset",
         "developer_injects_local_services",
         "creator_preserves_authored_source"
+      ]
+    },
+    {
+      "path": "docs/requirements/production-handoffs.md",
+      "ids": [
+        "HAND-01",
+        "HAND-02",
+        "HAND-03",
+        "HAND-04"
+      ],
+      "stories": [
+        "librarian_exchanges_production_artifacts"
       ]
     }
   ],

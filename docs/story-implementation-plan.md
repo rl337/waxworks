@@ -231,3 +231,22 @@ verification gate, outside pytest recursion. Private production and optional Met
 study dispatch remain compatibility bridges with separate opt-in hardware evidence;
 no full-film GPU execution is claimed by headless tests. Source revision/lineage,
 motion authoring and structured acceptance-report capabilities remain planned.
+
+## Cross-project artifact exchange
+
+`librarian_exchanges_production_artifacts` covers HAND-01–04 through
+ProjectActions record/export/verify/consume/inspect and receipt-aware validation.
+`tests/test_production_handoffs.py` exercises score → camera → spatial mix, offline
+receipts, corruption, identity reuse, clocks, coordinates and unsafe paths.
+Publication snapshots and project-generated cards remain follow-up work. Schema
+checks do not establish listening quality or physical correctness.
+
+Local Riverbed interoperability evidence (2026-12-13): Submediant's current
+production-projects worktree verifier accepted Waxworks' native three-root
+camera/layout/contact export. Waxworks imported the existing 216-second spatial
+master with SHA-256 `b4882b02297706d29feda68fcb08afc7794f2a7e8e081b260e95e1dbf243f770`
+and validated its saved receipt after the temporary producer payload was removed.
+The study used an isolated build workspace and preserved accepted production
+sources. It did not render or remix media. Local report:
+`build/riverbed-handoff-interop.json`; this is separately run evidence, not a CI
+dependency or a claim that the peer changes have been released.

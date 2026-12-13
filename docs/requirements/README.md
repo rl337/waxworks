@@ -50,3 +50,5 @@ acceptance still require review. See the [audit and implementation plan](../stor
 Implemented story workflows share [application actions](action-coverage.json)
 between CLI adapters and action acceptance under DEV-10. Direct public-service tests
 remain unit/component checks; the action inventory and CLI delegation are also gated.
+
+[Production handoffs](production-handoffs.md) define immutable artifact editions, portable receipts and clock/coordinate mappings shared with Submediant.

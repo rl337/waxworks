@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from pyiv.command import CLICommand, Command
 
@@ -78,7 +79,7 @@ class ProjectsValidate(_ProjectAction):
 
     def action(self, manager):
         result = manager.validate(self.args.id, strict=self.args.strict)
-        return result, 0 if result['valid'] else 1
+        return result, 0 if result["valid"] else 1
 
 
 class ProjectsInit(_ProjectAction):
@@ -102,7 +103,9 @@ class ProjectsInit(_ProjectAction):
         )
 
     def action(self, manager):
-        return manager.init(self.args.id, self.args.title, self.args.author, self.args.visibility), 0
+        return manager.init(
+            self.args.id, self.args.title, self.args.author, self.args.visibility
+        ), 0
 
 
 class ProjectsMove(_ProjectAction):
@@ -135,6 +138,96 @@ class ProjectsMove(_ProjectAction):
         return result, 0 if result["can_move"] else 1
 
 
+class ProjectsArtifact(_ProjectAction):
+    """Record one immutable authored artifact using neutral JSON declarations."""
+
+    @classmethod
+    def get_name(cls):
+        return "artifact"
+
+    @classmethod
+    def get_description(cls):
+        return "Record an immutable artifact edition"
+
+    @classmethod
+    def add_args(cls, parser):
+        parser.add_argument("id")
+        parser.add_argument("artifact_id")
+        parser.add_argument("source")
+        for name in ("edition", "role", "format"):
+            parser.add_argument("--" + name, required=True)
+        for name in ("parents", "clock", "space"):
+            parser.add_argument(
+                "--" + name, type=json.loads, help="Inline neutral-schema JSON"
+            )
+        parser.add_argument(
+            "--storage", choices=["project", "build"], default="project"
+        )
+        parser.add_argument(
+            "--coverage-policy", choices=["full", "overlap"], default="full"
+        )
+
+    def action(self, manager):
+        a = self.args
+        return manager.artifact_record(
+            a.id,
+            a.source,
+            a.edition,
+            a.artifact_id,
+            a.role,
+            a.format,
+            parents=a.parents or (),
+            clock=a.clock,
+            space=a.space,
+            storage=a.storage,
+            coverage_policy=a.coverage_policy,
+        ), 0
+
+
+class ProjectsHandoff(_ProjectAction):
+    """Parse handoff operations and delegate to shared project actions."""
+
+    @classmethod
+    def get_name(cls):
+        return "handoff"
+
+    @classmethod
+    def get_description(cls):
+        return "Verify, consume, inspect or export pinned artifact handoffs"
+
+    @classmethod
+    def add_args(cls, parser):
+        sub = parser.add_subparsers(dest="handoff_operation", required=True)
+        for name in ("verify", "consume"):
+            child = sub.add_parser(name)
+            if name == "consume":
+                child.add_argument("id")
+                child.add_argument("--expect-digest", required=True)
+            child.add_argument("--handoff", type=Path, required=True)
+            child.add_argument("--producer-root", type=Path, required=True)
+            child.add_argument("--producer-build-root", type=Path)
+        child = sub.add_parser("inspect")
+        child.add_argument("id")
+        child = sub.add_parser("export")
+        child.add_argument("id")
+        child.add_argument("--artifact", action="append", required=True)
+        child.add_argument("--output", type=Path, required=True)
+
+    def action(self, manager):
+        a = self.args
+        if a.handoff_operation == "verify":
+            return manager.handoff_verify(
+                a.handoff, a.producer_root, a.producer_build_root
+            ), 0
+        if a.handoff_operation == "consume":
+            return manager.handoff_consume(
+                a.id, a.handoff, a.producer_root, a.expect_digest, a.producer_build_root
+            ), 0
+        if a.handoff_operation == "inspect":
+            return manager.handoff_inspect(a.id), 0
+        return manager.handoff_export(a.id, a.artifact, a.output), 0
+
+
 class ProjectsCommand(Command):
     """Manage maintained productions through the registered pyiv command tree."""
 
@@ -159,6 +252,8 @@ class ProjectsCommand(Command):
             ProjectsValidate,
             ProjectsInit,
             ProjectsMove,
+            ProjectsArtifact,
+            ProjectsHandoff,
         ]
 
     def execute(self):
