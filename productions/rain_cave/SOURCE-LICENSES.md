@@ -7,5 +7,5 @@ The retained Submediant composition tools, synthesis-source modules and
 `handoff-v5-camera/inputs/parent-source.zip` retain Richard Lee’s MIT terms,
 reproduced in SUBMEDIANT-LICENSE.txt. The archive contains six source files only;
 no audio or downloaded reference media. Historical source snapshots remain
-byte-identical. Generated audio/archive/control deliveries are excluded from
-source control and fingerprinted in generated-deliveries.json.
+byte-identical. Rebuild the soundtrack from Submediant sources. Audio is excluded.
+Historical generated-delivery fingerprints remain in delivery-history.json.

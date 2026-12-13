@@ -76,3 +76,13 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Rendered production audio comes from Submediant.
+/productions/**/*.[wW][aA][vV]
+/productions/**/*.[fF][lL][aA][cC]
+/productions/**/*.[mM][pP]3
+/productions/**/*.[oO][gG][gG]
+/productions/**/*.[mM]4[aA]
+/productions/**/*.[aA][iI][fF][fF]
+/productions/**/*.[aA][aA][cC]
+/productions/**/*.[oO][pP][uU][sS]

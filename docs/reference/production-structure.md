@@ -42,7 +42,7 @@ Each dependency has `scope`, `target` and `purpose`:
 | `production` | Stable production ID, resolved from both roots |
 | `workspace` | Relative public/shared input below checkout root (not productions, local-assets, build or metadata) |
 | `private` | Relative shared input below local-assets, excluding cross-production references |
-| `build` | Relative generated input/output below build; absence warns rather than invalidating sources |
+Build outputs are resolved separately; `build` is not a dependency scope.
 
 `relocation` contains boolean `ready` and explanatory `notes`. Readiness asserts
 that authoring tools tolerate either managed root; the validator does not prove
@@ -81,10 +81,8 @@ Issues/Concern label artwork. Riverbed Resonance is public at
 `editions/v1`. Neither production has a private source dependency. The explicit
 user-authorized moves were applied through the production actions after validation.
 The seven downloaded reference files remain under build/references; manifests
-retain URLs and purposes. Rendered audio, the large delivery archive and generated
-spatial controls remain under build/productions/riverbed-resonance with exact hashes
-in generated-deliveries.json. These optional build dependencies are needed for
-playback/movie assembly, not source validation. Reed Bed remains unregistered.
+retain URLs and purposes. Rebuild the spatial soundtrack from Submediant sources into the shared build directory.
+Delivery-history fingerprints are provenance only; generated outputs are disposable. Existing private studies can register in place using the legacy layout.
 
 ## Commands and transaction boundary
 
@@ -103,3 +101,19 @@ process, inspect whether its PID is still active before removing a stale lock.
 No Git command is invoked. The operator reviews and stages changes in each
 repository manually. The manager cannot erase public Git history, withdraw
 published packages, move private remotes, deploy Pages or fix arbitrary imports.
+
+## Shared build identity and required inputs
+
+`projects build-path ID [relative]` resolves `build/productions/<id>/` without
+creating it. This workspace directory is shared by both visibility roots and does
+not change on a move. Manifest `build` dependencies are rejected. Missing outputs
+do not produce source-validation warnings. Owning build recipes rebuild missing
+or incompatible outputs; the resolver and validator do not run recipes. Legacy
+render-study output locations are historical/explicit run locations, not source
+dependencies or a promise that every legacy renderer uses the new default.
+
+Optional `inputs` entries contain `path`, `role`, `sha256`. Paths are relative to
+maintained production sources, including score sources and handoff metadata. Missing
+or changed payloads fail validation. Do not use inputs for build/cache/reference
+paths. Handwritten legacy source recipes are not automatically made reproducible
+by declaring metadata; test actual rebuilds separately.

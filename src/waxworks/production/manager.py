@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from waxworks.production.project import (
+    _DISPOSABLE,
     ProductionManifest,
     ProductionWorkspace,
     production_id,
@@ -20,10 +21,8 @@ _FORBIDDEN = {
     ".env",
     ".venv",
     "node_modules",
-    "__pycache__",
-    ".DS_Store",
-    "build",
-    ".pytest_cache",
+    ".ds_store",
+    *_DISPOSABLE,
 }
 _SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".pyc"}
 
@@ -44,7 +43,7 @@ def _inventory(root: Path, *, hashes: bool = True) -> tuple[list[dict], list[str
     for parent, dirs, names in os.walk(root, followlinks=False):
         for name in list(dirs):
             p = Path(parent) / name
-            if p.is_symlink() or name in _FORBIDDEN or name.startswith(".env."):
+            if p.is_symlink() or name.casefold() in _FORBIDDEN or name.startswith(".env."):
                 problems.append(p.relative_to(root).as_posix())
                 dirs.remove(name)
             else:
@@ -60,9 +59,10 @@ def _inventory(root: Path, *, hashes: bool = True) -> tuple[list[dict], list[str
             if (
                 p.is_symlink()
                 or not p.is_file()
-                or name in _FORBIDDEN
+                or name.casefold() in _FORBIDDEN
                 or name.startswith(".env.")
                 or p.suffix in _SECRET_SUFFIXES
+                or p.suffix.lower() in {".wav", ".flac", ".mp3", ".ogg", ".m4a", ".aiff", ".aac", ".opus"}
                 or name == "credentials.json"
             ):
                 problems.append(p.relative_to(root).as_posix())
@@ -151,7 +151,20 @@ class ProductionManager:
             raise ValueError(f"Missing production source: {path}")
         return path
 
-    def dependency(self, ident: str, scope: str, target: str, relative: str = "") -> Path:
+    def build_path(self, ident: str, relative: str = "") -> Path:
+        """Resolve disposable output by stable ID, without requiring or creating it.
+
+        Public/private moves keep this path unchanged. Reject unknown IDs,
+        traversal and symlink ancestors. Callers own rebuilding and cache identity.
+        """
+        self.get(ident)
+        base = self.workspace.root / "build" / "productions" / ident
+        path = base / relative_path(relative) if relative else base
+        return _safe(path, self.workspace.root)
+
+    def dependency(
+        self, ident: str, scope: str, target: str, relative: str = ""
+    ) -> Path:
         """Resolve a declared maintained dependency, rejecting undeclared inputs.
 
         Production targets are stable IDs; workspace/private targets are bounded
@@ -160,8 +173,10 @@ class ProductionManager:
         of public sources raise ValueError. No filesystem changes are performed.
         """
         row = self.get(ident)
-        if not any(d["scope"] == scope and d["target"] == target
-                   for d in row["manifest"]["dependencies"]):
+        if not any(
+            d["scope"] == scope and d["target"] == target
+            for d in row["manifest"]["dependencies"]
+        ):
             raise ValueError(f"Undeclared dependency: {scope}:{target}")
         if scope == "production":
             dependency = self.get(target)
@@ -184,7 +199,7 @@ class ProductionManager:
     def validate(self, ident: str) -> dict:
         """Check declared files, graph dependencies and source hygiene without execution.
 
-        Missing build outputs are warnings, not source failures. Private legacy
+        Build outputs are not source dependencies and are never required here. Private legacy
         productions may validate with relocation/publication warnings. Move checks
         impose the additional destination constraints. Unknown dependencies and
         cycles fail; this does not statically prove Python-script portability.
@@ -218,15 +233,46 @@ class ProductionManager:
                         )
                 except ValueError as exc:
                     errors.append(str(exc))
+            for item in data.get("inputs", []):
+                try:
+                    source = _safe(path / item["path"], path)
+                    if not source.is_file():
+                        raise ValueError("Missing maintained input: " + item["path"])
+                    with source.open("rb") as stream:
+                        if (
+                            hashlib.file_digest(stream, "sha256").hexdigest()
+                            != item["sha256"]
+                        ):
+                            raise ValueError(
+                                "Changed maintained input: " + item["path"]
+                            )
+                except (ValueError, OSError) as exc:
+                    errors.append(str(exc))
             inventory, hygiene = _inventory(path, hashes=False)
-            cached_names = {Path(r["cache_path"]).name
-                            for r in data.get("references", []) if "cache_path" in r}
+            cached_names = {
+                Path(r["cache_path"]).name
+                for r in data.get("references", [])
+                if "cache_path" in r
+            }
             for item in inventory:
                 relative = Path(item["path"])
-                if (relative.name in cached_names or
-                        ("references" in relative.parts and relative.suffix.lower()
-                         in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf", ".mp4", ".wav"})):
-                    errors.append(f"Reference media belongs under build/, not sources: {relative}")
+                if relative.name in cached_names or (
+                    "references" in relative.parts
+                    and relative.suffix.lower()
+                    in {
+                        ".jpg",
+                        ".jpeg",
+                        ".png",
+                        ".webp",
+                        ".gif",
+                        ".pdf",
+                        ".mp4",
+                        ".wav",
+                    }
+                ):
+                    errors.append(
+                        f"Reference media belongs under build/, not sources: {relative}"
+                    )
             if hygiene:
                 warnings.append(
                     "Excluded runtime/metadata/linked paths present: "
@@ -287,7 +333,6 @@ class ProductionManager:
                             / {
                                 "workspace": "",
                                 "private": "local-assets",
-                                "build": "build",
                             }[scope]
                         )
                         resolved = _safe(base / target, self.workspace.root)
@@ -296,9 +341,7 @@ class ProductionManager:
                                 f"Public production {current['id']} depends on private input {target}"
                             )
                         if not resolved.exists():
-                            (warnings if scope == "build" else errors).append(
-                                f"Missing {scope} dependency: {target}"
-                            )
+                            errors.append(f"Missing {scope} dependency: {target}")
                 except (ValueError, OSError) as exc:
                     errors.append(str(exc))
 

@@ -3,13 +3,19 @@ import json, math, runpy
 from pathlib import Path
 from dataclasses import dataclass
 root=Path(__file__).parent
+from waxworks.paths import repo_root
+from waxworks.production.manager import ProductionManager
+from waxworks.production.project import ProductionWorkspace
+import shutil, hashlib
+master=ProductionManager(ProductionWorkspace(repo_root())).build_path('riverbed-resonance','handoff-v5-camera/master.wav')
+if not master.is_file():
+    raise FileNotFoundError(f"Rebuild the soundtrack from Submediant sources at {master}")
 scope=runpy.run_path(str(root/'build_blockout.py'))
 out=Path('build/scenes/rain_cave')
-# Keep clean builds self-contained; original audition audio remains unmodified.
-from zipfile import ZipFile
-if not (out/'listen.wav').exists():
- with ZipFile(Path('build/productions/riverbed-resonance/handoff-v4/cave-of-small-hours-v4-waxworks.zip')) as archive:
-  (out/'listen.wav').write_bytes(archive.read('listen.wav'))
+def audio_hash(path):
+ with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+if not (out/'listen.wav').exists() or audio_hash(out/'listen.wav') != audio_hash(master):
+ shutil.copyfile(master,out/'listen.wav')
 @dataclass(frozen=True)
 class CameraKey:
     seconds: float

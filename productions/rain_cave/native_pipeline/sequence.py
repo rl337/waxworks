@@ -21,7 +21,7 @@ def render_sequence(backend,args,hashes):
         raise ValueError('Sequence requires fixed Normal/128 and matching validation sources')
     output=args.output
     count=getattr(args,'sequence_frames',5184)
-    audio=getattr(args,'audio',None) or (repo_root()/'build/productions/riverbed-resonance/handoff-v5-camera/master.wav')
+    audio=getattr(args,'audio',None) or ProductionManager(ProductionWorkspace(repo_root())).build_path('riverbed-resonance','handoff-v5-camera/master.wav')
     cancelled=False;started_run=time.monotonic()
     deadline=getattr(args,'deadline_seconds',21600)
     def stop(*unused):

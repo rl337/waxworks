@@ -16,4 +16,14 @@ for permalinks and modelling purposes. Git operations remain manual. These autho
 Software is MIT and original artwork is CC BY 4.0; retain bundled third-party
 software notices. Downloaded references and generated deliveries are not sources.
 
-Exact audio/archive/control deliveries are retained under `build/productions/riverbed-resonance/`, with hashes in `generated-deliveries.json`. Restore those deliveries or supply `--audio` for movie assembly. No implicit download occurs. The frozen Submediant code and historical paths are provenance, not portable rebuild entry points.
+## Rebuilding audio
+
+Build the camera-following mix from the original Submediant project sources
+for edition `v5-riverbed-camera-03`. Place its 216-second stereo 48 kHz master
+at `build/productions/riverbed-resonance/handoff-v5-camera/master.wav` in
+the Waxworks workspace. Sequence assembly also accepts `--audio PATH`.
+Review export and muxing require audio. Source validation does not.
+
+Keep rendered audio out of Git. The frozen handoff scripts and
+`delivery-history.json` document the original delivery. They do not replace
+the producer project or guarantee a byte-identical rebuild.

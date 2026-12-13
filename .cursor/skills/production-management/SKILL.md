@@ -1,6 +1,6 @@
 ---
 name: production-management
-description: Create, inventory, validate or move public/private production source packages through waxworks projects. Use whenever starting a new creative project, film, still, scene or production study, and for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
+description: Check shared build paths and cache independence. Create, inventory, validate or move public/private production source packages through waxworks projects. Use whenever starting a new creative project, film, still, scene or production study, and for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
 ---
 
 # Production management
@@ -63,3 +63,22 @@ that directory as the producer root. Inspect saved receipts offline before using
 them. Report verified root bytes separately from ancestor provenance. Do not
 execute producer code or alter accepted historical handoffs to retrofit metadata.
 Git and publication stay manual; snapshots and generated cards are follow-ups.
+
+## Shared disposable build policy
+
+Apply PROD-11–12: resolve default outputs through `ProjectActions.build_path` or
+`ProductionManager.build_path` into workspace build/productions/<stable-id>. Public
+and private locations share that directory. Never move outputs with sources,
+declare build-scoped source dependencies, or require an old cache for validation.
+Reuse only matching source/configuration/tool identities; rebuild missing/stale
+outputs with the owning recipe. Keep required non-media handoff inputs in source
+editions with verified receipts or manifest inputs (path, role, SHA-256). They are
+inputs to this project even when another project generated them. Never promote
+scratch or downloaded references to source to hide an absent rebuild recipe.
+Check every source role, input and dependency for nested build or cache folders.
+Keep reference cache_path as optional metadata. Use an isolated workspace to
+test cold-cache validation, stable paths across moves and missing/corrupt input
+rejection. Distinguish that from actually running a full renderer rebuild.
+
+Keep rendered sound out of Git. Rebuild from Submediant project sources into
+`build/productions/<stable-id>/`. Retain source scores and provenance.
