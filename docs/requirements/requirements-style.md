@@ -16,7 +16,7 @@ Requirement bodies SHOULD use RFC-style **MUST** / **SHOULD** / **MUST NOT**.
 
 ### REQ-03: Stable IDs
 
-Discrete requirements SHOULD have stable IDs (`VAL-01`, `HOST-02`) for maps,
+New discrete requirements MUST have stable IDs (`VAL-01`, `HOST-02`) for maps,
 tests, and cross-links.
 
 ### REQ-04: Inspiration is not authority

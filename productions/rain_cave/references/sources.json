@@ -1,0 +1,41 @@
+{
+  "classic": {
+    "manufacturer": "Ardagh",
+    "product": "30000503",
+    "url": "https://europe.ardaghproducts.com/products/330ml-amber-glass-longneck-oneway-beer-bottle-30000503",
+    "drawing": "https://europe.ardaghproducts.com/cdn/shop/files/30000503.pdf?v=4464856090719650331",
+    "documented": {
+      "height_mm": 226.5,
+      "diameter_mm": 60.4,
+      "label_panel_mm": 79,
+      "finish": "GF130 standard crown; catalogue nominal 26 mm"
+    },
+    "estimated": "Shoulder control points, taper, crown cross-section, bore and wall thickness"
+  },
+  "returnable": {
+    "manufacturer": "Ardagh",
+    "product": "30000498",
+    "url": "https://europe.ardaghproducts.com/products/330ml-amber-glass-longneck-returnable-beer-bottle-30000498",
+    "drawing": "https://europe.ardaghproducts.com/cdn/shop/files/30000498_c6c7e16e-4214-47e8-a9e3-67cc2c22b99a.pdf?v=6968574481851237834",
+    "documented": {
+      "height_mm": 238,
+      "diameter_mm": 61,
+      "label_panel_mm": 103,
+      "finish": "26H180 crown cork"
+    },
+    "estimated": "Shoulder control points, taper, crown cross-section, bore and wall thickness"
+  },
+  "giraf": {
+    "manufacturer": "Ardagh",
+    "product": "31003466",
+    "url": "https://europe.ardaghproducts.com/products/330ml-amber-glass-longneck-giraf-oneway-beer-bottle-31003466",
+    "drawing": "https://europe.ardaghproducts.com/cdn/shop/files/31003466.pdf?v=12282380991084499090",
+    "documented": {
+      "height_mm": 226.5,
+      "diameter_mm": 60.4,
+      "label_panel_mm": 88,
+      "finish": "26H126 crown finish"
+    },
+    "estimated": "Shoulder control points, taper, crown cross-section, bore and wall thickness"
+  }
+}

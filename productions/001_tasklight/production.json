@@ -1,0 +1,67 @@
+{
+  "schema": "waxworks.production/1",
+  "status": "complete",
+  "author": "Richard Lee",
+  "licenses": {
+    "software": "MIT",
+    "artwork": "CC-BY-4.0"
+  },
+  "units": "metres",
+  "coordinates": "right-handed-z-up",
+  "layout": "legacy",
+  "publication": {
+    "reviewed": true,
+    "notes": "Public source publication explicitly authorized by Richard Lee. Authored labels and frozen scene/score sources included. Downloaded references, generated archives/audio/control caches and runtime caches excluded; exact delivery hashes retained. Original software MIT; artwork CC-BY-4.0, with retained Submediant notices."
+  },
+  "id": "first-light",
+  "title": "First Light",
+  "kind": "still",
+  "description": "The lamp, Issues bottle and industrial desk masthead; legacy working directory 001_tasklight.",
+  "paths": {
+    "source": "tasklight_scene.py",
+    "assets": "reference_products.json",
+    "notes": "LIQUID.md",
+    "editions": "masthead-v1.json"
+  },
+  "dependencies": [
+    {
+      "scope": "production",
+      "target": "riverbed-resonance",
+      "purpose": "Lowbank peach tin source contributed to the latest masthead"
+    },
+    {
+      "scope": "workspace",
+      "target": "scenes/001_tasklight/SCENE_BRIEF.md",
+      "purpose": "Public scene brief"
+    },
+    {
+      "scope": "build",
+      "target": "scenes/001_tasklight",
+      "purpose": "Rebuildable optical preview and render derivatives"
+    }
+  ],
+  "relocation": {
+    "ready": true,
+    "notes": "Active runtime bindings use workspace resolution and stable production IDs. Renamed private-source and public-depth startup/import checks passed (build/production-relocation-checks.json); no new GPU render. Frozen score/edition paths remain historical provenance, not active entry points."
+  },
+  "references": [
+    {
+      "id": "type75-full",
+      "permalink": "https://www.anglepoise.com/wp-content/uploads/2021/12/T75-desk-lamp-black.jpg",
+      "purpose": "Overall Type 75 silhouette, base and shade proportions",
+      "cache_path": "references/first-light/type75-full.jpg"
+    },
+    {
+      "id": "type75-linkage",
+      "permalink": "https://www.anglepoise.com/wp-content/uploads/2021/10/type_75_desk_lamp_jet_black_3.jpg",
+      "purpose": "Spring anchors, linkage and arm articulation",
+      "cache_path": "references/first-light/type75-linkage.jpg"
+    },
+    {
+      "id": "type75-dimensions",
+      "permalink": "https://www.anglepoise.com/wp-content/uploads/2022/03/type-75-desk-lamp-dimensions-web-artwork-uk-eu-v1-detail-dimensions.png",
+      "purpose": "Published dimensions constraining the original lamp mesh",
+      "cache_path": "references/first-light/type75-dimensions.png"
+    }
+  ]
+}

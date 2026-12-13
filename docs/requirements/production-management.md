@@ -1,0 +1,80 @@
+# Production source management
+
+## Purpose and ownership
+
+The operator owns production identity, source location and explicit relocations.
+The manager validates metadata and the filesystem. Authors declare dependencies,
+portability and redistribution rights; the manager does not infer those from code.
+Git history and publication remain manual operations outside this interface.
+
+## Contract
+
+- **PROD-01:** Managed source roots MUST be `productions/` (public) and
+  `local-assets/productions/` (private), with a versioned `production.json` and
+  README in each production. ID MUST be stable and unique across roots, separate
+  from title, directory name, historical scene IDs and Production Card URL.
+- **PROD-02:** A standard production MUST define source/assets/notes/scores/editions
+  roles, author, software/artwork licences, units, coordinates, lifecycle state,
+  declared dependencies, relocation readiness and publication-review state.
+  Legacy manifests MAY describe existing paths without moving them. Generated
+  outputs stay in outer `build/`; metadata, secrets and runtime caches are not sources.
+- **PROD-03:** Validation MUST reject malformed metadata, unsafe paths, missing
+  maintained inputs, duplicate IDs and dependency cycles. Missing rebuildable
+  outputs MUST be warnings. Discovery MUST report unregistered and malformed
+  directories without executing their contents. Strict validation MUST fail warnings.
+- **PROD-04:** Cross-production dependencies MUST use IDs; other declared inputs
+  MUST identify workspace/private/build scope and a bounded relative path. A public
+  production MUST NOT depend on private maintained inputs. A move MUST preserve
+  dependency visibility and reject making a public dependent's input private.
+- **PROD-05:** Moves MUST preview the source, destination, complete source inventory,
+  digest and blockers by default. Explicit apply MUST revalidate under a management
+  lock, preserve source bytes and identity, refuse destination collisions and
+  cross-filesystem fallback, and leave dependencies, outputs and permalinks in place.
+  An expected digest MUST reject edits since preview. Symlinks, nested Git metadata,
+  credentials and generated caches MUST block a move. No recursive cleanup is implied.
+- **PROD-06:** Tools MUST NOT run Git, modify ignore rules or stage/commit/push,
+  execute production scripts or publish documentation. Public-to-private relocation
+  MUST NOT be described as erasing history or retracting previously published media.
+  Publication review is a declaration, not automatic legal or secret-content analysis.
+- **PROD-07:** Register First Light and Riverbed Resonance at their current private
+  locations. Preserve existing scripts, imports, scene editions and accepted film.
+  Fixed-path and external-dependency migration MUST be explicit before declaring
+  these legacy sources relocatable. Stop builds/editors writing a tree before moving;
+  the management lock serializes CLI mutations, not arbitrary external processes.
+
+- **PROD-08:** Every new creative project (film, still, scene or production study)
+  MUST be initialized with `waxworks projects init` before authoring its maintained
+  sources. Initialization MUST default to private; agents MUST use public visibility
+  only when the user explicitly requests it for that production. A public repository,
+  documentation/demo purpose, or planned public release does not imply permission
+  to make sources public. Do not create freeform production directories or hand-write
+  a replacement scaffold. Reuse an existing registered production when continuing it;
+  legacy registration remains PROD-07. Validate the initialized scaffold before
+  adding production content. Git operations remain manual under PROD-06.
+
+- **PROD-09:** Downloaded reference media MUST NOT be committed to public or private
+  production repositories. Record each reference in `production.json` with a stable
+  `id`, `permalink` and specific `purpose`. Optional `download_url` and `cache_path`
+  locate the original download and an ignored cache relative to outer `build/`,
+  under `references/<production-id>/`. Source validation MUST reject known cached
+  media copied into a production and media in its reference directories. Missing
+  downloads MUST NOT invalidate a production or trigger network requests. Original
+  authored meshes, labels, scores and numerical render baselines are not downloaded
+  reference media. Removing working files does not erase existing Git history.
+- **PROD-10:** Runtime production paths MUST resolve stable production IDs and
+  declared dependencies through the workspace manager, never fixed directory names
+  or checkout-depth assumptions. Launchers MUST locate the checkout independently
+  of public/private source depth. Preserve frozen provenance paths as historical
+  records; do not rewrite archived handoffs to make them look freshly generated.
+  Verify relocation using isolated source copies before declaring readiness.
+
+## Acceptance
+
+`tests/test_production_management.py` exercises real pyiv commands, Config overrides,
+public/private round trips, unchanged Git/output bytes, stale plans, collisions,
+symlinks, privacy/dependency order, cycles, invalid schemas and legacy blockers.
+No test requires private media. Metadata-only registration is not proof that a
+legacy renderer can build after relocation.
+
+Source structure: [production structure](../reference/production-structure.md).
+Workflow: [production management](../../.cursor/skills/production-management/SKILL.md).

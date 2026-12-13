@@ -149,3 +149,104 @@ process with GPU access. Current scope is constant-surface inspection.
 uses specific product references and a local source-led mesh/material/rig build.
 Local tests and generated GIF/GLB evidence are described in the scene brief.
 Native optical rendering and final visual acceptance remain pending.
+
+## Production reliability and shared weather (2026-12-13)
+
+| Story / criteria | Implementation | Evidence | Open acceptance |
+| --- | --- | --- | --- |
+| `producer_recovers_film_render` 1–2 | Content identities, frame receipts, explicit private resume command | `tests/test_production_checkpoints.py`; real Metal recovery study | Legacy runs intentionally not adopted |
+| `producer_recovers_film_render` 3–4 | Fail-closed image gate, drained cancellation, atomic verified MP4 delivery | Private `test_sequence.py`; watcher recovery study | Full-film musical/visual review remains distinct |
+| `producer_recovers_film_render` 5 | Representative pairs and diagnostic pass timings | Ten-frame paired Metal study, exact parity | Low-overhead hardware counters and general backend promotion |
+| `animator_shares_weather_state` all foundation criteria | Immutable weather timeline and explicit dependency keys | `tests/test_weather_timeline.py`, cache tests | Scene binding, material wetness, GPU/ray geometry parity and demonstration |
+
+See [production-led milestones](release-milestones.md) and the
+[measurement record](research/2026-12-13-dependable-rendering-study.md).
+
+## Production source management
+
+`librarian_manages_production_sources` criteria 1–8 now cover PROD-01–10:
+initialization/private default, CLI round trips, reference permalink/cache policy,
+portable source resolution, Config substitution and refusal paths. Public tests
+are in `tests/test_production_management.py` and `tests/test_operator_commands.py`.
+The 13 private copied-source checks passed imports, CLI startup and identical Metal
+shader generation after relocation. They do not establish full-render portability.
+Private dependencies and caches still block real public moves; neither source moved.
+
+## Feature story coverage audit — 2026-12-13
+
+The explicit inventory is `requirements/story-coverage.json`; the normal pytest
+gate checks every active normative requirement ID and every story file. This is
+coverage, not a retroactive acceptance claim or automated evidence-freshness system.
+
+| Gap found | Story coverage added or extended | Evidence and remaining limits |
+| --- | --- | --- |
+| Mandatory private initialization, reference cache, portable paths | Mina: `librarian_manages_production_sources`, criteria 6–8 | Public CLI/API tests and private copied-source study; user-intent policy remains review-enforced |
+| Mesh hierarchy, continuous lathe and shared glass optics | Harlan: `modeller_builds_optical_meshes` | Model/lathe/dielectric tests; full hierarchy and visual optics remain partial |
+| Material baking and manual asset releases | Mina: `librarian_builds_attributed_asset_pack`, criteria 5–6 | Decoded maps/UV/pack tests; importer appearance and release dispatch are separate |
+| Public object/material galleries | Dace: `artist_inspects_public_galleries` | Gallery coverage/data tests; visual and future rig-animation review open |
+| Executable docs, production cards and QR handoff | Mina: `reader_inspects_production_documentation` | Documentation/API/URL gate; final video QR scan and live deployment separate |
+| Research-led releases and story coverage | Enid: `planner_tracks_feature_acceptance`, criteria 4–6 | Coverage gate with negative cases; RF experiments/demo acceptance remain planned |
+
+Cross-cutting licensing, local execution, private workspace and verification
+requirements map to existing librarian/operator/integration/reviewer stories.
+The index excludes only the requirements README and archived newsroom context;
+active no-import behaviour maps through WX-05. Planned source-revision, lineage,
+motion and acceptance-report stories stay planned rather than being marked done.
+
+For every feature PR: identify selected persona and story IDs, list changed
+requirement IDs/criteria, link actual evidence, and state remaining gaps. Code-only
+behaviour changes still require this semantic review even if the structural index
+has no new IDs to detect. No automatic publisher or scheduler is introduced.
+
+## Shared application actions — 2026-12-13
+
+DEV-10 and Fangore's ACTION-1–5 now define the test boundary. Existing pyiv CLI
+commands delegate to constructor-injected AssetActions, GeneratorActions,
+ProjectActions, OperatorActions and InfoActions. SceneActions exposes actual mesh,
+look-adjacent optics, weather and bounded renderer work; FrameActions opens verified
+frame-session actions. No action parses a Waxworks command namespace or captures
+terminal output to manufacture a result.
+
+`tests/test_action_acceptance.py` is the shared story-level suite. It exercises:
+
+- Harlan/Dace: original asset variants, unchanged source definitions, real look
+  overrides and invalid-parameter rejection.
+- Fangore: persisted guidance/completion across fresh hosts and cancellation.
+- Mina: private initialization, reference caches, guarded public/private moves,
+  original-byte preservation, real GLB packs and failed-build preservation.
+- Pete: offline preview artifacts and recovery of actual rendered PNG frames
+  without accepting corrupt content or changed run identity.
+- Harlan/Peter: real mesh output, glass absorption, seekable weather and bounded
+  CPU render cancellation through the selected renderer.
+- Dace/Enid: actual object/material gallery output and structural coverage errors.
+
+`tests/test_action_adapters.py` proves Config-selected actions reach both callers
+and rejects CLI injection of domain services. Existing public-service numerical
+and filesystem tests remain unit/component checks; existing CLI tests cover parsing,
+formatting and compatibility. `action-coverage.json` inventories each action method,
+its stories, evidence and limitations; `tests/test_action_coverage.py` gates drift.
+
+The local documentation/distribution/all-checks actions run their real external
+verification gate, outside pytest recursion. Private production and optional Metal
+study dispatch remain compatibility bridges with separate opt-in hardware evidence;
+no full-film GPU execution is claimed by headless tests. Source revision/lineage,
+motion authoring and structured acceptance-report capabilities remain planned.
+
+## Cross-project artifact exchange
+
+`librarian_exchanges_production_artifacts` covers HAND-01–04 through
+ProjectActions record/export/verify/consume/inspect and receipt-aware validation.
+`tests/test_production_handoffs.py` exercises score → camera → spatial mix, offline
+receipts, corruption, identity reuse, clocks, coordinates and unsafe paths.
+Publication snapshots and project-generated cards remain follow-up work. Schema
+checks do not establish listening quality or physical correctness.
+
+Local Riverbed interoperability evidence (2026-12-13): Submediant's current
+production-projects worktree verifier accepted Waxworks' native three-root
+camera/layout/contact export. Waxworks imported the existing 216-second spatial
+master with SHA-256 `b4882b02297706d29feda68fcb08afc7794f2a7e8e081b260e95e1dbf243f770`
+and validated its saved receipt after the temporary producer payload was removed.
+The study used an isolated build workspace and preserved accepted production
+sources. It did not render or remix media. Local report:
+`build/riverbed-handoff-interop.json`; this is separately run evidence, not a CI
+dependency or a claim that the peer changes have been released.

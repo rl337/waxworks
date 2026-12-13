@@ -25,9 +25,8 @@ authored-light rendering, refraction, absorption and caustics are the next gates
 The private rain production has completed a 216-second, 5,184-frame Metal film
 with its soundtrack at Normal/128. Scene v1 pins its source and score; the
 Lowbank peach tin joins the masthead. This does not imply the public inspection
-renderer supports all of the private pipeline's features. Automatic overnight
-resume, per-pass GPU profiling and remaining visual/delivery acceptance are
-tracked in [production requirements](requirements/production-rendering.md).
+renderer supports all of the private pipeline's features. The original run lacked verified resume. New recovery/delivery and diagnostic
+profiling work, along with remaining visual acceptance, is tracked in [production requirements](requirements/production-rendering.md).
 
 ## Ordered rendering features
 
@@ -68,3 +67,12 @@ Keep new personal creative work under `local-assets/` (preserve existing `projec
 small redistributable examples in the tracked tree.
 
 Film/pose extraction is excluded from core scope; future plugin adoption is deferred.
+
+## Production-led releases
+
+[Release milestones](release-milestones.md) groups the queue into **Efficient,
+dependable rendering**, followed by **Living environments**, each with a roughly
+three-minute demonstration. The current slice implements verified frame recovery,
+delivery checks and paired profiling in the private pipeline, plus reusable
+checkpoint/cache/measurement primitives and deterministic weather authoring in
+core. General backend promotion and new demonstration films remain release gates.

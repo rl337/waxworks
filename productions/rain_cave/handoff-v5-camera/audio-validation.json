@@ -1,0 +1,41 @@
+{
+  "status": "audio_passed",
+  "spatialTests": {
+    "channelOrientation": true,
+    "rotation": true,
+    "nearFar": true,
+    "referenceDistanceUnity": true,
+    "controlRateHz": 240,
+    "maxGainInterpolationError": 0.0004997337183698658,
+    "comparisonRateHz": 960,
+    "absoluteGainErrorBudget": 0.001
+  },
+  "unchangedSourcePcmMaxErrors": {
+    "glass": 1.7790508615215216e-07,
+    "tins": 1.7821130328995322e-07,
+    "wind": 1.7810604191481616e-07,
+    "rain": 1.783801362939541e-07
+  },
+  "sourcePcmTolerance": 1.800060272216797e-07,
+  "originalCompositionSha256": "e5606cee471dc09cce3965ca0baecca3e6f6b307f092f90b568e2a7852a59ae8",
+  "retainedCompositionSha256": "e5606cee471dc09cce3965ca0baecca3e6f6b307f092f90b568e2a7852a59ae8",
+  "vesselImpacts": 1094,
+  "rainImpacts": 5299,
+  "windEnvelopes": 78,
+  "ledgerEntries": 6471,
+  "durationSeconds": 216,
+  "frames": 10368000,
+  "commonGain": 1.260461814388029,
+  "preGainTruePeak": 0.6505552097174168,
+  "decodedTruePeak": 0.8204005110190061,
+  "decodedStemPeaks": {
+    "glass": 0.5020395517349243,
+    "tins": 0.40196871757507324,
+    "wind": 0.442815899848938,
+    "rain": 0.21973741054534912,
+    "outdoor_reflections": 0.018854975700378418
+  },
+  "decodedReconstructionError": 7.152557373046875e-07,
+  "reconstructionTolerance": 1.0728836059570312e-06,
+  "finalHalfSecondSilentExceptDither": true
+}

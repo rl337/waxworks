@@ -41,3 +41,16 @@ Interactive visual inspection requires separate evidence.
 Persona: [Waxworks cast](../../personas.md).
 
 Implementation and verification status: [story plan](../../story-implementation-plan.md).
+
+## Local workspace and check hygiene
+
+- P-06 (ENV-01–04, VAL-01–04): Run the documented shared gate without committed
+  credentials or a private workstation; examples use placeholders, secrets remain
+  under .env, and generated evidence stays under ignored build/.
+- P-07 (ASSET-01–06): Installed resources and public fixtures remain usable while
+  private production sources, environments and caches stay out of packages and
+  container build contexts. Failures leave authored work intact.
+
+Evidence: `tests/test_asset_workspaces.py`, `scripts/check_distribution.py`,
+`run_checks.sh` and `.github/workflows/docs.yml`. These are source/package checks,
+not a claim that every possible secret or machine-specific dependency is detected.

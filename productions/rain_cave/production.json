@@ -1,0 +1,85 @@
+{
+  "schema": "waxworks.production/1",
+  "status": "complete",
+  "author": "Richard Lee",
+  "licenses": {
+    "software": "MIT",
+    "artwork": "CC-BY-4.0"
+  },
+  "units": "metres",
+  "coordinates": "right-handed-z-up",
+  "layout": "legacy",
+  "publication": {
+    "reviewed": true,
+    "notes": "Public source publication explicitly authorized by Richard Lee. Authored labels and frozen scene/score sources included. Downloaded references, generated archives/audio/control caches and runtime caches excluded; exact delivery hashes retained. Original software MIT; artwork CC-BY-4.0, with retained Submediant notices."
+  },
+  "id": "riverbed-resonance",
+  "title": "Riverbed Resonance",
+  "kind": "film",
+  "description": "The 216-second riverside bottle/tin film; legacy working directory rain_cave and original score title Cave of Small Hours.",
+  "paths": {
+    "source": "native",
+    "assets": "tins",
+    "notes": "ENVIRONMENT.md",
+    "scores": "handoff-v5-camera",
+    "editions": "editions/v1"
+  },
+  "dependencies": [
+    {
+      "scope": "workspace",
+      "target": "scenes/rain_cave/SCENE_BRIEF.md",
+      "purpose": "Public original production brief"
+    },
+    {
+      "scope": "build",
+      "target": "scenes/rain_cave",
+      "purpose": "Rebuildable compiled scene package and simulation caches"
+    },
+    {
+      "scope": "build",
+      "target": "productions/riverbed-resonance",
+      "purpose": "Exact generated score deliveries; see generated-deliveries.json. Optional for source validation, required for audio playback/mux."
+    }
+  ],
+  "relocation": {
+    "ready": true,
+    "notes": "Active runtime bindings use workspace resolution and stable production IDs. Renamed private-source and public-depth startup/import checks passed (build/production-relocation-checks.json); no new GPU render. Frozen score/edition paths remain historical provenance, not active entry points."
+  },
+  "card": "productions/001-riverbed.html",
+  "frame_rate": 24,
+  "duration_seconds": 216,
+  "references": [
+    {
+      "id": "classic-330",
+      "permalink": "https://europe.ardaghproducts.com/products/330ml-amber-glass-longneck-oneway-beer-bottle-30000503",
+      "download_url": "https://europe.ardaghproducts.com/cdn/shop/files/30000503.pdf?v=4464856090719650331",
+      "purpose": "Bottle dimensions and crown finish; original mesh shoulder, bore and wall estimates recorded separately.",
+      "cache_path": "references/riverbed-resonance/classic-330.pdf"
+    },
+    {
+      "id": "returnable-330",
+      "permalink": "https://europe.ardaghproducts.com/products/330ml-amber-glass-longneck-returnable-beer-bottle-30000498",
+      "download_url": "https://europe.ardaghproducts.com/cdn/shop/files/30000498_c6c7e16e-4214-47e8-a9e3-67cc2c22b99a.pdf?v=6968574481851237834",
+      "purpose": "Bottle dimensions and crown finish; original mesh shoulder, bore and wall estimates recorded separately.",
+      "cache_path": "references/riverbed-resonance/returnable-330.pdf"
+    },
+    {
+      "id": "giraf-330",
+      "permalink": "https://europe.ardaghproducts.com/products/330ml-amber-glass-longneck-giraf-oneway-beer-bottle-31003466",
+      "download_url": "https://europe.ardaghproducts.com/cdn/shop/files/31003466.pdf?v=12282380991084499090",
+      "purpose": "Bottle dimensions and crown finish; original mesh shoulder, bore and wall estimates recorded separately.",
+      "cache_path": "references/riverbed-resonance/giraf-330.pdf"
+    },
+    {
+      "id": "envases-tin",
+      "permalink": "https://www.envases.mx/en/products/food/o99-3pc-round/",
+      "purpose": "Metal reflectance bands, rolled edges and coated end; third-party reference only",
+      "cache_path": "references/riverbed-resonance/envases-99x60.png"
+    },
+    {
+      "id": "jfe-tinplate",
+      "permalink": "https://www.jfe-steel.co.jp/en/products/sheets/catalog/b1e-006.pdf",
+      "purpose": "Tinplate material and finish families"
+    }
+  ]
+}

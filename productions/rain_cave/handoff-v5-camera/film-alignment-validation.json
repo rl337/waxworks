@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "identicalVideoPacketCrcPtsDtsAndDuration": true,
+  "displayedFrames": 5184,
+  "decodedAacFrames": 10368000,
+  "durationSeconds": 216.0,
+  "aacAlignmentChecks": [
+    {
+      "startSeconds": 1,
+      "endSeconds": 6,
+      "decodedAacLagSamples": 0,
+      "normalizedCorrelation": 0.999995856455048
+    },
+    {
+      "startSeconds": 84,
+      "endSeconds": 89,
+      "decodedAacLagSamples": 0,
+      "normalizedCorrelation": 0.9999889856459919
+    },
+    {
+      "startSeconds": 148,
+      "endSeconds": 153,
+      "decodedAacLagSamples": 0,
+      "normalizedCorrelation": 0.9999966984279488
+    },
+    {
+      "startSeconds": 196,
+      "endSeconds": 201,
+      "decodedAacLagSamples": 0,
+      "normalizedCorrelation": 0.999996423624618
+    }
+  ],
+  "rainBackgroundLevels": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 12,
+      "rainRelativeToForegroundDb": -20.946896110198946
+    },
+    {
+      "startSeconds": 20,
+      "endSeconds": 84,
+      "rainRelativeToForegroundDb": -18.737926378983847
+    },
+    {
+      "startSeconds": 84,
+      "endSeconds": 148,
+      "rainRelativeToForegroundDb": -14.498049039179591
+    },
+    {
+      "startSeconds": 148,
+      "endSeconds": 196,
+      "rainRelativeToForegroundDb": -14.845351896668857
+    },
+    {
+      "startSeconds": 196,
+      "endSeconds": 211,
+      "rainRelativeToForegroundDb": -23.601285377942204
+    }
+  ],
+  "notes": "Video-copy timestamps, payload checksums and frame durations identical; AAC edit-list-aware decoded samples align with master within one sample. WAV master remains authoritative."
+}

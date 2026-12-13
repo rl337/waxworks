@@ -6,19 +6,20 @@ Actions and local recipes
 Invoke a public action
 ----------------------
 
-Actions currently mean the pyiv CLI commands and local MechaHarness recipe;
-there is no separate HTTP action service. Commands parse inputs, obtain typed
-services from WaxworksConfig, and report JSON/artifact paths or errors.
+Application actions in ``waxworks.actions`` are shared by pyiv CLI adapters and
+story acceptance tests. They consume constructor-injected services and return
+values or domain errors; no argparse namespace or captured terminal output is
+needed. CLI commands parse inputs and format those same results. There is no
+HTTP action service or string-based operation dispatcher.
 
 .. doctest::
 
-   >>> import contextlib, io, json
-   >>> from waxworks.cli import main
-   >>> output = io.StringIO()
-   >>> with contextlib.redirect_stdout(output):
-   ...     status = main(["assets", "instantiate", "--asset-id", "waxworks.desk_lamp", "--param", "lit=true"])
-   >>> status, json.loads(output.getvalue())["parameters"]["lit"]
-   (0, True)
+   >>> from waxworks.di import WaxworksConfig, build_injector
+   >>> from waxworks.actions import AssetActions
+   >>> actions = build_injector(WaxworksConfig()).inject(AssetActions)
+   >>> manifest = actions.instantiate({"asset_id": "waxworks.desk_lamp", "parameters": {"lit": True}})
+   >>> manifest["parameters"]["lit"]
+   True
 
 .. _guided-recipe-example:
 
@@ -29,12 +30,13 @@ Supply guidance locally
 
    >>> from pathlib import Path
    >>> from tempfile import TemporaryDirectory
-   >>> from mechaharness.durable_graph_generator import ScriptedDriver
-   >>> from waxworks.di import WaxworksConfig, build_generator
+   >>> from waxworks.actions import GeneratorActions
    >>> with TemporaryDirectory() as directory:
-   ...     generator = build_generator(WaxworksConfig(generator_store=Path(directory) / "runs.json"))
-   ...     results = ScriptedDriver(generator).run("waxworks.parameterized_asset", {"asset_id": "waxworks.desk_lamp"}, responses=[{"request_id": "", "choice_id": "parametric_detail"}], expected_kinds=["advice_requested", "completed"])
-   ...     print(results[-1].payload["manifest"]["schema"])
+   ...     config = WaxworksConfig(generator_store=Path(directory) / "runs.json")
+   ...     actions = build_injector(config).inject(GeneratorActions)
+   ...     pending = actions.start("waxworks.parameterized_asset", {"asset_id": "waxworks.desk_lamp"})
+   ...     completed = actions.resume(pending.run_id, expected_sequence=pending.sequence, request_id=pending.request_id, choice_id="parametric_detail")
+   ...     print(completed.payload["manifest"]["schema"])
    waxworks.game_asset/1
 
 WaxworksConfig binds the catalog and local work service through constructor
@@ -42,3 +44,27 @@ injection. Override get_asset_catalog for project-specific definitions. Default
 inference calls fail explicitly; these recipes do not require a model provider.
 The :doc:`cli` is generated from actual command help, including start/resume,
 inspection, cancellation and asset actions.
+
+Story acceptance and unit checks
+--------------------------------
+
+``tests/test_action_acceptance.py`` exercises real asset/scene construction,
+private production moves and reference caches, durable guidance across hosts,
+pack/preview artifacts, weather, bounded rendering, frame recovery and galleries.
+``tests/test_action_adapters.py`` checks shared Config substitution and prevents
+CLI commands from injecting services directly. Direct-service tests remain
+unit/component checks, not complete story acceptance.
+
+``docs/requirements/action-coverage.json`` maps public action operations to stories
+and evidence. Planned source revision, derivative lineage, motion editing and
+structured acceptance reports remain explicitly unimplemented. No placeholder
+actions claim these features. Hardware, browser and final-film review remain
+separate from headless action acceptance.
+
+Frame sessions retain the existing exclusive-writer-lock obligation: the caller
+holds the lock and supplies codec validation. Actions record real frame bytes and
+receipts; they do not synthesize completion or silently adopt legacy output.
+
+Run ``python -m pytest -m acceptance`` for the action story walks and
+``python -m pytest -m cli_adapter`` for focused adapter checks. The full
+``waxworks check all`` gate includes these and the service/component tests.

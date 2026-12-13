@@ -8,7 +8,6 @@ injector-agnostic when practical.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
 from pathlib import Path
 
 from mechaharness.config import Settings
@@ -25,30 +24,34 @@ from pyiv import Stage
 from pyiv.files import Filesystem, RealFilesystem
 from pyiv.injector import Injector
 
+from waxworks.actions import (
+    AssetActions,
+    FrameActions,
+    GeneratorActions,
+    InfoActions,
+    OperatorActions,
+    ProjectActions,
+    SceneActions,
+)
 from waxworks.asset_pack.pack_builder import AssetPackBuilder
 from waxworks.assets.asset_catalog import AssetCatalog
 from waxworks.assets.builtin_catalog import builtin_catalog
 from waxworks.local_execution import LocalExecutionOnly
 from waxworks.parameterized_asset_local_work import ParameterizedAssetLocalWork
-from waxworks.paths import default_generator_store, default_workspace, repo_root
+from waxworks.paths import (
+    RepoRoot,
+    WorkspaceRoot,
+    default_generator_store,
+    default_workspace,
+    repo_root,
+)
+from waxworks.production.handoffs import ProductionHandoffs
+from waxworks.production.manager import ProductionManager
+from waxworks.production.project import ProductionWorkspace
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
 from waxworks.rendering.metal_renderer import MetalRenderer
 from waxworks.rendering.render_contract import Renderer, RenderService
 from waxworks.repository_tasks import RepositoryTasks
-
-
-@dataclass(frozen=True)
-class RepoRoot:
-    """Injectable repository root path."""
-
-    path: Path
-
-
-@dataclass(frozen=True)
-class WorkspaceRoot:
-    """Injectable workspace root (tools / relative paths)."""
-
-    path: Path
 
 
 class WaxworksConfig(SettingsConfig):
@@ -125,6 +128,46 @@ class WaxworksConfig(SettingsConfig):
         """Bind checkout task execution; override in isolated CLI tests."""
         return RepositoryTasks
 
+    def get_production_workspace(self) -> ProductionWorkspace:
+        """Select the checkout containing managed public/private production roots."""
+        return ProductionWorkspace(self._workspace)
+
+    def get_production_manager_class(self) -> type[ProductionManager]:
+        """Bind production management; override for a host-specific implementation."""
+        return ProductionManager
+
+    def get_asset_actions_class(self) -> type[AssetActions]:
+        """Select the shared asset application actions for CLI and acceptance hosts."""
+        return AssetActions
+
+    def get_generator_actions_class(self) -> type[GeneratorActions]:
+        """Select the shared generator application actions for CLI and acceptance hosts."""
+        return GeneratorActions
+
+    def get_info_actions_class(self) -> type[InfoActions]:
+        """Select the shared info application actions for CLI and acceptance hosts."""
+        return InfoActions
+
+    def get_operator_actions_class(self) -> type[OperatorActions]:
+        """Select the shared operator application actions for CLI and acceptance hosts."""
+        return OperatorActions
+
+    def get_production_handoffs_class(self) -> type[ProductionHandoffs]:
+        """Select the local artifact-exchange service for all project action callers."""
+        return ProductionHandoffs
+
+    def get_project_actions_class(self) -> type[ProjectActions]:
+        """Select the shared project application actions for CLI and acceptance hosts."""
+        return ProjectActions
+
+    def get_scene_actions_class(self) -> type[SceneActions]:
+        """Select real authored scene/optics/weather/rendering application actions."""
+        return SceneActions
+
+    def get_frame_actions_class(self) -> type[FrameActions]:
+        """Select verified frame workflow actions; callers provide run identity and codec."""
+        return FrameActions
+
     def configure(self) -> None:
         """Register inherited bindings, workspace paths, and the curated asset catalog."""
         super().configure()
@@ -135,6 +178,16 @@ class WaxworksConfig(SettingsConfig):
         self.register(Renderer, self.get_renderer_class())
         self.register(RenderService, RenderService)
         self.register(RepositoryTasks, self.get_repository_tasks_class())
+        self.register_instance(ProductionWorkspace, self.get_production_workspace())
+        self.register(ProductionManager, self.get_production_manager_class())
+        self.register(ProductionHandoffs, self.get_production_handoffs_class())
+        self.register(AssetActions, self.get_asset_actions_class())
+        self.register(GeneratorActions, self.get_generator_actions_class())
+        self.register(InfoActions, self.get_info_actions_class())
+        self.register(OperatorActions, self.get_operator_actions_class())
+        self.register(ProjectActions, self.get_project_actions_class())
+        self.register(SceneActions, self.get_scene_actions_class())
+        self.register(FrameActions, self.get_frame_actions_class())
 
 
 def _env_workspace() -> Path:

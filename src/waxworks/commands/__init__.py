@@ -17,6 +17,7 @@ from waxworks.commands.operator_tools import (
     ProductionCommand,
     RenderStudyCommand,
 )
+from waxworks.commands.projects import ProjectsCommand
 from waxworks.commands.recipes import RecipesCommand
 
 ROOT_COMMANDS: Dict[str, Type[Command]] = {
@@ -24,6 +25,7 @@ ROOT_COMMANDS: Dict[str, Type[Command]] = {
     "check": CheckCommand,
     "render-study": RenderStudyCommand,
     "production": ProductionCommand,
+    "projects": ProjectsCommand,
     "assets": AssetsCommand,
     "recipes": RecipesCommand,
     "generator": GeneratorCommand,

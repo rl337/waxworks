@@ -23,7 +23,10 @@ See [production rendering](production-rendering.md) for current implementation g
   real motion with named controls, timed GIFs and static reduced-motion alternatives.
 - **SCENE-05:** Material/texture sources MUST be original or appropriately licensed.
   Preserve product-reference provenance without importing manufacturer CAD or
-  copying photography into distributable texture maps without permission.
+  copying photography into distributable texture maps without permission. Downloaded
+  reference media MUST remain under outer build/references, never in public or
+  private source commits. Store permalinks and usage notes in production.json
+  following PROD-09; original authored texture sources remain maintained assets.
 - **SCENE-06:** Metal is the preferred native scene renderer. WebGL is for browser
   preview/verification. Reference inspection MUST disclose removed optical features;
   it cannot satisfy final authored-light, refraction or caustics acceptance.

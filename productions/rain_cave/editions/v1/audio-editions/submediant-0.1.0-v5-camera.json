@@ -1,0 +1,14 @@
+{
+  "scene_version": 1,
+  "edition": "camera-following-v5",
+  "score_name": "cave-of-small-hours-submediant-0.1.0-handoff-v5-camera",
+  "handoff": "../../../../productions/rain_cave/handoff-v5-camera",
+  "provenance": "../../../../productions/rain_cave/handoff-v5-camera/IMPORT.json",
+  "master_sha256": "b4882b02297706d29feda68fcb08afc7794f2a7e8e081b260e95e1dbf243f770",
+  "picture_sha256": "171ab9cc603f81f2664b017e01702e43917d25af89c8919cbe6769bfabe8c82e",
+  "new_movie_output": "build/audio/rain-cave/v5-riverbed-camera-03/riverbed-camera-mix.mp4",
+  "new_movie_sha256": "98c2a7c69a2125f709da4c68e2d896743ac546faf58611bf83b0d6e9e8cf0de0",
+  "offset_samples": 0,
+  "duration_seconds": 216,
+  "previous_edition_preserved": true
+}

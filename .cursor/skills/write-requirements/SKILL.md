@@ -58,3 +58,8 @@ Requirements → skills:
 - Ship a new MUST/SHOULD that agents must uphold without a matching skill update.
 - Copy a meta-object knob write-up into `docs/requirements/`. Cite PFA-10
   and name the object. The schema belongs in `docs/reference/scene-objects.md`.
+
+For new or changed features, apply DEV-07–09: update the selected-persona story
+before implementation and map each explicit requirement ID in
+`docs/requirements/story-coverage.json`. Run the structural coverage check and
+review the semantic match; leave planned or unrun evidence explicitly open.

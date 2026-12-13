@@ -14,6 +14,11 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 
 ## Entry points and architecture
 
+- CLI adapters and story acceptance tests share constructor-injected application
+  actions in `src/waxworks/actions/`. Actions execute real work and return values;
+  CLI adapters parse/format only. Service tests are unit/component evidence.
+  Keep action-to-story coverage explicit under DEV-10.
+
 - `waxworks` → `waxworks.cli:cli`, through pyiv `CommandRunner` and `WaxworksConfig`.
 - `src/waxworks/assets/`: typed physical definitions, placement, validated parameter
   binding, manifests, and meta objects. Keep these injector-agnostic.
@@ -31,6 +36,20 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 
 ## Project workflows
 
+Every new feature starts with a selected-persona story and observable acceptance
+criteria before implementation. Extend the matching story for fixes/refactors.
+Update docs/requirements/story-coverage.json, requirement IDs, evidence and explicit
+gaps in the same PR. Include story/requirement IDs in its description. The coverage
+gate checks traceability, not feature acceptance; never label unrun evidence passed.
+
+Initialize every new creative production with `waxworks projects init` before
+writing its sources; validate the scaffold, then work within it. Default to private.
+Use `--visibility public` only on the user's explicit instruction for that production.
+Keep downloaded reference media out of both repositories: record manifest permalinks
+and purposes, and cache downloads under outer `build/references/<production-id>/`.
+Continue existing registered productions in place. See PROD-08 in
+`docs/requirements/production-management.md` and the production-management workflow.
+
 | Skill under `.cursor/skills/` | Use |
 | --- | --- |
 | `user-stories` | Persona narrative, acceptance contract, implementation/test traceability |
@@ -42,6 +61,7 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 | `project-docs` | Keep references, guides, requirements, and README consistent |
 | `write-requirements` | Durable requirements and matching workflow updates |
 | `parameterized-assets` | Asset definitions, meta objects, scenes, and game manifests |
+| `production-management` | Register, validate and explicitly move production sources; Git stays manual |
 | `production-rendering` | Film preflight, matching-quality benchmarks, overnight jobs, resume, soundtrack verification and source editions |
 | `docker-dev-workflow` | Optional isolated execution when useful |
 

@@ -1,0 +1,421 @@
+{
+  "schema": "waxworks.action-coverage/1",
+  "operations": [
+    {
+      "action": "AssetActions.build_pack",
+      "stories": [
+        "librarian_builds_attributed_asset_pack"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "AssetActions.instantiate",
+      "stories": [
+        "foundry_operator_instantiates_asset",
+        "developer_injects_local_services"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "AssetActions.list",
+      "stories": [
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "AssetActions.preview",
+      "stories": [
+        "local_operator_previews_assets"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "AssetActions.produce_look",
+      "stories": [
+        "foundry_operator_produces_scene_look"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "AssetActions.show",
+      "stories": [
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "GeneratorActions.cancel",
+      "stories": [
+        "developer_injects_local_services",
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "GeneratorActions.inspect",
+      "stories": [
+        "developer_injects_local_services",
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "GeneratorActions.list",
+      "stories": [
+        "developer_injects_local_services",
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "GeneratorActions.resume",
+      "stories": [
+        "developer_injects_local_services",
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "GeneratorActions.start",
+      "stories": [
+        "developer_injects_local_services",
+        "foundry_operator_instantiates_asset"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "InfoActions.show",
+      "stories": [
+        "local_operator_previews_assets"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "OperatorActions.all_checks",
+      "stories": [
+        "reviewer_reports_acceptance_evidence"
+      ],
+      "evidence": [
+        "run_checks.sh",
+        "tests/test_operator_commands.py"
+      ],
+      "limits": "Shared real local/CI gate executes documentation/distribution actions; adapter checks cover delegation. All-checks is invoked externally to avoid recursive pytest. Structured criterion-level acceptance reporting remains planned."
+    },
+    {
+      "action": "OperatorActions.distribution",
+      "stories": [
+        "local_operator_previews_assets"
+      ],
+      "evidence": [
+        "run_checks.sh",
+        "tests/test_operator_commands.py"
+      ],
+      "limits": "Shared real local/CI gate executes documentation/distribution actions; adapter checks cover delegation. All-checks is invoked externally to avoid recursive pytest."
+    },
+    {
+      "action": "OperatorActions.documentation",
+      "stories": [
+        "reader_inspects_production_documentation"
+      ],
+      "evidence": [
+        "run_checks.sh",
+        "tests/test_operator_commands.py"
+      ],
+      "limits": "Shared real local/CI gate executes documentation/distribution actions; adapter checks cover delegation. All-checks is invoked externally to avoid recursive pytest."
+    },
+    {
+      "action": "OperatorActions.gallery",
+      "stories": [
+        "artist_inspects_public_galleries"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "OperatorActions.production",
+      "stories": [
+        "producer_recovers_film_render",
+        "modeller_builds_first_reference_scene"
+      ],
+      "evidence": [
+        "tests/test_operator_commands.py",
+        "tests/test_action_adapters.py"
+      ],
+      "limits": "Legacy local process/study bridge. Parser/delegation evidence only; actual private/GPU production execution remains a separate opt-in acceptance gate."
+    },
+    {
+      "action": "OperatorActions.render_study",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_operator_commands.py",
+        "tests/test_action_adapters.py"
+      ],
+      "limits": "Legacy local process/study bridge. Parser/delegation evidence only; actual private/GPU production execution remains a separate opt-in acceptance gate."
+    },
+    {
+      "action": "OperatorActions.story_coverage",
+      "stories": [
+        "planner_tracks_feature_acceptance"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.dependency",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.init",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.list",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.move",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.show",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.source",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.validate",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "FrameActions.open",
+      "stories": [
+        "producer_recovers_film_render"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "FrameSessionActions.require",
+      "stories": [
+        "producer_recovers_film_render"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "FrameSessionActions.reusable",
+      "stories": [
+        "producer_recovers_film_render"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "FrameSessionActions.write",
+      "stories": [
+        "producer_recovers_film_render"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "SceneActions.mesh",
+      "stories": [
+        "modeller_builds_optical_meshes"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "SceneActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "SceneActions.transmission",
+      "stories": [
+        "modeller_builds_optical_meshes"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "SceneActions.weather",
+      "stories": [
+        "animator_shares_weather_state"
+      ],
+      "evidence": [
+        "tests/test_action_acceptance.py"
+      ],
+      "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "ProjectActions.artifact_record",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_verify",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_consume",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_inspect",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.handoff_export",
+      "stories": [
+        "librarian_exchanges_production_artifacts"
+      ],
+      "evidence": [
+        "tests/test_production_handoffs.py"
+      ],
+      "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    }
+  ],
+  "unimplemented": [
+    {
+      "story": "animator_reviews_authored_motion",
+      "reason": "Planned capability: no complete source-revision, derivative-lineage or motion-authoring workflow exists yet; no placeholder action or acceptance claim."
+    },
+    {
+      "story": "creator_preserves_authored_source",
+      "reason": "Planned capability: no complete source-revision, derivative-lineage or motion-authoring workflow exists yet; no placeholder action or acceptance claim."
+    },
+    {
+      "story": "librarian_traces_asset_derivatives",
+      "reason": "Planned capability: no complete source-revision, derivative-lineage or motion-authoring workflow exists yet; no placeholder action or acceptance claim."
+    }
+  ]
+}

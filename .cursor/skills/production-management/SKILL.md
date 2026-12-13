@@ -1,0 +1,65 @@
+---
+name: production-management
+description: Create, inventory, validate or move public/private production source packages through waxworks projects. Use whenever starting a new creative project, film, still, scene or production study, and for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
+---
+
+# Production management
+
+Read `docs/requirements/production-management.md` (PROD-01–10) and
+`docs/reference/production-structure.md` before changing source locations.
+
+1. Inspect `waxworks projects list` and `show ID`. A public scene brief/card is not
+   the private working source. Preserve permanent IDs and published URLs.
+2. Initialize every new production before authoring sources (PROD-08): run
+   `waxworks projects init ID --title ... --author ...`, then validate the scaffold.
+   Omit visibility to use the private default. Add `--visibility public` only when
+   the user explicitly requests public sources for this production. Do not ask
+   for a visibility decision when none was specified: proceed privately. A demo,
+   website image or eventual release does not authorize public sources.
+   Use the standard source/assets/notes/scores/editions roles and outer build outputs;
+   do not substitute a freeform directory or handwritten scaffold. Continue an
+   existing registered project without reinitializing it. For legacy registration,
+   describe actual paths and declare fixed-path blockers honestly.
+3. Run `projects validate ID`; inspect warnings as well as the exit code. Strict
+   mode treats warnings as failures. Declare cross-production references by ID;
+   never hide private inputs under workspace paths or symlinks.
+4. Before moving, stop source writers and inspect `projects move ID --to public|private`.
+   Review the inventory, rights declaration and dependency visibility. Repair
+   actual portability problems before setting relocation.ready. Do not flip flags
+   merely to silence a refusal. Dependency sources move separately and explicitly.
+5. Apply only the requested move with `--apply`, optionally pinning its preview with
+   `--expect-digest`. The command handles no Git operations. Leave staging, commits,
+   pushes, history cleanup and website publication to the operator. Moving private
+   is not removal from existing public history.
+6. Keep First Light and Riverbed Resonance at their registered legacy paths until
+   path/dependency migration is proven. Do not move accepted editions or generated
+   films as a side effect of registration. Run management tests and the full gate.
+
+## Reference media and portable paths
+
+Apply PROD-09–10 whenever researching or rebinding production inputs. Record a
+reference's stable ID, permalink and specific modelling purpose in production.json.
+Keep downloads only at outer build/references/<production-id>/; record cache_path
+relative to build and optional download_url. Never stage downloaded references in
+either repository, even if redistribution would be permitted. Missing caches are
+optional and must not cause implicit downloads. Preserve original authored assets.
+When migrating existing references, verify cached bytes before removing the source
+copy; leave Git staging and history operations manual.
+
+Resolve runtime sources with ProductionManager.source and declared inputs with
+ProductionManager.dependency. Test renamed copies and changed root depth. Keep
+archived score sources and recorded old paths immutable; describe them as provenance,
+not current entry points. Report startup/import checks separately from GPU renders.
+
+## Cross-project handoffs
+
+For HAND-01–04, read `docs/requirements/production-handoffs.md` and the artifact
+exchange section of `docs/sphinx/production-management.rst`. Use shared project
+actions to verify a descriptor, then consume with its exact digest into private
+working sources. Select authored payloads only; never import downloaded reference
+media. Record new outputs with explicit parent keys, clocks and spatial mappings.
+Use a new edition for changed bytes. Export into a new build directory and pass
+that directory as the producer root. Inspect saved receipts offline before using
+them. Report verified root bytes separately from ancestor provenance. Do not
+execute producer code or alter accepted historical handoffs to retrofit metadata.
+Git and publication stay manual; snapshots and generated cards are follow-ups.

@@ -1,0 +1,15 @@
+# Cave of Small Hours — Waxworks handoff
+
+216 seconds, D minor, 90 BPM, 3/4. Scattered 0–12s; song emerges 12–20s; sad 20–84s; angry 84–148s; sad return 148–196s; dissolves 196–216s.
+
+Start with animation-timeline.json. composition.json is the exact resolved score used by the renderer. Every impact has a stable object ID, contact sample, seed, strength, release and contact coordinates. Wind curves are the exact linear envelopes used in synthesis. All integer sample frames use 48 kHz. Picture frame 1 is time zero, at 24fps. Do not round contact times to video frames; evaluate trajectories at subframes. Contact is excitation time; modal peaks and echoes follow it. FIR sample-rate conversion has compensated alignment and small symmetric pre-ringing.
+
+master.wav is the stereo 48kHz/24-bit delivery, listen.wav its PCM16 audition. All stems start at zero and are full duration; glass/tins/wind/rain are dry, cave contains reflections only. Sum the five stems; do not add reverb again. A single common gain is used, no limiter. Quantization/dither gives a bounded tiny reconstruction difference (validation.json). Full tails fit before the 216s endpoint; zero source support continues after the last rings, apart from final TPDF quantizer noise.
+
+waxworks-scene.json uses the existing static SceneComposition schema. The animation timeline is a proposed interchange, not an existing Waxworks importer. It requires consumer integration, cave/environment creation and visual liquid fill surfaces. Geometric wall thickness and drop paths are authored visual assumptions. Acoustic geometry overrides asset defaults. These are bottle forms, not modeled wide-mouth jars. Thirty containers allow unrestricted composed voicings.
+
+This new musical scene supersedes the earlier rain_cave brief's 24-second/no-music proposal. Object IDs here are new, explicit musical placements; do not reuse unrelated old brief IDs automatically. Contacts are rim/shell contacts, not simulated water-surface splashes. No detached lids are sounded. Water changes air volume/cavity pitch only: struck notes and wind harmonic banks are authored voicings, not a solved water-loaded shell or wind-jet model. Viscosity is retained as a parameter but does not drive damping.
+
+Reproduction: from the Submediant root, run .venv/bin/python local-music/songs/cave-of-small-hours/compose.py in the recorded environment. Outputs are exclusive; change OUT for a new run. The retained composition is authoritative; rendering reads it through render(score), which never regenerates timing. Source snapshots and manifest hashes pin the implementation.
+
+Ground rain v4: muffled wet-sand patter; density follows the intensity arc. rain.wav is direct sound. Cave receives existing dry plus 0.25 times rain; the master adds existing dry, direct rain and that wet return. Rain controls, realized contacts and trajectories are in groundRain in the timeline. Ground patches lie outside the entrance, Z=0, X -1.8 to 1.8m, Y -2.8 to -0.65m; cave/ground geometry remains for Waxworks. Original vessel and wind score data are unchanged from v1.

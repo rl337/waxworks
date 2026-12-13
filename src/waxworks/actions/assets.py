@@ -1,0 +1,61 @@
+"""Asset application workflows, independent of CLI arguments and output streams."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from waxworks.asset_pack.pack_builder import AssetPackBuilder
+from waxworks.assets.asset_catalog import AssetCatalog
+from waxworks.assets.compile_error import AssetCompileError
+from waxworks.assets.compile_foundry_request import compile_foundry_request
+from waxworks.assets.meta_object import SceneLook
+from waxworks.mesh_preview.container_preview import write_container_preview
+
+
+class AssetActions:
+    """Compose real catalog, compilation, look, preview and export operations."""
+
+    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder):
+        self.catalog = catalog
+        self.packs = packs
+
+    def list(self) -> dict:
+        """Return curated asset/scene IDs; no filesystem writes."""
+        return dict(
+            assets=[a.asset_id for a in self.catalog.assets],
+            scenes=[s.scene_id for s in self.catalog.scenes],
+        )
+
+    def show(self, *, asset_id: str | None = None, scene_id: str | None = None) -> dict:
+        """Return one definition; ambiguous/unknown selectors raise AssetCompileError."""
+        if bool(asset_id) == bool(scene_id):
+            raise AssetCompileError(
+                "ambiguous_request",
+                "show needs exactly one of --asset-id or --scene-id",
+            )
+        return (
+            self.catalog.asset(asset_id).to_dict()
+            if asset_id
+            else self.catalog.scene(scene_id).to_dict()
+        )
+
+    def instantiate(self, request: dict[str, Any]) -> dict:
+        """Compile typed/JSON source inputs into a manifest; invalid inputs raise AssetCompileError."""
+        return compile_foundry_request(self.catalog, request)
+
+    def preview(self, output: Path, segments: int = 64) -> Path:
+        """Write an offline mesh viewer and OBJs; invalid dimensions raise ValueError."""
+        return write_container_preview(self.catalog, output, segments)
+
+    def build_pack(
+        self, output: Path, *, segments: int = 64, include_obj: bool = False
+    ) -> Path:
+        """Build an attributed GLB ZIP without publication; IO/validation errors propagate."""
+        return self.packs.build(output, segments=segments, include_obj=include_obj)
+
+    def produce_look(
+        self, look: SceneLook, scene_manifest: dict, overrides: dict | None = None
+    ) -> dict:
+        """Produce a look document using its public parameter contract; no render or writes."""
+        return look.produce(scene_manifest, overrides)

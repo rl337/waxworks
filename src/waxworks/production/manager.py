@@ -1,0 +1,497 @@
+"""Validate and relocate source productions without invoking Git or build scripts."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from contextlib import contextmanager
+from pathlib import Path
+
+from waxworks.production.project import (
+    ProductionManifest,
+    ProductionWorkspace,
+    production_id,
+    relative_path,
+)
+
+_FORBIDDEN = {
+    ".git",
+    ".env",
+    ".venv",
+    "node_modules",
+    "__pycache__",
+    ".DS_Store",
+    "build",
+    ".pytest_cache",
+}
+_SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".pyc"}
+
+
+def _safe(path: Path, boundary: Path) -> Path:
+    """Reject every symlink component, including a nonexistent path's parents."""
+    if not path.is_relative_to(boundary):
+        raise ValueError(f"Path escapes workspace: {path}")
+    for part in (path, *path.parents):
+        if part.is_symlink():
+            raise ValueError(f"Symlinks are not managed: {part}")
+    return path
+
+
+def _inventory(root: Path, *, hashes: bool = True) -> tuple[list[dict], list[str]]:
+    files, problems = [], []
+    # Never descend through links or nested repository/virtual-environment trees.
+    for parent, dirs, names in os.walk(root, followlinks=False):
+        for name in list(dirs):
+            p = Path(parent) / name
+            if p.is_symlink() or name in _FORBIDDEN or name.startswith(".env."):
+                problems.append(p.relative_to(root).as_posix())
+                dirs.remove(name)
+            else:
+                files.append(
+                    {
+                        "path": p.relative_to(root).as_posix() + "/",
+                        "sha256": None,
+                        "bytes": 0,
+                    }
+                )
+        for name in names:
+            p = Path(parent) / name
+            if (
+                p.is_symlink()
+                or not p.is_file()
+                or name in _FORBIDDEN
+                or name.startswith(".env.")
+                or p.suffix in _SECRET_SUFFIXES
+                or name == "credentials.json"
+            ):
+                problems.append(p.relative_to(root).as_posix())
+                continue
+            sha = None
+            if hashes:
+                with p.open("rb") as stream:
+                    sha = hashlib.file_digest(stream, "sha256").hexdigest()
+            files.append(
+                {
+                    "path": p.relative_to(root).as_posix(),
+                    "sha256": sha,
+                    "bytes": p.stat().st_size,
+                }
+            )
+    return sorted(files, key=lambda row: row["path"]), sorted(problems)
+
+
+class ProductionManager:
+    """Constructor-injected production inventory and filesystem-only operations.
+
+    Moves are previews unless apply=True. No operation executes source code,
+    stages files, edits ignore rules, commits, pushes or publishes documentation.
+    Same-filesystem rename keeps bytes intact; collisions, linked paths, unknown
+    rights, private dependency leaks and declared portability blockers fail closed.
+    Git history is untouched: moving public files private does not erase history.
+    """
+
+    def __init__(self, workspace: ProductionWorkspace):
+        self.workspace = ProductionWorkspace(Path(workspace.root).resolve())
+
+    def discover(self) -> list[dict]:
+        """List both roots, including unregistered or malformed directories."""
+        rows = []
+        for visibility in ("public", "private"):
+            root = _safe(self.workspace.directory(visibility), self.workspace.root)
+            if not root.exists():
+                continue
+            for path in sorted(root.iterdir()):
+                if not path.is_dir() and not path.is_symlink():
+                    continue
+                row = {
+                    "path": str(path),
+                    "visibility": visibility,
+                    "id": None,
+                    "state": "unregistered",
+                }
+                try:
+                    _safe(path, self.workspace.root)
+                    manifest = path / "production.json"
+                    if manifest.exists():
+                        _safe(manifest, self.workspace.root)
+                        data = ProductionManifest.parse(
+                            json.loads(manifest.read_text())
+                        ).data
+                        row.update(
+                            id=data["id"],
+                            title=data["title"],
+                            state="registered",
+                            manifest=data,
+                        )
+                except (ValueError, OSError) as exc:
+                    row.update(state="invalid", error=str(exc))
+                rows.append(row)
+        return rows
+
+    def get(self, ident: str) -> dict:
+        """Resolve a stable ID; reject missing or duplicate identities."""
+        production_id(ident)
+        matches = [r for r in self.discover() if r["id"] == ident]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one production {ident!r}; found {len(matches)}")
+        return matches[0]
+
+    def source(self, ident: str, relative: str = "") -> Path:
+        """Resolve an existing source by stable ID, independent of directory name.
+
+        Optional relative is a bounded POSIX path within the production. Missing
+        files, duplicate IDs, traversal and symlinks raise ValueError. No files
+        are created or executed; public/private relocation is resolved each call.
+        """
+        root = Path(self.get(ident)["path"])
+        path = root / relative_path(relative) if relative else root
+        _safe(path, self.workspace.root)
+        if not path.exists():
+            raise ValueError(f"Missing production source: {path}")
+        return path
+
+    def dependency(self, ident: str, scope: str, target: str, relative: str = "") -> Path:
+        """Resolve a declared maintained dependency, rejecting undeclared inputs.
+
+        Production targets are stable IDs; workspace/private targets are bounded
+        paths from the manifest. Optional relative selects a contained file.
+        Missing files, symlinks, traversal, build scope and private dependencies
+        of public sources raise ValueError. No filesystem changes are performed.
+        """
+        row = self.get(ident)
+        if not any(d["scope"] == scope and d["target"] == target
+                   for d in row["manifest"]["dependencies"]):
+            raise ValueError(f"Undeclared dependency: {scope}:{target}")
+        if scope == "production":
+            dependency = self.get(target)
+            if row["visibility"] == "public" and dependency["visibility"] == "private":
+                raise ValueError("Public production depends on private source")
+            return self.source(target, relative)
+        if scope not in ("workspace", "private"):
+            raise ValueError("Resolve maintained inputs, not generated build outputs")
+        if scope == "private" and row["visibility"] == "public":
+            raise ValueError("Public production depends on private source")
+        base = self.workspace.root / ("local-assets" if scope == "private" else "")
+        path = base / relative_path(target)
+        if relative:
+            path /= relative_path(relative)
+        _safe(path, self.workspace.root)
+        if not path.exists():
+            raise ValueError(f"Missing dependency: {path}")
+        return path
+
+    def validate(self, ident: str) -> dict:
+        """Check declared files, graph dependencies and source hygiene without execution.
+
+        Missing build outputs are warnings, not source failures. Private legacy
+        productions may validate with relocation/publication warnings. Move checks
+        impose the additional destination constraints. Unknown dependencies and
+        cycles fail; this does not statically prove Python-script portability.
+        """
+        return self._validate(ident)
+
+    def _validate(self, ident, visibility=None):
+        row = dict(self.get(ident))
+        if visibility is not None:
+            row["visibility"] = visibility
+        path = Path(row["path"])
+        errors, warnings = [], []
+
+        def inspect(current):
+            path, data = Path(current["path"]), current["manifest"]
+            error_start, warning_start = len(errors), len(warnings)
+            for name in ["README.md", *data["paths"].values()]:
+                try:
+                    target = _safe(path / name, path)
+                    if not target.exists():
+                        errors.append(f"Missing declared path: {name}")
+                    elif name == "README.md" and not target.is_file():
+                        errors.append("README.md must be a file")
+                    elif (
+                        data["layout"] == "standard"
+                        and name != "README.md"
+                        and not target.is_dir()
+                    ):
+                        errors.append(
+                            f"Standard source role must be a directory: {name}"
+                        )
+                except ValueError as exc:
+                    errors.append(str(exc))
+            inventory, hygiene = _inventory(path, hashes=False)
+            cached_names = {Path(r["cache_path"]).name
+                            for r in data.get("references", []) if "cache_path" in r}
+            for item in inventory:
+                relative = Path(item["path"])
+                if (relative.name in cached_names or
+                        ("references" in relative.parts and relative.suffix.lower()
+                         in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf", ".mp4", ".wav"})):
+                    errors.append(f"Reference media belongs under build/, not sources: {relative}")
+            if hygiene:
+                warnings.append(
+                    "Excluded runtime/metadata/linked paths present: "
+                    + ", ".join(hygiene)
+                )
+                if current["visibility"] == "public":
+                    errors.append(
+                        "Public source tree contains unsafe or generated files"
+                    )
+            if not data["relocation"]["ready"]:
+                warnings.append("Relocation blocked: " + data["relocation"]["notes"])
+            if not data["publication"]["reviewed"]:
+                warnings.append(
+                    "Publication rights not reviewed: " + data["publication"]["notes"]
+                )
+                if current["visibility"] == "public":
+                    errors.append("Public source requires a publication rights review")
+            if current["visibility"] == "public" and any(
+                v.lower() in ("unknown", "unreviewed", "tbd")
+                for v in data["licenses"].values()
+            ):
+                errors.append("Public source has unknown licence terms")
+            errors[error_start:] = [
+                f"{current['id']}: {item}" for item in errors[error_start:]
+            ]
+            warnings[warning_start:] = [
+                f"{current['id']}: {item}" for item in warnings[warning_start:]
+            ]
+
+        visited = set()
+
+        def visit(current, stack):
+            if current["id"] in stack:
+                errors.append(
+                    "Dependency cycle: " + " -> ".join([*stack, current["id"]])
+                )
+                return
+            if current["id"] in visited:
+                return
+            visited.add(current["id"])
+            inspect(current)
+            for dep in current["manifest"]["dependencies"]:
+                scope, target = dep["scope"], dep["target"]
+                try:
+                    if scope == "production":
+                        other = self.get(target)
+                        if (
+                            current["visibility"] == "public"
+                            and other["visibility"] == "private"
+                        ):
+                            errors.append(
+                                f"Public production {current['id']} depends on private production {target}"
+                            )
+                        visit(other, [*stack, current["id"]])
+                    else:
+                        base = (
+                            self.workspace.root
+                            / {
+                                "workspace": "",
+                                "private": "local-assets",
+                                "build": "build",
+                            }[scope]
+                        )
+                        resolved = _safe(base / target, self.workspace.root)
+                        if scope == "private" and current["visibility"] == "public":
+                            errors.append(
+                                f"Public production {current['id']} depends on private input {target}"
+                            )
+                        if not resolved.exists():
+                            (warnings if scope == "build" else errors).append(
+                                f"Missing {scope} dependency: {target}"
+                            )
+                except (ValueError, OSError) as exc:
+                    errors.append(str(exc))
+
+        visit(row, [])
+        return {
+            "id": ident,
+            "path": str(path),
+            "visibility": row["visibility"],
+            "valid": not errors,
+            "errors": errors,
+            "warnings": warnings,
+        }
+
+    @contextmanager
+    def _lock(self):
+        path = _safe(
+            self.workspace.root / "build/production-management.lock",
+            self.workspace.root,
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError as exc:
+            raise ValueError(
+                f"Management lock exists: {path}; check for an active writer before removing a stale lock"
+            ) from exc
+        try:
+            with os.fdopen(fd, "w") as stream:
+                stream.write(str(os.getpid()))
+            yield
+        finally:
+            path.unlink()
+
+    def create(
+        self, ident: str, title: str, author: str, visibility: str = "private"
+    ) -> dict:
+        """Create a standard empty source package; default private, no Git changes.
+
+        The scaffold is source/, assets/, notes/, scores/, editions/, README.md
+        and production.json. Only original scaffold content is rights-reviewed;
+        authors must update that declaration when adding third-party material.
+        """
+        production_id(ident)
+        data = {
+            "schema": "waxworks.production/1",
+            "id": ident,
+            "title": title,
+            "kind": "study",
+            "status": "draft",
+            "author": author,
+            "licenses": {"software": "MIT", "artwork": "CC-BY-4.0"},
+            "units": "metres",
+            "coordinates": "right-handed-z-up",
+            "layout": "standard",
+            "paths": {
+                name: name
+                for name in ("source", "assets", "notes", "scores", "editions")
+            },
+            "dependencies": [],
+            "references": [],
+            "relocation": {"ready": True, "notes": "Relative self-contained scaffold."},
+            "publication": {
+                "reviewed": True,
+                "notes": "Original empty scaffold only; reassess when adding content.",
+            },
+        }
+        ProductionManifest.parse(data)
+        with self._lock():
+            if any(r["id"] == ident for r in self.discover()):
+                raise ValueError("Production ID already exists")
+            path = _safe(
+                self.workspace.directory(visibility) / ident, self.workspace.root
+            )
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.mkdir()  # Never overwrite a directory, including an unregistered one.
+            try:
+                for folder in data["paths"]:
+                    (path / folder).mkdir()
+                    (path / folder / "README.md").write_text(
+                        f"# {folder.title()}\n\nMaintained {folder}; generated outputs belong under outer build/.\n"
+                    )
+                (path / "README.md").write_text(
+                    f"# {title}\n\nProduction ID: `{ident}`.\n\nGenerated outputs: `build/productions/{ident}/`. Git is managed manually.\n"
+                )
+                (path / "production.json").write_text(json.dumps(data, indent=2) + "\n")
+            except BaseException:
+                # Preserve partial sources for diagnosis; never recursively delete user files.
+                raise
+        return self.get(ident)
+
+    def move(
+        self,
+        ident: str,
+        visibility: str,
+        *,
+        apply: bool = False,
+        expected_digest: str | None = None,
+    ) -> dict:
+        """Preview or atomically relocate a complete production, never its dependencies.
+
+        An optional expected_digest pins a reviewed preview to the exact tree.
+        Apply revalidates under an exclusive management lock and refuses cross-
+        filesystem moves. Public dependents block making their input private.
+        Existing output directories and permanent documentation URLs stay fixed.
+        """
+        if apply:
+            with self._lock():
+                return self._move(ident, visibility, True, expected_digest)
+        return self._move(ident, visibility, False, expected_digest)
+
+    def _move(self, ident, visibility, apply, expected_digest):
+        row = self.get(ident)
+        source = Path(row["path"])
+        target = _safe(
+            self.workspace.directory(visibility) / source.name, self.workspace.root
+        )
+        check = self._validate(ident, visibility)
+        files, hygiene = _inventory(source)
+        digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+        errors = list(check["errors"])
+        data = row["manifest"]
+        if visibility == row["visibility"]:
+            errors.append("Production is already in that visibility")
+        if target.exists():
+            errors.append("Destination already exists")
+        if not data["relocation"]["ready"]:
+            errors.append(
+                "Production is not relocatable: " + data["relocation"]["notes"]
+            )
+        if hygiene:
+            errors.append(
+                "Remove runtime/metadata/linked files before moving: "
+                + ", ".join(hygiene)
+            )
+        if visibility == "public":
+            if not data["publication"]["reviewed"]:
+                errors.append("Publication rights review is incomplete")
+            for dep in data["dependencies"]:
+                try:
+                    private = dep["scope"] == "private" or (
+                        dep["scope"] == "production"
+                        and self.get(dep["target"])["visibility"] == "private"
+                    )
+                    if private:
+                        errors.append(
+                            "Public move would retain a private dependency: "
+                            + dep["target"]
+                        )
+                except ValueError as exc:
+                    errors.append(str(exc))
+        else:
+            for other in self.discover():
+                if other["visibility"] == "public" and other["state"] != "registered":
+                    errors.append("Cannot verify public dependents: " + other["path"])
+                if (
+                    other["state"] == "registered"
+                    and other["visibility"] == "public"
+                    and other["id"] != ident
+                ):
+                    if any(
+                        d["scope"] == "production" and d["target"] == ident
+                        for d in other["manifest"]["dependencies"]
+                    ):
+                        errors.append(
+                            "Public dependent must be moved/updated first: "
+                            + other["id"]
+                        )
+        if expected_digest is not None and digest != expected_digest:
+            errors.append("Production changed since the reviewed move plan")
+        plan = {
+            "id": ident,
+            "source": str(source),
+            "destination": str(target),
+            "to": visibility,
+            "digest": digest,
+            "files": files,
+            "bytes": sum(f["bytes"] for f in files),
+            "can_move": not errors,
+            "errors": errors,
+            "applied": False,
+            "git": "manual; history, index and remotes are untouched",
+        }
+        if apply:
+            if errors:
+                raise ValueError("; ".join(errors))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if source.stat().st_dev != target.parent.stat().st_dev:
+                raise ValueError("Cross-filesystem move refused; source is unchanged")
+            target.mkdir()  # Exclusive reservation: never replace an existing empty directory.
+            try:
+                source.rename(target)
+            except BaseException:
+                target.rmdir()
+                raise
+            plan["applied"] = True
+        return plan

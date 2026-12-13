@@ -1,0 +1,7660 @@
+[
+  {
+    "eventId": "impact_00000",
+    "objectId": "glass_72",
+    "impactFrame": 79520,
+    "dryResponseEndFrame": 170744,
+    "caveResponseEndFrame": 300342
+  },
+  {
+    "eventId": "impact_00001",
+    "objectId": "glass_69",
+    "impactFrame": 156150,
+    "dryResponseEndFrame": 247374,
+    "caveResponseEndFrame": 376972
+  },
+  {
+    "eventId": "impact_00002",
+    "objectId": "tin_low",
+    "impactFrame": 218718,
+    "dryResponseEndFrame": 239862,
+    "caveResponseEndFrame": 369460
+  },
+  {
+    "eventId": "impact_00003",
+    "objectId": "tin_low",
+    "impactFrame": 290442,
+    "dryResponseEndFrame": 311586,
+    "caveResponseEndFrame": 441184
+  },
+  {
+    "eventId": "impact_00004",
+    "objectId": "glass_77",
+    "impactFrame": 356582,
+    "dryResponseEndFrame": 447806,
+    "caveResponseEndFrame": 577404
+  },
+  {
+    "eventId": "impact_00005",
+    "objectId": "tin_tick",
+    "impactFrame": 430124,
+    "dryResponseEndFrame": 462764,
+    "caveResponseEndFrame": 592362
+  },
+  {
+    "eventId": "impact_00006",
+    "objectId": "glass_81",
+    "impactFrame": 458448,
+    "dryResponseEndFrame": 549672,
+    "caveResponseEndFrame": 679270
+  },
+  {
+    "eventId": "impact_00007",
+    "objectId": "glass_60",
+    "impactFrame": 533730,
+    "dryResponseEndFrame": 624954,
+    "caveResponseEndFrame": 754552
+  },
+  {
+    "eventId": "impact_00008",
+    "objectId": "tin_low",
+    "impactFrame": 561268,
+    "dryResponseEndFrame": 582412,
+    "caveResponseEndFrame": 712010
+  },
+  {
+    "eventId": "impact_00009",
+    "objectId": "glass_62",
+    "impactFrame": 576000,
+    "dryResponseEndFrame": 667224,
+    "caveResponseEndFrame": 796822
+  },
+  {
+    "eventId": "impact_00010",
+    "objectId": "glass_65",
+    "impactFrame": 577680,
+    "dryResponseEndFrame": 668904,
+    "caveResponseEndFrame": 798502
+  },
+  {
+    "eventId": "impact_00011",
+    "objectId": "glass_69",
+    "impactFrame": 579360,
+    "dryResponseEndFrame": 670584,
+    "caveResponseEndFrame": 800182
+  },
+  {
+    "eventId": "impact_00012",
+    "objectId": "glass_62",
+    "impactFrame": 623570,
+    "dryResponseEndFrame": 714794,
+    "caveResponseEndFrame": 844392
+  },
+  {
+    "eventId": "impact_00013",
+    "objectId": "glass_65",
+    "impactFrame": 640314,
+    "dryResponseEndFrame": 731538,
+    "caveResponseEndFrame": 861136
+  },
+  {
+    "eventId": "impact_00014",
+    "objectId": "glass_69",
+    "impactFrame": 655898,
+    "dryResponseEndFrame": 747122,
+    "caveResponseEndFrame": 876720
+  },
+  {
+    "eventId": "impact_00015",
+    "objectId": "glass_62",
+    "impactFrame": 672000,
+    "dryResponseEndFrame": 763224,
+    "caveResponseEndFrame": 892822
+  },
+  {
+    "eventId": "impact_00019",
+    "objectId": "tin_low",
+    "impactFrame": 672000,
+    "dryResponseEndFrame": 693144,
+    "caveResponseEndFrame": 822742
+  },
+  {
+    "eventId": "impact_00016",
+    "objectId": "glass_65",
+    "impactFrame": 687880,
+    "dryResponseEndFrame": 779104,
+    "caveResponseEndFrame": 908702
+  },
+  {
+    "eventId": "impact_00020",
+    "objectId": "tin_tick",
+    "impactFrame": 704000,
+    "dryResponseEndFrame": 736640,
+    "caveResponseEndFrame": 866238
+  },
+  {
+    "eventId": "impact_00017",
+    "objectId": "glass_72",
+    "impactFrame": 719674,
+    "dryResponseEndFrame": 810898,
+    "caveResponseEndFrame": 940496
+  },
+  {
+    "eventId": "impact_00021",
+    "objectId": "tin_back",
+    "impactFrame": 736000,
+    "dryResponseEndFrame": 773248,
+    "caveResponseEndFrame": 902846
+  },
+  {
+    "eventId": "impact_00018",
+    "objectId": "glass_65",
+    "impactFrame": 751446,
+    "dryResponseEndFrame": 842670,
+    "caveResponseEndFrame": 972268
+  },
+  {
+    "eventId": "impact_00022",
+    "objectId": "glass_58",
+    "impactFrame": 768000,
+    "dryResponseEndFrame": 859224,
+    "caveResponseEndFrame": 988822
+  },
+  {
+    "eventId": "impact_00027",
+    "objectId": "tin_low",
+    "impactFrame": 768000,
+    "dryResponseEndFrame": 789144,
+    "caveResponseEndFrame": 918742
+  },
+  {
+    "eventId": "impact_00023",
+    "objectId": "glass_62",
+    "impactFrame": 769680,
+    "dryResponseEndFrame": 860904,
+    "caveResponseEndFrame": 990502
+  },
+  {
+    "eventId": "impact_00024",
+    "objectId": "glass_65",
+    "impactFrame": 771360,
+    "dryResponseEndFrame": 862584,
+    "caveResponseEndFrame": 992182
+  },
+  {
+    "eventId": "impact_00028",
+    "objectId": "tin_tick",
+    "impactFrame": 800000,
+    "dryResponseEndFrame": 832640,
+    "caveResponseEndFrame": 962238
+  },
+  {
+    "eventId": "impact_00025",
+    "objectId": "glass_65",
+    "impactFrame": 800480,
+    "dryResponseEndFrame": 891704,
+    "caveResponseEndFrame": 1021302
+  },
+  {
+    "eventId": "impact_00026",
+    "objectId": "glass_62",
+    "impactFrame": 816608,
+    "dryResponseEndFrame": 907832,
+    "caveResponseEndFrame": 1037430
+  },
+  {
+    "eventId": "impact_00029",
+    "objectId": "tin_back",
+    "impactFrame": 832000,
+    "dryResponseEndFrame": 869248,
+    "caveResponseEndFrame": 998846
+  },
+  {
+    "eventId": "impact_00031",
+    "objectId": "glass_62",
+    "impactFrame": 863900,
+    "dryResponseEndFrame": 955124,
+    "caveResponseEndFrame": 1084722
+  },
+  {
+    "eventId": "impact_00030",
+    "objectId": "glass_58",
+    "impactFrame": 864000,
+    "dryResponseEndFrame": 955224,
+    "caveResponseEndFrame": 1084822
+  },
+  {
+    "eventId": "impact_00036",
+    "objectId": "tin_low",
+    "impactFrame": 864000,
+    "dryResponseEndFrame": 885144,
+    "caveResponseEndFrame": 1014742
+  },
+  {
+    "eventId": "impact_00032",
+    "objectId": "glass_57",
+    "impactFrame": 895402,
+    "dryResponseEndFrame": 986626,
+    "caveResponseEndFrame": 1116224
+  },
+  {
+    "eventId": "impact_00037",
+    "objectId": "tin_tick",
+    "impactFrame": 896000,
+    "dryResponseEndFrame": 928640,
+    "caveResponseEndFrame": 1058238
+  },
+  {
+    "eventId": "impact_00033",
+    "objectId": "glass_74",
+    "impactFrame": 912360,
+    "dryResponseEndFrame": 1003584,
+    "caveResponseEndFrame": 1133182
+  },
+  {
+    "eventId": "impact_00034",
+    "objectId": "glass_69",
+    "impactFrame": 927480,
+    "dryResponseEndFrame": 1018704,
+    "caveResponseEndFrame": 1148302
+  },
+  {
+    "eventId": "impact_00038",
+    "objectId": "tin_back",
+    "impactFrame": 928000,
+    "dryResponseEndFrame": 965248,
+    "caveResponseEndFrame": 1094846
+  },
+  {
+    "eventId": "impact_00035",
+    "objectId": "glass_65",
+    "impactFrame": 943634,
+    "dryResponseEndFrame": 1034858,
+    "caveResponseEndFrame": 1164456
+  },
+  {
+    "eventId": "impact_00039",
+    "objectId": "glass_53",
+    "impactFrame": 960000,
+    "dryResponseEndFrame": 1051224,
+    "caveResponseEndFrame": 1180822
+  },
+  {
+    "eventId": "impact_00047",
+    "objectId": "tin_low",
+    "impactFrame": 960000,
+    "dryResponseEndFrame": 981144,
+    "caveResponseEndFrame": 1110742
+  },
+  {
+    "eventId": "impact_00042",
+    "objectId": "glass_74",
+    "impactFrame": 960034,
+    "dryResponseEndFrame": 1051258,
+    "caveResponseEndFrame": 1180856
+  },
+  {
+    "eventId": "impact_00040",
+    "objectId": "glass_57",
+    "impactFrame": 961680,
+    "dryResponseEndFrame": 1052904,
+    "caveResponseEndFrame": 1182502
+  },
+  {
+    "eventId": "impact_00041",
+    "objectId": "glass_60",
+    "impactFrame": 963360,
+    "dryResponseEndFrame": 1054584,
+    "caveResponseEndFrame": 1184182
+  },
+  {
+    "eventId": "impact_00043",
+    "objectId": "glass_69",
+    "impactFrame": 975620,
+    "dryResponseEndFrame": 1066844,
+    "caveResponseEndFrame": 1196442
+  },
+  {
+    "eventId": "impact_00044",
+    "objectId": "glass_65",
+    "impactFrame": 991878,
+    "dryResponseEndFrame": 1083102,
+    "caveResponseEndFrame": 1212700
+  },
+  {
+    "eventId": "impact_00048",
+    "objectId": "tin_tick",
+    "impactFrame": 992000,
+    "dryResponseEndFrame": 1024640,
+    "caveResponseEndFrame": 1154238
+  },
+  {
+    "eventId": "impact_00045",
+    "objectId": "glass_62",
+    "impactFrame": 1007924,
+    "dryResponseEndFrame": 1099148,
+    "caveResponseEndFrame": 1228746
+  },
+  {
+    "eventId": "impact_00046",
+    "objectId": "glass_65",
+    "impactFrame": 1023952,
+    "dryResponseEndFrame": 1115176,
+    "caveResponseEndFrame": 1244774
+  },
+  {
+    "eventId": "impact_00049",
+    "objectId": "tin_back",
+    "impactFrame": 1024000,
+    "dryResponseEndFrame": 1061248,
+    "caveResponseEndFrame": 1190846
+  },
+  {
+    "eventId": "impact_00051",
+    "objectId": "glass_62",
+    "impactFrame": 1055566,
+    "dryResponseEndFrame": 1146790,
+    "caveResponseEndFrame": 1276388
+  },
+  {
+    "eventId": "impact_00050",
+    "objectId": "glass_53",
+    "impactFrame": 1056000,
+    "dryResponseEndFrame": 1147224,
+    "caveResponseEndFrame": 1276822
+  },
+  {
+    "eventId": "impact_00055",
+    "objectId": "tin_low",
+    "impactFrame": 1056000,
+    "dryResponseEndFrame": 1077144,
+    "caveResponseEndFrame": 1206742
+  },
+  {
+    "eventId": "impact_00052",
+    "objectId": "glass_65",
+    "impactFrame": 1072340,
+    "dryResponseEndFrame": 1163564,
+    "caveResponseEndFrame": 1293162
+  },
+  {
+    "eventId": "impact_00056",
+    "objectId": "tin_tick",
+    "impactFrame": 1088000,
+    "dryResponseEndFrame": 1120640,
+    "caveResponseEndFrame": 1250238
+  },
+  {
+    "eventId": "impact_00053",
+    "objectId": "glass_69",
+    "impactFrame": 1119750,
+    "dryResponseEndFrame": 1210974,
+    "caveResponseEndFrame": 1340572
+  },
+  {
+    "eventId": "impact_00057",
+    "objectId": "tin_back",
+    "impactFrame": 1120000,
+    "dryResponseEndFrame": 1157248,
+    "caveResponseEndFrame": 1286846
+  },
+  {
+    "eventId": "impact_00054",
+    "objectId": "glass_65",
+    "impactFrame": 1136490,
+    "dryResponseEndFrame": 1227714,
+    "caveResponseEndFrame": 1357312
+  },
+  {
+    "eventId": "impact_00058",
+    "objectId": "glass_57",
+    "impactFrame": 1152000,
+    "dryResponseEndFrame": 1243224,
+    "caveResponseEndFrame": 1372822
+  },
+  {
+    "eventId": "impact_00064",
+    "objectId": "tin_low",
+    "impactFrame": 1152000,
+    "dryResponseEndFrame": 1173144,
+    "caveResponseEndFrame": 1302742
+  },
+  {
+    "eventId": "impact_00061",
+    "objectId": "glass_72",
+    "impactFrame": 1152612,
+    "dryResponseEndFrame": 1243836,
+    "caveResponseEndFrame": 1373434
+  },
+  {
+    "eventId": "impact_00059",
+    "objectId": "glass_60",
+    "impactFrame": 1153680,
+    "dryResponseEndFrame": 1244904,
+    "caveResponseEndFrame": 1374502
+  },
+  {
+    "eventId": "impact_00060",
+    "objectId": "glass_64",
+    "impactFrame": 1155360,
+    "dryResponseEndFrame": 1246584,
+    "caveResponseEndFrame": 1376182
+  },
+  {
+    "eventId": "impact_00062",
+    "objectId": "glass_69",
+    "impactFrame": 1167862,
+    "dryResponseEndFrame": 1259086,
+    "caveResponseEndFrame": 1388684
+  },
+  {
+    "eventId": "impact_00065",
+    "objectId": "tin_tick",
+    "impactFrame": 1184000,
+    "dryResponseEndFrame": 1216640,
+    "caveResponseEndFrame": 1346238
+  },
+  {
+    "eventId": "impact_00063",
+    "objectId": "glass_62",
+    "impactFrame": 1200168,
+    "dryResponseEndFrame": 1291392,
+    "caveResponseEndFrame": 1420990
+  },
+  {
+    "eventId": "impact_00066",
+    "objectId": "tin_back",
+    "impactFrame": 1216000,
+    "dryResponseEndFrame": 1253248,
+    "caveResponseEndFrame": 1382846
+  },
+  {
+    "eventId": "impact_00067",
+    "objectId": "glass_57",
+    "impactFrame": 1248000,
+    "dryResponseEndFrame": 1339224,
+    "caveResponseEndFrame": 1468822
+  },
+  {
+    "eventId": "impact_00071",
+    "objectId": "tin_low",
+    "impactFrame": 1248000,
+    "dryResponseEndFrame": 1269144,
+    "caveResponseEndFrame": 1398742
+  },
+  {
+    "eventId": "impact_00068",
+    "objectId": "glass_62",
+    "impactFrame": 1248236,
+    "dryResponseEndFrame": 1339460,
+    "caveResponseEndFrame": 1469058
+  },
+  {
+    "eventId": "impact_00069",
+    "objectId": "glass_60",
+    "impactFrame": 1264496,
+    "dryResponseEndFrame": 1355720,
+    "caveResponseEndFrame": 1485318
+  },
+  {
+    "eventId": "impact_00072",
+    "objectId": "tin_tick",
+    "impactFrame": 1280000,
+    "dryResponseEndFrame": 1312640,
+    "caveResponseEndFrame": 1442238
+  },
+  {
+    "eventId": "impact_00073",
+    "objectId": "tin_back",
+    "impactFrame": 1312000,
+    "dryResponseEndFrame": 1349248,
+    "caveResponseEndFrame": 1478846
+  },
+  {
+    "eventId": "impact_00070",
+    "objectId": "glass_65",
+    "impactFrame": 1327840,
+    "dryResponseEndFrame": 1419064,
+    "caveResponseEndFrame": 1548662
+  },
+  {
+    "eventId": "impact_00074",
+    "objectId": "tin_answer",
+    "impactFrame": 1332000,
+    "dryResponseEndFrame": 1353144,
+    "caveResponseEndFrame": 1482742
+  },
+  {
+    "eventId": "impact_00075",
+    "objectId": "glass_62",
+    "impactFrame": 1344000,
+    "dryResponseEndFrame": 1435224,
+    "caveResponseEndFrame": 1564822
+  },
+  {
+    "eventId": "impact_00084",
+    "objectId": "tin_low",
+    "impactFrame": 1344000,
+    "dryResponseEndFrame": 1365144,
+    "caveResponseEndFrame": 1494742
+  },
+  {
+    "eventId": "impact_00078",
+    "objectId": "glass_74",
+    "impactFrame": 1344390,
+    "dryResponseEndFrame": 1435614,
+    "caveResponseEndFrame": 1565212
+  },
+  {
+    "eventId": "impact_00076",
+    "objectId": "glass_65",
+    "impactFrame": 1345680,
+    "dryResponseEndFrame": 1436904,
+    "caveResponseEndFrame": 1566502
+  },
+  {
+    "eventId": "impact_00077",
+    "objectId": "glass_69",
+    "impactFrame": 1347360,
+    "dryResponseEndFrame": 1438584,
+    "caveResponseEndFrame": 1568182
+  },
+  {
+    "eventId": "impact_00079",
+    "objectId": "glass_69",
+    "impactFrame": 1360194,
+    "dryResponseEndFrame": 1451418,
+    "caveResponseEndFrame": 1581016
+  },
+  {
+    "eventId": "impact_00080",
+    "objectId": "glass_65",
+    "impactFrame": 1375554,
+    "dryResponseEndFrame": 1466778,
+    "caveResponseEndFrame": 1596376
+  },
+  {
+    "eventId": "impact_00085",
+    "objectId": "tin_tick",
+    "impactFrame": 1376000,
+    "dryResponseEndFrame": 1408640,
+    "caveResponseEndFrame": 1538238
+  },
+  {
+    "eventId": "impact_00081",
+    "objectId": "glass_62",
+    "impactFrame": 1391996,
+    "dryResponseEndFrame": 1483220,
+    "caveResponseEndFrame": 1612818
+  },
+  {
+    "eventId": "impact_00086",
+    "objectId": "tin_back",
+    "impactFrame": 1408000,
+    "dryResponseEndFrame": 1445248,
+    "caveResponseEndFrame": 1574846
+  },
+  {
+    "eventId": "impact_00082",
+    "objectId": "glass_65",
+    "impactFrame": 1408124,
+    "dryResponseEndFrame": 1499348,
+    "caveResponseEndFrame": 1628946
+  },
+  {
+    "eventId": "impact_00083",
+    "objectId": "glass_69",
+    "impactFrame": 1424354,
+    "dryResponseEndFrame": 1515578,
+    "caveResponseEndFrame": 1645176
+  },
+  {
+    "eventId": "impact_00087",
+    "objectId": "glass_62",
+    "impactFrame": 1440000,
+    "dryResponseEndFrame": 1531224,
+    "caveResponseEndFrame": 1660822
+  },
+  {
+    "eventId": "impact_00092",
+    "objectId": "tin_low",
+    "impactFrame": 1440000,
+    "dryResponseEndFrame": 1461144,
+    "caveResponseEndFrame": 1590742
+  },
+  {
+    "eventId": "impact_00088",
+    "objectId": "glass_65",
+    "impactFrame": 1455400,
+    "dryResponseEndFrame": 1546624,
+    "caveResponseEndFrame": 1676222
+  },
+  {
+    "eventId": "impact_00093",
+    "objectId": "tin_tick",
+    "impactFrame": 1472000,
+    "dryResponseEndFrame": 1504640,
+    "caveResponseEndFrame": 1634238
+  },
+  {
+    "eventId": "impact_00089",
+    "objectId": "glass_69",
+    "impactFrame": 1472028,
+    "dryResponseEndFrame": 1563252,
+    "caveResponseEndFrame": 1692850
+  },
+  {
+    "eventId": "impact_00094",
+    "objectId": "tin_back",
+    "impactFrame": 1504000,
+    "dryResponseEndFrame": 1541248,
+    "caveResponseEndFrame": 1670846
+  },
+  {
+    "eventId": "impact_00090",
+    "objectId": "glass_69",
+    "impactFrame": 1504502,
+    "dryResponseEndFrame": 1595726,
+    "caveResponseEndFrame": 1725324
+  },
+  {
+    "eventId": "impact_00091",
+    "objectId": "glass_65",
+    "impactFrame": 1520546,
+    "dryResponseEndFrame": 1611770,
+    "caveResponseEndFrame": 1741368
+  },
+  {
+    "eventId": "impact_00098",
+    "objectId": "glass_72",
+    "impactFrame": 1535698,
+    "dryResponseEndFrame": 1626922,
+    "caveResponseEndFrame": 1756520
+  },
+  {
+    "eventId": "impact_00095",
+    "objectId": "glass_58",
+    "impactFrame": 1536000,
+    "dryResponseEndFrame": 1627224,
+    "caveResponseEndFrame": 1756822
+  },
+  {
+    "eventId": "impact_00104",
+    "objectId": "tin_low",
+    "impactFrame": 1536000,
+    "dryResponseEndFrame": 1557144,
+    "caveResponseEndFrame": 1686742
+  },
+  {
+    "eventId": "impact_00096",
+    "objectId": "glass_62",
+    "impactFrame": 1537680,
+    "dryResponseEndFrame": 1628904,
+    "caveResponseEndFrame": 1758502
+  },
+  {
+    "eventId": "impact_00097",
+    "objectId": "glass_65",
+    "impactFrame": 1539360,
+    "dryResponseEndFrame": 1630584,
+    "caveResponseEndFrame": 1760182
+  },
+  {
+    "eventId": "impact_00099",
+    "objectId": "glass_69",
+    "impactFrame": 1552456,
+    "dryResponseEndFrame": 1643680,
+    "caveResponseEndFrame": 1773278
+  },
+  {
+    "eventId": "impact_00105",
+    "objectId": "tin_tick",
+    "impactFrame": 1568000,
+    "dryResponseEndFrame": 1600640,
+    "caveResponseEndFrame": 1730238
+  },
+  {
+    "eventId": "impact_00100",
+    "objectId": "glass_65",
+    "impactFrame": 1568092,
+    "dryResponseEndFrame": 1659316,
+    "caveResponseEndFrame": 1788914
+  },
+  {
+    "eventId": "impact_00101",
+    "objectId": "glass_62",
+    "impactFrame": 1583892,
+    "dryResponseEndFrame": 1675116,
+    "caveResponseEndFrame": 1804714
+  },
+  {
+    "eventId": "impact_00106",
+    "objectId": "tin_back",
+    "impactFrame": 1600000,
+    "dryResponseEndFrame": 1637248,
+    "caveResponseEndFrame": 1766846
+  },
+  {
+    "eventId": "impact_00102",
+    "objectId": "glass_60",
+    "impactFrame": 1600564,
+    "dryResponseEndFrame": 1691788,
+    "caveResponseEndFrame": 1821386
+  },
+  {
+    "eventId": "impact_00103",
+    "objectId": "glass_57",
+    "impactFrame": 1615598,
+    "dryResponseEndFrame": 1706822,
+    "caveResponseEndFrame": 1836420
+  },
+  {
+    "eventId": "impact_00107",
+    "objectId": "glass_58",
+    "impactFrame": 1632000,
+    "dryResponseEndFrame": 1723224,
+    "caveResponseEndFrame": 1852822
+  },
+  {
+    "eventId": "impact_00114",
+    "objectId": "tin_low",
+    "impactFrame": 1632000,
+    "dryResponseEndFrame": 1653144,
+    "caveResponseEndFrame": 1782742
+  },
+  {
+    "eventId": "impact_00108",
+    "objectId": "glass_62",
+    "impactFrame": 1632440,
+    "dryResponseEndFrame": 1723664,
+    "caveResponseEndFrame": 1853262
+  },
+  {
+    "eventId": "impact_00109",
+    "objectId": "glass_60",
+    "impactFrame": 1648366,
+    "dryResponseEndFrame": 1739590,
+    "caveResponseEndFrame": 1869188
+  },
+  {
+    "eventId": "impact_00115",
+    "objectId": "tin_tick",
+    "impactFrame": 1664000,
+    "dryResponseEndFrame": 1696640,
+    "caveResponseEndFrame": 1826238
+  },
+  {
+    "eventId": "impact_00110",
+    "objectId": "glass_57",
+    "impactFrame": 1664344,
+    "dryResponseEndFrame": 1755568,
+    "caveResponseEndFrame": 1885166
+  },
+  {
+    "eventId": "impact_00111",
+    "objectId": "glass_74",
+    "impactFrame": 1679834,
+    "dryResponseEndFrame": 1771058,
+    "caveResponseEndFrame": 1900656
+  },
+  {
+    "eventId": "impact_00116",
+    "objectId": "tin_back",
+    "impactFrame": 1696000,
+    "dryResponseEndFrame": 1733248,
+    "caveResponseEndFrame": 1862846
+  },
+  {
+    "eventId": "impact_00112",
+    "objectId": "glass_69",
+    "impactFrame": 1696464,
+    "dryResponseEndFrame": 1787688,
+    "caveResponseEndFrame": 1917286
+  },
+  {
+    "eventId": "impact_00113",
+    "objectId": "glass_65",
+    "impactFrame": 1712332,
+    "dryResponseEndFrame": 1803556,
+    "caveResponseEndFrame": 1933154
+  },
+  {
+    "eventId": "impact_00120",
+    "objectId": "glass_74",
+    "impactFrame": 1727418,
+    "dryResponseEndFrame": 1818642,
+    "caveResponseEndFrame": 1948240
+  },
+  {
+    "eventId": "impact_00117",
+    "objectId": "glass_53",
+    "impactFrame": 1728000,
+    "dryResponseEndFrame": 1819224,
+    "caveResponseEndFrame": 1948822
+  },
+  {
+    "eventId": "impact_00125",
+    "objectId": "tin_low",
+    "impactFrame": 1728000,
+    "dryResponseEndFrame": 1749144,
+    "caveResponseEndFrame": 1878742
+  },
+  {
+    "eventId": "impact_00118",
+    "objectId": "glass_57",
+    "impactFrame": 1729680,
+    "dryResponseEndFrame": 1820904,
+    "caveResponseEndFrame": 1950502
+  },
+  {
+    "eventId": "impact_00119",
+    "objectId": "glass_60",
+    "impactFrame": 1731360,
+    "dryResponseEndFrame": 1822584,
+    "caveResponseEndFrame": 1952182
+  },
+  {
+    "eventId": "impact_00121",
+    "objectId": "glass_69",
+    "impactFrame": 1743448,
+    "dryResponseEndFrame": 1834672,
+    "caveResponseEndFrame": 1964270
+  },
+  {
+    "eventId": "impact_00122",
+    "objectId": "glass_65",
+    "impactFrame": 1759902,
+    "dryResponseEndFrame": 1851126,
+    "caveResponseEndFrame": 1980724
+  },
+  {
+    "eventId": "impact_00126",
+    "objectId": "tin_tick",
+    "impactFrame": 1760000,
+    "dryResponseEndFrame": 1792640,
+    "caveResponseEndFrame": 1922238
+  },
+  {
+    "eventId": "impact_00123",
+    "objectId": "glass_62",
+    "impactFrame": 1775740,
+    "dryResponseEndFrame": 1866964,
+    "caveResponseEndFrame": 1996562
+  },
+  {
+    "eventId": "impact_00127",
+    "objectId": "tin_back",
+    "impactFrame": 1792000,
+    "dryResponseEndFrame": 1829248,
+    "caveResponseEndFrame": 1958846
+  },
+  {
+    "eventId": "impact_00124",
+    "objectId": "glass_69",
+    "impactFrame": 1807376,
+    "dryResponseEndFrame": 1898600,
+    "caveResponseEndFrame": 2028198
+  },
+  {
+    "eventId": "impact_00128",
+    "objectId": "glass_53",
+    "impactFrame": 1824000,
+    "dryResponseEndFrame": 1915224,
+    "caveResponseEndFrame": 2044822
+  },
+  {
+    "eventId": "impact_00133",
+    "objectId": "tin_low",
+    "impactFrame": 1824000,
+    "dryResponseEndFrame": 1845144,
+    "caveResponseEndFrame": 1974742
+  },
+  {
+    "eventId": "impact_00129",
+    "objectId": "glass_65",
+    "impactFrame": 1839828,
+    "dryResponseEndFrame": 1931052,
+    "caveResponseEndFrame": 2060650
+  },
+  {
+    "eventId": "impact_00134",
+    "objectId": "tin_tick",
+    "impactFrame": 1856000,
+    "dryResponseEndFrame": 1888640,
+    "caveResponseEndFrame": 2018238
+  },
+  {
+    "eventId": "impact_00130",
+    "objectId": "glass_69",
+    "impactFrame": 1856514,
+    "dryResponseEndFrame": 1947738,
+    "caveResponseEndFrame": 2077336
+  },
+  {
+    "eventId": "impact_00131",
+    "objectId": "glass_72",
+    "impactFrame": 1872072,
+    "dryResponseEndFrame": 1963296,
+    "caveResponseEndFrame": 2092894
+  },
+  {
+    "eventId": "impact_00135",
+    "objectId": "tin_back",
+    "impactFrame": 1888000,
+    "dryResponseEndFrame": 1925248,
+    "caveResponseEndFrame": 2054846
+  },
+  {
+    "eventId": "impact_00132",
+    "objectId": "glass_65",
+    "impactFrame": 1903574,
+    "dryResponseEndFrame": 1994798,
+    "caveResponseEndFrame": 2124396
+  },
+  {
+    "eventId": "impact_00136",
+    "objectId": "glass_57",
+    "impactFrame": 1920000,
+    "dryResponseEndFrame": 2011224,
+    "caveResponseEndFrame": 2140822
+  },
+  {
+    "eventId": "impact_00144",
+    "objectId": "tin_low",
+    "impactFrame": 1920000,
+    "dryResponseEndFrame": 1941144,
+    "caveResponseEndFrame": 2070742
+  },
+  {
+    "eventId": "impact_00139",
+    "objectId": "glass_72",
+    "impactFrame": 1920482,
+    "dryResponseEndFrame": 2011706,
+    "caveResponseEndFrame": 2141304
+  },
+  {
+    "eventId": "impact_00137",
+    "objectId": "glass_60",
+    "impactFrame": 1921680,
+    "dryResponseEndFrame": 2012904,
+    "caveResponseEndFrame": 2142502
+  },
+  {
+    "eventId": "impact_00138",
+    "objectId": "glass_64",
+    "impactFrame": 1923360,
+    "dryResponseEndFrame": 2014584,
+    "caveResponseEndFrame": 2144182
+  },
+  {
+    "eventId": "impact_00140",
+    "objectId": "glass_69",
+    "impactFrame": 1935990,
+    "dryResponseEndFrame": 2027214,
+    "caveResponseEndFrame": 2156812
+  },
+  {
+    "eventId": "impact_00145",
+    "objectId": "tin_tick",
+    "impactFrame": 1952000,
+    "dryResponseEndFrame": 1984640,
+    "caveResponseEndFrame": 2114238
+  },
+  {
+    "eventId": "impact_00141",
+    "objectId": "glass_62",
+    "impactFrame": 1968506,
+    "dryResponseEndFrame": 2059730,
+    "caveResponseEndFrame": 2189328
+  },
+  {
+    "eventId": "impact_00142",
+    "objectId": "glass_60",
+    "impactFrame": 1983972,
+    "dryResponseEndFrame": 2075196,
+    "caveResponseEndFrame": 2204794
+  },
+  {
+    "eventId": "impact_00146",
+    "objectId": "tin_back",
+    "impactFrame": 1984000,
+    "dryResponseEndFrame": 2021248,
+    "caveResponseEndFrame": 2150846
+  },
+  {
+    "eventId": "impact_00143",
+    "objectId": "glass_57",
+    "impactFrame": 2000218,
+    "dryResponseEndFrame": 2091442,
+    "caveResponseEndFrame": 2221040
+  },
+  {
+    "eventId": "impact_00148",
+    "objectId": "glass_62",
+    "impactFrame": 2015480,
+    "dryResponseEndFrame": 2106704,
+    "caveResponseEndFrame": 2236302
+  },
+  {
+    "eventId": "impact_00147",
+    "objectId": "glass_57",
+    "impactFrame": 2016000,
+    "dryResponseEndFrame": 2107224,
+    "caveResponseEndFrame": 2236822
+  },
+  {
+    "eventId": "impact_00153",
+    "objectId": "tin_low",
+    "impactFrame": 2016000,
+    "dryResponseEndFrame": 2037144,
+    "caveResponseEndFrame": 2166742
+  },
+  {
+    "eventId": "impact_00149",
+    "objectId": "glass_60",
+    "impactFrame": 2031540,
+    "dryResponseEndFrame": 2122764,
+    "caveResponseEndFrame": 2252362
+  },
+  {
+    "eventId": "impact_00154",
+    "objectId": "tin_tick",
+    "impactFrame": 2048000,
+    "dryResponseEndFrame": 2080640,
+    "caveResponseEndFrame": 2210238
+  },
+  {
+    "eventId": "impact_00150",
+    "objectId": "glass_74",
+    "impactFrame": 2063390,
+    "dryResponseEndFrame": 2154614,
+    "caveResponseEndFrame": 2284212
+  },
+  {
+    "eventId": "impact_00151",
+    "objectId": "glass_69",
+    "impactFrame": 2079788,
+    "dryResponseEndFrame": 2171012,
+    "caveResponseEndFrame": 2300610
+  },
+  {
+    "eventId": "impact_00155",
+    "objectId": "tin_back",
+    "impactFrame": 2080000,
+    "dryResponseEndFrame": 2117248,
+    "caveResponseEndFrame": 2246846
+  },
+  {
+    "eventId": "impact_00152",
+    "objectId": "glass_65",
+    "impactFrame": 2096456,
+    "dryResponseEndFrame": 2187680,
+    "caveResponseEndFrame": 2317278
+  },
+  {
+    "eventId": "impact_00156",
+    "objectId": "tin_answer",
+    "impactFrame": 2100000,
+    "dryResponseEndFrame": 2121144,
+    "caveResponseEndFrame": 2250742
+  },
+  {
+    "eventId": "impact_00157",
+    "objectId": "glass_62",
+    "impactFrame": 2112000,
+    "dryResponseEndFrame": 2203224,
+    "caveResponseEndFrame": 2332822
+  },
+  {
+    "eventId": "impact_00162",
+    "objectId": "tin_low",
+    "impactFrame": 2112000,
+    "dryResponseEndFrame": 2133144,
+    "caveResponseEndFrame": 2262742
+  },
+  {
+    "eventId": "impact_00158",
+    "objectId": "glass_65",
+    "impactFrame": 2113680,
+    "dryResponseEndFrame": 2204904,
+    "caveResponseEndFrame": 2334502
+  },
+  {
+    "eventId": "impact_00159",
+    "objectId": "glass_69",
+    "impactFrame": 2115360,
+    "dryResponseEndFrame": 2206584,
+    "caveResponseEndFrame": 2336182
+  },
+  {
+    "eventId": "impact_00163",
+    "objectId": "tin_tick",
+    "impactFrame": 2144000,
+    "dryResponseEndFrame": 2176640,
+    "caveResponseEndFrame": 2306238
+  },
+  {
+    "eventId": "impact_00160",
+    "objectId": "glass_62",
+    "impactFrame": 2159504,
+    "dryResponseEndFrame": 2250728,
+    "caveResponseEndFrame": 2380326
+  },
+  {
+    "eventId": "impact_00164",
+    "objectId": "tin_back",
+    "impactFrame": 2176000,
+    "dryResponseEndFrame": 2213248,
+    "caveResponseEndFrame": 2342846
+  },
+  {
+    "eventId": "impact_00161",
+    "objectId": "glass_69",
+    "impactFrame": 2191384,
+    "dryResponseEndFrame": 2282608,
+    "caveResponseEndFrame": 2412206
+  },
+  {
+    "eventId": "impact_00165",
+    "objectId": "glass_62",
+    "impactFrame": 2208000,
+    "dryResponseEndFrame": 2299224,
+    "caveResponseEndFrame": 2428822
+  },
+  {
+    "eventId": "impact_00170",
+    "objectId": "tin_low",
+    "impactFrame": 2208000,
+    "dryResponseEndFrame": 2229144,
+    "caveResponseEndFrame": 2358742
+  },
+  {
+    "eventId": "impact_00166",
+    "objectId": "glass_62",
+    "impactFrame": 2208370,
+    "dryResponseEndFrame": 2299594,
+    "caveResponseEndFrame": 2429192
+  },
+  {
+    "eventId": "impact_00171",
+    "objectId": "tin_tick",
+    "impactFrame": 2240000,
+    "dryResponseEndFrame": 2272640,
+    "caveResponseEndFrame": 2402238
+  },
+  {
+    "eventId": "impact_00167",
+    "objectId": "glass_72",
+    "impactFrame": 2255564,
+    "dryResponseEndFrame": 2346788,
+    "caveResponseEndFrame": 2476386
+  },
+  {
+    "eventId": "impact_00168",
+    "objectId": "glass_69",
+    "impactFrame": 2271572,
+    "dryResponseEndFrame": 2362796,
+    "caveResponseEndFrame": 2492394
+  },
+  {
+    "eventId": "impact_00172",
+    "objectId": "tin_back",
+    "impactFrame": 2272000,
+    "dryResponseEndFrame": 2309248,
+    "caveResponseEndFrame": 2438846
+  },
+  {
+    "eventId": "impact_00169",
+    "objectId": "glass_65",
+    "impactFrame": 2288544,
+    "dryResponseEndFrame": 2379768,
+    "caveResponseEndFrame": 2509366
+  },
+  {
+    "eventId": "impact_00173",
+    "objectId": "glass_58",
+    "impactFrame": 2304000,
+    "dryResponseEndFrame": 2395224,
+    "caveResponseEndFrame": 2524822
+  },
+  {
+    "eventId": "impact_00180",
+    "objectId": "tin_low",
+    "impactFrame": 2304000,
+    "dryResponseEndFrame": 2325144,
+    "caveResponseEndFrame": 2454742
+  },
+  {
+    "eventId": "impact_00176",
+    "objectId": "glass_72",
+    "impactFrame": 2304590,
+    "dryResponseEndFrame": 2395814,
+    "caveResponseEndFrame": 2525412
+  },
+  {
+    "eventId": "impact_00174",
+    "objectId": "glass_62",
+    "impactFrame": 2305680,
+    "dryResponseEndFrame": 2396904,
+    "caveResponseEndFrame": 2526502
+  },
+  {
+    "eventId": "impact_00175",
+    "objectId": "glass_65",
+    "impactFrame": 2307360,
+    "dryResponseEndFrame": 2398584,
+    "caveResponseEndFrame": 2528182
+  },
+  {
+    "eventId": "impact_00181",
+    "objectId": "tin_tick",
+    "impactFrame": 2336000,
+    "dryResponseEndFrame": 2368640,
+    "caveResponseEndFrame": 2498238
+  },
+  {
+    "eventId": "impact_00177",
+    "objectId": "glass_62",
+    "impactFrame": 2351834,
+    "dryResponseEndFrame": 2443058,
+    "caveResponseEndFrame": 2572656
+  },
+  {
+    "eventId": "impact_00178",
+    "objectId": "glass_60",
+    "impactFrame": 2367862,
+    "dryResponseEndFrame": 2459086,
+    "caveResponseEndFrame": 2588684
+  },
+  {
+    "eventId": "impact_00182",
+    "objectId": "tin_back",
+    "impactFrame": 2368000,
+    "dryResponseEndFrame": 2405248,
+    "caveResponseEndFrame": 2534846
+  },
+  {
+    "eventId": "impact_00179",
+    "objectId": "glass_57",
+    "impactFrame": 2384402,
+    "dryResponseEndFrame": 2475626,
+    "caveResponseEndFrame": 2605224
+  },
+  {
+    "eventId": "impact_00184",
+    "objectId": "glass_62",
+    "impactFrame": 2399600,
+    "dryResponseEndFrame": 2490824,
+    "caveResponseEndFrame": 2620422
+  },
+  {
+    "eventId": "impact_00183",
+    "objectId": "glass_58",
+    "impactFrame": 2400000,
+    "dryResponseEndFrame": 2491224,
+    "caveResponseEndFrame": 2620822
+  },
+  {
+    "eventId": "impact_00188",
+    "objectId": "tin_low",
+    "impactFrame": 2400000,
+    "dryResponseEndFrame": 2421144,
+    "caveResponseEndFrame": 2550742
+  },
+  {
+    "eventId": "impact_00189",
+    "objectId": "tin_tick",
+    "impactFrame": 2432000,
+    "dryResponseEndFrame": 2464640,
+    "caveResponseEndFrame": 2594238
+  },
+  {
+    "eventId": "impact_00185",
+    "objectId": "glass_74",
+    "impactFrame": 2448088,
+    "dryResponseEndFrame": 2539312,
+    "caveResponseEndFrame": 2668910
+  },
+  {
+    "eventId": "impact_00190",
+    "objectId": "tin_back",
+    "impactFrame": 2464000,
+    "dryResponseEndFrame": 2501248,
+    "caveResponseEndFrame": 2630846
+  },
+  {
+    "eventId": "impact_00186",
+    "objectId": "glass_69",
+    "impactFrame": 2464358,
+    "dryResponseEndFrame": 2555582,
+    "caveResponseEndFrame": 2685180
+  },
+  {
+    "eventId": "impact_00187",
+    "objectId": "glass_65",
+    "impactFrame": 2479722,
+    "dryResponseEndFrame": 2570946,
+    "caveResponseEndFrame": 2700544
+  },
+  {
+    "eventId": "impact_00191",
+    "objectId": "glass_53",
+    "impactFrame": 2496000,
+    "dryResponseEndFrame": 2587224,
+    "caveResponseEndFrame": 2716822
+  },
+  {
+    "eventId": "impact_00197",
+    "objectId": "tin_low",
+    "impactFrame": 2496000,
+    "dryResponseEndFrame": 2517144,
+    "caveResponseEndFrame": 2646742
+  },
+  {
+    "eventId": "impact_00192",
+    "objectId": "glass_57",
+    "impactFrame": 2497680,
+    "dryResponseEndFrame": 2588904,
+    "caveResponseEndFrame": 2718502
+  },
+  {
+    "eventId": "impact_00193",
+    "objectId": "glass_60",
+    "impactFrame": 2499360,
+    "dryResponseEndFrame": 2590584,
+    "caveResponseEndFrame": 2720182
+  },
+  {
+    "eventId": "impact_00194",
+    "objectId": "glass_69",
+    "impactFrame": 2512508,
+    "dryResponseEndFrame": 2603732,
+    "caveResponseEndFrame": 2733330
+  },
+  {
+    "eventId": "impact_00198",
+    "objectId": "tin_tick",
+    "impactFrame": 2528000,
+    "dryResponseEndFrame": 2560640,
+    "caveResponseEndFrame": 2690238
+  },
+  {
+    "eventId": "impact_00195",
+    "objectId": "glass_62",
+    "impactFrame": 2544388,
+    "dryResponseEndFrame": 2635612,
+    "caveResponseEndFrame": 2765210
+  },
+  {
+    "eventId": "impact_00196",
+    "objectId": "glass_65",
+    "impactFrame": 2559696,
+    "dryResponseEndFrame": 2650920,
+    "caveResponseEndFrame": 2780518
+  },
+  {
+    "eventId": "impact_00199",
+    "objectId": "tin_back",
+    "impactFrame": 2560000,
+    "dryResponseEndFrame": 2597248,
+    "caveResponseEndFrame": 2726846
+  },
+  {
+    "eventId": "impact_00201",
+    "objectId": "glass_62",
+    "impactFrame": 2591620,
+    "dryResponseEndFrame": 2682844,
+    "caveResponseEndFrame": 2812442
+  },
+  {
+    "eventId": "impact_00200",
+    "objectId": "glass_53",
+    "impactFrame": 2592000,
+    "dryResponseEndFrame": 2683224,
+    "caveResponseEndFrame": 2812822
+  },
+  {
+    "eventId": "impact_00206",
+    "objectId": "tin_low",
+    "impactFrame": 2592000,
+    "dryResponseEndFrame": 2613144,
+    "caveResponseEndFrame": 2742742
+  },
+  {
+    "eventId": "impact_00202",
+    "objectId": "glass_69",
+    "impactFrame": 2623470,
+    "dryResponseEndFrame": 2714694,
+    "caveResponseEndFrame": 2844292
+  },
+  {
+    "eventId": "impact_00207",
+    "objectId": "tin_tick",
+    "impactFrame": 2624000,
+    "dryResponseEndFrame": 2656640,
+    "caveResponseEndFrame": 2786238
+  },
+  {
+    "eventId": "impact_00203",
+    "objectId": "glass_72",
+    "impactFrame": 2640462,
+    "dryResponseEndFrame": 2731686,
+    "caveResponseEndFrame": 2861284
+  },
+  {
+    "eventId": "impact_00208",
+    "objectId": "tin_back",
+    "impactFrame": 2656000,
+    "dryResponseEndFrame": 2693248,
+    "caveResponseEndFrame": 2822846
+  },
+  {
+    "eventId": "impact_00204",
+    "objectId": "glass_69",
+    "impactFrame": 2656436,
+    "dryResponseEndFrame": 2747660,
+    "caveResponseEndFrame": 2877258
+  },
+  {
+    "eventId": "impact_00205",
+    "objectId": "glass_65",
+    "impactFrame": 2671850,
+    "dryResponseEndFrame": 2763074,
+    "caveResponseEndFrame": 2892672
+  },
+  {
+    "eventId": "impact_00209",
+    "objectId": "glass_57",
+    "impactFrame": 2688000,
+    "dryResponseEndFrame": 2779224,
+    "caveResponseEndFrame": 2908822
+  },
+  {
+    "eventId": "impact_00217",
+    "objectId": "tin_low",
+    "impactFrame": 2688000,
+    "dryResponseEndFrame": 2709144,
+    "caveResponseEndFrame": 2838742
+  },
+  {
+    "eventId": "impact_00210",
+    "objectId": "glass_60",
+    "impactFrame": 2689680,
+    "dryResponseEndFrame": 2780904,
+    "caveResponseEndFrame": 2910502
+  },
+  {
+    "eventId": "impact_00211",
+    "objectId": "glass_64",
+    "impactFrame": 2691360,
+    "dryResponseEndFrame": 2782584,
+    "caveResponseEndFrame": 2912182
+  },
+  {
+    "eventId": "impact_00212",
+    "objectId": "glass_69",
+    "impactFrame": 2704380,
+    "dryResponseEndFrame": 2795604,
+    "caveResponseEndFrame": 2925202
+  },
+  {
+    "eventId": "impact_00218",
+    "objectId": "tin_tick",
+    "impactFrame": 2720000,
+    "dryResponseEndFrame": 2752640,
+    "caveResponseEndFrame": 2882238
+  },
+  {
+    "eventId": "impact_00213",
+    "objectId": "glass_65",
+    "impactFrame": 2720284,
+    "dryResponseEndFrame": 2811508,
+    "caveResponseEndFrame": 2941106
+  },
+  {
+    "eventId": "impact_00214",
+    "objectId": "glass_62",
+    "impactFrame": 2736208,
+    "dryResponseEndFrame": 2827432,
+    "caveResponseEndFrame": 2957030
+  },
+  {
+    "eventId": "impact_00219",
+    "objectId": "tin_back",
+    "impactFrame": 2752000,
+    "dryResponseEndFrame": 2789248,
+    "caveResponseEndFrame": 2918846
+  },
+  {
+    "eventId": "impact_00215",
+    "objectId": "glass_60",
+    "impactFrame": 2752472,
+    "dryResponseEndFrame": 2843696,
+    "caveResponseEndFrame": 2973294
+  },
+  {
+    "eventId": "impact_00216",
+    "objectId": "glass_57",
+    "impactFrame": 2768056,
+    "dryResponseEndFrame": 2859280,
+    "caveResponseEndFrame": 2988878
+  },
+  {
+    "eventId": "impact_00221",
+    "objectId": "glass_62",
+    "impactFrame": 2783702,
+    "dryResponseEndFrame": 2874926,
+    "caveResponseEndFrame": 3004524
+  },
+  {
+    "eventId": "impact_00220",
+    "objectId": "glass_57",
+    "impactFrame": 2784000,
+    "dryResponseEndFrame": 2875224,
+    "caveResponseEndFrame": 3004822
+  },
+  {
+    "eventId": "impact_00227",
+    "objectId": "tin_low",
+    "impactFrame": 2784000,
+    "dryResponseEndFrame": 2805144,
+    "caveResponseEndFrame": 2934742
+  },
+  {
+    "eventId": "impact_00222",
+    "objectId": "glass_60",
+    "impactFrame": 2800084,
+    "dryResponseEndFrame": 2891308,
+    "caveResponseEndFrame": 3020906
+  },
+  {
+    "eventId": "impact_00228",
+    "objectId": "tin_tick",
+    "impactFrame": 2816000,
+    "dryResponseEndFrame": 2848640,
+    "caveResponseEndFrame": 2978238
+  },
+  {
+    "eventId": "impact_00223",
+    "objectId": "glass_57",
+    "impactFrame": 2816130,
+    "dryResponseEndFrame": 2907354,
+    "caveResponseEndFrame": 3036952
+  },
+  {
+    "eventId": "impact_00224",
+    "objectId": "glass_74",
+    "impactFrame": 2831514,
+    "dryResponseEndFrame": 2922738,
+    "caveResponseEndFrame": 3052336
+  },
+  {
+    "eventId": "impact_00225",
+    "objectId": "glass_69",
+    "impactFrame": 2847540,
+    "dryResponseEndFrame": 2938764,
+    "caveResponseEndFrame": 3068362
+  },
+  {
+    "eventId": "impact_00229",
+    "objectId": "tin_back",
+    "impactFrame": 2848000,
+    "dryResponseEndFrame": 2885248,
+    "caveResponseEndFrame": 3014846
+  },
+  {
+    "eventId": "impact_00226",
+    "objectId": "glass_65",
+    "impactFrame": 2863564,
+    "dryResponseEndFrame": 2954788,
+    "caveResponseEndFrame": 3084386
+  },
+  {
+    "eventId": "impact_00230",
+    "objectId": "tin_answer",
+    "impactFrame": 2868000,
+    "dryResponseEndFrame": 2889144,
+    "caveResponseEndFrame": 3018742
+  },
+  {
+    "eventId": "impact_00231",
+    "objectId": "glass_62",
+    "impactFrame": 2880000,
+    "dryResponseEndFrame": 2971224,
+    "caveResponseEndFrame": 3100822
+  },
+  {
+    "eventId": "impact_00237",
+    "objectId": "tin_low",
+    "impactFrame": 2880000,
+    "dryResponseEndFrame": 2901144,
+    "caveResponseEndFrame": 3030742
+  },
+  {
+    "eventId": "impact_00232",
+    "objectId": "glass_65",
+    "impactFrame": 2881680,
+    "dryResponseEndFrame": 2972904,
+    "caveResponseEndFrame": 3102502
+  },
+  {
+    "eventId": "impact_00233",
+    "objectId": "glass_69",
+    "impactFrame": 2883360,
+    "dryResponseEndFrame": 2974584,
+    "caveResponseEndFrame": 3104182
+  },
+  {
+    "eventId": "impact_00234",
+    "objectId": "glass_69",
+    "impactFrame": 2895728,
+    "dryResponseEndFrame": 2986952,
+    "caveResponseEndFrame": 3116550
+  },
+  {
+    "eventId": "impact_00238",
+    "objectId": "tin_tick",
+    "impactFrame": 2912000,
+    "dryResponseEndFrame": 2944640,
+    "caveResponseEndFrame": 3074238
+  },
+  {
+    "eventId": "impact_00235",
+    "objectId": "glass_65",
+    "impactFrame": 2943934,
+    "dryResponseEndFrame": 3035158,
+    "caveResponseEndFrame": 3164756
+  },
+  {
+    "eventId": "impact_00239",
+    "objectId": "tin_back",
+    "impactFrame": 2944000,
+    "dryResponseEndFrame": 2981248,
+    "caveResponseEndFrame": 3110846
+  },
+  {
+    "eventId": "impact_00236",
+    "objectId": "glass_69",
+    "impactFrame": 2960602,
+    "dryResponseEndFrame": 3051826,
+    "caveResponseEndFrame": 3181424
+  },
+  {
+    "eventId": "impact_00241",
+    "objectId": "glass_62",
+    "impactFrame": 2975514,
+    "dryResponseEndFrame": 3066738,
+    "caveResponseEndFrame": 3196336
+  },
+  {
+    "eventId": "impact_00240",
+    "objectId": "glass_62",
+    "impactFrame": 2976000,
+    "dryResponseEndFrame": 3067224,
+    "caveResponseEndFrame": 3196822
+  },
+  {
+    "eventId": "impact_00246",
+    "objectId": "tin_low",
+    "impactFrame": 2976000,
+    "dryResponseEndFrame": 2997144,
+    "caveResponseEndFrame": 3126742
+  },
+  {
+    "eventId": "impact_00247",
+    "objectId": "tin_tick",
+    "impactFrame": 3008000,
+    "dryResponseEndFrame": 3040640,
+    "caveResponseEndFrame": 3170238
+  },
+  {
+    "eventId": "impact_00242",
+    "objectId": "glass_69",
+    "impactFrame": 3008266,
+    "dryResponseEndFrame": 3099490,
+    "caveResponseEndFrame": 3229088
+  },
+  {
+    "eventId": "impact_00243",
+    "objectId": "glass_72",
+    "impactFrame": 3024044,
+    "dryResponseEndFrame": 3115268,
+    "caveResponseEndFrame": 3244866
+  },
+  {
+    "eventId": "impact_00248",
+    "objectId": "tin_back",
+    "impactFrame": 3040000,
+    "dryResponseEndFrame": 3077248,
+    "caveResponseEndFrame": 3206846
+  },
+  {
+    "eventId": "impact_00244",
+    "objectId": "glass_69",
+    "impactFrame": 3040228,
+    "dryResponseEndFrame": 3131452,
+    "caveResponseEndFrame": 3261050
+  },
+  {
+    "eventId": "impact_00245",
+    "objectId": "glass_65",
+    "impactFrame": 3056614,
+    "dryResponseEndFrame": 3147838,
+    "caveResponseEndFrame": 3277436
+  },
+  {
+    "eventId": "impact_00252",
+    "objectId": "glass_72",
+    "impactFrame": 3071674,
+    "dryResponseEndFrame": 3162898,
+    "caveResponseEndFrame": 3292496
+  },
+  {
+    "eventId": "impact_00249",
+    "objectId": "glass_58",
+    "impactFrame": 3072000,
+    "dryResponseEndFrame": 3163224,
+    "caveResponseEndFrame": 3292822
+  },
+  {
+    "eventId": "impact_00258",
+    "objectId": "tin_low",
+    "impactFrame": 3072000,
+    "dryResponseEndFrame": 3093144,
+    "caveResponseEndFrame": 3222742
+  },
+  {
+    "eventId": "impact_00250",
+    "objectId": "glass_62",
+    "impactFrame": 3073680,
+    "dryResponseEndFrame": 3164904,
+    "caveResponseEndFrame": 3294502
+  },
+  {
+    "eventId": "impact_00251",
+    "objectId": "glass_65",
+    "impactFrame": 3075360,
+    "dryResponseEndFrame": 3166584,
+    "caveResponseEndFrame": 3296182
+  },
+  {
+    "eventId": "impact_00253",
+    "objectId": "glass_69",
+    "impactFrame": 3087632,
+    "dryResponseEndFrame": 3178856,
+    "caveResponseEndFrame": 3308454
+  },
+  {
+    "eventId": "impact_00259",
+    "objectId": "tin_tick",
+    "impactFrame": 3104000,
+    "dryResponseEndFrame": 3136640,
+    "caveResponseEndFrame": 3266238
+  },
+  {
+    "eventId": "impact_00254",
+    "objectId": "glass_65",
+    "impactFrame": 3104422,
+    "dryResponseEndFrame": 3195646,
+    "caveResponseEndFrame": 3325244
+  },
+  {
+    "eventId": "impact_00255",
+    "objectId": "glass_62",
+    "impactFrame": 3119412,
+    "dryResponseEndFrame": 3210636,
+    "caveResponseEndFrame": 3340234
+  },
+  {
+    "eventId": "impact_00260",
+    "objectId": "tin_back",
+    "impactFrame": 3136000,
+    "dryResponseEndFrame": 3173248,
+    "caveResponseEndFrame": 3302846
+  },
+  {
+    "eventId": "impact_00256",
+    "objectId": "glass_60",
+    "impactFrame": 3136116,
+    "dryResponseEndFrame": 3227340,
+    "caveResponseEndFrame": 3356938
+  },
+  {
+    "eventId": "impact_00257",
+    "objectId": "glass_57",
+    "impactFrame": 3152072,
+    "dryResponseEndFrame": 3243296,
+    "caveResponseEndFrame": 3372894
+  },
+  {
+    "eventId": "impact_00261",
+    "objectId": "glass_58",
+    "impactFrame": 3168000,
+    "dryResponseEndFrame": 3259224,
+    "caveResponseEndFrame": 3388822
+  },
+  {
+    "eventId": "impact_00266",
+    "objectId": "tin_low",
+    "impactFrame": 3168000,
+    "dryResponseEndFrame": 3189144,
+    "caveResponseEndFrame": 3318742
+  },
+  {
+    "eventId": "impact_00262",
+    "objectId": "glass_62",
+    "impactFrame": 3168360,
+    "dryResponseEndFrame": 3259584,
+    "caveResponseEndFrame": 3389182
+  },
+  {
+    "eventId": "impact_00267",
+    "objectId": "tin_tick",
+    "impactFrame": 3200000,
+    "dryResponseEndFrame": 3232640,
+    "caveResponseEndFrame": 3362238
+  },
+  {
+    "eventId": "impact_00263",
+    "objectId": "glass_74",
+    "impactFrame": 3215434,
+    "dryResponseEndFrame": 3306658,
+    "caveResponseEndFrame": 3436256
+  },
+  {
+    "eventId": "impact_00264",
+    "objectId": "glass_69",
+    "impactFrame": 3231504,
+    "dryResponseEndFrame": 3322728,
+    "caveResponseEndFrame": 3452326
+  },
+  {
+    "eventId": "impact_00268",
+    "objectId": "tin_back",
+    "impactFrame": 3232000,
+    "dryResponseEndFrame": 3269248,
+    "caveResponseEndFrame": 3398846
+  },
+  {
+    "eventId": "impact_00265",
+    "objectId": "glass_65",
+    "impactFrame": 3247756,
+    "dryResponseEndFrame": 3338980,
+    "caveResponseEndFrame": 3468578
+  },
+  {
+    "eventId": "impact_00269",
+    "objectId": "glass_53",
+    "impactFrame": 3264000,
+    "dryResponseEndFrame": 3355224,
+    "caveResponseEndFrame": 3484822
+  },
+  {
+    "eventId": "impact_00278",
+    "objectId": "tin_low",
+    "impactFrame": 3264000,
+    "dryResponseEndFrame": 3285144,
+    "caveResponseEndFrame": 3414742
+  },
+  {
+    "eventId": "impact_00272",
+    "objectId": "glass_74",
+    "impactFrame": 3264084,
+    "dryResponseEndFrame": 3355308,
+    "caveResponseEndFrame": 3484906
+  },
+  {
+    "eventId": "impact_00270",
+    "objectId": "glass_57",
+    "impactFrame": 3265680,
+    "dryResponseEndFrame": 3356904,
+    "caveResponseEndFrame": 3486502
+  },
+  {
+    "eventId": "impact_00271",
+    "objectId": "glass_60",
+    "impactFrame": 3267360,
+    "dryResponseEndFrame": 3358584,
+    "caveResponseEndFrame": 3488182
+  },
+  {
+    "eventId": "impact_00273",
+    "objectId": "glass_69",
+    "impactFrame": 3280536,
+    "dryResponseEndFrame": 3371760,
+    "caveResponseEndFrame": 3501358
+  },
+  {
+    "eventId": "impact_00274",
+    "objectId": "glass_65",
+    "impactFrame": 3295526,
+    "dryResponseEndFrame": 3386750,
+    "caveResponseEndFrame": 3516348
+  },
+  {
+    "eventId": "impact_00279",
+    "objectId": "tin_tick",
+    "impactFrame": 3296000,
+    "dryResponseEndFrame": 3328640,
+    "caveResponseEndFrame": 3458238
+  },
+  {
+    "eventId": "impact_00275",
+    "objectId": "glass_62",
+    "impactFrame": 3311658,
+    "dryResponseEndFrame": 3402882,
+    "caveResponseEndFrame": 3532480
+  },
+  {
+    "eventId": "impact_00280",
+    "objectId": "tin_back",
+    "impactFrame": 3328000,
+    "dryResponseEndFrame": 3365248,
+    "caveResponseEndFrame": 3494846
+  },
+  {
+    "eventId": "impact_00276",
+    "objectId": "glass_65",
+    "impactFrame": 3328432,
+    "dryResponseEndFrame": 3419656,
+    "caveResponseEndFrame": 3549254
+  },
+  {
+    "eventId": "impact_00277",
+    "objectId": "glass_69",
+    "impactFrame": 3344158,
+    "dryResponseEndFrame": 3435382,
+    "caveResponseEndFrame": 3564980
+  },
+  {
+    "eventId": "impact_00281",
+    "objectId": "glass_53",
+    "impactFrame": 3360000,
+    "dryResponseEndFrame": 3451224,
+    "caveResponseEndFrame": 3580822
+  },
+  {
+    "eventId": "impact_00287",
+    "objectId": "tin_low",
+    "impactFrame": 3360000,
+    "dryResponseEndFrame": 3381144,
+    "caveResponseEndFrame": 3510742
+  },
+  {
+    "eventId": "impact_00282",
+    "objectId": "glass_62",
+    "impactFrame": 3360376,
+    "dryResponseEndFrame": 3451600,
+    "caveResponseEndFrame": 3581198
+  },
+  {
+    "eventId": "impact_00288",
+    "objectId": "tin_tick",
+    "impactFrame": 3392000,
+    "dryResponseEndFrame": 3424640,
+    "caveResponseEndFrame": 3554238
+  },
+  {
+    "eventId": "impact_00283",
+    "objectId": "glass_69",
+    "impactFrame": 3392386,
+    "dryResponseEndFrame": 3483610,
+    "caveResponseEndFrame": 3613208
+  },
+  {
+    "eventId": "impact_00284",
+    "objectId": "glass_72",
+    "impactFrame": 3408480,
+    "dryResponseEndFrame": 3499704,
+    "caveResponseEndFrame": 3629302
+  },
+  {
+    "eventId": "impact_00289",
+    "objectId": "tin_back",
+    "impactFrame": 3424000,
+    "dryResponseEndFrame": 3461248,
+    "caveResponseEndFrame": 3590846
+  },
+  {
+    "eventId": "impact_00285",
+    "objectId": "glass_69",
+    "impactFrame": 3424024,
+    "dryResponseEndFrame": 3515248,
+    "caveResponseEndFrame": 3644846
+  },
+  {
+    "eventId": "impact_00286",
+    "objectId": "glass_65",
+    "impactFrame": 3439790,
+    "dryResponseEndFrame": 3531014,
+    "caveResponseEndFrame": 3660612
+  },
+  {
+    "eventId": "impact_00290",
+    "objectId": "glass_57",
+    "impactFrame": 3456000,
+    "dryResponseEndFrame": 3547224,
+    "caveResponseEndFrame": 3676822
+  },
+  {
+    "eventId": "impact_00298",
+    "objectId": "tin_low",
+    "impactFrame": 3456000,
+    "dryResponseEndFrame": 3477144,
+    "caveResponseEndFrame": 3606742
+  },
+  {
+    "eventId": "impact_00293",
+    "objectId": "glass_72",
+    "impactFrame": 3456332,
+    "dryResponseEndFrame": 3547556,
+    "caveResponseEndFrame": 3677154
+  },
+  {
+    "eventId": "impact_00291",
+    "objectId": "glass_60",
+    "impactFrame": 3457680,
+    "dryResponseEndFrame": 3548904,
+    "caveResponseEndFrame": 3678502
+  },
+  {
+    "eventId": "impact_00292",
+    "objectId": "glass_64",
+    "impactFrame": 3459360,
+    "dryResponseEndFrame": 3550584,
+    "caveResponseEndFrame": 3680182
+  },
+  {
+    "eventId": "impact_00294",
+    "objectId": "glass_69",
+    "impactFrame": 3471774,
+    "dryResponseEndFrame": 3562998,
+    "caveResponseEndFrame": 3692596
+  },
+  {
+    "eventId": "impact_00295",
+    "objectId": "glass_65",
+    "impactFrame": 3487928,
+    "dryResponseEndFrame": 3579152,
+    "caveResponseEndFrame": 3708750
+  },
+  {
+    "eventId": "impact_00299",
+    "objectId": "tin_tick",
+    "impactFrame": 3488000,
+    "dryResponseEndFrame": 3520640,
+    "caveResponseEndFrame": 3650238
+  },
+  {
+    "eventId": "impact_00296",
+    "objectId": "glass_60",
+    "impactFrame": 3519394,
+    "dryResponseEndFrame": 3610618,
+    "caveResponseEndFrame": 3740216
+  },
+  {
+    "eventId": "impact_00300",
+    "objectId": "tin_back",
+    "impactFrame": 3520000,
+    "dryResponseEndFrame": 3557248,
+    "caveResponseEndFrame": 3686846
+  },
+  {
+    "eventId": "impact_00297",
+    "objectId": "glass_57",
+    "impactFrame": 3535424,
+    "dryResponseEndFrame": 3626648,
+    "caveResponseEndFrame": 3756246
+  },
+  {
+    "eventId": "impact_00301",
+    "objectId": "glass_57",
+    "impactFrame": 3552000,
+    "dryResponseEndFrame": 3643224,
+    "caveResponseEndFrame": 3772822
+  },
+  {
+    "eventId": "impact_00307",
+    "objectId": "tin_low",
+    "impactFrame": 3552000,
+    "dryResponseEndFrame": 3573144,
+    "caveResponseEndFrame": 3702742
+  },
+  {
+    "eventId": "impact_00302",
+    "objectId": "glass_62",
+    "impactFrame": 3552128,
+    "dryResponseEndFrame": 3643352,
+    "caveResponseEndFrame": 3772950
+  },
+  {
+    "eventId": "impact_00303",
+    "objectId": "glass_60",
+    "impactFrame": 3567634,
+    "dryResponseEndFrame": 3658858,
+    "caveResponseEndFrame": 3788456
+  },
+  {
+    "eventId": "impact_00308",
+    "objectId": "tin_tick",
+    "impactFrame": 3584000,
+    "dryResponseEndFrame": 3616640,
+    "caveResponseEndFrame": 3746238
+  },
+  {
+    "eventId": "impact_00304",
+    "objectId": "glass_74",
+    "impactFrame": 3599794,
+    "dryResponseEndFrame": 3691018,
+    "caveResponseEndFrame": 3820616
+  },
+  {
+    "eventId": "impact_00305",
+    "objectId": "glass_69",
+    "impactFrame": 3615404,
+    "dryResponseEndFrame": 3706628,
+    "caveResponseEndFrame": 3836226
+  },
+  {
+    "eventId": "impact_00309",
+    "objectId": "tin_back",
+    "impactFrame": 3616000,
+    "dryResponseEndFrame": 3653248,
+    "caveResponseEndFrame": 3782846
+  },
+  {
+    "eventId": "impact_00306",
+    "objectId": "glass_65",
+    "impactFrame": 3631942,
+    "dryResponseEndFrame": 3723166,
+    "caveResponseEndFrame": 3852764
+  },
+  {
+    "eventId": "impact_00310",
+    "objectId": "tin_answer",
+    "impactFrame": 3636000,
+    "dryResponseEndFrame": 3657144,
+    "caveResponseEndFrame": 3786742
+  },
+  {
+    "eventId": "impact_00311",
+    "objectId": "glass_62",
+    "impactFrame": 3648000,
+    "dryResponseEndFrame": 3739224,
+    "caveResponseEndFrame": 3868822
+  },
+  {
+    "eventId": "impact_00320",
+    "objectId": "tin_low",
+    "impactFrame": 3648000,
+    "dryResponseEndFrame": 3669144,
+    "caveResponseEndFrame": 3798742
+  },
+  {
+    "eventId": "impact_00314",
+    "objectId": "glass_74",
+    "impactFrame": 3648266,
+    "dryResponseEndFrame": 3739490,
+    "caveResponseEndFrame": 3869088
+  },
+  {
+    "eventId": "impact_00312",
+    "objectId": "glass_65",
+    "impactFrame": 3649680,
+    "dryResponseEndFrame": 3740904,
+    "caveResponseEndFrame": 3870502
+  },
+  {
+    "eventId": "impact_00313",
+    "objectId": "glass_69",
+    "impactFrame": 3651360,
+    "dryResponseEndFrame": 3742584,
+    "caveResponseEndFrame": 3872182
+  },
+  {
+    "eventId": "impact_00315",
+    "objectId": "glass_69",
+    "impactFrame": 3664492,
+    "dryResponseEndFrame": 3755716,
+    "caveResponseEndFrame": 3885314
+  },
+  {
+    "eventId": "impact_00321",
+    "objectId": "tin_tick",
+    "impactFrame": 3680000,
+    "dryResponseEndFrame": 3712640,
+    "caveResponseEndFrame": 3842238
+  },
+  {
+    "eventId": "impact_00316",
+    "objectId": "glass_65",
+    "impactFrame": 3680580,
+    "dryResponseEndFrame": 3771804,
+    "caveResponseEndFrame": 3901402
+  },
+  {
+    "eventId": "impact_00317",
+    "objectId": "glass_62",
+    "impactFrame": 3696514,
+    "dryResponseEndFrame": 3787738,
+    "caveResponseEndFrame": 3917336
+  },
+  {
+    "eventId": "impact_00318",
+    "objectId": "glass_65",
+    "impactFrame": 3711778,
+    "dryResponseEndFrame": 3803002,
+    "caveResponseEndFrame": 3932600
+  },
+  {
+    "eventId": "impact_00322",
+    "objectId": "tin_back",
+    "impactFrame": 3712000,
+    "dryResponseEndFrame": 3749248,
+    "caveResponseEndFrame": 3878846
+  },
+  {
+    "eventId": "impact_00319",
+    "objectId": "glass_69",
+    "impactFrame": 3728044,
+    "dryResponseEndFrame": 3819268,
+    "caveResponseEndFrame": 3948866
+  },
+  {
+    "eventId": "impact_00324",
+    "objectId": "glass_62",
+    "impactFrame": 3743680,
+    "dryResponseEndFrame": 3834904,
+    "caveResponseEndFrame": 3964502
+  },
+  {
+    "eventId": "impact_00323",
+    "objectId": "glass_62",
+    "impactFrame": 3744000,
+    "dryResponseEndFrame": 3835224,
+    "caveResponseEndFrame": 3964822
+  },
+  {
+    "eventId": "impact_00326",
+    "objectId": "tin_low",
+    "impactFrame": 3744000,
+    "dryResponseEndFrame": 3765144,
+    "caveResponseEndFrame": 3894742
+  },
+  {
+    "eventId": "impact_00325",
+    "objectId": "glass_65",
+    "impactFrame": 3759588,
+    "dryResponseEndFrame": 3850812,
+    "caveResponseEndFrame": 3980410
+  },
+  {
+    "eventId": "impact_00327",
+    "objectId": "tin_tick",
+    "impactFrame": 3776000,
+    "dryResponseEndFrame": 3808640,
+    "caveResponseEndFrame": 3938238
+  },
+  {
+    "eventId": "impact_00328",
+    "objectId": "tin_back",
+    "impactFrame": 3808000,
+    "dryResponseEndFrame": 3845248,
+    "caveResponseEndFrame": 3974846
+  },
+  {
+    "eventId": "impact_00329",
+    "objectId": "glass_58",
+    "impactFrame": 3840000,
+    "dryResponseEndFrame": 3931224,
+    "caveResponseEndFrame": 4060822
+  },
+  {
+    "eventId": "impact_00337",
+    "objectId": "tin_low",
+    "impactFrame": 3840000,
+    "dryResponseEndFrame": 3861144,
+    "caveResponseEndFrame": 3990742
+  },
+  {
+    "eventId": "impact_00332",
+    "objectId": "glass_72",
+    "impactFrame": 3840286,
+    "dryResponseEndFrame": 3931510,
+    "caveResponseEndFrame": 4061108
+  },
+  {
+    "eventId": "impact_00330",
+    "objectId": "glass_62",
+    "impactFrame": 3841680,
+    "dryResponseEndFrame": 3932904,
+    "caveResponseEndFrame": 4062502
+  },
+  {
+    "eventId": "impact_00331",
+    "objectId": "glass_65",
+    "impactFrame": 3843360,
+    "dryResponseEndFrame": 3934584,
+    "caveResponseEndFrame": 4064182
+  },
+  {
+    "eventId": "impact_00333",
+    "objectId": "glass_69",
+    "impactFrame": 3856572,
+    "dryResponseEndFrame": 3947796,
+    "caveResponseEndFrame": 4077394
+  },
+  {
+    "eventId": "impact_00334",
+    "objectId": "glass_65",
+    "impactFrame": 3871656,
+    "dryResponseEndFrame": 3962880,
+    "caveResponseEndFrame": 4092478
+  },
+  {
+    "eventId": "impact_00338",
+    "objectId": "tin_tick",
+    "impactFrame": 3872000,
+    "dryResponseEndFrame": 3904640,
+    "caveResponseEndFrame": 4034238
+  },
+  {
+    "eventId": "impact_00335",
+    "objectId": "glass_62",
+    "impactFrame": 3888182,
+    "dryResponseEndFrame": 3979406,
+    "caveResponseEndFrame": 4109004
+  },
+  {
+    "eventId": "impact_00336",
+    "objectId": "glass_60",
+    "impactFrame": 3903696,
+    "dryResponseEndFrame": 3994920,
+    "caveResponseEndFrame": 4124518
+  },
+  {
+    "eventId": "impact_00339",
+    "objectId": "tin_back",
+    "impactFrame": 3904000,
+    "dryResponseEndFrame": 3941248,
+    "caveResponseEndFrame": 4070846
+  },
+  {
+    "eventId": "impact_00340",
+    "objectId": "glass_58",
+    "impactFrame": 3936000,
+    "dryResponseEndFrame": 4027224,
+    "caveResponseEndFrame": 4156822
+  },
+  {
+    "eventId": "impact_00345",
+    "objectId": "tin_low",
+    "impactFrame": 3936000,
+    "dryResponseEndFrame": 3957144,
+    "caveResponseEndFrame": 4086742
+  },
+  {
+    "eventId": "impact_00341",
+    "objectId": "glass_62",
+    "impactFrame": 3936054,
+    "dryResponseEndFrame": 4027278,
+    "caveResponseEndFrame": 4156876
+  },
+  {
+    "eventId": "impact_00342",
+    "objectId": "glass_57",
+    "impactFrame": 3967834,
+    "dryResponseEndFrame": 4059058,
+    "caveResponseEndFrame": 4188656
+  },
+  {
+    "eventId": "impact_00346",
+    "objectId": "tin_tick",
+    "impactFrame": 3968000,
+    "dryResponseEndFrame": 4000640,
+    "caveResponseEndFrame": 4130238
+  },
+  {
+    "eventId": "impact_00343",
+    "objectId": "glass_74",
+    "impactFrame": 3984534,
+    "dryResponseEndFrame": 4075758,
+    "caveResponseEndFrame": 4205356
+  },
+  {
+    "eventId": "impact_00344",
+    "objectId": "glass_69",
+    "impactFrame": 3999640,
+    "dryResponseEndFrame": 4090864,
+    "caveResponseEndFrame": 4220462
+  },
+  {
+    "eventId": "impact_00347",
+    "objectId": "tin_back",
+    "impactFrame": 4000000,
+    "dryResponseEndFrame": 4037248,
+    "caveResponseEndFrame": 4166846
+  },
+  {
+    "eventId": "impact_00348",
+    "objectId": "glass_53",
+    "impactFrame": 4032000,
+    "dryResponseEndFrame": 4123224,
+    "caveResponseEndFrame": 4252822
+  },
+  {
+    "eventId": "impact_00357",
+    "objectId": "tin_low",
+    "impactFrame": 4032000,
+    "dryResponseEndFrame": 4053144,
+    "caveResponseEndFrame": 4182742
+  },
+  {
+    "eventId": "impact_00351",
+    "objectId": "glass_74",
+    "impactFrame": 4032130,
+    "dryResponseEndFrame": 4123354,
+    "caveResponseEndFrame": 4252952
+  },
+  {
+    "eventId": "impact_00349",
+    "objectId": "glass_57",
+    "impactFrame": 4033680,
+    "dryResponseEndFrame": 4124904,
+    "caveResponseEndFrame": 4254502
+  },
+  {
+    "eventId": "impact_00350",
+    "objectId": "glass_60",
+    "impactFrame": 4035360,
+    "dryResponseEndFrame": 4126584,
+    "caveResponseEndFrame": 4256182
+  },
+  {
+    "eventId": "impact_00360",
+    "objectId": "tin_tick",
+    "impactFrame": 4040000,
+    "dryResponseEndFrame": 4072640,
+    "caveResponseEndFrame": 4202238
+  },
+  {
+    "eventId": "impact_00352",
+    "objectId": "glass_69",
+    "impactFrame": 4047930,
+    "dryResponseEndFrame": 4139154,
+    "caveResponseEndFrame": 4268752
+  },
+  {
+    "eventId": "impact_00361",
+    "objectId": "tin_tick",
+    "impactFrame": 4056000,
+    "dryResponseEndFrame": 4088640,
+    "caveResponseEndFrame": 4218238
+  },
+  {
+    "eventId": "impact_00353",
+    "objectId": "glass_70",
+    "impactFrame": 4063798,
+    "dryResponseEndFrame": 4155022,
+    "caveResponseEndFrame": 4284620
+  },
+  {
+    "eventId": "impact_00358",
+    "objectId": "tin_tick",
+    "impactFrame": 4064000,
+    "dryResponseEndFrame": 4096640,
+    "caveResponseEndFrame": 4226238
+  },
+  {
+    "eventId": "impact_00362",
+    "objectId": "tin_tick",
+    "impactFrame": 4072000,
+    "dryResponseEndFrame": 4104640,
+    "caveResponseEndFrame": 4234238
+  },
+  {
+    "eventId": "impact_00354",
+    "objectId": "glass_62",
+    "impactFrame": 4079424,
+    "dryResponseEndFrame": 4170648,
+    "caveResponseEndFrame": 4300246
+  },
+  {
+    "eventId": "impact_00363",
+    "objectId": "tin_tick",
+    "impactFrame": 4088000,
+    "dryResponseEndFrame": 4120640,
+    "caveResponseEndFrame": 4250238
+  },
+  {
+    "eventId": "impact_00359",
+    "objectId": "tin_back",
+    "impactFrame": 4096000,
+    "dryResponseEndFrame": 4133248,
+    "caveResponseEndFrame": 4262846
+  },
+  {
+    "eventId": "impact_00355",
+    "objectId": "glass_65",
+    "impactFrame": 4096096,
+    "dryResponseEndFrame": 4187320,
+    "caveResponseEndFrame": 4316918
+  },
+  {
+    "eventId": "impact_00364",
+    "objectId": "tin_tick",
+    "impactFrame": 4104000,
+    "dryResponseEndFrame": 4136640,
+    "caveResponseEndFrame": 4266238
+  },
+  {
+    "eventId": "impact_00356",
+    "objectId": "glass_70",
+    "impactFrame": 4111634,
+    "dryResponseEndFrame": 4202858,
+    "caveResponseEndFrame": 4332456
+  },
+  {
+    "eventId": "impact_00365",
+    "objectId": "tin_tick",
+    "impactFrame": 4120000,
+    "dryResponseEndFrame": 4152640,
+    "caveResponseEndFrame": 4282238
+  },
+  {
+    "eventId": "impact_00367",
+    "objectId": "glass_62",
+    "impactFrame": 4127596,
+    "dryResponseEndFrame": 4218820,
+    "caveResponseEndFrame": 4348418
+  },
+  {
+    "eventId": "impact_00366",
+    "objectId": "glass_53",
+    "impactFrame": 4128000,
+    "dryResponseEndFrame": 4219224,
+    "caveResponseEndFrame": 4348822
+  },
+  {
+    "eventId": "impact_00373",
+    "objectId": "tin_low",
+    "impactFrame": 4128000,
+    "dryResponseEndFrame": 4149144,
+    "caveResponseEndFrame": 4278742
+  },
+  {
+    "eventId": "impact_00376",
+    "objectId": "tin_tick",
+    "impactFrame": 4136000,
+    "dryResponseEndFrame": 4168640,
+    "caveResponseEndFrame": 4298238
+  },
+  {
+    "eventId": "impact_00368",
+    "objectId": "glass_65",
+    "impactFrame": 4144290,
+    "dryResponseEndFrame": 4235514,
+    "caveResponseEndFrame": 4365112
+  },
+  {
+    "eventId": "impact_00377",
+    "objectId": "tin_tick",
+    "impactFrame": 4152000,
+    "dryResponseEndFrame": 4184640,
+    "caveResponseEndFrame": 4314238
+  },
+  {
+    "eventId": "impact_00374",
+    "objectId": "tin_tick",
+    "impactFrame": 4160000,
+    "dryResponseEndFrame": 4192640,
+    "caveResponseEndFrame": 4322238
+  },
+  {
+    "eventId": "impact_00369",
+    "objectId": "glass_76",
+    "impactFrame": 4160466,
+    "dryResponseEndFrame": 4251690,
+    "caveResponseEndFrame": 4381288
+  },
+  {
+    "eventId": "impact_00378",
+    "objectId": "tin_tick",
+    "impactFrame": 4168000,
+    "dryResponseEndFrame": 4200640,
+    "caveResponseEndFrame": 4330238
+  },
+  {
+    "eventId": "impact_00370",
+    "objectId": "glass_72",
+    "impactFrame": 4176180,
+    "dryResponseEndFrame": 4267404,
+    "caveResponseEndFrame": 4397002
+  },
+  {
+    "eventId": "impact_00379",
+    "objectId": "tin_tick",
+    "impactFrame": 4184000,
+    "dryResponseEndFrame": 4216640,
+    "caveResponseEndFrame": 4346238
+  },
+  {
+    "eventId": "impact_00371",
+    "objectId": "glass_69",
+    "impactFrame": 4191934,
+    "dryResponseEndFrame": 4283158,
+    "caveResponseEndFrame": 4412756
+  },
+  {
+    "eventId": "impact_00375",
+    "objectId": "tin_back",
+    "impactFrame": 4192000,
+    "dryResponseEndFrame": 4229248,
+    "caveResponseEndFrame": 4358846
+  },
+  {
+    "eventId": "impact_00380",
+    "objectId": "tin_tick",
+    "impactFrame": 4200000,
+    "dryResponseEndFrame": 4232640,
+    "caveResponseEndFrame": 4362238
+  },
+  {
+    "eventId": "impact_00372",
+    "objectId": "glass_76",
+    "impactFrame": 4207422,
+    "dryResponseEndFrame": 4298646,
+    "caveResponseEndFrame": 4428244
+  },
+  {
+    "eventId": "impact_00381",
+    "objectId": "tin_tick",
+    "impactFrame": 4216000,
+    "dryResponseEndFrame": 4248640,
+    "caveResponseEndFrame": 4378238
+  },
+  {
+    "eventId": "impact_00385",
+    "objectId": "glass_72",
+    "impactFrame": 4223564,
+    "dryResponseEndFrame": 4314788,
+    "caveResponseEndFrame": 4444386
+  },
+  {
+    "eventId": "impact_00382",
+    "objectId": "glass_57",
+    "impactFrame": 4224000,
+    "dryResponseEndFrame": 4315224,
+    "caveResponseEndFrame": 4444822
+  },
+  {
+    "eventId": "impact_00391",
+    "objectId": "tin_low",
+    "impactFrame": 4224000,
+    "dryResponseEndFrame": 4245144,
+    "caveResponseEndFrame": 4374742
+  },
+  {
+    "eventId": "impact_00383",
+    "objectId": "glass_60",
+    "impactFrame": 4225680,
+    "dryResponseEndFrame": 4316904,
+    "caveResponseEndFrame": 4446502
+  },
+  {
+    "eventId": "impact_00384",
+    "objectId": "glass_64",
+    "impactFrame": 4227360,
+    "dryResponseEndFrame": 4318584,
+    "caveResponseEndFrame": 4448182
+  },
+  {
+    "eventId": "impact_00394",
+    "objectId": "tin_tick",
+    "impactFrame": 4232000,
+    "dryResponseEndFrame": 4264640,
+    "caveResponseEndFrame": 4394238
+  },
+  {
+    "eventId": "impact_00386",
+    "objectId": "glass_69",
+    "impactFrame": 4240258,
+    "dryResponseEndFrame": 4331482,
+    "caveResponseEndFrame": 4461080
+  },
+  {
+    "eventId": "impact_00395",
+    "objectId": "tin_tick",
+    "impactFrame": 4248000,
+    "dryResponseEndFrame": 4280640,
+    "caveResponseEndFrame": 4410238
+  },
+  {
+    "eventId": "impact_00392",
+    "objectId": "tin_tick",
+    "impactFrame": 4256000,
+    "dryResponseEndFrame": 4288640,
+    "caveResponseEndFrame": 4418238
+  },
+  {
+    "eventId": "impact_00387",
+    "objectId": "glass_70",
+    "impactFrame": 4256454,
+    "dryResponseEndFrame": 4347678,
+    "caveResponseEndFrame": 4477276
+  },
+  {
+    "eventId": "impact_00396",
+    "objectId": "tin_tick",
+    "impactFrame": 4264000,
+    "dryResponseEndFrame": 4296640,
+    "caveResponseEndFrame": 4426238
+  },
+  {
+    "eventId": "impact_00388",
+    "objectId": "glass_62",
+    "impactFrame": 4271886,
+    "dryResponseEndFrame": 4363110,
+    "caveResponseEndFrame": 4492708
+  },
+  {
+    "eventId": "impact_00397",
+    "objectId": "tin_tick",
+    "impactFrame": 4280000,
+    "dryResponseEndFrame": 4312640,
+    "caveResponseEndFrame": 4442238
+  },
+  {
+    "eventId": "impact_00389",
+    "objectId": "glass_60",
+    "impactFrame": 4287640,
+    "dryResponseEndFrame": 4378864,
+    "caveResponseEndFrame": 4508462
+  },
+  {
+    "eventId": "impact_00393",
+    "objectId": "tin_back",
+    "impactFrame": 4288000,
+    "dryResponseEndFrame": 4325248,
+    "caveResponseEndFrame": 4454846
+  },
+  {
+    "eventId": "impact_00398",
+    "objectId": "tin_tick",
+    "impactFrame": 4296000,
+    "dryResponseEndFrame": 4328640,
+    "caveResponseEndFrame": 4458238
+  },
+  {
+    "eventId": "impact_00390",
+    "objectId": "glass_70",
+    "impactFrame": 4303690,
+    "dryResponseEndFrame": 4394914,
+    "caveResponseEndFrame": 4524512
+  },
+  {
+    "eventId": "impact_00399",
+    "objectId": "tin_tick",
+    "impactFrame": 4312000,
+    "dryResponseEndFrame": 4344640,
+    "caveResponseEndFrame": 4474238
+  },
+  {
+    "eventId": "impact_00400",
+    "objectId": "glass_57",
+    "impactFrame": 4320000,
+    "dryResponseEndFrame": 4411224,
+    "caveResponseEndFrame": 4540822
+  },
+  {
+    "eventId": "impact_00407",
+    "objectId": "tin_low",
+    "impactFrame": 4320000,
+    "dryResponseEndFrame": 4341144,
+    "caveResponseEndFrame": 4470742
+  },
+  {
+    "eventId": "impact_00401",
+    "objectId": "glass_62",
+    "impactFrame": 4320168,
+    "dryResponseEndFrame": 4411392,
+    "caveResponseEndFrame": 4540990
+  },
+  {
+    "eventId": "impact_00410",
+    "objectId": "tin_tick",
+    "impactFrame": 4328000,
+    "dryResponseEndFrame": 4360640,
+    "caveResponseEndFrame": 4490238
+  },
+  {
+    "eventId": "impact_00402",
+    "objectId": "glass_60",
+    "impactFrame": 4336362,
+    "dryResponseEndFrame": 4427586,
+    "caveResponseEndFrame": 4557184
+  },
+  {
+    "eventId": "impact_00411",
+    "objectId": "tin_tick",
+    "impactFrame": 4344000,
+    "dryResponseEndFrame": 4376640,
+    "caveResponseEndFrame": 4506238
+  },
+  {
+    "eventId": "impact_00408",
+    "objectId": "tin_tick",
+    "impactFrame": 4352000,
+    "dryResponseEndFrame": 4384640,
+    "caveResponseEndFrame": 4514238
+  },
+  {
+    "eventId": "impact_00403",
+    "objectId": "glass_76",
+    "impactFrame": 4352458,
+    "dryResponseEndFrame": 4443682,
+    "caveResponseEndFrame": 4573280
+  },
+  {
+    "eventId": "impact_00412",
+    "objectId": "tin_tick",
+    "impactFrame": 4360000,
+    "dryResponseEndFrame": 4392640,
+    "caveResponseEndFrame": 4522238
+  },
+  {
+    "eventId": "impact_00404",
+    "objectId": "glass_74",
+    "impactFrame": 4367722,
+    "dryResponseEndFrame": 4458946,
+    "caveResponseEndFrame": 4588544
+  },
+  {
+    "eventId": "impact_00413",
+    "objectId": "tin_tick",
+    "impactFrame": 4376000,
+    "dryResponseEndFrame": 4408640,
+    "caveResponseEndFrame": 4538238
+  },
+  {
+    "eventId": "impact_00409",
+    "objectId": "tin_back",
+    "impactFrame": 4384000,
+    "dryResponseEndFrame": 4421248,
+    "caveResponseEndFrame": 4550846
+  },
+  {
+    "eventId": "impact_00405",
+    "objectId": "glass_69",
+    "impactFrame": 4384236,
+    "dryResponseEndFrame": 4475460,
+    "caveResponseEndFrame": 4605058
+  },
+  {
+    "eventId": "impact_00414",
+    "objectId": "tin_tick",
+    "impactFrame": 4392000,
+    "dryResponseEndFrame": 4424640,
+    "caveResponseEndFrame": 4554238
+  },
+  {
+    "eventId": "impact_00416",
+    "objectId": "tin_answer",
+    "impactFrame": 4392000,
+    "dryResponseEndFrame": 4413144,
+    "caveResponseEndFrame": 4542742
+  },
+  {
+    "eventId": "impact_00417",
+    "objectId": "tin_answer",
+    "impactFrame": 4397334,
+    "dryResponseEndFrame": 4418478,
+    "caveResponseEndFrame": 4548076
+  },
+  {
+    "eventId": "impact_00406",
+    "objectId": "glass_76",
+    "impactFrame": 4400228,
+    "dryResponseEndFrame": 4491452,
+    "caveResponseEndFrame": 4621050
+  },
+  {
+    "eventId": "impact_00418",
+    "objectId": "tin_answer",
+    "impactFrame": 4402666,
+    "dryResponseEndFrame": 4423810,
+    "caveResponseEndFrame": 4553408
+  },
+  {
+    "eventId": "impact_00415",
+    "objectId": "tin_tick",
+    "impactFrame": 4408000,
+    "dryResponseEndFrame": 4440640,
+    "caveResponseEndFrame": 4570238
+  },
+  {
+    "eventId": "impact_00419",
+    "objectId": "tin_answer",
+    "impactFrame": 4408000,
+    "dryResponseEndFrame": 4429144,
+    "caveResponseEndFrame": 4558742
+  },
+  {
+    "eventId": "impact_00420",
+    "objectId": "glass_62",
+    "impactFrame": 4416000,
+    "dryResponseEndFrame": 4507224,
+    "caveResponseEndFrame": 4636822
+  },
+  {
+    "eventId": "impact_00429",
+    "objectId": "tin_low",
+    "impactFrame": 4416000,
+    "dryResponseEndFrame": 4437144,
+    "caveResponseEndFrame": 4566742
+  },
+  {
+    "eventId": "impact_00423",
+    "objectId": "glass_74",
+    "impactFrame": 4416480,
+    "dryResponseEndFrame": 4507704,
+    "caveResponseEndFrame": 4637302
+  },
+  {
+    "eventId": "impact_00421",
+    "objectId": "glass_65",
+    "impactFrame": 4417680,
+    "dryResponseEndFrame": 4508904,
+    "caveResponseEndFrame": 4638502
+  },
+  {
+    "eventId": "impact_00422",
+    "objectId": "glass_69",
+    "impactFrame": 4419360,
+    "dryResponseEndFrame": 4510584,
+    "caveResponseEndFrame": 4640182
+  },
+  {
+    "eventId": "impact_00432",
+    "objectId": "tin_tick",
+    "impactFrame": 4424000,
+    "dryResponseEndFrame": 4456640,
+    "caveResponseEndFrame": 4586238
+  },
+  {
+    "eventId": "impact_00424",
+    "objectId": "glass_69",
+    "impactFrame": 4431876,
+    "dryResponseEndFrame": 4523100,
+    "caveResponseEndFrame": 4652698
+  },
+  {
+    "eventId": "impact_00433",
+    "objectId": "tin_tick",
+    "impactFrame": 4440000,
+    "dryResponseEndFrame": 4472640,
+    "caveResponseEndFrame": 4602238
+  },
+  {
+    "eventId": "impact_00430",
+    "objectId": "tin_tick",
+    "impactFrame": 4448000,
+    "dryResponseEndFrame": 4480640,
+    "caveResponseEndFrame": 4610238
+  },
+  {
+    "eventId": "impact_00425",
+    "objectId": "glass_70",
+    "impactFrame": 4448242,
+    "dryResponseEndFrame": 4539466,
+    "caveResponseEndFrame": 4669064
+  },
+  {
+    "eventId": "impact_00434",
+    "objectId": "tin_tick",
+    "impactFrame": 4456000,
+    "dryResponseEndFrame": 4488640,
+    "caveResponseEndFrame": 4618238
+  },
+  {
+    "eventId": "impact_00426",
+    "objectId": "glass_62",
+    "impactFrame": 4463610,
+    "dryResponseEndFrame": 4554834,
+    "caveResponseEndFrame": 4684432
+  },
+  {
+    "eventId": "impact_00435",
+    "objectId": "tin_tick",
+    "impactFrame": 4472000,
+    "dryResponseEndFrame": 4504640,
+    "caveResponseEndFrame": 4634238
+  },
+  {
+    "eventId": "impact_00427",
+    "objectId": "glass_65",
+    "impactFrame": 4479574,
+    "dryResponseEndFrame": 4570798,
+    "caveResponseEndFrame": 4700396
+  },
+  {
+    "eventId": "impact_00431",
+    "objectId": "tin_back",
+    "impactFrame": 4480000,
+    "dryResponseEndFrame": 4517248,
+    "caveResponseEndFrame": 4646846
+  },
+  {
+    "eventId": "impact_00436",
+    "objectId": "tin_tick",
+    "impactFrame": 4488000,
+    "dryResponseEndFrame": 4520640,
+    "caveResponseEndFrame": 4650238
+  },
+  {
+    "eventId": "impact_00428",
+    "objectId": "glass_70",
+    "impactFrame": 4495654,
+    "dryResponseEndFrame": 4586878,
+    "caveResponseEndFrame": 4716476
+  },
+  {
+    "eventId": "impact_00437",
+    "objectId": "tin_tick",
+    "impactFrame": 4504000,
+    "dryResponseEndFrame": 4536640,
+    "caveResponseEndFrame": 4666238
+  },
+  {
+    "eventId": "impact_00439",
+    "objectId": "glass_62",
+    "impactFrame": 4511872,
+    "dryResponseEndFrame": 4603096,
+    "caveResponseEndFrame": 4732694
+  },
+  {
+    "eventId": "impact_00438",
+    "objectId": "glass_62",
+    "impactFrame": 4512000,
+    "dryResponseEndFrame": 4603224,
+    "caveResponseEndFrame": 4732822
+  },
+  {
+    "eventId": "impact_00445",
+    "objectId": "tin_low",
+    "impactFrame": 4512000,
+    "dryResponseEndFrame": 4533144,
+    "caveResponseEndFrame": 4662742
+  },
+  {
+    "eventId": "impact_00448",
+    "objectId": "tin_tick",
+    "impactFrame": 4520000,
+    "dryResponseEndFrame": 4552640,
+    "caveResponseEndFrame": 4682238
+  },
+  {
+    "eventId": "impact_00440",
+    "objectId": "glass_65",
+    "impactFrame": 4527884,
+    "dryResponseEndFrame": 4619108,
+    "caveResponseEndFrame": 4748706
+  },
+  {
+    "eventId": "impact_00449",
+    "objectId": "tin_tick",
+    "impactFrame": 4536000,
+    "dryResponseEndFrame": 4568640,
+    "caveResponseEndFrame": 4698238
+  },
+  {
+    "eventId": "impact_00441",
+    "objectId": "glass_76",
+    "impactFrame": 4543386,
+    "dryResponseEndFrame": 4634610,
+    "caveResponseEndFrame": 4764208
+  },
+  {
+    "eventId": "impact_00446",
+    "objectId": "tin_tick",
+    "impactFrame": 4544000,
+    "dryResponseEndFrame": 4576640,
+    "caveResponseEndFrame": 4706238
+  },
+  {
+    "eventId": "impact_00450",
+    "objectId": "tin_tick",
+    "impactFrame": 4552000,
+    "dryResponseEndFrame": 4584640,
+    "caveResponseEndFrame": 4714238
+  },
+  {
+    "eventId": "impact_00442",
+    "objectId": "glass_72",
+    "impactFrame": 4559484,
+    "dryResponseEndFrame": 4650708,
+    "caveResponseEndFrame": 4780306
+  },
+  {
+    "eventId": "impact_00451",
+    "objectId": "tin_tick",
+    "impactFrame": 4568000,
+    "dryResponseEndFrame": 4600640,
+    "caveResponseEndFrame": 4730238
+  },
+  {
+    "eventId": "impact_00447",
+    "objectId": "tin_back",
+    "impactFrame": 4576000,
+    "dryResponseEndFrame": 4613248,
+    "caveResponseEndFrame": 4742846
+  },
+  {
+    "eventId": "impact_00443",
+    "objectId": "glass_69",
+    "impactFrame": 4576224,
+    "dryResponseEndFrame": 4667448,
+    "caveResponseEndFrame": 4797046
+  },
+  {
+    "eventId": "impact_00452",
+    "objectId": "tin_tick",
+    "impactFrame": 4584000,
+    "dryResponseEndFrame": 4616640,
+    "caveResponseEndFrame": 4746238
+  },
+  {
+    "eventId": "impact_00444",
+    "objectId": "glass_76",
+    "impactFrame": 4592178,
+    "dryResponseEndFrame": 4683402,
+    "caveResponseEndFrame": 4813000
+  },
+  {
+    "eventId": "impact_00453",
+    "objectId": "tin_tick",
+    "impactFrame": 4600000,
+    "dryResponseEndFrame": 4632640,
+    "caveResponseEndFrame": 4762238
+  },
+  {
+    "eventId": "impact_00454",
+    "objectId": "glass_58",
+    "impactFrame": 4608000,
+    "dryResponseEndFrame": 4699224,
+    "caveResponseEndFrame": 4828822
+  },
+  {
+    "eventId": "impact_00463",
+    "objectId": "tin_low",
+    "impactFrame": 4608000,
+    "dryResponseEndFrame": 4629144,
+    "caveResponseEndFrame": 4758742
+  },
+  {
+    "eventId": "impact_00457",
+    "objectId": "glass_72",
+    "impactFrame": 4608004,
+    "dryResponseEndFrame": 4699228,
+    "caveResponseEndFrame": 4828826
+  },
+  {
+    "eventId": "impact_00455",
+    "objectId": "glass_62",
+    "impactFrame": 4609680,
+    "dryResponseEndFrame": 4700904,
+    "caveResponseEndFrame": 4830502
+  },
+  {
+    "eventId": "impact_00456",
+    "objectId": "glass_65",
+    "impactFrame": 4611360,
+    "dryResponseEndFrame": 4702584,
+    "caveResponseEndFrame": 4832182
+  },
+  {
+    "eventId": "impact_00466",
+    "objectId": "tin_tick",
+    "impactFrame": 4616000,
+    "dryResponseEndFrame": 4648640,
+    "caveResponseEndFrame": 4778238
+  },
+  {
+    "eventId": "impact_00458",
+    "objectId": "glass_69",
+    "impactFrame": 4624594,
+    "dryResponseEndFrame": 4715818,
+    "caveResponseEndFrame": 4845416
+  },
+  {
+    "eventId": "impact_00467",
+    "objectId": "tin_tick",
+    "impactFrame": 4632000,
+    "dryResponseEndFrame": 4664640,
+    "caveResponseEndFrame": 4794238
+  },
+  {
+    "eventId": "impact_00464",
+    "objectId": "tin_tick",
+    "impactFrame": 4640000,
+    "dryResponseEndFrame": 4672640,
+    "caveResponseEndFrame": 4802238
+  },
+  {
+    "eventId": "impact_00459",
+    "objectId": "glass_70",
+    "impactFrame": 4640344,
+    "dryResponseEndFrame": 4731568,
+    "caveResponseEndFrame": 4861166
+  },
+  {
+    "eventId": "impact_00468",
+    "objectId": "tin_tick",
+    "impactFrame": 4648000,
+    "dryResponseEndFrame": 4680640,
+    "caveResponseEndFrame": 4810238
+  },
+  {
+    "eventId": "impact_00460",
+    "objectId": "glass_62",
+    "impactFrame": 4656370,
+    "dryResponseEndFrame": 4747594,
+    "caveResponseEndFrame": 4877192
+  },
+  {
+    "eventId": "impact_00469",
+    "objectId": "tin_tick",
+    "impactFrame": 4664000,
+    "dryResponseEndFrame": 4696640,
+    "caveResponseEndFrame": 4826238
+  },
+  {
+    "eventId": "impact_00461",
+    "objectId": "glass_60",
+    "impactFrame": 4671636,
+    "dryResponseEndFrame": 4762860,
+    "caveResponseEndFrame": 4892458
+  },
+  {
+    "eventId": "impact_00465",
+    "objectId": "tin_back",
+    "impactFrame": 4672000,
+    "dryResponseEndFrame": 4709248,
+    "caveResponseEndFrame": 4838846
+  },
+  {
+    "eventId": "impact_00470",
+    "objectId": "tin_tick",
+    "impactFrame": 4680000,
+    "dryResponseEndFrame": 4712640,
+    "caveResponseEndFrame": 4842238
+  },
+  {
+    "eventId": "impact_00462",
+    "objectId": "glass_70",
+    "impactFrame": 4687962,
+    "dryResponseEndFrame": 4779186,
+    "caveResponseEndFrame": 4908784
+  },
+  {
+    "eventId": "impact_00471",
+    "objectId": "tin_tick",
+    "impactFrame": 4696000,
+    "dryResponseEndFrame": 4728640,
+    "caveResponseEndFrame": 4858238
+  },
+  {
+    "eventId": "impact_00472",
+    "objectId": "glass_58",
+    "impactFrame": 4704000,
+    "dryResponseEndFrame": 4795224,
+    "caveResponseEndFrame": 4924822
+  },
+  {
+    "eventId": "impact_00479",
+    "objectId": "tin_low",
+    "impactFrame": 4704000,
+    "dryResponseEndFrame": 4725144,
+    "caveResponseEndFrame": 4854742
+  },
+  {
+    "eventId": "impact_00473",
+    "objectId": "glass_62",
+    "impactFrame": 4704462,
+    "dryResponseEndFrame": 4795686,
+    "caveResponseEndFrame": 4925284
+  },
+  {
+    "eventId": "impact_00482",
+    "objectId": "tin_tick",
+    "impactFrame": 4712000,
+    "dryResponseEndFrame": 4744640,
+    "caveResponseEndFrame": 4874238
+  },
+  {
+    "eventId": "impact_00474",
+    "objectId": "glass_60",
+    "impactFrame": 4720608,
+    "dryResponseEndFrame": 4811832,
+    "caveResponseEndFrame": 4941430
+  },
+  {
+    "eventId": "impact_00483",
+    "objectId": "tin_tick",
+    "impactFrame": 4728000,
+    "dryResponseEndFrame": 4760640,
+    "caveResponseEndFrame": 4890238
+  },
+  {
+    "eventId": "impact_00475",
+    "objectId": "glass_76",
+    "impactFrame": 4735612,
+    "dryResponseEndFrame": 4826836,
+    "caveResponseEndFrame": 4956434
+  },
+  {
+    "eventId": "impact_00480",
+    "objectId": "tin_tick",
+    "impactFrame": 4736000,
+    "dryResponseEndFrame": 4768640,
+    "caveResponseEndFrame": 4898238
+  },
+  {
+    "eventId": "impact_00484",
+    "objectId": "tin_tick",
+    "impactFrame": 4744000,
+    "dryResponseEndFrame": 4776640,
+    "caveResponseEndFrame": 4906238
+  },
+  {
+    "eventId": "impact_00476",
+    "objectId": "glass_74",
+    "impactFrame": 4751630,
+    "dryResponseEndFrame": 4842854,
+    "caveResponseEndFrame": 4972452
+  },
+  {
+    "eventId": "impact_00485",
+    "objectId": "tin_tick",
+    "impactFrame": 4760000,
+    "dryResponseEndFrame": 4792640,
+    "caveResponseEndFrame": 4922238
+  },
+  {
+    "eventId": "impact_00477",
+    "objectId": "glass_69",
+    "impactFrame": 4767888,
+    "dryResponseEndFrame": 4859112,
+    "caveResponseEndFrame": 4988710
+  },
+  {
+    "eventId": "impact_00481",
+    "objectId": "tin_back",
+    "impactFrame": 4768000,
+    "dryResponseEndFrame": 4805248,
+    "caveResponseEndFrame": 4934846
+  },
+  {
+    "eventId": "impact_00486",
+    "objectId": "tin_tick",
+    "impactFrame": 4776000,
+    "dryResponseEndFrame": 4808640,
+    "caveResponseEndFrame": 4938238
+  },
+  {
+    "eventId": "impact_00488",
+    "objectId": "tin_answer",
+    "impactFrame": 4776000,
+    "dryResponseEndFrame": 4797144,
+    "caveResponseEndFrame": 4926742
+  },
+  {
+    "eventId": "impact_00489",
+    "objectId": "tin_answer",
+    "impactFrame": 4781334,
+    "dryResponseEndFrame": 4802478,
+    "caveResponseEndFrame": 4932076
+  },
+  {
+    "eventId": "impact_00478",
+    "objectId": "glass_76",
+    "impactFrame": 4783692,
+    "dryResponseEndFrame": 4874916,
+    "caveResponseEndFrame": 5004514
+  },
+  {
+    "eventId": "impact_00490",
+    "objectId": "tin_answer",
+    "impactFrame": 4786666,
+    "dryResponseEndFrame": 4807810,
+    "caveResponseEndFrame": 4937408
+  },
+  {
+    "eventId": "impact_00487",
+    "objectId": "tin_tick",
+    "impactFrame": 4792000,
+    "dryResponseEndFrame": 4824640,
+    "caveResponseEndFrame": 4954238
+  },
+  {
+    "eventId": "impact_00491",
+    "objectId": "tin_answer",
+    "impactFrame": 4792000,
+    "dryResponseEndFrame": 4813144,
+    "caveResponseEndFrame": 4942742
+  },
+  {
+    "eventId": "impact_00492",
+    "objectId": "glass_53",
+    "impactFrame": 4800000,
+    "dryResponseEndFrame": 4891224,
+    "caveResponseEndFrame": 5020822
+  },
+  {
+    "eventId": "impact_00501",
+    "objectId": "tin_low",
+    "impactFrame": 4800000,
+    "dryResponseEndFrame": 4821144,
+    "caveResponseEndFrame": 4950742
+  },
+  {
+    "eventId": "impact_00495",
+    "objectId": "glass_74",
+    "impactFrame": 4800046,
+    "dryResponseEndFrame": 4891270,
+    "caveResponseEndFrame": 5020868
+  },
+  {
+    "eventId": "impact_00493",
+    "objectId": "glass_57",
+    "impactFrame": 4801680,
+    "dryResponseEndFrame": 4892904,
+    "caveResponseEndFrame": 5022502
+  },
+  {
+    "eventId": "impact_00494",
+    "objectId": "glass_60",
+    "impactFrame": 4803360,
+    "dryResponseEndFrame": 4894584,
+    "caveResponseEndFrame": 5024182
+  },
+  {
+    "eventId": "impact_00504",
+    "objectId": "tin_tick",
+    "impactFrame": 4808000,
+    "dryResponseEndFrame": 4840640,
+    "caveResponseEndFrame": 4970238
+  },
+  {
+    "eventId": "impact_00496",
+    "objectId": "glass_69",
+    "impactFrame": 4815692,
+    "dryResponseEndFrame": 4906916,
+    "caveResponseEndFrame": 5036514
+  },
+  {
+    "eventId": "impact_00505",
+    "objectId": "tin_tick",
+    "impactFrame": 4824000,
+    "dryResponseEndFrame": 4856640,
+    "caveResponseEndFrame": 4986238
+  },
+  {
+    "eventId": "impact_00502",
+    "objectId": "tin_tick",
+    "impactFrame": 4832000,
+    "dryResponseEndFrame": 4864640,
+    "caveResponseEndFrame": 4994238
+  },
+  {
+    "eventId": "impact_00497",
+    "objectId": "glass_70",
+    "impactFrame": 4832196,
+    "dryResponseEndFrame": 4923420,
+    "caveResponseEndFrame": 5053018
+  },
+  {
+    "eventId": "impact_00506",
+    "objectId": "tin_tick",
+    "impactFrame": 4840000,
+    "dryResponseEndFrame": 4872640,
+    "caveResponseEndFrame": 5002238
+  },
+  {
+    "eventId": "impact_00498",
+    "objectId": "glass_62",
+    "impactFrame": 4848288,
+    "dryResponseEndFrame": 4939512,
+    "caveResponseEndFrame": 5069110
+  },
+  {
+    "eventId": "impact_00507",
+    "objectId": "tin_tick",
+    "impactFrame": 4856000,
+    "dryResponseEndFrame": 4888640,
+    "caveResponseEndFrame": 5018238
+  },
+  {
+    "eventId": "impact_00499",
+    "objectId": "glass_65",
+    "impactFrame": 4863920,
+    "dryResponseEndFrame": 4955144,
+    "caveResponseEndFrame": 5084742
+  },
+  {
+    "eventId": "impact_00503",
+    "objectId": "tin_back",
+    "impactFrame": 4864000,
+    "dryResponseEndFrame": 4901248,
+    "caveResponseEndFrame": 5030846
+  },
+  {
+    "eventId": "impact_00508",
+    "objectId": "tin_tick",
+    "impactFrame": 4872000,
+    "dryResponseEndFrame": 4904640,
+    "caveResponseEndFrame": 5034238
+  },
+  {
+    "eventId": "impact_00500",
+    "objectId": "glass_70",
+    "impactFrame": 4879450,
+    "dryResponseEndFrame": 4970674,
+    "caveResponseEndFrame": 5100272
+  },
+  {
+    "eventId": "impact_00509",
+    "objectId": "tin_tick",
+    "impactFrame": 4888000,
+    "dryResponseEndFrame": 4920640,
+    "caveResponseEndFrame": 5050238
+  },
+  {
+    "eventId": "impact_00511",
+    "objectId": "glass_62",
+    "impactFrame": 4895622,
+    "dryResponseEndFrame": 4986846,
+    "caveResponseEndFrame": 5116444
+  },
+  {
+    "eventId": "impact_00510",
+    "objectId": "glass_53",
+    "impactFrame": 4896000,
+    "dryResponseEndFrame": 4987224,
+    "caveResponseEndFrame": 5116822
+  },
+  {
+    "eventId": "impact_00517",
+    "objectId": "tin_low",
+    "impactFrame": 4896000,
+    "dryResponseEndFrame": 4917144,
+    "caveResponseEndFrame": 5046742
+  },
+  {
+    "eventId": "impact_00520",
+    "objectId": "tin_tick",
+    "impactFrame": 4904000,
+    "dryResponseEndFrame": 4936640,
+    "caveResponseEndFrame": 5066238
+  },
+  {
+    "eventId": "impact_00512",
+    "objectId": "glass_65",
+    "impactFrame": 4911692,
+    "dryResponseEndFrame": 5002916,
+    "caveResponseEndFrame": 5132514
+  },
+  {
+    "eventId": "impact_00521",
+    "objectId": "tin_tick",
+    "impactFrame": 4920000,
+    "dryResponseEndFrame": 4952640,
+    "caveResponseEndFrame": 5082238
+  },
+  {
+    "eventId": "impact_00513",
+    "objectId": "glass_76",
+    "impactFrame": 4927572,
+    "dryResponseEndFrame": 5018796,
+    "caveResponseEndFrame": 5148394
+  },
+  {
+    "eventId": "impact_00518",
+    "objectId": "tin_tick",
+    "impactFrame": 4928000,
+    "dryResponseEndFrame": 4960640,
+    "caveResponseEndFrame": 5090238
+  },
+  {
+    "eventId": "impact_00522",
+    "objectId": "tin_tick",
+    "impactFrame": 4936000,
+    "dryResponseEndFrame": 4968640,
+    "caveResponseEndFrame": 5098238
+  },
+  {
+    "eventId": "impact_00514",
+    "objectId": "glass_72",
+    "impactFrame": 4944042,
+    "dryResponseEndFrame": 5035266,
+    "caveResponseEndFrame": 5164864
+  },
+  {
+    "eventId": "impact_00523",
+    "objectId": "tin_tick",
+    "impactFrame": 4952000,
+    "dryResponseEndFrame": 4984640,
+    "caveResponseEndFrame": 5114238
+  },
+  {
+    "eventId": "impact_00519",
+    "objectId": "tin_back",
+    "impactFrame": 4960000,
+    "dryResponseEndFrame": 4997248,
+    "caveResponseEndFrame": 5126846
+  },
+  {
+    "eventId": "impact_00515",
+    "objectId": "glass_69",
+    "impactFrame": 4960372,
+    "dryResponseEndFrame": 5051596,
+    "caveResponseEndFrame": 5181194
+  },
+  {
+    "eventId": "impact_00524",
+    "objectId": "tin_tick",
+    "impactFrame": 4968000,
+    "dryResponseEndFrame": 5000640,
+    "caveResponseEndFrame": 5130238
+  },
+  {
+    "eventId": "impact_00516",
+    "objectId": "glass_76",
+    "impactFrame": 4975792,
+    "dryResponseEndFrame": 5067016,
+    "caveResponseEndFrame": 5196614
+  },
+  {
+    "eventId": "impact_00525",
+    "objectId": "tin_tick",
+    "impactFrame": 4984000,
+    "dryResponseEndFrame": 5016640,
+    "caveResponseEndFrame": 5146238
+  },
+  {
+    "eventId": "impact_00526",
+    "objectId": "glass_57",
+    "impactFrame": 4992000,
+    "dryResponseEndFrame": 5083224,
+    "caveResponseEndFrame": 5212822
+  },
+  {
+    "eventId": "impact_00535",
+    "objectId": "tin_low",
+    "impactFrame": 4992000,
+    "dryResponseEndFrame": 5013144,
+    "caveResponseEndFrame": 5142742
+  },
+  {
+    "eventId": "impact_00529",
+    "objectId": "glass_72",
+    "impactFrame": 4992472,
+    "dryResponseEndFrame": 5083696,
+    "caveResponseEndFrame": 5213294
+  },
+  {
+    "eventId": "impact_00527",
+    "objectId": "glass_60",
+    "impactFrame": 4993680,
+    "dryResponseEndFrame": 5084904,
+    "caveResponseEndFrame": 5214502
+  },
+  {
+    "eventId": "impact_00528",
+    "objectId": "glass_64",
+    "impactFrame": 4995360,
+    "dryResponseEndFrame": 5086584,
+    "caveResponseEndFrame": 5216182
+  },
+  {
+    "eventId": "impact_00538",
+    "objectId": "tin_tick",
+    "impactFrame": 5000000,
+    "dryResponseEndFrame": 5032640,
+    "caveResponseEndFrame": 5162238
+  },
+  {
+    "eventId": "impact_00530",
+    "objectId": "glass_69",
+    "impactFrame": 5008462,
+    "dryResponseEndFrame": 5099686,
+    "caveResponseEndFrame": 5229284
+  },
+  {
+    "eventId": "impact_00539",
+    "objectId": "tin_tick",
+    "impactFrame": 5016000,
+    "dryResponseEndFrame": 5048640,
+    "caveResponseEndFrame": 5178238
+  },
+  {
+    "eventId": "impact_00531",
+    "objectId": "glass_70",
+    "impactFrame": 5023454,
+    "dryResponseEndFrame": 5114678,
+    "caveResponseEndFrame": 5244276
+  },
+  {
+    "eventId": "impact_00536",
+    "objectId": "tin_tick",
+    "impactFrame": 5024000,
+    "dryResponseEndFrame": 5056640,
+    "caveResponseEndFrame": 5186238
+  },
+  {
+    "eventId": "impact_00540",
+    "objectId": "tin_tick",
+    "impactFrame": 5032000,
+    "dryResponseEndFrame": 5064640,
+    "caveResponseEndFrame": 5194238
+  },
+  {
+    "eventId": "impact_00532",
+    "objectId": "glass_62",
+    "impactFrame": 5039780,
+    "dryResponseEndFrame": 5131004,
+    "caveResponseEndFrame": 5260602
+  },
+  {
+    "eventId": "impact_00541",
+    "objectId": "tin_tick",
+    "impactFrame": 5048000,
+    "dryResponseEndFrame": 5080640,
+    "caveResponseEndFrame": 5210238
+  },
+  {
+    "eventId": "impact_00537",
+    "objectId": "tin_back",
+    "impactFrame": 5056000,
+    "dryResponseEndFrame": 5093248,
+    "caveResponseEndFrame": 5222846
+  },
+  {
+    "eventId": "impact_00533",
+    "objectId": "glass_60",
+    "impactFrame": 5056342,
+    "dryResponseEndFrame": 5147566,
+    "caveResponseEndFrame": 5277164
+  },
+  {
+    "eventId": "impact_00542",
+    "objectId": "tin_tick",
+    "impactFrame": 5064000,
+    "dryResponseEndFrame": 5096640,
+    "caveResponseEndFrame": 5226238
+  },
+  {
+    "eventId": "impact_00534",
+    "objectId": "glass_70",
+    "impactFrame": 5072420,
+    "dryResponseEndFrame": 5163644,
+    "caveResponseEndFrame": 5293242
+  },
+  {
+    "eventId": "impact_00543",
+    "objectId": "tin_tick",
+    "impactFrame": 5080000,
+    "dryResponseEndFrame": 5112640,
+    "caveResponseEndFrame": 5242238
+  },
+  {
+    "eventId": "impact_00544",
+    "objectId": "glass_57",
+    "impactFrame": 5088000,
+    "dryResponseEndFrame": 5179224,
+    "caveResponseEndFrame": 5308822
+  },
+  {
+    "eventId": "impact_00551",
+    "objectId": "tin_low",
+    "impactFrame": 5088000,
+    "dryResponseEndFrame": 5109144,
+    "caveResponseEndFrame": 5238742
+  },
+  {
+    "eventId": "impact_00545",
+    "objectId": "glass_62",
+    "impactFrame": 5088248,
+    "dryResponseEndFrame": 5179472,
+    "caveResponseEndFrame": 5309070
+  },
+  {
+    "eventId": "impact_00554",
+    "objectId": "tin_tick",
+    "impactFrame": 5096000,
+    "dryResponseEndFrame": 5128640,
+    "caveResponseEndFrame": 5258238
+  },
+  {
+    "eventId": "impact_00546",
+    "objectId": "glass_60",
+    "impactFrame": 5103442,
+    "dryResponseEndFrame": 5194666,
+    "caveResponseEndFrame": 5324264
+  },
+  {
+    "eventId": "impact_00555",
+    "objectId": "tin_tick",
+    "impactFrame": 5112000,
+    "dryResponseEndFrame": 5144640,
+    "caveResponseEndFrame": 5274238
+  },
+  {
+    "eventId": "impact_00547",
+    "objectId": "glass_76",
+    "impactFrame": 5119594,
+    "dryResponseEndFrame": 5210818,
+    "caveResponseEndFrame": 5340416
+  },
+  {
+    "eventId": "impact_00552",
+    "objectId": "tin_tick",
+    "impactFrame": 5120000,
+    "dryResponseEndFrame": 5152640,
+    "caveResponseEndFrame": 5282238
+  },
+  {
+    "eventId": "impact_00556",
+    "objectId": "tin_tick",
+    "impactFrame": 5128000,
+    "dryResponseEndFrame": 5160640,
+    "caveResponseEndFrame": 5290238
+  },
+  {
+    "eventId": "impact_00548",
+    "objectId": "glass_74",
+    "impactFrame": 5136542,
+    "dryResponseEndFrame": 5227766,
+    "caveResponseEndFrame": 5357364
+  },
+  {
+    "eventId": "impact_00557",
+    "objectId": "tin_tick",
+    "impactFrame": 5144000,
+    "dryResponseEndFrame": 5176640,
+    "caveResponseEndFrame": 5306238
+  },
+  {
+    "eventId": "impact_00553",
+    "objectId": "tin_back",
+    "impactFrame": 5152000,
+    "dryResponseEndFrame": 5189248,
+    "caveResponseEndFrame": 5318846
+  },
+  {
+    "eventId": "impact_00549",
+    "objectId": "glass_69",
+    "impactFrame": 5152198,
+    "dryResponseEndFrame": 5243422,
+    "caveResponseEndFrame": 5373020
+  },
+  {
+    "eventId": "impact_00558",
+    "objectId": "tin_tick",
+    "impactFrame": 5160000,
+    "dryResponseEndFrame": 5192640,
+    "caveResponseEndFrame": 5322238
+  },
+  {
+    "eventId": "impact_00560",
+    "objectId": "tin_answer",
+    "impactFrame": 5160000,
+    "dryResponseEndFrame": 5181144,
+    "caveResponseEndFrame": 5310742
+  },
+  {
+    "eventId": "impact_00561",
+    "objectId": "tin_answer",
+    "impactFrame": 5165334,
+    "dryResponseEndFrame": 5186478,
+    "caveResponseEndFrame": 5316076
+  },
+  {
+    "eventId": "impact_00550",
+    "objectId": "glass_76",
+    "impactFrame": 5167562,
+    "dryResponseEndFrame": 5258786,
+    "caveResponseEndFrame": 5388384
+  },
+  {
+    "eventId": "impact_00562",
+    "objectId": "tin_answer",
+    "impactFrame": 5170666,
+    "dryResponseEndFrame": 5191810,
+    "caveResponseEndFrame": 5321408
+  },
+  {
+    "eventId": "impact_00559",
+    "objectId": "tin_tick",
+    "impactFrame": 5176000,
+    "dryResponseEndFrame": 5208640,
+    "caveResponseEndFrame": 5338238
+  },
+  {
+    "eventId": "impact_00563",
+    "objectId": "tin_answer",
+    "impactFrame": 5176000,
+    "dryResponseEndFrame": 5197144,
+    "caveResponseEndFrame": 5326742
+  },
+  {
+    "eventId": "impact_00564",
+    "objectId": "glass_62",
+    "impactFrame": 5184000,
+    "dryResponseEndFrame": 5275224,
+    "caveResponseEndFrame": 5404822
+  },
+  {
+    "eventId": "impact_00573",
+    "objectId": "tin_low",
+    "impactFrame": 5184000,
+    "dryResponseEndFrame": 5205144,
+    "caveResponseEndFrame": 5334742
+  },
+  {
+    "eventId": "impact_00567",
+    "objectId": "glass_74",
+    "impactFrame": 5184202,
+    "dryResponseEndFrame": 5275426,
+    "caveResponseEndFrame": 5405024
+  },
+  {
+    "eventId": "impact_00565",
+    "objectId": "glass_65",
+    "impactFrame": 5185680,
+    "dryResponseEndFrame": 5276904,
+    "caveResponseEndFrame": 5406502
+  },
+  {
+    "eventId": "impact_00566",
+    "objectId": "glass_69",
+    "impactFrame": 5187360,
+    "dryResponseEndFrame": 5278584,
+    "caveResponseEndFrame": 5408182
+  },
+  {
+    "eventId": "impact_00576",
+    "objectId": "tin_tick",
+    "impactFrame": 5192000,
+    "dryResponseEndFrame": 5224640,
+    "caveResponseEndFrame": 5354238
+  },
+  {
+    "eventId": "impact_00568",
+    "objectId": "glass_69",
+    "impactFrame": 5200310,
+    "dryResponseEndFrame": 5291534,
+    "caveResponseEndFrame": 5421132
+  },
+  {
+    "eventId": "impact_00577",
+    "objectId": "tin_tick",
+    "impactFrame": 5208000,
+    "dryResponseEndFrame": 5240640,
+    "caveResponseEndFrame": 5370238
+  },
+  {
+    "eventId": "impact_00574",
+    "objectId": "tin_tick",
+    "impactFrame": 5216000,
+    "dryResponseEndFrame": 5248640,
+    "caveResponseEndFrame": 5378238
+  },
+  {
+    "eventId": "impact_00569",
+    "objectId": "glass_70",
+    "impactFrame": 5216060,
+    "dryResponseEndFrame": 5307284,
+    "caveResponseEndFrame": 5436882
+  },
+  {
+    "eventId": "impact_00578",
+    "objectId": "tin_tick",
+    "impactFrame": 5224000,
+    "dryResponseEndFrame": 5256640,
+    "caveResponseEndFrame": 5386238
+  },
+  {
+    "eventId": "impact_00570",
+    "objectId": "glass_62",
+    "impactFrame": 5232108,
+    "dryResponseEndFrame": 5323332,
+    "caveResponseEndFrame": 5452930
+  },
+  {
+    "eventId": "impact_00579",
+    "objectId": "tin_tick",
+    "impactFrame": 5240000,
+    "dryResponseEndFrame": 5272640,
+    "caveResponseEndFrame": 5402238
+  },
+  {
+    "eventId": "impact_00571",
+    "objectId": "glass_65",
+    "impactFrame": 5247536,
+    "dryResponseEndFrame": 5338760,
+    "caveResponseEndFrame": 5468358
+  },
+  {
+    "eventId": "impact_00575",
+    "objectId": "tin_back",
+    "impactFrame": 5248000,
+    "dryResponseEndFrame": 5285248,
+    "caveResponseEndFrame": 5414846
+  },
+  {
+    "eventId": "impact_00580",
+    "objectId": "tin_tick",
+    "impactFrame": 5256000,
+    "dryResponseEndFrame": 5288640,
+    "caveResponseEndFrame": 5418238
+  },
+  {
+    "eventId": "impact_00572",
+    "objectId": "glass_70",
+    "impactFrame": 5264276,
+    "dryResponseEndFrame": 5355500,
+    "caveResponseEndFrame": 5485098
+  },
+  {
+    "eventId": "impact_00581",
+    "objectId": "tin_tick",
+    "impactFrame": 5272000,
+    "dryResponseEndFrame": 5304640,
+    "caveResponseEndFrame": 5434238
+  },
+  {
+    "eventId": "impact_00582",
+    "objectId": "glass_62",
+    "impactFrame": 5280000,
+    "dryResponseEndFrame": 5371224,
+    "caveResponseEndFrame": 5500822
+  },
+  {
+    "eventId": "impact_00589",
+    "objectId": "tin_low",
+    "impactFrame": 5280000,
+    "dryResponseEndFrame": 5301144,
+    "caveResponseEndFrame": 5430742
+  },
+  {
+    "eventId": "impact_00583",
+    "objectId": "glass_62",
+    "impactFrame": 5280352,
+    "dryResponseEndFrame": 5371576,
+    "caveResponseEndFrame": 5501174
+  },
+  {
+    "eventId": "impact_00592",
+    "objectId": "tin_tick",
+    "impactFrame": 5288000,
+    "dryResponseEndFrame": 5320640,
+    "caveResponseEndFrame": 5450238
+  },
+  {
+    "eventId": "impact_00584",
+    "objectId": "glass_65",
+    "impactFrame": 5295654,
+    "dryResponseEndFrame": 5386878,
+    "caveResponseEndFrame": 5516476
+  },
+  {
+    "eventId": "impact_00593",
+    "objectId": "tin_tick",
+    "impactFrame": 5304000,
+    "dryResponseEndFrame": 5336640,
+    "caveResponseEndFrame": 5466238
+  },
+  {
+    "eventId": "impact_00585",
+    "objectId": "glass_76",
+    "impactFrame": 5311610,
+    "dryResponseEndFrame": 5402834,
+    "caveResponseEndFrame": 5532432
+  },
+  {
+    "eventId": "impact_00590",
+    "objectId": "tin_tick",
+    "impactFrame": 5312000,
+    "dryResponseEndFrame": 5344640,
+    "caveResponseEndFrame": 5474238
+  },
+  {
+    "eventId": "impact_00594",
+    "objectId": "tin_tick",
+    "impactFrame": 5320000,
+    "dryResponseEndFrame": 5352640,
+    "caveResponseEndFrame": 5482238
+  },
+  {
+    "eventId": "impact_00586",
+    "objectId": "glass_72",
+    "impactFrame": 5327394,
+    "dryResponseEndFrame": 5418618,
+    "caveResponseEndFrame": 5548216
+  },
+  {
+    "eventId": "impact_00595",
+    "objectId": "tin_tick",
+    "impactFrame": 5336000,
+    "dryResponseEndFrame": 5368640,
+    "caveResponseEndFrame": 5498238
+  },
+  {
+    "eventId": "impact_00591",
+    "objectId": "tin_back",
+    "impactFrame": 5344000,
+    "dryResponseEndFrame": 5381248,
+    "caveResponseEndFrame": 5510846
+  },
+  {
+    "eventId": "impact_00587",
+    "objectId": "glass_69",
+    "impactFrame": 5344026,
+    "dryResponseEndFrame": 5435250,
+    "caveResponseEndFrame": 5564848
+  },
+  {
+    "eventId": "impact_00596",
+    "objectId": "tin_tick",
+    "impactFrame": 5352000,
+    "dryResponseEndFrame": 5384640,
+    "caveResponseEndFrame": 5514238
+  },
+  {
+    "eventId": "impact_00588",
+    "objectId": "glass_76",
+    "impactFrame": 5359622,
+    "dryResponseEndFrame": 5450846,
+    "caveResponseEndFrame": 5580444
+  },
+  {
+    "eventId": "impact_00597",
+    "objectId": "tin_tick",
+    "impactFrame": 5368000,
+    "dryResponseEndFrame": 5400640,
+    "caveResponseEndFrame": 5530238
+  },
+  {
+    "eventId": "impact_00601",
+    "objectId": "glass_72",
+    "impactFrame": 5375810,
+    "dryResponseEndFrame": 5467034,
+    "caveResponseEndFrame": 5596632
+  },
+  {
+    "eventId": "impact_00598",
+    "objectId": "glass_58",
+    "impactFrame": 5376000,
+    "dryResponseEndFrame": 5467224,
+    "caveResponseEndFrame": 5596822
+  },
+  {
+    "eventId": "impact_00607",
+    "objectId": "tin_low",
+    "impactFrame": 5376000,
+    "dryResponseEndFrame": 5397144,
+    "caveResponseEndFrame": 5526742
+  },
+  {
+    "eventId": "impact_00599",
+    "objectId": "glass_62",
+    "impactFrame": 5377680,
+    "dryResponseEndFrame": 5468904,
+    "caveResponseEndFrame": 5598502
+  },
+  {
+    "eventId": "impact_00600",
+    "objectId": "glass_65",
+    "impactFrame": 5379360,
+    "dryResponseEndFrame": 5470584,
+    "caveResponseEndFrame": 5600182
+  },
+  {
+    "eventId": "impact_00610",
+    "objectId": "tin_tick",
+    "impactFrame": 5384000,
+    "dryResponseEndFrame": 5416640,
+    "caveResponseEndFrame": 5546238
+  },
+  {
+    "eventId": "impact_00602",
+    "objectId": "glass_69",
+    "impactFrame": 5391550,
+    "dryResponseEndFrame": 5482774,
+    "caveResponseEndFrame": 5612372
+  },
+  {
+    "eventId": "impact_00611",
+    "objectId": "tin_tick",
+    "impactFrame": 5400000,
+    "dryResponseEndFrame": 5432640,
+    "caveResponseEndFrame": 5562238
+  },
+  {
+    "eventId": "impact_00608",
+    "objectId": "tin_tick",
+    "impactFrame": 5408000,
+    "dryResponseEndFrame": 5440640,
+    "caveResponseEndFrame": 5570238
+  },
+  {
+    "eventId": "impact_00603",
+    "objectId": "glass_70",
+    "impactFrame": 5408134,
+    "dryResponseEndFrame": 5499358,
+    "caveResponseEndFrame": 5628956
+  },
+  {
+    "eventId": "impact_00612",
+    "objectId": "tin_tick",
+    "impactFrame": 5416000,
+    "dryResponseEndFrame": 5448640,
+    "caveResponseEndFrame": 5578238
+  },
+  {
+    "eventId": "impact_00604",
+    "objectId": "glass_62",
+    "impactFrame": 5423774,
+    "dryResponseEndFrame": 5514998,
+    "caveResponseEndFrame": 5644596
+  },
+  {
+    "eventId": "impact_00613",
+    "objectId": "tin_tick",
+    "impactFrame": 5432000,
+    "dryResponseEndFrame": 5464640,
+    "caveResponseEndFrame": 5594238
+  },
+  {
+    "eventId": "impact_00605",
+    "objectId": "glass_60",
+    "impactFrame": 5439438,
+    "dryResponseEndFrame": 5530662,
+    "caveResponseEndFrame": 5660260
+  },
+  {
+    "eventId": "impact_00609",
+    "objectId": "tin_back",
+    "impactFrame": 5440000,
+    "dryResponseEndFrame": 5477248,
+    "caveResponseEndFrame": 5606846
+  },
+  {
+    "eventId": "impact_00614",
+    "objectId": "tin_tick",
+    "impactFrame": 5448000,
+    "dryResponseEndFrame": 5480640,
+    "caveResponseEndFrame": 5610238
+  },
+  {
+    "eventId": "impact_00606",
+    "objectId": "glass_70",
+    "impactFrame": 5455862,
+    "dryResponseEndFrame": 5547086,
+    "caveResponseEndFrame": 5676684
+  },
+  {
+    "eventId": "impact_00615",
+    "objectId": "tin_tick",
+    "impactFrame": 5464000,
+    "dryResponseEndFrame": 5496640,
+    "caveResponseEndFrame": 5626238
+  },
+  {
+    "eventId": "impact_00616",
+    "objectId": "glass_58",
+    "impactFrame": 5472000,
+    "dryResponseEndFrame": 5563224,
+    "caveResponseEndFrame": 5692822
+  },
+  {
+    "eventId": "impact_00623",
+    "objectId": "tin_low",
+    "impactFrame": 5472000,
+    "dryResponseEndFrame": 5493144,
+    "caveResponseEndFrame": 5622742
+  },
+  {
+    "eventId": "impact_00617",
+    "objectId": "glass_62",
+    "impactFrame": 5472064,
+    "dryResponseEndFrame": 5563288,
+    "caveResponseEndFrame": 5692886
+  },
+  {
+    "eventId": "impact_00626",
+    "objectId": "tin_tick",
+    "impactFrame": 5480000,
+    "dryResponseEndFrame": 5512640,
+    "caveResponseEndFrame": 5642238
+  },
+  {
+    "eventId": "impact_00618",
+    "objectId": "glass_60",
+    "impactFrame": 5488234,
+    "dryResponseEndFrame": 5579458,
+    "caveResponseEndFrame": 5709056
+  },
+  {
+    "eventId": "impact_00627",
+    "objectId": "tin_tick",
+    "impactFrame": 5496000,
+    "dryResponseEndFrame": 5528640,
+    "caveResponseEndFrame": 5658238
+  },
+  {
+    "eventId": "impact_00624",
+    "objectId": "tin_tick",
+    "impactFrame": 5504000,
+    "dryResponseEndFrame": 5536640,
+    "caveResponseEndFrame": 5666238
+  },
+  {
+    "eventId": "impact_00619",
+    "objectId": "glass_76",
+    "impactFrame": 5504396,
+    "dryResponseEndFrame": 5595620,
+    "caveResponseEndFrame": 5725218
+  },
+  {
+    "eventId": "impact_00628",
+    "objectId": "tin_tick",
+    "impactFrame": 5512000,
+    "dryResponseEndFrame": 5544640,
+    "caveResponseEndFrame": 5674238
+  },
+  {
+    "eventId": "impact_00620",
+    "objectId": "glass_74",
+    "impactFrame": 5520588,
+    "dryResponseEndFrame": 5611812,
+    "caveResponseEndFrame": 5741410
+  },
+  {
+    "eventId": "impact_00629",
+    "objectId": "tin_tick",
+    "impactFrame": 5528000,
+    "dryResponseEndFrame": 5560640,
+    "caveResponseEndFrame": 5690238
+  },
+  {
+    "eventId": "impact_00621",
+    "objectId": "glass_69",
+    "impactFrame": 5535816,
+    "dryResponseEndFrame": 5627040,
+    "caveResponseEndFrame": 5756638
+  },
+  {
+    "eventId": "impact_00625",
+    "objectId": "tin_back",
+    "impactFrame": 5536000,
+    "dryResponseEndFrame": 5573248,
+    "caveResponseEndFrame": 5702846
+  },
+  {
+    "eventId": "impact_00630",
+    "objectId": "tin_tick",
+    "impactFrame": 5544000,
+    "dryResponseEndFrame": 5576640,
+    "caveResponseEndFrame": 5706238
+  },
+  {
+    "eventId": "impact_00632",
+    "objectId": "tin_answer",
+    "impactFrame": 5544000,
+    "dryResponseEndFrame": 5565144,
+    "caveResponseEndFrame": 5694742
+  },
+  {
+    "eventId": "impact_00633",
+    "objectId": "tin_answer",
+    "impactFrame": 5549334,
+    "dryResponseEndFrame": 5570478,
+    "caveResponseEndFrame": 5700076
+  },
+  {
+    "eventId": "impact_00622",
+    "objectId": "glass_76",
+    "impactFrame": 5551494,
+    "dryResponseEndFrame": 5642718,
+    "caveResponseEndFrame": 5772316
+  },
+  {
+    "eventId": "impact_00634",
+    "objectId": "tin_answer",
+    "impactFrame": 5554666,
+    "dryResponseEndFrame": 5575810,
+    "caveResponseEndFrame": 5705408
+  },
+  {
+    "eventId": "impact_00631",
+    "objectId": "tin_tick",
+    "impactFrame": 5560000,
+    "dryResponseEndFrame": 5592640,
+    "caveResponseEndFrame": 5722238
+  },
+  {
+    "eventId": "impact_00635",
+    "objectId": "tin_answer",
+    "impactFrame": 5560000,
+    "dryResponseEndFrame": 5581144,
+    "caveResponseEndFrame": 5710742
+  },
+  {
+    "eventId": "impact_00639",
+    "objectId": "glass_74",
+    "impactFrame": 5567562,
+    "dryResponseEndFrame": 5658786,
+    "caveResponseEndFrame": 5788384
+  },
+  {
+    "eventId": "impact_00636",
+    "objectId": "glass_53",
+    "impactFrame": 5568000,
+    "dryResponseEndFrame": 5659224,
+    "caveResponseEndFrame": 5788822
+  },
+  {
+    "eventId": "impact_00645",
+    "objectId": "tin_low",
+    "impactFrame": 5568000,
+    "dryResponseEndFrame": 5589144,
+    "caveResponseEndFrame": 5718742
+  },
+  {
+    "eventId": "impact_00637",
+    "objectId": "glass_57",
+    "impactFrame": 5569680,
+    "dryResponseEndFrame": 5660904,
+    "caveResponseEndFrame": 5790502
+  },
+  {
+    "eventId": "impact_00638",
+    "objectId": "glass_60",
+    "impactFrame": 5571360,
+    "dryResponseEndFrame": 5662584,
+    "caveResponseEndFrame": 5792182
+  },
+  {
+    "eventId": "impact_00648",
+    "objectId": "tin_tick",
+    "impactFrame": 5576000,
+    "dryResponseEndFrame": 5608640,
+    "caveResponseEndFrame": 5738238
+  },
+  {
+    "eventId": "impact_00640",
+    "objectId": "glass_69",
+    "impactFrame": 5583970,
+    "dryResponseEndFrame": 5675194,
+    "caveResponseEndFrame": 5804792
+  },
+  {
+    "eventId": "impact_00649",
+    "objectId": "tin_tick",
+    "impactFrame": 5592000,
+    "dryResponseEndFrame": 5624640,
+    "caveResponseEndFrame": 5754238
+  },
+  {
+    "eventId": "impact_00641",
+    "objectId": "glass_70",
+    "impactFrame": 5599438,
+    "dryResponseEndFrame": 5690662,
+    "caveResponseEndFrame": 5820260
+  },
+  {
+    "eventId": "impact_00646",
+    "objectId": "tin_tick",
+    "impactFrame": 5600000,
+    "dryResponseEndFrame": 5632640,
+    "caveResponseEndFrame": 5762238
+  },
+  {
+    "eventId": "impact_00650",
+    "objectId": "tin_tick",
+    "impactFrame": 5608000,
+    "dryResponseEndFrame": 5640640,
+    "caveResponseEndFrame": 5770238
+  },
+  {
+    "eventId": "impact_00642",
+    "objectId": "glass_62",
+    "impactFrame": 5616510,
+    "dryResponseEndFrame": 5707734,
+    "caveResponseEndFrame": 5837332
+  },
+  {
+    "eventId": "impact_00651",
+    "objectId": "tin_tick",
+    "impactFrame": 5624000,
+    "dryResponseEndFrame": 5656640,
+    "caveResponseEndFrame": 5786238
+  },
+  {
+    "eventId": "impact_00643",
+    "objectId": "glass_65",
+    "impactFrame": 5631586,
+    "dryResponseEndFrame": 5722810,
+    "caveResponseEndFrame": 5852408
+  },
+  {
+    "eventId": "impact_00647",
+    "objectId": "tin_back",
+    "impactFrame": 5632000,
+    "dryResponseEndFrame": 5669248,
+    "caveResponseEndFrame": 5798846
+  },
+  {
+    "eventId": "impact_00652",
+    "objectId": "tin_tick",
+    "impactFrame": 5640000,
+    "dryResponseEndFrame": 5672640,
+    "caveResponseEndFrame": 5802238
+  },
+  {
+    "eventId": "impact_00644",
+    "objectId": "glass_70",
+    "impactFrame": 5648338,
+    "dryResponseEndFrame": 5739562,
+    "caveResponseEndFrame": 5869160
+  },
+  {
+    "eventId": "impact_00653",
+    "objectId": "tin_tick",
+    "impactFrame": 5656000,
+    "dryResponseEndFrame": 5688640,
+    "caveResponseEndFrame": 5818238
+  },
+  {
+    "eventId": "impact_00654",
+    "objectId": "glass_53",
+    "impactFrame": 5664000,
+    "dryResponseEndFrame": 5755224,
+    "caveResponseEndFrame": 5884822
+  },
+  {
+    "eventId": "impact_00661",
+    "objectId": "tin_low",
+    "impactFrame": 5664000,
+    "dryResponseEndFrame": 5685144,
+    "caveResponseEndFrame": 5814742
+  },
+  {
+    "eventId": "impact_00655",
+    "objectId": "glass_62",
+    "impactFrame": 5664596,
+    "dryResponseEndFrame": 5755820,
+    "caveResponseEndFrame": 5885418
+  },
+  {
+    "eventId": "impact_00664",
+    "objectId": "tin_tick",
+    "impactFrame": 5672000,
+    "dryResponseEndFrame": 5704640,
+    "caveResponseEndFrame": 5834238
+  },
+  {
+    "eventId": "impact_00656",
+    "objectId": "glass_65",
+    "impactFrame": 5679778,
+    "dryResponseEndFrame": 5771002,
+    "caveResponseEndFrame": 5900600
+  },
+  {
+    "eventId": "impact_00665",
+    "objectId": "tin_tick",
+    "impactFrame": 5688000,
+    "dryResponseEndFrame": 5720640,
+    "caveResponseEndFrame": 5850238
+  },
+  {
+    "eventId": "impact_00657",
+    "objectId": "glass_76",
+    "impactFrame": 5695912,
+    "dryResponseEndFrame": 5787136,
+    "caveResponseEndFrame": 5916734
+  },
+  {
+    "eventId": "impact_00662",
+    "objectId": "tin_tick",
+    "impactFrame": 5696000,
+    "dryResponseEndFrame": 5728640,
+    "caveResponseEndFrame": 5858238
+  },
+  {
+    "eventId": "impact_00666",
+    "objectId": "tin_tick",
+    "impactFrame": 5704000,
+    "dryResponseEndFrame": 5736640,
+    "caveResponseEndFrame": 5866238
+  },
+  {
+    "eventId": "impact_00658",
+    "objectId": "glass_72",
+    "impactFrame": 5711744,
+    "dryResponseEndFrame": 5802968,
+    "caveResponseEndFrame": 5932566
+  },
+  {
+    "eventId": "impact_00667",
+    "objectId": "tin_tick",
+    "impactFrame": 5720000,
+    "dryResponseEndFrame": 5752640,
+    "caveResponseEndFrame": 5882238
+  },
+  {
+    "eventId": "impact_00659",
+    "objectId": "glass_69",
+    "impactFrame": 5727600,
+    "dryResponseEndFrame": 5818824,
+    "caveResponseEndFrame": 5948422
+  },
+  {
+    "eventId": "impact_00663",
+    "objectId": "tin_back",
+    "impactFrame": 5728000,
+    "dryResponseEndFrame": 5765248,
+    "caveResponseEndFrame": 5894846
+  },
+  {
+    "eventId": "impact_00668",
+    "objectId": "tin_tick",
+    "impactFrame": 5736000,
+    "dryResponseEndFrame": 5768640,
+    "caveResponseEndFrame": 5898238
+  },
+  {
+    "eventId": "impact_00660",
+    "objectId": "glass_76",
+    "impactFrame": 5743512,
+    "dryResponseEndFrame": 5834736,
+    "caveResponseEndFrame": 5964334
+  },
+  {
+    "eventId": "impact_00669",
+    "objectId": "tin_tick",
+    "impactFrame": 5752000,
+    "dryResponseEndFrame": 5784640,
+    "caveResponseEndFrame": 5914238
+  },
+  {
+    "eventId": "impact_00673",
+    "objectId": "glass_72",
+    "impactFrame": 5759592,
+    "dryResponseEndFrame": 5850816,
+    "caveResponseEndFrame": 5980414
+  },
+  {
+    "eventId": "impact_00670",
+    "objectId": "glass_57",
+    "impactFrame": 5760000,
+    "dryResponseEndFrame": 5851224,
+    "caveResponseEndFrame": 5980822
+  },
+  {
+    "eventId": "impact_00679",
+    "objectId": "tin_low",
+    "impactFrame": 5760000,
+    "dryResponseEndFrame": 5781144,
+    "caveResponseEndFrame": 5910742
+  },
+  {
+    "eventId": "impact_00671",
+    "objectId": "glass_60",
+    "impactFrame": 5761680,
+    "dryResponseEndFrame": 5852904,
+    "caveResponseEndFrame": 5982502
+  },
+  {
+    "eventId": "impact_00672",
+    "objectId": "glass_64",
+    "impactFrame": 5763360,
+    "dryResponseEndFrame": 5854584,
+    "caveResponseEndFrame": 5984182
+  },
+  {
+    "eventId": "impact_00682",
+    "objectId": "tin_tick",
+    "impactFrame": 5768000,
+    "dryResponseEndFrame": 5800640,
+    "caveResponseEndFrame": 5930238
+  },
+  {
+    "eventId": "impact_00674",
+    "objectId": "glass_69",
+    "impactFrame": 5775532,
+    "dryResponseEndFrame": 5866756,
+    "caveResponseEndFrame": 5996354
+  },
+  {
+    "eventId": "impact_00683",
+    "objectId": "tin_tick",
+    "impactFrame": 5784000,
+    "dryResponseEndFrame": 5816640,
+    "caveResponseEndFrame": 5946238
+  },
+  {
+    "eventId": "impact_00680",
+    "objectId": "tin_tick",
+    "impactFrame": 5792000,
+    "dryResponseEndFrame": 5824640,
+    "caveResponseEndFrame": 5954238
+  },
+  {
+    "eventId": "impact_00675",
+    "objectId": "glass_70",
+    "impactFrame": 5792526,
+    "dryResponseEndFrame": 5883750,
+    "caveResponseEndFrame": 6013348
+  },
+  {
+    "eventId": "impact_00684",
+    "objectId": "tin_tick",
+    "impactFrame": 5800000,
+    "dryResponseEndFrame": 5832640,
+    "caveResponseEndFrame": 5962238
+  },
+  {
+    "eventId": "impact_00676",
+    "objectId": "glass_62",
+    "impactFrame": 5807824,
+    "dryResponseEndFrame": 5899048,
+    "caveResponseEndFrame": 6028646
+  },
+  {
+    "eventId": "impact_00685",
+    "objectId": "tin_tick",
+    "impactFrame": 5816000,
+    "dryResponseEndFrame": 5848640,
+    "caveResponseEndFrame": 5978238
+  },
+  {
+    "eventId": "impact_00681",
+    "objectId": "tin_back",
+    "impactFrame": 5824000,
+    "dryResponseEndFrame": 5861248,
+    "caveResponseEndFrame": 5990846
+  },
+  {
+    "eventId": "impact_00677",
+    "objectId": "glass_60",
+    "impactFrame": 5824408,
+    "dryResponseEndFrame": 5915632,
+    "caveResponseEndFrame": 6045230
+  },
+  {
+    "eventId": "impact_00686",
+    "objectId": "tin_tick",
+    "impactFrame": 5832000,
+    "dryResponseEndFrame": 5864640,
+    "caveResponseEndFrame": 5994238
+  },
+  {
+    "eventId": "impact_00678",
+    "objectId": "glass_70",
+    "impactFrame": 5840522,
+    "dryResponseEndFrame": 5931746,
+    "caveResponseEndFrame": 6061344
+  },
+  {
+    "eventId": "impact_00687",
+    "objectId": "tin_tick",
+    "impactFrame": 5848000,
+    "dryResponseEndFrame": 5880640,
+    "caveResponseEndFrame": 6010238
+  },
+  {
+    "eventId": "impact_00689",
+    "objectId": "glass_62",
+    "impactFrame": 5855946,
+    "dryResponseEndFrame": 5947170,
+    "caveResponseEndFrame": 6076768
+  },
+  {
+    "eventId": "impact_00688",
+    "objectId": "glass_57",
+    "impactFrame": 5856000,
+    "dryResponseEndFrame": 5947224,
+    "caveResponseEndFrame": 6076822
+  },
+  {
+    "eventId": "impact_00695",
+    "objectId": "tin_low",
+    "impactFrame": 5856000,
+    "dryResponseEndFrame": 5877144,
+    "caveResponseEndFrame": 6006742
+  },
+  {
+    "eventId": "impact_00698",
+    "objectId": "tin_tick",
+    "impactFrame": 5864000,
+    "dryResponseEndFrame": 5896640,
+    "caveResponseEndFrame": 6026238
+  },
+  {
+    "eventId": "impact_00690",
+    "objectId": "glass_60",
+    "impactFrame": 5872156,
+    "dryResponseEndFrame": 5963380,
+    "caveResponseEndFrame": 6092978
+  },
+  {
+    "eventId": "impact_00699",
+    "objectId": "tin_tick",
+    "impactFrame": 5880000,
+    "dryResponseEndFrame": 5912640,
+    "caveResponseEndFrame": 6042238
+  },
+  {
+    "eventId": "impact_00696",
+    "objectId": "tin_tick",
+    "impactFrame": 5888000,
+    "dryResponseEndFrame": 5920640,
+    "caveResponseEndFrame": 6050238
+  },
+  {
+    "eventId": "impact_00691",
+    "objectId": "glass_76",
+    "impactFrame": 5888390,
+    "dryResponseEndFrame": 5979614,
+    "caveResponseEndFrame": 6109212
+  },
+  {
+    "eventId": "impact_00700",
+    "objectId": "tin_tick",
+    "impactFrame": 5896000,
+    "dryResponseEndFrame": 5928640,
+    "caveResponseEndFrame": 6058238
+  },
+  {
+    "eventId": "impact_00692",
+    "objectId": "glass_74",
+    "impactFrame": 5904514,
+    "dryResponseEndFrame": 5995738,
+    "caveResponseEndFrame": 6125336
+  },
+  {
+    "eventId": "impact_00701",
+    "objectId": "tin_tick",
+    "impactFrame": 5912000,
+    "dryResponseEndFrame": 5944640,
+    "caveResponseEndFrame": 6074238
+  },
+  {
+    "eventId": "impact_00697",
+    "objectId": "tin_back",
+    "impactFrame": 5920000,
+    "dryResponseEndFrame": 5957248,
+    "caveResponseEndFrame": 6086846
+  },
+  {
+    "eventId": "impact_00693",
+    "objectId": "glass_69",
+    "impactFrame": 5920568,
+    "dryResponseEndFrame": 6011792,
+    "caveResponseEndFrame": 6141390
+  },
+  {
+    "eventId": "impact_00702",
+    "objectId": "tin_tick",
+    "impactFrame": 5928000,
+    "dryResponseEndFrame": 5960640,
+    "caveResponseEndFrame": 6090238
+  },
+  {
+    "eventId": "impact_00704",
+    "objectId": "tin_answer",
+    "impactFrame": 5928000,
+    "dryResponseEndFrame": 5949144,
+    "caveResponseEndFrame": 6078742
+  },
+  {
+    "eventId": "impact_00705",
+    "objectId": "tin_answer",
+    "impactFrame": 5933334,
+    "dryResponseEndFrame": 5954478,
+    "caveResponseEndFrame": 6084076
+  },
+  {
+    "eventId": "impact_00694",
+    "objectId": "glass_76",
+    "impactFrame": 5936444,
+    "dryResponseEndFrame": 6027668,
+    "caveResponseEndFrame": 6157266
+  },
+  {
+    "eventId": "impact_00706",
+    "objectId": "tin_answer",
+    "impactFrame": 5938666,
+    "dryResponseEndFrame": 5959810,
+    "caveResponseEndFrame": 6089408
+  },
+  {
+    "eventId": "impact_00703",
+    "objectId": "tin_tick",
+    "impactFrame": 5944000,
+    "dryResponseEndFrame": 5976640,
+    "caveResponseEndFrame": 6106238
+  },
+  {
+    "eventId": "impact_00707",
+    "objectId": "tin_answer",
+    "impactFrame": 5944000,
+    "dryResponseEndFrame": 5965144,
+    "caveResponseEndFrame": 6094742
+  },
+  {
+    "eventId": "impact_00708",
+    "objectId": "glass_62",
+    "impactFrame": 5952000,
+    "dryResponseEndFrame": 6043224,
+    "caveResponseEndFrame": 6172822
+  },
+  {
+    "eventId": "impact_00717",
+    "objectId": "tin_low",
+    "impactFrame": 5952000,
+    "dryResponseEndFrame": 5973144,
+    "caveResponseEndFrame": 6102742
+  },
+  {
+    "eventId": "impact_00711",
+    "objectId": "glass_74",
+    "impactFrame": 5952400,
+    "dryResponseEndFrame": 6043624,
+    "caveResponseEndFrame": 6173222
+  },
+  {
+    "eventId": "impact_00709",
+    "objectId": "glass_65",
+    "impactFrame": 5953680,
+    "dryResponseEndFrame": 6044904,
+    "caveResponseEndFrame": 6174502
+  },
+  {
+    "eventId": "impact_00710",
+    "objectId": "glass_69",
+    "impactFrame": 5955360,
+    "dryResponseEndFrame": 6046584,
+    "caveResponseEndFrame": 6176182
+  },
+  {
+    "eventId": "impact_00720",
+    "objectId": "tin_tick",
+    "impactFrame": 5960000,
+    "dryResponseEndFrame": 5992640,
+    "caveResponseEndFrame": 6122238
+  },
+  {
+    "eventId": "impact_00712",
+    "objectId": "glass_69",
+    "impactFrame": 5967696,
+    "dryResponseEndFrame": 6058920,
+    "caveResponseEndFrame": 6188518
+  },
+  {
+    "eventId": "impact_00721",
+    "objectId": "tin_tick",
+    "impactFrame": 5976000,
+    "dryResponseEndFrame": 6008640,
+    "caveResponseEndFrame": 6138238
+  },
+  {
+    "eventId": "impact_00713",
+    "objectId": "glass_70",
+    "impactFrame": 5983594,
+    "dryResponseEndFrame": 6074818,
+    "caveResponseEndFrame": 6204416
+  },
+  {
+    "eventId": "impact_00718",
+    "objectId": "tin_tick",
+    "impactFrame": 5984000,
+    "dryResponseEndFrame": 6016640,
+    "caveResponseEndFrame": 6146238
+  },
+  {
+    "eventId": "impact_00722",
+    "objectId": "tin_tick",
+    "impactFrame": 5992000,
+    "dryResponseEndFrame": 6024640,
+    "caveResponseEndFrame": 6154238
+  },
+  {
+    "eventId": "impact_00714",
+    "objectId": "glass_62",
+    "impactFrame": 5999538,
+    "dryResponseEndFrame": 6090762,
+    "caveResponseEndFrame": 6220360
+  },
+  {
+    "eventId": "impact_00723",
+    "objectId": "tin_tick",
+    "impactFrame": 6008000,
+    "dryResponseEndFrame": 6040640,
+    "caveResponseEndFrame": 6170238
+  },
+  {
+    "eventId": "impact_00719",
+    "objectId": "tin_back",
+    "impactFrame": 6016000,
+    "dryResponseEndFrame": 6053248,
+    "caveResponseEndFrame": 6182846
+  },
+  {
+    "eventId": "impact_00715",
+    "objectId": "glass_65",
+    "impactFrame": 6016610,
+    "dryResponseEndFrame": 6107834,
+    "caveResponseEndFrame": 6237432
+  },
+  {
+    "eventId": "impact_00724",
+    "objectId": "tin_tick",
+    "impactFrame": 6024000,
+    "dryResponseEndFrame": 6056640,
+    "caveResponseEndFrame": 6186238
+  },
+  {
+    "eventId": "impact_00716",
+    "objectId": "glass_70",
+    "impactFrame": 6032500,
+    "dryResponseEndFrame": 6123724,
+    "caveResponseEndFrame": 6253322
+  },
+  {
+    "eventId": "impact_00725",
+    "objectId": "tin_tick",
+    "impactFrame": 6040000,
+    "dryResponseEndFrame": 6072640,
+    "caveResponseEndFrame": 6202238
+  },
+  {
+    "eventId": "impact_00727",
+    "objectId": "glass_62",
+    "impactFrame": 6047630,
+    "dryResponseEndFrame": 6138854,
+    "caveResponseEndFrame": 6268452
+  },
+  {
+    "eventId": "impact_00726",
+    "objectId": "glass_62",
+    "impactFrame": 6048000,
+    "dryResponseEndFrame": 6139224,
+    "caveResponseEndFrame": 6268822
+  },
+  {
+    "eventId": "impact_00733",
+    "objectId": "tin_low",
+    "impactFrame": 6048000,
+    "dryResponseEndFrame": 6069144,
+    "caveResponseEndFrame": 6198742
+  },
+  {
+    "eventId": "impact_00736",
+    "objectId": "tin_tick",
+    "impactFrame": 6056000,
+    "dryResponseEndFrame": 6088640,
+    "caveResponseEndFrame": 6218238
+  },
+  {
+    "eventId": "impact_00728",
+    "objectId": "glass_65",
+    "impactFrame": 6064602,
+    "dryResponseEndFrame": 6155826,
+    "caveResponseEndFrame": 6285424
+  },
+  {
+    "eventId": "impact_00737",
+    "objectId": "tin_tick",
+    "impactFrame": 6072000,
+    "dryResponseEndFrame": 6104640,
+    "caveResponseEndFrame": 6234238
+  },
+  {
+    "eventId": "impact_00729",
+    "objectId": "glass_76",
+    "impactFrame": 6079768,
+    "dryResponseEndFrame": 6170992,
+    "caveResponseEndFrame": 6300590
+  },
+  {
+    "eventId": "impact_00734",
+    "objectId": "tin_tick",
+    "impactFrame": 6080000,
+    "dryResponseEndFrame": 6112640,
+    "caveResponseEndFrame": 6242238
+  },
+  {
+    "eventId": "impact_00738",
+    "objectId": "tin_tick",
+    "impactFrame": 6088000,
+    "dryResponseEndFrame": 6120640,
+    "caveResponseEndFrame": 6250238
+  },
+  {
+    "eventId": "impact_00730",
+    "objectId": "glass_72",
+    "impactFrame": 6096090,
+    "dryResponseEndFrame": 6187314,
+    "caveResponseEndFrame": 6316912
+  },
+  {
+    "eventId": "impact_00739",
+    "objectId": "tin_tick",
+    "impactFrame": 6104000,
+    "dryResponseEndFrame": 6136640,
+    "caveResponseEndFrame": 6266238
+  },
+  {
+    "eventId": "impact_00731",
+    "objectId": "glass_69",
+    "impactFrame": 6111642,
+    "dryResponseEndFrame": 6202866,
+    "caveResponseEndFrame": 6332464
+  },
+  {
+    "eventId": "impact_00735",
+    "objectId": "tin_back",
+    "impactFrame": 6112000,
+    "dryResponseEndFrame": 6149248,
+    "caveResponseEndFrame": 6278846
+  },
+  {
+    "eventId": "impact_00740",
+    "objectId": "tin_tick",
+    "impactFrame": 6120000,
+    "dryResponseEndFrame": 6152640,
+    "caveResponseEndFrame": 6282238
+  },
+  {
+    "eventId": "impact_00732",
+    "objectId": "glass_76",
+    "impactFrame": 6128164,
+    "dryResponseEndFrame": 6219388,
+    "caveResponseEndFrame": 6348986
+  },
+  {
+    "eventId": "impact_00741",
+    "objectId": "tin_tick",
+    "impactFrame": 6136000,
+    "dryResponseEndFrame": 6168640,
+    "caveResponseEndFrame": 6298238
+  },
+  {
+    "eventId": "impact_00742",
+    "objectId": "glass_58",
+    "impactFrame": 6144000,
+    "dryResponseEndFrame": 6235224,
+    "caveResponseEndFrame": 6364822
+  },
+  {
+    "eventId": "impact_00751",
+    "objectId": "tin_low",
+    "impactFrame": 6144000,
+    "dryResponseEndFrame": 6165144,
+    "caveResponseEndFrame": 6294742
+  },
+  {
+    "eventId": "impact_00745",
+    "objectId": "glass_72",
+    "impactFrame": 6144412,
+    "dryResponseEndFrame": 6235636,
+    "caveResponseEndFrame": 6365234
+  },
+  {
+    "eventId": "impact_00743",
+    "objectId": "glass_62",
+    "impactFrame": 6145680,
+    "dryResponseEndFrame": 6236904,
+    "caveResponseEndFrame": 6366502
+  },
+  {
+    "eventId": "impact_00744",
+    "objectId": "glass_65",
+    "impactFrame": 6147360,
+    "dryResponseEndFrame": 6238584,
+    "caveResponseEndFrame": 6368182
+  },
+  {
+    "eventId": "impact_00754",
+    "objectId": "tin_tick",
+    "impactFrame": 6152000,
+    "dryResponseEndFrame": 6184640,
+    "caveResponseEndFrame": 6314238
+  },
+  {
+    "eventId": "impact_00746",
+    "objectId": "glass_69",
+    "impactFrame": 6160612,
+    "dryResponseEndFrame": 6251836,
+    "caveResponseEndFrame": 6381434
+  },
+  {
+    "eventId": "impact_00755",
+    "objectId": "tin_tick",
+    "impactFrame": 6168000,
+    "dryResponseEndFrame": 6200640,
+    "caveResponseEndFrame": 6330238
+  },
+  {
+    "eventId": "impact_00752",
+    "objectId": "tin_tick",
+    "impactFrame": 6176000,
+    "dryResponseEndFrame": 6208640,
+    "caveResponseEndFrame": 6338238
+  },
+  {
+    "eventId": "impact_00747",
+    "objectId": "glass_70",
+    "impactFrame": 6176106,
+    "dryResponseEndFrame": 6267330,
+    "caveResponseEndFrame": 6396928
+  },
+  {
+    "eventId": "impact_00756",
+    "objectId": "tin_tick",
+    "impactFrame": 6184000,
+    "dryResponseEndFrame": 6216640,
+    "caveResponseEndFrame": 6346238
+  },
+  {
+    "eventId": "impact_00748",
+    "objectId": "glass_62",
+    "impactFrame": 6191760,
+    "dryResponseEndFrame": 6282984,
+    "caveResponseEndFrame": 6412582
+  },
+  {
+    "eventId": "impact_00757",
+    "objectId": "tin_tick",
+    "impactFrame": 6200000,
+    "dryResponseEndFrame": 6232640,
+    "caveResponseEndFrame": 6362238
+  },
+  {
+    "eventId": "impact_00753",
+    "objectId": "tin_back",
+    "impactFrame": 6208000,
+    "dryResponseEndFrame": 6245248,
+    "caveResponseEndFrame": 6374846
+  },
+  {
+    "eventId": "impact_00749",
+    "objectId": "glass_60",
+    "impactFrame": 6208086,
+    "dryResponseEndFrame": 6299310,
+    "caveResponseEndFrame": 6428908
+  },
+  {
+    "eventId": "impact_00758",
+    "objectId": "tin_tick",
+    "impactFrame": 6216000,
+    "dryResponseEndFrame": 6248640,
+    "caveResponseEndFrame": 6378238
+  },
+  {
+    "eventId": "impact_00750",
+    "objectId": "glass_70",
+    "impactFrame": 6223382,
+    "dryResponseEndFrame": 6314606,
+    "caveResponseEndFrame": 6444204
+  },
+  {
+    "eventId": "impact_00759",
+    "objectId": "tin_tick",
+    "impactFrame": 6232000,
+    "dryResponseEndFrame": 6264640,
+    "caveResponseEndFrame": 6394238
+  },
+  {
+    "eventId": "impact_00760",
+    "objectId": "glass_58",
+    "impactFrame": 6240000,
+    "dryResponseEndFrame": 6331224,
+    "caveResponseEndFrame": 6460822
+  },
+  {
+    "eventId": "impact_00767",
+    "objectId": "tin_low",
+    "impactFrame": 6240000,
+    "dryResponseEndFrame": 6261144,
+    "caveResponseEndFrame": 6390742
+  },
+  {
+    "eventId": "impact_00761",
+    "objectId": "glass_62",
+    "impactFrame": 6240368,
+    "dryResponseEndFrame": 6331592,
+    "caveResponseEndFrame": 6461190
+  },
+  {
+    "eventId": "impact_00770",
+    "objectId": "tin_tick",
+    "impactFrame": 6248000,
+    "dryResponseEndFrame": 6280640,
+    "caveResponseEndFrame": 6410238
+  },
+  {
+    "eventId": "impact_00762",
+    "objectId": "glass_60",
+    "impactFrame": 6255554,
+    "dryResponseEndFrame": 6346778,
+    "caveResponseEndFrame": 6476376
+  },
+  {
+    "eventId": "impact_00771",
+    "objectId": "tin_tick",
+    "impactFrame": 6264000,
+    "dryResponseEndFrame": 6296640,
+    "caveResponseEndFrame": 6426238
+  },
+  {
+    "eventId": "impact_00768",
+    "objectId": "tin_tick",
+    "impactFrame": 6272000,
+    "dryResponseEndFrame": 6304640,
+    "caveResponseEndFrame": 6434238
+  },
+  {
+    "eventId": "impact_00763",
+    "objectId": "glass_76",
+    "impactFrame": 6272350,
+    "dryResponseEndFrame": 6363574,
+    "caveResponseEndFrame": 6493172
+  },
+  {
+    "eventId": "impact_00772",
+    "objectId": "tin_tick",
+    "impactFrame": 6280000,
+    "dryResponseEndFrame": 6312640,
+    "caveResponseEndFrame": 6442238
+  },
+  {
+    "eventId": "impact_00764",
+    "objectId": "glass_74",
+    "impactFrame": 6287660,
+    "dryResponseEndFrame": 6378884,
+    "caveResponseEndFrame": 6508482
+  },
+  {
+    "eventId": "impact_00773",
+    "objectId": "tin_tick",
+    "impactFrame": 6296000,
+    "dryResponseEndFrame": 6328640,
+    "caveResponseEndFrame": 6458238
+  },
+  {
+    "eventId": "impact_00769",
+    "objectId": "tin_back",
+    "impactFrame": 6304000,
+    "dryResponseEndFrame": 6341248,
+    "caveResponseEndFrame": 6470846
+  },
+  {
+    "eventId": "impact_00765",
+    "objectId": "glass_69",
+    "impactFrame": 6304448,
+    "dryResponseEndFrame": 6395672,
+    "caveResponseEndFrame": 6525270
+  },
+  {
+    "eventId": "impact_00774",
+    "objectId": "tin_tick",
+    "impactFrame": 6312000,
+    "dryResponseEndFrame": 6344640,
+    "caveResponseEndFrame": 6474238
+  },
+  {
+    "eventId": "impact_00776",
+    "objectId": "tin_answer",
+    "impactFrame": 6312000,
+    "dryResponseEndFrame": 6333144,
+    "caveResponseEndFrame": 6462742
+  },
+  {
+    "eventId": "impact_00777",
+    "objectId": "tin_answer",
+    "impactFrame": 6317334,
+    "dryResponseEndFrame": 6338478,
+    "caveResponseEndFrame": 6468076
+  },
+  {
+    "eventId": "impact_00766",
+    "objectId": "glass_76",
+    "impactFrame": 6319418,
+    "dryResponseEndFrame": 6410642,
+    "caveResponseEndFrame": 6540240
+  },
+  {
+    "eventId": "impact_00778",
+    "objectId": "tin_answer",
+    "impactFrame": 6322666,
+    "dryResponseEndFrame": 6343810,
+    "caveResponseEndFrame": 6473408
+  },
+  {
+    "eventId": "impact_00775",
+    "objectId": "tin_tick",
+    "impactFrame": 6328000,
+    "dryResponseEndFrame": 6360640,
+    "caveResponseEndFrame": 6490238
+  },
+  {
+    "eventId": "impact_00779",
+    "objectId": "tin_answer",
+    "impactFrame": 6328000,
+    "dryResponseEndFrame": 6349144,
+    "caveResponseEndFrame": 6478742
+  },
+  {
+    "eventId": "impact_00783",
+    "objectId": "glass_74",
+    "impactFrame": 6335702,
+    "dryResponseEndFrame": 6426926,
+    "caveResponseEndFrame": 6556524
+  },
+  {
+    "eventId": "impact_00780",
+    "objectId": "glass_53",
+    "impactFrame": 6336000,
+    "dryResponseEndFrame": 6427224,
+    "caveResponseEndFrame": 6556822
+  },
+  {
+    "eventId": "impact_00789",
+    "objectId": "tin_low",
+    "impactFrame": 6336000,
+    "dryResponseEndFrame": 6357144,
+    "caveResponseEndFrame": 6486742
+  },
+  {
+    "eventId": "impact_00781",
+    "objectId": "glass_57",
+    "impactFrame": 6337680,
+    "dryResponseEndFrame": 6428904,
+    "caveResponseEndFrame": 6558502
+  },
+  {
+    "eventId": "impact_00782",
+    "objectId": "glass_60",
+    "impactFrame": 6339360,
+    "dryResponseEndFrame": 6430584,
+    "caveResponseEndFrame": 6560182
+  },
+  {
+    "eventId": "impact_00792",
+    "objectId": "tin_tick",
+    "impactFrame": 6344000,
+    "dryResponseEndFrame": 6376640,
+    "caveResponseEndFrame": 6506238
+  },
+  {
+    "eventId": "impact_00784",
+    "objectId": "glass_69",
+    "impactFrame": 6352284,
+    "dryResponseEndFrame": 6443508,
+    "caveResponseEndFrame": 6573106
+  },
+  {
+    "eventId": "impact_00793",
+    "objectId": "tin_tick",
+    "impactFrame": 6360000,
+    "dryResponseEndFrame": 6392640,
+    "caveResponseEndFrame": 6522238
+  },
+  {
+    "eventId": "impact_00790",
+    "objectId": "tin_tick",
+    "impactFrame": 6368000,
+    "dryResponseEndFrame": 6400640,
+    "caveResponseEndFrame": 6530238
+  },
+  {
+    "eventId": "impact_00785",
+    "objectId": "glass_70",
+    "impactFrame": 6368548,
+    "dryResponseEndFrame": 6459772,
+    "caveResponseEndFrame": 6589370
+  },
+  {
+    "eventId": "impact_00794",
+    "objectId": "tin_tick",
+    "impactFrame": 6376000,
+    "dryResponseEndFrame": 6408640,
+    "caveResponseEndFrame": 6538238
+  },
+  {
+    "eventId": "impact_00786",
+    "objectId": "glass_62",
+    "impactFrame": 6384042,
+    "dryResponseEndFrame": 6475266,
+    "caveResponseEndFrame": 6604864
+  },
+  {
+    "eventId": "impact_00795",
+    "objectId": "tin_tick",
+    "impactFrame": 6392000,
+    "dryResponseEndFrame": 6424640,
+    "caveResponseEndFrame": 6554238
+  },
+  {
+    "eventId": "impact_00791",
+    "objectId": "tin_back",
+    "impactFrame": 6400000,
+    "dryResponseEndFrame": 6437248,
+    "caveResponseEndFrame": 6566846
+  },
+  {
+    "eventId": "impact_00787",
+    "objectId": "glass_65",
+    "impactFrame": 6400236,
+    "dryResponseEndFrame": 6491460,
+    "caveResponseEndFrame": 6621058
+  },
+  {
+    "eventId": "impact_00796",
+    "objectId": "tin_tick",
+    "impactFrame": 6408000,
+    "dryResponseEndFrame": 6440640,
+    "caveResponseEndFrame": 6570238
+  },
+  {
+    "eventId": "impact_00788",
+    "objectId": "glass_70",
+    "impactFrame": 6415926,
+    "dryResponseEndFrame": 6507150,
+    "caveResponseEndFrame": 6636748
+  },
+  {
+    "eventId": "impact_00797",
+    "objectId": "tin_tick",
+    "impactFrame": 6424000,
+    "dryResponseEndFrame": 6456640,
+    "caveResponseEndFrame": 6586238
+  },
+  {
+    "eventId": "impact_00798",
+    "objectId": "glass_53",
+    "impactFrame": 6432000,
+    "dryResponseEndFrame": 6523224,
+    "caveResponseEndFrame": 6652822
+  },
+  {
+    "eventId": "impact_00805",
+    "objectId": "tin_low",
+    "impactFrame": 6432000,
+    "dryResponseEndFrame": 6453144,
+    "caveResponseEndFrame": 6582742
+  },
+  {
+    "eventId": "impact_00799",
+    "objectId": "glass_62",
+    "impactFrame": 6432544,
+    "dryResponseEndFrame": 6523768,
+    "caveResponseEndFrame": 6653366
+  },
+  {
+    "eventId": "impact_00808",
+    "objectId": "tin_tick",
+    "impactFrame": 6440000,
+    "dryResponseEndFrame": 6472640,
+    "caveResponseEndFrame": 6602238
+  },
+  {
+    "eventId": "impact_00800",
+    "objectId": "glass_65",
+    "impactFrame": 6447826,
+    "dryResponseEndFrame": 6539050,
+    "caveResponseEndFrame": 6668648
+  },
+  {
+    "eventId": "impact_00809",
+    "objectId": "tin_tick",
+    "impactFrame": 6456000,
+    "dryResponseEndFrame": 6488640,
+    "caveResponseEndFrame": 6618238
+  },
+  {
+    "eventId": "impact_00801",
+    "objectId": "glass_76",
+    "impactFrame": 6463446,
+    "dryResponseEndFrame": 6554670,
+    "caveResponseEndFrame": 6684268
+  },
+  {
+    "eventId": "impact_00806",
+    "objectId": "tin_tick",
+    "impactFrame": 6464000,
+    "dryResponseEndFrame": 6496640,
+    "caveResponseEndFrame": 6626238
+  },
+  {
+    "eventId": "impact_00810",
+    "objectId": "tin_tick",
+    "impactFrame": 6472000,
+    "dryResponseEndFrame": 6504640,
+    "caveResponseEndFrame": 6634238
+  },
+  {
+    "eventId": "impact_00802",
+    "objectId": "glass_72",
+    "impactFrame": 6479574,
+    "dryResponseEndFrame": 6570798,
+    "caveResponseEndFrame": 6700396
+  },
+  {
+    "eventId": "impact_00811",
+    "objectId": "tin_tick",
+    "impactFrame": 6488000,
+    "dryResponseEndFrame": 6520640,
+    "caveResponseEndFrame": 6650238
+  },
+  {
+    "eventId": "impact_00807",
+    "objectId": "tin_back",
+    "impactFrame": 6496000,
+    "dryResponseEndFrame": 6533248,
+    "caveResponseEndFrame": 6662846
+  },
+  {
+    "eventId": "impact_00803",
+    "objectId": "glass_69",
+    "impactFrame": 6496110,
+    "dryResponseEndFrame": 6587334,
+    "caveResponseEndFrame": 6716932
+  },
+  {
+    "eventId": "impact_00812",
+    "objectId": "tin_tick",
+    "impactFrame": 6504000,
+    "dryResponseEndFrame": 6536640,
+    "caveResponseEndFrame": 6666238
+  },
+  {
+    "eventId": "impact_00804",
+    "objectId": "glass_76",
+    "impactFrame": 6512278,
+    "dryResponseEndFrame": 6603502,
+    "caveResponseEndFrame": 6733100
+  },
+  {
+    "eventId": "impact_00813",
+    "objectId": "tin_tick",
+    "impactFrame": 6520000,
+    "dryResponseEndFrame": 6552640,
+    "caveResponseEndFrame": 6682238
+  },
+  {
+    "eventId": "impact_00817",
+    "objectId": "glass_72",
+    "impactFrame": 6527456,
+    "dryResponseEndFrame": 6618680,
+    "caveResponseEndFrame": 6748278
+  },
+  {
+    "eventId": "impact_00814",
+    "objectId": "glass_57",
+    "impactFrame": 6528000,
+    "dryResponseEndFrame": 6619224,
+    "caveResponseEndFrame": 6748822
+  },
+  {
+    "eventId": "impact_00823",
+    "objectId": "tin_low",
+    "impactFrame": 6528000,
+    "dryResponseEndFrame": 6549144,
+    "caveResponseEndFrame": 6678742
+  },
+  {
+    "eventId": "impact_00815",
+    "objectId": "glass_60",
+    "impactFrame": 6529680,
+    "dryResponseEndFrame": 6620904,
+    "caveResponseEndFrame": 6750502
+  },
+  {
+    "eventId": "impact_00816",
+    "objectId": "glass_64",
+    "impactFrame": 6531360,
+    "dryResponseEndFrame": 6622584,
+    "caveResponseEndFrame": 6752182
+  },
+  {
+    "eventId": "impact_00826",
+    "objectId": "tin_tick",
+    "impactFrame": 6536000,
+    "dryResponseEndFrame": 6568640,
+    "caveResponseEndFrame": 6698238
+  },
+  {
+    "eventId": "impact_00818",
+    "objectId": "glass_69",
+    "impactFrame": 6544588,
+    "dryResponseEndFrame": 6635812,
+    "caveResponseEndFrame": 6765410
+  },
+  {
+    "eventId": "impact_00827",
+    "objectId": "tin_tick",
+    "impactFrame": 6552000,
+    "dryResponseEndFrame": 6584640,
+    "caveResponseEndFrame": 6714238
+  },
+  {
+    "eventId": "impact_00824",
+    "objectId": "tin_tick",
+    "impactFrame": 6560000,
+    "dryResponseEndFrame": 6592640,
+    "caveResponseEndFrame": 6722238
+  },
+  {
+    "eventId": "impact_00819",
+    "objectId": "glass_70",
+    "impactFrame": 6560344,
+    "dryResponseEndFrame": 6651568,
+    "caveResponseEndFrame": 6781166
+  },
+  {
+    "eventId": "impact_00828",
+    "objectId": "tin_tick",
+    "impactFrame": 6568000,
+    "dryResponseEndFrame": 6600640,
+    "caveResponseEndFrame": 6730238
+  },
+  {
+    "eventId": "impact_00820",
+    "objectId": "glass_62",
+    "impactFrame": 6575806,
+    "dryResponseEndFrame": 6667030,
+    "caveResponseEndFrame": 6796628
+  },
+  {
+    "eventId": "impact_00829",
+    "objectId": "tin_tick",
+    "impactFrame": 6584000,
+    "dryResponseEndFrame": 6616640,
+    "caveResponseEndFrame": 6746238
+  },
+  {
+    "eventId": "impact_00825",
+    "objectId": "tin_back",
+    "impactFrame": 6592000,
+    "dryResponseEndFrame": 6629248,
+    "caveResponseEndFrame": 6758846
+  },
+  {
+    "eventId": "impact_00821",
+    "objectId": "glass_60",
+    "impactFrame": 6592552,
+    "dryResponseEndFrame": 6683776,
+    "caveResponseEndFrame": 6813374
+  },
+  {
+    "eventId": "impact_00830",
+    "objectId": "tin_tick",
+    "impactFrame": 6600000,
+    "dryResponseEndFrame": 6632640,
+    "caveResponseEndFrame": 6762238
+  },
+  {
+    "eventId": "impact_00822",
+    "objectId": "glass_70",
+    "impactFrame": 6608040,
+    "dryResponseEndFrame": 6699264,
+    "caveResponseEndFrame": 6828862
+  },
+  {
+    "eventId": "impact_00831",
+    "objectId": "tin_tick",
+    "impactFrame": 6616000,
+    "dryResponseEndFrame": 6648640,
+    "caveResponseEndFrame": 6778238
+  },
+  {
+    "eventId": "impact_00832",
+    "objectId": "glass_57",
+    "impactFrame": 6624000,
+    "dryResponseEndFrame": 6715224,
+    "caveResponseEndFrame": 6844822
+  },
+  {
+    "eventId": "impact_00839",
+    "objectId": "tin_low",
+    "impactFrame": 6624000,
+    "dryResponseEndFrame": 6645144,
+    "caveResponseEndFrame": 6774742
+  },
+  {
+    "eventId": "impact_00833",
+    "objectId": "glass_62",
+    "impactFrame": 6624254,
+    "dryResponseEndFrame": 6715478,
+    "caveResponseEndFrame": 6845076
+  },
+  {
+    "eventId": "impact_00842",
+    "objectId": "tin_tick",
+    "impactFrame": 6632000,
+    "dryResponseEndFrame": 6664640,
+    "caveResponseEndFrame": 6794238
+  },
+  {
+    "eventId": "impact_00834",
+    "objectId": "glass_60",
+    "impactFrame": 6639820,
+    "dryResponseEndFrame": 6731044,
+    "caveResponseEndFrame": 6860642
+  },
+  {
+    "eventId": "impact_00843",
+    "objectId": "tin_tick",
+    "impactFrame": 6648000,
+    "dryResponseEndFrame": 6680640,
+    "caveResponseEndFrame": 6810238
+  },
+  {
+    "eventId": "impact_00835",
+    "objectId": "glass_76",
+    "impactFrame": 6655638,
+    "dryResponseEndFrame": 6746862,
+    "caveResponseEndFrame": 6876460
+  },
+  {
+    "eventId": "impact_00840",
+    "objectId": "tin_tick",
+    "impactFrame": 6656000,
+    "dryResponseEndFrame": 6688640,
+    "caveResponseEndFrame": 6818238
+  },
+  {
+    "eventId": "impact_00844",
+    "objectId": "tin_tick",
+    "impactFrame": 6664000,
+    "dryResponseEndFrame": 6696640,
+    "caveResponseEndFrame": 6826238
+  },
+  {
+    "eventId": "impact_00836",
+    "objectId": "glass_74",
+    "impactFrame": 6672360,
+    "dryResponseEndFrame": 6763584,
+    "caveResponseEndFrame": 6893182
+  },
+  {
+    "eventId": "impact_00845",
+    "objectId": "tin_tick",
+    "impactFrame": 6680000,
+    "dryResponseEndFrame": 6712640,
+    "caveResponseEndFrame": 6842238
+  },
+  {
+    "eventId": "impact_00837",
+    "objectId": "glass_69",
+    "impactFrame": 6687872,
+    "dryResponseEndFrame": 6779096,
+    "caveResponseEndFrame": 6908694
+  },
+  {
+    "eventId": "impact_00841",
+    "objectId": "tin_back",
+    "impactFrame": 6688000,
+    "dryResponseEndFrame": 6725248,
+    "caveResponseEndFrame": 6854846
+  },
+  {
+    "eventId": "impact_00846",
+    "objectId": "tin_tick",
+    "impactFrame": 6696000,
+    "dryResponseEndFrame": 6728640,
+    "caveResponseEndFrame": 6858238
+  },
+  {
+    "eventId": "impact_00848",
+    "objectId": "tin_answer",
+    "impactFrame": 6696000,
+    "dryResponseEndFrame": 6717144,
+    "caveResponseEndFrame": 6846742
+  },
+  {
+    "eventId": "impact_00849",
+    "objectId": "tin_answer",
+    "impactFrame": 6701334,
+    "dryResponseEndFrame": 6722478,
+    "caveResponseEndFrame": 6852076
+  },
+  {
+    "eventId": "impact_00838",
+    "objectId": "glass_76",
+    "impactFrame": 6704378,
+    "dryResponseEndFrame": 6795602,
+    "caveResponseEndFrame": 6925200
+  },
+  {
+    "eventId": "impact_00850",
+    "objectId": "tin_answer",
+    "impactFrame": 6706666,
+    "dryResponseEndFrame": 6727810,
+    "caveResponseEndFrame": 6857408
+  },
+  {
+    "eventId": "impact_00847",
+    "objectId": "tin_tick",
+    "impactFrame": 6712000,
+    "dryResponseEndFrame": 6744640,
+    "caveResponseEndFrame": 6874238
+  },
+  {
+    "eventId": "impact_00851",
+    "objectId": "tin_answer",
+    "impactFrame": 6712000,
+    "dryResponseEndFrame": 6733144,
+    "caveResponseEndFrame": 6862742
+  },
+  {
+    "eventId": "impact_00855",
+    "objectId": "glass_74",
+    "impactFrame": 6719672,
+    "dryResponseEndFrame": 6810896,
+    "caveResponseEndFrame": 6940494
+  },
+  {
+    "eventId": "impact_00852",
+    "objectId": "glass_62",
+    "impactFrame": 6720000,
+    "dryResponseEndFrame": 6811224,
+    "caveResponseEndFrame": 6940822
+  },
+  {
+    "eventId": "impact_00861",
+    "objectId": "tin_low",
+    "impactFrame": 6720000,
+    "dryResponseEndFrame": 6741144,
+    "caveResponseEndFrame": 6870742
+  },
+  {
+    "eventId": "impact_00853",
+    "objectId": "glass_65",
+    "impactFrame": 6721680,
+    "dryResponseEndFrame": 6812904,
+    "caveResponseEndFrame": 6942502
+  },
+  {
+    "eventId": "impact_00854",
+    "objectId": "glass_69",
+    "impactFrame": 6723360,
+    "dryResponseEndFrame": 6814584,
+    "caveResponseEndFrame": 6944182
+  },
+  {
+    "eventId": "impact_00864",
+    "objectId": "tin_tick",
+    "impactFrame": 6728000,
+    "dryResponseEndFrame": 6760640,
+    "caveResponseEndFrame": 6890238
+  },
+  {
+    "eventId": "impact_00856",
+    "objectId": "glass_69",
+    "impactFrame": 6736474,
+    "dryResponseEndFrame": 6827698,
+    "caveResponseEndFrame": 6957296
+  },
+  {
+    "eventId": "impact_00865",
+    "objectId": "tin_tick",
+    "impactFrame": 6744000,
+    "dryResponseEndFrame": 6776640,
+    "caveResponseEndFrame": 6906238
+  },
+  {
+    "eventId": "impact_00862",
+    "objectId": "tin_tick",
+    "impactFrame": 6752000,
+    "dryResponseEndFrame": 6784640,
+    "caveResponseEndFrame": 6914238
+  },
+  {
+    "eventId": "impact_00857",
+    "objectId": "glass_70",
+    "impactFrame": 6752410,
+    "dryResponseEndFrame": 6843634,
+    "caveResponseEndFrame": 6973232
+  },
+  {
+    "eventId": "impact_00866",
+    "objectId": "tin_tick",
+    "impactFrame": 6760000,
+    "dryResponseEndFrame": 6792640,
+    "caveResponseEndFrame": 6922238
+  },
+  {
+    "eventId": "impact_00858",
+    "objectId": "glass_62",
+    "impactFrame": 6768600,
+    "dryResponseEndFrame": 6859824,
+    "caveResponseEndFrame": 6989422
+  },
+  {
+    "eventId": "impact_00867",
+    "objectId": "tin_tick",
+    "impactFrame": 6776000,
+    "dryResponseEndFrame": 6808640,
+    "caveResponseEndFrame": 6938238
+  },
+  {
+    "eventId": "impact_00859",
+    "objectId": "glass_65",
+    "impactFrame": 6783950,
+    "dryResponseEndFrame": 6875174,
+    "caveResponseEndFrame": 7004772
+  },
+  {
+    "eventId": "impact_00863",
+    "objectId": "tin_back",
+    "impactFrame": 6784000,
+    "dryResponseEndFrame": 6821248,
+    "caveResponseEndFrame": 6950846
+  },
+  {
+    "eventId": "impact_00868",
+    "objectId": "tin_tick",
+    "impactFrame": 6792000,
+    "dryResponseEndFrame": 6824640,
+    "caveResponseEndFrame": 6954238
+  },
+  {
+    "eventId": "impact_00860",
+    "objectId": "glass_70",
+    "impactFrame": 6799826,
+    "dryResponseEndFrame": 6891050,
+    "caveResponseEndFrame": 7020648
+  },
+  {
+    "eventId": "impact_00869",
+    "objectId": "tin_tick",
+    "impactFrame": 6808000,
+    "dryResponseEndFrame": 6840640,
+    "caveResponseEndFrame": 6970238
+  },
+  {
+    "eventId": "impact_00871",
+    "objectId": "glass_62",
+    "impactFrame": 6815786,
+    "dryResponseEndFrame": 6907010,
+    "caveResponseEndFrame": 7036608
+  },
+  {
+    "eventId": "impact_00870",
+    "objectId": "glass_62",
+    "impactFrame": 6816000,
+    "dryResponseEndFrame": 6907224,
+    "caveResponseEndFrame": 7036822
+  },
+  {
+    "eventId": "impact_00877",
+    "objectId": "tin_low",
+    "impactFrame": 6816000,
+    "dryResponseEndFrame": 6837144,
+    "caveResponseEndFrame": 6966742
+  },
+  {
+    "eventId": "impact_00880",
+    "objectId": "tin_tick",
+    "impactFrame": 6824000,
+    "dryResponseEndFrame": 6856640,
+    "caveResponseEndFrame": 6986238
+  },
+  {
+    "eventId": "impact_00872",
+    "objectId": "glass_65",
+    "impactFrame": 6831488,
+    "dryResponseEndFrame": 6922712,
+    "caveResponseEndFrame": 7052310
+  },
+  {
+    "eventId": "impact_00881",
+    "objectId": "tin_tick",
+    "impactFrame": 6840000,
+    "dryResponseEndFrame": 6872640,
+    "caveResponseEndFrame": 7002238
+  },
+  {
+    "eventId": "impact_00873",
+    "objectId": "glass_76",
+    "impactFrame": 6847410,
+    "dryResponseEndFrame": 6938634,
+    "caveResponseEndFrame": 7068232
+  },
+  {
+    "eventId": "impact_00878",
+    "objectId": "tin_tick",
+    "impactFrame": 6848000,
+    "dryResponseEndFrame": 6880640,
+    "caveResponseEndFrame": 7010238
+  },
+  {
+    "eventId": "impact_00882",
+    "objectId": "tin_tick",
+    "impactFrame": 6856000,
+    "dryResponseEndFrame": 6888640,
+    "caveResponseEndFrame": 7018238
+  },
+  {
+    "eventId": "impact_00874",
+    "objectId": "glass_72",
+    "impactFrame": 6864558,
+    "dryResponseEndFrame": 6955782,
+    "caveResponseEndFrame": 7085380
+  },
+  {
+    "eventId": "impact_00883",
+    "objectId": "tin_tick",
+    "impactFrame": 6872000,
+    "dryResponseEndFrame": 6904640,
+    "caveResponseEndFrame": 7034238
+  },
+  {
+    "eventId": "impact_00879",
+    "objectId": "tin_back",
+    "impactFrame": 6880000,
+    "dryResponseEndFrame": 6917248,
+    "caveResponseEndFrame": 7046846
+  },
+  {
+    "eventId": "impact_00875",
+    "objectId": "glass_69",
+    "impactFrame": 6880222,
+    "dryResponseEndFrame": 6971446,
+    "caveResponseEndFrame": 7101044
+  },
+  {
+    "eventId": "impact_00884",
+    "objectId": "tin_tick",
+    "impactFrame": 6888000,
+    "dryResponseEndFrame": 6920640,
+    "caveResponseEndFrame": 7050238
+  },
+  {
+    "eventId": "impact_00876",
+    "objectId": "glass_76",
+    "impactFrame": 6895694,
+    "dryResponseEndFrame": 6986918,
+    "caveResponseEndFrame": 7116516
+  },
+  {
+    "eventId": "impact_00885",
+    "objectId": "tin_tick",
+    "impactFrame": 6904000,
+    "dryResponseEndFrame": 6936640,
+    "caveResponseEndFrame": 7066238
+  },
+  {
+    "eventId": "impact_00886",
+    "objectId": "glass_58",
+    "impactFrame": 6912000,
+    "dryResponseEndFrame": 7003224,
+    "caveResponseEndFrame": 7132822
+  },
+  {
+    "eventId": "impact_00895",
+    "objectId": "tin_low",
+    "impactFrame": 6912000,
+    "dryResponseEndFrame": 6933144,
+    "caveResponseEndFrame": 7062742
+  },
+  {
+    "eventId": "impact_00889",
+    "objectId": "glass_72",
+    "impactFrame": 6912358,
+    "dryResponseEndFrame": 7003582,
+    "caveResponseEndFrame": 7133180
+  },
+  {
+    "eventId": "impact_00887",
+    "objectId": "glass_62",
+    "impactFrame": 6913680,
+    "dryResponseEndFrame": 7004904,
+    "caveResponseEndFrame": 7134502
+  },
+  {
+    "eventId": "impact_00888",
+    "objectId": "glass_65",
+    "impactFrame": 6915360,
+    "dryResponseEndFrame": 7006584,
+    "caveResponseEndFrame": 7136182
+  },
+  {
+    "eventId": "impact_00898",
+    "objectId": "tin_tick",
+    "impactFrame": 6920000,
+    "dryResponseEndFrame": 6952640,
+    "caveResponseEndFrame": 7082238
+  },
+  {
+    "eventId": "impact_00890",
+    "objectId": "glass_69",
+    "impactFrame": 6928560,
+    "dryResponseEndFrame": 7019784,
+    "caveResponseEndFrame": 7149382
+  },
+  {
+    "eventId": "impact_00899",
+    "objectId": "tin_tick",
+    "impactFrame": 6936000,
+    "dryResponseEndFrame": 6968640,
+    "caveResponseEndFrame": 7098238
+  },
+  {
+    "eventId": "impact_00896",
+    "objectId": "tin_tick",
+    "impactFrame": 6944000,
+    "dryResponseEndFrame": 6976640,
+    "caveResponseEndFrame": 7106238
+  },
+  {
+    "eventId": "impact_00891",
+    "objectId": "glass_70",
+    "impactFrame": 6944224,
+    "dryResponseEndFrame": 7035448,
+    "caveResponseEndFrame": 7165046
+  },
+  {
+    "eventId": "impact_00900",
+    "objectId": "tin_tick",
+    "impactFrame": 6952000,
+    "dryResponseEndFrame": 6984640,
+    "caveResponseEndFrame": 7114238
+  },
+  {
+    "eventId": "impact_00892",
+    "objectId": "glass_62",
+    "impactFrame": 6959500,
+    "dryResponseEndFrame": 7050724,
+    "caveResponseEndFrame": 7180322
+  },
+  {
+    "eventId": "impact_00901",
+    "objectId": "tin_tick",
+    "impactFrame": 6968000,
+    "dryResponseEndFrame": 7000640,
+    "caveResponseEndFrame": 7130238
+  },
+  {
+    "eventId": "impact_00897",
+    "objectId": "tin_back",
+    "impactFrame": 6976000,
+    "dryResponseEndFrame": 7013248,
+    "caveResponseEndFrame": 7142846
+  },
+  {
+    "eventId": "impact_00893",
+    "objectId": "glass_60",
+    "impactFrame": 6976468,
+    "dryResponseEndFrame": 7067692,
+    "caveResponseEndFrame": 7197290
+  },
+  {
+    "eventId": "impact_00902",
+    "objectId": "tin_tick",
+    "impactFrame": 6984000,
+    "dryResponseEndFrame": 7016640,
+    "caveResponseEndFrame": 7146238
+  },
+  {
+    "eventId": "impact_00894",
+    "objectId": "glass_70",
+    "impactFrame": 6992268,
+    "dryResponseEndFrame": 7083492,
+    "caveResponseEndFrame": 7213090
+  },
+  {
+    "eventId": "impact_00903",
+    "objectId": "tin_tick",
+    "impactFrame": 7000000,
+    "dryResponseEndFrame": 7032640,
+    "caveResponseEndFrame": 7162238
+  },
+  {
+    "eventId": "impact_00904",
+    "objectId": "glass_58",
+    "impactFrame": 7008000,
+    "dryResponseEndFrame": 7099224,
+    "caveResponseEndFrame": 7228822
+  },
+  {
+    "eventId": "impact_00911",
+    "objectId": "tin_low",
+    "impactFrame": 7008000,
+    "dryResponseEndFrame": 7029144,
+    "caveResponseEndFrame": 7158742
+  },
+  {
+    "eventId": "impact_00905",
+    "objectId": "glass_62",
+    "impactFrame": 7008172,
+    "dryResponseEndFrame": 7099396,
+    "caveResponseEndFrame": 7228994
+  },
+  {
+    "eventId": "impact_00914",
+    "objectId": "tin_tick",
+    "impactFrame": 7016000,
+    "dryResponseEndFrame": 7048640,
+    "caveResponseEndFrame": 7178238
+  },
+  {
+    "eventId": "impact_00906",
+    "objectId": "glass_60",
+    "impactFrame": 7024232,
+    "dryResponseEndFrame": 7115456,
+    "caveResponseEndFrame": 7245054
+  },
+  {
+    "eventId": "impact_00915",
+    "objectId": "tin_tick",
+    "impactFrame": 7032000,
+    "dryResponseEndFrame": 7064640,
+    "caveResponseEndFrame": 7194238
+  },
+  {
+    "eventId": "impact_00907",
+    "objectId": "glass_76",
+    "impactFrame": 7039620,
+    "dryResponseEndFrame": 7130844,
+    "caveResponseEndFrame": 7260442
+  },
+  {
+    "eventId": "impact_00912",
+    "objectId": "tin_tick",
+    "impactFrame": 7040000,
+    "dryResponseEndFrame": 7072640,
+    "caveResponseEndFrame": 7202238
+  },
+  {
+    "eventId": "impact_00916",
+    "objectId": "tin_tick",
+    "impactFrame": 7048000,
+    "dryResponseEndFrame": 7080640,
+    "caveResponseEndFrame": 7210238
+  },
+  {
+    "eventId": "impact_00908",
+    "objectId": "glass_74",
+    "impactFrame": 7056322,
+    "dryResponseEndFrame": 7147546,
+    "caveResponseEndFrame": 7277144
+  },
+  {
+    "eventId": "impact_00917",
+    "objectId": "tin_tick",
+    "impactFrame": 7064000,
+    "dryResponseEndFrame": 7096640,
+    "caveResponseEndFrame": 7226238
+  },
+  {
+    "eventId": "impact_00909",
+    "objectId": "glass_69",
+    "impactFrame": 7071590,
+    "dryResponseEndFrame": 7162814,
+    "caveResponseEndFrame": 7292412
+  },
+  {
+    "eventId": "impact_00913",
+    "objectId": "tin_back",
+    "impactFrame": 7072000,
+    "dryResponseEndFrame": 7109248,
+    "caveResponseEndFrame": 7238846
+  },
+  {
+    "eventId": "impact_00918",
+    "objectId": "tin_tick",
+    "impactFrame": 7080000,
+    "dryResponseEndFrame": 7112640,
+    "caveResponseEndFrame": 7242238
+  },
+  {
+    "eventId": "impact_00920",
+    "objectId": "tin_answer",
+    "impactFrame": 7080000,
+    "dryResponseEndFrame": 7101144,
+    "caveResponseEndFrame": 7230742
+  },
+  {
+    "eventId": "impact_00921",
+    "objectId": "tin_answer",
+    "impactFrame": 7085334,
+    "dryResponseEndFrame": 7106478,
+    "caveResponseEndFrame": 7236076
+  },
+  {
+    "eventId": "impact_00910",
+    "objectId": "glass_76",
+    "impactFrame": 7087428,
+    "dryResponseEndFrame": 7178652,
+    "caveResponseEndFrame": 7308250
+  },
+  {
+    "eventId": "impact_00922",
+    "objectId": "tin_answer",
+    "impactFrame": 7090666,
+    "dryResponseEndFrame": 7111810,
+    "caveResponseEndFrame": 7241408
+  },
+  {
+    "eventId": "impact_00919",
+    "objectId": "tin_tick",
+    "impactFrame": 7096000,
+    "dryResponseEndFrame": 7128640,
+    "caveResponseEndFrame": 7258238
+  },
+  {
+    "eventId": "impact_00923",
+    "objectId": "tin_answer",
+    "impactFrame": 7096000,
+    "dryResponseEndFrame": 7117144,
+    "caveResponseEndFrame": 7246742
+  },
+  {
+    "eventId": "impact_00927",
+    "objectId": "glass_74",
+    "impactFrame": 7103686,
+    "dryResponseEndFrame": 7194910,
+    "caveResponseEndFrame": 7324508
+  },
+  {
+    "eventId": "impact_00924",
+    "objectId": "glass_53",
+    "impactFrame": 7104000,
+    "dryResponseEndFrame": 7195224,
+    "caveResponseEndFrame": 7324822
+  },
+  {
+    "eventId": "impact_00930",
+    "objectId": "tin_low",
+    "impactFrame": 7104000,
+    "dryResponseEndFrame": 7125144,
+    "caveResponseEndFrame": 7254742
+  },
+  {
+    "eventId": "impact_00925",
+    "objectId": "glass_57",
+    "impactFrame": 7105680,
+    "dryResponseEndFrame": 7196904,
+    "caveResponseEndFrame": 7326502
+  },
+  {
+    "eventId": "impact_00926",
+    "objectId": "glass_60",
+    "impactFrame": 7107360,
+    "dryResponseEndFrame": 7198584,
+    "caveResponseEndFrame": 7328182
+  },
+  {
+    "eventId": "impact_00931",
+    "objectId": "tin_tick",
+    "impactFrame": 7136000,
+    "dryResponseEndFrame": 7168640,
+    "caveResponseEndFrame": 7298238
+  },
+  {
+    "eventId": "impact_00928",
+    "objectId": "glass_65",
+    "impactFrame": 7136546,
+    "dryResponseEndFrame": 7227770,
+    "caveResponseEndFrame": 7357368
+  },
+  {
+    "eventId": "impact_00929",
+    "objectId": "glass_65",
+    "impactFrame": 7167402,
+    "dryResponseEndFrame": 7258626,
+    "caveResponseEndFrame": 7388224
+  },
+  {
+    "eventId": "impact_00932",
+    "objectId": "tin_back",
+    "impactFrame": 7168000,
+    "dryResponseEndFrame": 7205248,
+    "caveResponseEndFrame": 7334846
+  },
+  {
+    "eventId": "impact_00933",
+    "objectId": "glass_53",
+    "impactFrame": 7200000,
+    "dryResponseEndFrame": 7291224,
+    "caveResponseEndFrame": 7420822
+  },
+  {
+    "eventId": "impact_00935",
+    "objectId": "tin_low",
+    "impactFrame": 7200000,
+    "dryResponseEndFrame": 7221144,
+    "caveResponseEndFrame": 7350742
+  },
+  {
+    "eventId": "impact_00936",
+    "objectId": "tin_tick",
+    "impactFrame": 7232000,
+    "dryResponseEndFrame": 7264640,
+    "caveResponseEndFrame": 7394238
+  },
+  {
+    "eventId": "impact_00937",
+    "objectId": "tin_back",
+    "impactFrame": 7264000,
+    "dryResponseEndFrame": 7301248,
+    "caveResponseEndFrame": 7430846
+  },
+  {
+    "eventId": "impact_00934",
+    "objectId": "glass_69",
+    "impactFrame": 7264348,
+    "dryResponseEndFrame": 7355572,
+    "caveResponseEndFrame": 7485170
+  },
+  {
+    "eventId": "impact_00938",
+    "objectId": "glass_57",
+    "impactFrame": 7296000,
+    "dryResponseEndFrame": 7387224,
+    "caveResponseEndFrame": 7516822
+  },
+  {
+    "eventId": "impact_00944",
+    "objectId": "tin_low",
+    "impactFrame": 7296000,
+    "dryResponseEndFrame": 7317144,
+    "caveResponseEndFrame": 7446742
+  },
+  {
+    "eventId": "impact_00941",
+    "objectId": "glass_72",
+    "impactFrame": 7296290,
+    "dryResponseEndFrame": 7387514,
+    "caveResponseEndFrame": 7517112
+  },
+  {
+    "eventId": "impact_00939",
+    "objectId": "glass_60",
+    "impactFrame": 7297680,
+    "dryResponseEndFrame": 7388904,
+    "caveResponseEndFrame": 7518502
+  },
+  {
+    "eventId": "impact_00940",
+    "objectId": "glass_64",
+    "impactFrame": 7299360,
+    "dryResponseEndFrame": 7390584,
+    "caveResponseEndFrame": 7520182
+  },
+  {
+    "eventId": "impact_00945",
+    "objectId": "tin_tick",
+    "impactFrame": 7328000,
+    "dryResponseEndFrame": 7360640,
+    "caveResponseEndFrame": 7490238
+  },
+  {
+    "eventId": "impact_00942",
+    "objectId": "glass_65",
+    "impactFrame": 7328496,
+    "dryResponseEndFrame": 7419720,
+    "caveResponseEndFrame": 7549318
+  },
+  {
+    "eventId": "impact_00943",
+    "objectId": "glass_60",
+    "impactFrame": 7359540,
+    "dryResponseEndFrame": 7450764,
+    "caveResponseEndFrame": 7580362
+  },
+  {
+    "eventId": "impact_00946",
+    "objectId": "tin_back",
+    "impactFrame": 7360000,
+    "dryResponseEndFrame": 7397248,
+    "caveResponseEndFrame": 7526846
+  },
+  {
+    "eventId": "impact_00947",
+    "objectId": "glass_57",
+    "impactFrame": 7392000,
+    "dryResponseEndFrame": 7483224,
+    "caveResponseEndFrame": 7612822
+  },
+  {
+    "eventId": "impact_00950",
+    "objectId": "tin_low",
+    "impactFrame": 7392000,
+    "dryResponseEndFrame": 7413144,
+    "caveResponseEndFrame": 7542742
+  },
+  {
+    "eventId": "impact_00948",
+    "objectId": "glass_57",
+    "impactFrame": 7423776,
+    "dryResponseEndFrame": 7515000,
+    "caveResponseEndFrame": 7644598
+  },
+  {
+    "eventId": "impact_00951",
+    "objectId": "tin_tick",
+    "impactFrame": 7424000,
+    "dryResponseEndFrame": 7456640,
+    "caveResponseEndFrame": 7586238
+  },
+  {
+    "eventId": "impact_00952",
+    "objectId": "tin_back",
+    "impactFrame": 7456000,
+    "dryResponseEndFrame": 7493248,
+    "caveResponseEndFrame": 7622846
+  },
+  {
+    "eventId": "impact_00949",
+    "objectId": "glass_69",
+    "impactFrame": 7456532,
+    "dryResponseEndFrame": 7547756,
+    "caveResponseEndFrame": 7677354
+  },
+  {
+    "eventId": "impact_00953",
+    "objectId": "tin_answer",
+    "impactFrame": 7476000,
+    "dryResponseEndFrame": 7497144,
+    "caveResponseEndFrame": 7626742
+  },
+  {
+    "eventId": "impact_00954",
+    "objectId": "glass_62",
+    "impactFrame": 7488000,
+    "dryResponseEndFrame": 7579224,
+    "caveResponseEndFrame": 7708822
+  },
+  {
+    "eventId": "impact_00958",
+    "objectId": "tin_low",
+    "impactFrame": 7488000,
+    "dryResponseEndFrame": 7509144,
+    "caveResponseEndFrame": 7638742
+  },
+  {
+    "eventId": "impact_00955",
+    "objectId": "glass_65",
+    "impactFrame": 7489680,
+    "dryResponseEndFrame": 7580904,
+    "caveResponseEndFrame": 7710502
+  },
+  {
+    "eventId": "impact_00956",
+    "objectId": "glass_69",
+    "impactFrame": 7491360,
+    "dryResponseEndFrame": 7582584,
+    "caveResponseEndFrame": 7712182
+  },
+  {
+    "eventId": "impact_00959",
+    "objectId": "tin_tick",
+    "impactFrame": 7520000,
+    "dryResponseEndFrame": 7552640,
+    "caveResponseEndFrame": 7682238
+  },
+  {
+    "eventId": "impact_00957",
+    "objectId": "glass_65",
+    "impactFrame": 7551420,
+    "dryResponseEndFrame": 7642644,
+    "caveResponseEndFrame": 7772242
+  },
+  {
+    "eventId": "impact_00960",
+    "objectId": "tin_back",
+    "impactFrame": 7552000,
+    "dryResponseEndFrame": 7589248,
+    "caveResponseEndFrame": 7718846
+  },
+  {
+    "eventId": "impact_00961",
+    "objectId": "glass_62",
+    "impactFrame": 7584000,
+    "dryResponseEndFrame": 7675224,
+    "caveResponseEndFrame": 7804822
+  },
+  {
+    "eventId": "impact_00963",
+    "objectId": "tin_low",
+    "impactFrame": 7584000,
+    "dryResponseEndFrame": 7605144,
+    "caveResponseEndFrame": 7734742
+  },
+  {
+    "eventId": "impact_00962",
+    "objectId": "glass_69",
+    "impactFrame": 7615790,
+    "dryResponseEndFrame": 7707014,
+    "caveResponseEndFrame": 7836612
+  },
+  {
+    "eventId": "impact_00964",
+    "objectId": "tin_tick",
+    "impactFrame": 7616000,
+    "dryResponseEndFrame": 7648640,
+    "caveResponseEndFrame": 7778238
+  },
+  {
+    "eventId": "impact_00965",
+    "objectId": "tin_back",
+    "impactFrame": 7648000,
+    "dryResponseEndFrame": 7685248,
+    "caveResponseEndFrame": 7814846
+  },
+  {
+    "eventId": "impact_00966",
+    "objectId": "glass_58",
+    "impactFrame": 7680000,
+    "dryResponseEndFrame": 7771224,
+    "caveResponseEndFrame": 7900822
+  },
+  {
+    "eventId": "impact_00971",
+    "objectId": "tin_low",
+    "impactFrame": 7680000,
+    "dryResponseEndFrame": 7701144,
+    "caveResponseEndFrame": 7830742
+  },
+  {
+    "eventId": "impact_00967",
+    "objectId": "glass_62",
+    "impactFrame": 7681680,
+    "dryResponseEndFrame": 7772904,
+    "caveResponseEndFrame": 7902502
+  },
+  {
+    "eventId": "impact_00968",
+    "objectId": "glass_65",
+    "impactFrame": 7683360,
+    "dryResponseEndFrame": 7774584,
+    "caveResponseEndFrame": 7904182
+  },
+  {
+    "eventId": "impact_00972",
+    "objectId": "tin_tick",
+    "impactFrame": 7712000,
+    "dryResponseEndFrame": 7744640,
+    "caveResponseEndFrame": 7874238
+  },
+  {
+    "eventId": "impact_00969",
+    "objectId": "glass_65",
+    "impactFrame": 7712570,
+    "dryResponseEndFrame": 7803794,
+    "caveResponseEndFrame": 7933392
+  },
+  {
+    "eventId": "impact_00973",
+    "objectId": "tin_back",
+    "impactFrame": 7744000,
+    "dryResponseEndFrame": 7781248,
+    "caveResponseEndFrame": 7910846
+  },
+  {
+    "eventId": "impact_00970",
+    "objectId": "glass_60",
+    "impactFrame": 7744282,
+    "dryResponseEndFrame": 7835506,
+    "caveResponseEndFrame": 7965104
+  },
+  {
+    "eventId": "impact_00974",
+    "objectId": "glass_58",
+    "impactFrame": 7776000,
+    "dryResponseEndFrame": 7867224,
+    "caveResponseEndFrame": 7996822
+  },
+  {
+    "eventId": "impact_00975",
+    "objectId": "tin_low",
+    "impactFrame": 7776000,
+    "dryResponseEndFrame": 7797144,
+    "caveResponseEndFrame": 7926742
+  },
+  {
+    "eventId": "impact_00976",
+    "objectId": "tin_tick",
+    "impactFrame": 7808000,
+    "dryResponseEndFrame": 7840640,
+    "caveResponseEndFrame": 7970238
+  },
+  {
+    "eventId": "impact_00977",
+    "objectId": "tin_back",
+    "impactFrame": 7840000,
+    "dryResponseEndFrame": 7877248,
+    "caveResponseEndFrame": 8006846
+  },
+  {
+    "eventId": "impact_00981",
+    "objectId": "glass_74",
+    "impactFrame": 7871954,
+    "dryResponseEndFrame": 7963178,
+    "caveResponseEndFrame": 8092776
+  },
+  {
+    "eventId": "impact_00978",
+    "objectId": "glass_53",
+    "impactFrame": 7872000,
+    "dryResponseEndFrame": 7963224,
+    "caveResponseEndFrame": 8092822
+  },
+  {
+    "eventId": "impact_00983",
+    "objectId": "tin_low",
+    "impactFrame": 7872000,
+    "dryResponseEndFrame": 7893144,
+    "caveResponseEndFrame": 8022742
+  },
+  {
+    "eventId": "impact_00979",
+    "objectId": "glass_57",
+    "impactFrame": 7873680,
+    "dryResponseEndFrame": 7964904,
+    "caveResponseEndFrame": 8094502
+  },
+  {
+    "eventId": "impact_00980",
+    "objectId": "glass_60",
+    "impactFrame": 7875360,
+    "dryResponseEndFrame": 7966584,
+    "caveResponseEndFrame": 8096182
+  },
+  {
+    "eventId": "impact_00984",
+    "objectId": "tin_tick",
+    "impactFrame": 7904000,
+    "dryResponseEndFrame": 7936640,
+    "caveResponseEndFrame": 8066238
+  },
+  {
+    "eventId": "impact_00982",
+    "objectId": "glass_65",
+    "impactFrame": 7904292,
+    "dryResponseEndFrame": 7995516,
+    "caveResponseEndFrame": 8125114
+  },
+  {
+    "eventId": "impact_00985",
+    "objectId": "tin_back",
+    "impactFrame": 7936000,
+    "dryResponseEndFrame": 7973248,
+    "caveResponseEndFrame": 8102846
+  },
+  {
+    "eventId": "impact_00986",
+    "objectId": "glass_53",
+    "impactFrame": 7968000,
+    "dryResponseEndFrame": 8059224,
+    "caveResponseEndFrame": 8188822
+  },
+  {
+    "eventId": "impact_00988",
+    "objectId": "tin_low",
+    "impactFrame": 7968000,
+    "dryResponseEndFrame": 7989144,
+    "caveResponseEndFrame": 8118742
+  },
+  {
+    "eventId": "impact_00987",
+    "objectId": "glass_62",
+    "impactFrame": 7968030,
+    "dryResponseEndFrame": 8059254,
+    "caveResponseEndFrame": 8188852
+  },
+  {
+    "eventId": "impact_00989",
+    "objectId": "tin_tick",
+    "impactFrame": 8000000,
+    "dryResponseEndFrame": 8032640,
+    "caveResponseEndFrame": 8162238
+  },
+  {
+    "eventId": "impact_00990",
+    "objectId": "tin_back",
+    "impactFrame": 8032000,
+    "dryResponseEndFrame": 8069248,
+    "caveResponseEndFrame": 8198846
+  },
+  {
+    "eventId": "impact_00994",
+    "objectId": "glass_72",
+    "impactFrame": 8063836,
+    "dryResponseEndFrame": 8155060,
+    "caveResponseEndFrame": 8284658
+  },
+  {
+    "eventId": "impact_00991",
+    "objectId": "glass_57",
+    "impactFrame": 8064000,
+    "dryResponseEndFrame": 8155224,
+    "caveResponseEndFrame": 8284822
+  },
+  {
+    "eventId": "impact_00996",
+    "objectId": "tin_low",
+    "impactFrame": 8064000,
+    "dryResponseEndFrame": 8085144,
+    "caveResponseEndFrame": 8214742
+  },
+  {
+    "eventId": "impact_00992",
+    "objectId": "glass_60",
+    "impactFrame": 8065680,
+    "dryResponseEndFrame": 8156904,
+    "caveResponseEndFrame": 8286502
+  },
+  {
+    "eventId": "impact_00993",
+    "objectId": "glass_64",
+    "impactFrame": 8067360,
+    "dryResponseEndFrame": 8158584,
+    "caveResponseEndFrame": 8288182
+  },
+  {
+    "eventId": "impact_00997",
+    "objectId": "tin_tick",
+    "impactFrame": 8096000,
+    "dryResponseEndFrame": 8128640,
+    "caveResponseEndFrame": 8258238
+  },
+  {
+    "eventId": "impact_00995",
+    "objectId": "glass_60",
+    "impactFrame": 8127568,
+    "dryResponseEndFrame": 8218792,
+    "caveResponseEndFrame": 8348390
+  },
+  {
+    "eventId": "impact_00998",
+    "objectId": "tin_back",
+    "impactFrame": 8128000,
+    "dryResponseEndFrame": 8165248,
+    "caveResponseEndFrame": 8294846
+  },
+  {
+    "eventId": "impact_01000",
+    "objectId": "glass_62",
+    "impactFrame": 8159580,
+    "dryResponseEndFrame": 8250804,
+    "caveResponseEndFrame": 8380402
+  },
+  {
+    "eventId": "impact_00999",
+    "objectId": "glass_57",
+    "impactFrame": 8160000,
+    "dryResponseEndFrame": 8251224,
+    "caveResponseEndFrame": 8380822
+  },
+  {
+    "eventId": "impact_01001",
+    "objectId": "tin_low",
+    "impactFrame": 8160000,
+    "dryResponseEndFrame": 8181144,
+    "caveResponseEndFrame": 8310742
+  },
+  {
+    "eventId": "impact_01002",
+    "objectId": "tin_tick",
+    "impactFrame": 8192000,
+    "dryResponseEndFrame": 8224640,
+    "caveResponseEndFrame": 8354238
+  },
+  {
+    "eventId": "impact_01003",
+    "objectId": "tin_back",
+    "impactFrame": 8224000,
+    "dryResponseEndFrame": 8261248,
+    "caveResponseEndFrame": 8390846
+  },
+  {
+    "eventId": "impact_01004",
+    "objectId": "tin_answer",
+    "impactFrame": 8244000,
+    "dryResponseEndFrame": 8265144,
+    "caveResponseEndFrame": 8394742
+  },
+  {
+    "eventId": "impact_01005",
+    "objectId": "glass_62",
+    "impactFrame": 8256000,
+    "dryResponseEndFrame": 8347224,
+    "caveResponseEndFrame": 8476822
+  },
+  {
+    "eventId": "impact_01009",
+    "objectId": "tin_low",
+    "impactFrame": 8256000,
+    "dryResponseEndFrame": 8277144,
+    "caveResponseEndFrame": 8406742
+  },
+  {
+    "eventId": "impact_01006",
+    "objectId": "glass_65",
+    "impactFrame": 8257680,
+    "dryResponseEndFrame": 8348904,
+    "caveResponseEndFrame": 8478502
+  },
+  {
+    "eventId": "impact_01007",
+    "objectId": "glass_69",
+    "impactFrame": 8259360,
+    "dryResponseEndFrame": 8350584,
+    "caveResponseEndFrame": 8480182
+  },
+  {
+    "eventId": "impact_01010",
+    "objectId": "tin_tick",
+    "impactFrame": 8288000,
+    "dryResponseEndFrame": 8320640,
+    "caveResponseEndFrame": 8450238
+  },
+  {
+    "eventId": "impact_01011",
+    "objectId": "tin_back",
+    "impactFrame": 8320000,
+    "dryResponseEndFrame": 8357248,
+    "caveResponseEndFrame": 8486846
+  },
+  {
+    "eventId": "impact_01008",
+    "objectId": "glass_65",
+    "impactFrame": 8320216,
+    "dryResponseEndFrame": 8411440,
+    "caveResponseEndFrame": 8541038
+  },
+  {
+    "eventId": "impact_01012",
+    "objectId": "glass_62",
+    "impactFrame": 8352000,
+    "dryResponseEndFrame": 8443224,
+    "caveResponseEndFrame": 8572822
+  },
+  {
+    "eventId": "impact_01014",
+    "objectId": "tin_low",
+    "impactFrame": 8352000,
+    "dryResponseEndFrame": 8373144,
+    "caveResponseEndFrame": 8502742
+  },
+  {
+    "eventId": "impact_01013",
+    "objectId": "glass_69",
+    "impactFrame": 8383546,
+    "dryResponseEndFrame": 8474770,
+    "caveResponseEndFrame": 8604368
+  },
+  {
+    "eventId": "impact_01015",
+    "objectId": "tin_tick",
+    "impactFrame": 8384000,
+    "dryResponseEndFrame": 8416640,
+    "caveResponseEndFrame": 8546238
+  },
+  {
+    "eventId": "impact_01016",
+    "objectId": "tin_back",
+    "impactFrame": 8416000,
+    "dryResponseEndFrame": 8453248,
+    "caveResponseEndFrame": 8582846
+  },
+  {
+    "eventId": "impact_01017",
+    "objectId": "glass_58",
+    "impactFrame": 8448000,
+    "dryResponseEndFrame": 8539224,
+    "caveResponseEndFrame": 8668822
+  },
+  {
+    "eventId": "impact_01021",
+    "objectId": "tin_low",
+    "impactFrame": 8448000,
+    "dryResponseEndFrame": 8469144,
+    "caveResponseEndFrame": 8598742
+  },
+  {
+    "eventId": "impact_01020",
+    "objectId": "glass_72",
+    "impactFrame": 8448622,
+    "dryResponseEndFrame": 8539846,
+    "caveResponseEndFrame": 8669444
+  },
+  {
+    "eventId": "impact_01018",
+    "objectId": "glass_62",
+    "impactFrame": 8449680,
+    "dryResponseEndFrame": 8540904,
+    "caveResponseEndFrame": 8670502
+  },
+  {
+    "eventId": "impact_01019",
+    "objectId": "glass_65",
+    "impactFrame": 8451360,
+    "dryResponseEndFrame": 8542584,
+    "caveResponseEndFrame": 8672182
+  },
+  {
+    "eventId": "impact_01022",
+    "objectId": "tin_tick",
+    "impactFrame": 8480000,
+    "dryResponseEndFrame": 8512640,
+    "caveResponseEndFrame": 8642238
+  },
+  {
+    "eventId": "impact_01023",
+    "objectId": "tin_back",
+    "impactFrame": 8512000,
+    "dryResponseEndFrame": 8549248,
+    "caveResponseEndFrame": 8678846
+  },
+  {
+    "eventId": "impact_01024",
+    "objectId": "glass_58",
+    "impactFrame": 8544000,
+    "dryResponseEndFrame": 8635224,
+    "caveResponseEndFrame": 8764822
+  },
+  {
+    "eventId": "impact_01026",
+    "objectId": "tin_low",
+    "impactFrame": 8544000,
+    "dryResponseEndFrame": 8565144,
+    "caveResponseEndFrame": 8694742
+  },
+  {
+    "eventId": "impact_01027",
+    "objectId": "tin_tick",
+    "impactFrame": 8576000,
+    "dryResponseEndFrame": 8608640,
+    "caveResponseEndFrame": 8738238
+  },
+  {
+    "eventId": "impact_01028",
+    "objectId": "tin_back",
+    "impactFrame": 8608000,
+    "dryResponseEndFrame": 8645248,
+    "caveResponseEndFrame": 8774846
+  },
+  {
+    "eventId": "impact_01025",
+    "objectId": "glass_69",
+    "impactFrame": 8608458,
+    "dryResponseEndFrame": 8699682,
+    "caveResponseEndFrame": 8829280
+  },
+  {
+    "eventId": "impact_01029",
+    "objectId": "glass_53",
+    "impactFrame": 8640000,
+    "dryResponseEndFrame": 8731224,
+    "caveResponseEndFrame": 8860822
+  },
+  {
+    "eventId": "impact_01035",
+    "objectId": "tin_low",
+    "impactFrame": 8640000,
+    "dryResponseEndFrame": 8661144,
+    "caveResponseEndFrame": 8790742
+  },
+  {
+    "eventId": "impact_01032",
+    "objectId": "glass_74",
+    "impactFrame": 8640370,
+    "dryResponseEndFrame": 8731594,
+    "caveResponseEndFrame": 8861192
+  },
+  {
+    "eventId": "impact_01030",
+    "objectId": "glass_57",
+    "impactFrame": 8641680,
+    "dryResponseEndFrame": 8732904,
+    "caveResponseEndFrame": 8862502
+  },
+  {
+    "eventId": "impact_01031",
+    "objectId": "glass_60",
+    "impactFrame": 8643360,
+    "dryResponseEndFrame": 8734584,
+    "caveResponseEndFrame": 8864182
+  },
+  {
+    "eventId": "impact_01036",
+    "objectId": "tin_tick",
+    "impactFrame": 8672000,
+    "dryResponseEndFrame": 8704640,
+    "caveResponseEndFrame": 8834238
+  },
+  {
+    "eventId": "impact_01033",
+    "objectId": "glass_65",
+    "impactFrame": 8672370,
+    "dryResponseEndFrame": 8763594,
+    "caveResponseEndFrame": 8893192
+  },
+  {
+    "eventId": "impact_01034",
+    "objectId": "glass_65",
+    "impactFrame": 8703870,
+    "dryResponseEndFrame": 8795094,
+    "caveResponseEndFrame": 8924692
+  },
+  {
+    "eventId": "impact_01037",
+    "objectId": "tin_back",
+    "impactFrame": 8704000,
+    "dryResponseEndFrame": 8741248,
+    "caveResponseEndFrame": 8870846
+  },
+  {
+    "eventId": "impact_01038",
+    "objectId": "glass_53",
+    "impactFrame": 8736000,
+    "dryResponseEndFrame": 8827224,
+    "caveResponseEndFrame": 8956822
+  },
+  {
+    "eventId": "impact_01041",
+    "objectId": "tin_low",
+    "impactFrame": 8736000,
+    "dryResponseEndFrame": 8757144,
+    "caveResponseEndFrame": 8886742
+  },
+  {
+    "eventId": "impact_01039",
+    "objectId": "glass_69",
+    "impactFrame": 8767440,
+    "dryResponseEndFrame": 8858664,
+    "caveResponseEndFrame": 8988262
+  },
+  {
+    "eventId": "impact_01042",
+    "objectId": "tin_tick",
+    "impactFrame": 8768000,
+    "dryResponseEndFrame": 8800640,
+    "caveResponseEndFrame": 8930238
+  },
+  {
+    "eventId": "impact_01040",
+    "objectId": "glass_69",
+    "impactFrame": 8799396,
+    "dryResponseEndFrame": 8890620,
+    "caveResponseEndFrame": 9020218
+  },
+  {
+    "eventId": "impact_01043",
+    "objectId": "tin_back",
+    "impactFrame": 8800000,
+    "dryResponseEndFrame": 8837248,
+    "caveResponseEndFrame": 8966846
+  },
+  {
+    "eventId": "impact_01044",
+    "objectId": "glass_57",
+    "impactFrame": 8832000,
+    "dryResponseEndFrame": 8923224,
+    "caveResponseEndFrame": 9052822
+  },
+  {
+    "eventId": "impact_01049",
+    "objectId": "tin_low",
+    "impactFrame": 8832000,
+    "dryResponseEndFrame": 8853144,
+    "caveResponseEndFrame": 8982742
+  },
+  {
+    "eventId": "impact_01045",
+    "objectId": "glass_60",
+    "impactFrame": 8833680,
+    "dryResponseEndFrame": 8924904,
+    "caveResponseEndFrame": 9054502
+  },
+  {
+    "eventId": "impact_01046",
+    "objectId": "glass_64",
+    "impactFrame": 8835360,
+    "dryResponseEndFrame": 8926584,
+    "caveResponseEndFrame": 9056182
+  },
+  {
+    "eventId": "impact_01047",
+    "objectId": "glass_65",
+    "impactFrame": 8863810,
+    "dryResponseEndFrame": 8955034,
+    "caveResponseEndFrame": 9084632
+  },
+  {
+    "eventId": "impact_01050",
+    "objectId": "tin_tick",
+    "impactFrame": 8864000,
+    "dryResponseEndFrame": 8896640,
+    "caveResponseEndFrame": 9026238
+  },
+  {
+    "eventId": "impact_01051",
+    "objectId": "tin_back",
+    "impactFrame": 8896000,
+    "dryResponseEndFrame": 8933248,
+    "caveResponseEndFrame": 9062846
+  },
+  {
+    "eventId": "impact_01048",
+    "objectId": "glass_60",
+    "impactFrame": 8896074,
+    "dryResponseEndFrame": 8987298,
+    "caveResponseEndFrame": 9116896
+  },
+  {
+    "eventId": "impact_01052",
+    "objectId": "glass_57",
+    "impactFrame": 8928000,
+    "dryResponseEndFrame": 9019224,
+    "caveResponseEndFrame": 9148822
+  },
+  {
+    "eventId": "impact_01054",
+    "objectId": "tin_low",
+    "impactFrame": 8928000,
+    "dryResponseEndFrame": 8949144,
+    "caveResponseEndFrame": 9078742
+  },
+  {
+    "eventId": "impact_01055",
+    "objectId": "tin_tick",
+    "impactFrame": 8960000,
+    "dryResponseEndFrame": 8992640,
+    "caveResponseEndFrame": 9122238
+  },
+  {
+    "eventId": "impact_01056",
+    "objectId": "tin_back",
+    "impactFrame": 8992000,
+    "dryResponseEndFrame": 9029248,
+    "caveResponseEndFrame": 9158846
+  },
+  {
+    "eventId": "impact_01053",
+    "objectId": "glass_69",
+    "impactFrame": 8992082,
+    "dryResponseEndFrame": 9083306,
+    "caveResponseEndFrame": 9212904
+  },
+  {
+    "eventId": "impact_01057",
+    "objectId": "tin_answer",
+    "impactFrame": 9012000,
+    "dryResponseEndFrame": 9033144,
+    "caveResponseEndFrame": 9162742
+  },
+  {
+    "eventId": "impact_01058",
+    "objectId": "glass_62",
+    "impactFrame": 9024000,
+    "dryResponseEndFrame": 9115224,
+    "caveResponseEndFrame": 9244822
+  },
+  {
+    "eventId": "impact_01063",
+    "objectId": "tin_low",
+    "impactFrame": 9024000,
+    "dryResponseEndFrame": 9045144,
+    "caveResponseEndFrame": 9174742
+  },
+  {
+    "eventId": "impact_01059",
+    "objectId": "glass_65",
+    "impactFrame": 9025680,
+    "dryResponseEndFrame": 9116904,
+    "caveResponseEndFrame": 9246502
+  },
+  {
+    "eventId": "impact_01060",
+    "objectId": "glass_69",
+    "impactFrame": 9027360,
+    "dryResponseEndFrame": 9118584,
+    "caveResponseEndFrame": 9248182
+  },
+  {
+    "eventId": "impact_01061",
+    "objectId": "glass_65",
+    "impactFrame": 9055580,
+    "dryResponseEndFrame": 9146804,
+    "caveResponseEndFrame": 9276402
+  },
+  {
+    "eventId": "impact_01064",
+    "objectId": "tin_tick",
+    "impactFrame": 9056000,
+    "dryResponseEndFrame": 9088640,
+    "caveResponseEndFrame": 9218238
+  },
+  {
+    "eventId": "impact_01065",
+    "objectId": "tin_back",
+    "impactFrame": 9088000,
+    "dryResponseEndFrame": 9125248,
+    "caveResponseEndFrame": 9254846
+  },
+  {
+    "eventId": "impact_01062",
+    "objectId": "glass_65",
+    "impactFrame": 9088070,
+    "dryResponseEndFrame": 9179294,
+    "caveResponseEndFrame": 9308892
+  },
+  {
+    "eventId": "impact_01066",
+    "objectId": "glass_62",
+    "impactFrame": 9120000,
+    "dryResponseEndFrame": 9211224,
+    "caveResponseEndFrame": 9340822
+  },
+  {
+    "eventId": "impact_01067",
+    "objectId": "tin_low",
+    "impactFrame": 9120000,
+    "dryResponseEndFrame": 9141144,
+    "caveResponseEndFrame": 9270742
+  },
+  {
+    "eventId": "impact_01068",
+    "objectId": "tin_tick",
+    "impactFrame": 9152000,
+    "dryResponseEndFrame": 9184640,
+    "caveResponseEndFrame": 9314238
+  },
+  {
+    "eventId": "impact_01069",
+    "objectId": "tin_back",
+    "impactFrame": 9184000,
+    "dryResponseEndFrame": 9221248,
+    "caveResponseEndFrame": 9350846
+  },
+  {
+    "eventId": "impact_01073",
+    "objectId": "glass_72",
+    "impactFrame": 9215794,
+    "dryResponseEndFrame": 9307018,
+    "caveResponseEndFrame": 9436616
+  },
+  {
+    "eventId": "impact_01070",
+    "objectId": "glass_58",
+    "impactFrame": 9216000,
+    "dryResponseEndFrame": 9307224,
+    "caveResponseEndFrame": 9436822
+  },
+  {
+    "eventId": "impact_01075",
+    "objectId": "tin_low",
+    "impactFrame": 9216000,
+    "dryResponseEndFrame": 9237144,
+    "caveResponseEndFrame": 9366742
+  },
+  {
+    "eventId": "impact_01071",
+    "objectId": "glass_62",
+    "impactFrame": 9217680,
+    "dryResponseEndFrame": 9308904,
+    "caveResponseEndFrame": 9438502
+  },
+  {
+    "eventId": "impact_01072",
+    "objectId": "glass_65",
+    "impactFrame": 9219360,
+    "dryResponseEndFrame": 9310584,
+    "caveResponseEndFrame": 9440182
+  },
+  {
+    "eventId": "impact_01074",
+    "objectId": "glass_65",
+    "impactFrame": 9247760,
+    "dryResponseEndFrame": 9338984,
+    "caveResponseEndFrame": 9468582
+  },
+  {
+    "eventId": "impact_01076",
+    "objectId": "tin_tick",
+    "impactFrame": 9248000,
+    "dryResponseEndFrame": 9280640,
+    "caveResponseEndFrame": 9410238
+  },
+  {
+    "eventId": "impact_01077",
+    "objectId": "tin_back",
+    "impactFrame": 9280000,
+    "dryResponseEndFrame": 9317248,
+    "caveResponseEndFrame": 9446846
+  },
+  {
+    "eventId": "impact_01079",
+    "objectId": "glass_62",
+    "impactFrame": 9311734,
+    "dryResponseEndFrame": 9402958,
+    "caveResponseEndFrame": 9532556
+  },
+  {
+    "eventId": "impact_01078",
+    "objectId": "glass_58",
+    "impactFrame": 9312000,
+    "dryResponseEndFrame": 9403224,
+    "caveResponseEndFrame": 9532822
+  },
+  {
+    "eventId": "impact_01081",
+    "objectId": "tin_low",
+    "impactFrame": 9312000,
+    "dryResponseEndFrame": 9333144,
+    "caveResponseEndFrame": 9462742
+  },
+  {
+    "eventId": "impact_01082",
+    "objectId": "tin_tick",
+    "impactFrame": 9344000,
+    "dryResponseEndFrame": 9376640,
+    "caveResponseEndFrame": 9506238
+  },
+  {
+    "eventId": "impact_01080",
+    "objectId": "glass_57",
+    "impactFrame": 9344384,
+    "dryResponseEndFrame": 9435608,
+    "caveResponseEndFrame": 9565206
+  },
+  {
+    "eventId": "impact_01083",
+    "objectId": "tin_back",
+    "impactFrame": 9376000,
+    "dryResponseEndFrame": 9413248,
+    "caveResponseEndFrame": 9542846
+  },
+  {
+    "eventId": "impact_01084",
+    "objectId": "glass_74",
+    "impactFrame": 9412800,
+    "dryResponseEndFrame": 9504024,
+    "caveResponseEndFrame": 9633622
+  },
+  {
+    "eventId": "impact_01085",
+    "objectId": "tin_tick",
+    "impactFrame": 9441600,
+    "dryResponseEndFrame": 9474240,
+    "caveResponseEndFrame": 9603838
+  },
+  {
+    "eventId": "impact_01086",
+    "objectId": "glass_69",
+    "impactFrame": 9484800,
+    "dryResponseEndFrame": 9576024,
+    "caveResponseEndFrame": 9705622
+  },
+  {
+    "eventId": "impact_01087",
+    "objectId": "glass_65",
+    "impactFrame": 9508800,
+    "dryResponseEndFrame": 9600024,
+    "caveResponseEndFrame": 9729622
+  },
+  {
+    "eventId": "impact_01088",
+    "objectId": "tin_low",
+    "impactFrame": 9566400,
+    "dryResponseEndFrame": 9587544,
+    "caveResponseEndFrame": 9717142
+  },
+  {
+    "eventId": "impact_01089",
+    "objectId": "glass_62",
+    "impactFrame": 9633600,
+    "dryResponseEndFrame": 9724824,
+    "caveResponseEndFrame": 9854422
+  },
+  {
+    "eventId": "impact_01090",
+    "objectId": "glass_65",
+    "impactFrame": 9715200,
+    "dryResponseEndFrame": 9806424,
+    "caveResponseEndFrame": 9936022
+  },
+  {
+    "eventId": "impact_01091",
+    "objectId": "tin_answer",
+    "impactFrame": 9820800,
+    "dryResponseEndFrame": 9841944,
+    "caveResponseEndFrame": 9971542
+  },
+  {
+    "eventId": "impact_01092",
+    "objectId": "glass_57",
+    "impactFrame": 9945600,
+    "dryResponseEndFrame": 10036824,
+    "caveResponseEndFrame": 10166422
+  },
+  {
+    "eventId": "impact_01093",
+    "objectId": "glass_62",
+    "impactFrame": 10094400,
+    "dryResponseEndFrame": 10185624,
+    "caveResponseEndFrame": 10315222
+  }
+]
