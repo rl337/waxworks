@@ -250,3 +250,14 @@ The study used an isolated build workspace and preserved accepted production
 sources. It did not render or remix media. Local report:
 `build/riverbed-handoff-interop.json`; this is separately run evidence, not a CI
 dependency or a claim that the peer changes have been released.
+
+## Shared build and maintained-input policy
+
+PROD-11–12 extend librarian_manages_production_sources: the shared build-path
+action is stable across visibility changes and creates no output. Build-scoped
+dependencies are rejected. Missing build output does not warn or invalidate
+sources; declared imported payloads are hashed and must exist. Action acceptance
+covers move/reuse, deletion of the entire build tree, corruption/missing inputs
+and unsafe paths. Rebuilding each legacy renderer from scratch remains separate
+from this metadata/relocation evidence. Riverbed's spatial master is retained
+source input, correcting its earlier treatment as a disposable local cache.

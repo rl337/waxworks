@@ -234,8 +234,8 @@ def test_dependency_order_cycles_and_missing_inputs(manager, workspace):
             ]
         ),
     )
-    assert manager.validate("props")["valid"]
-    assert "Missing build dependency" in str(manager.validate("props")["warnings"])
+    with pytest.raises(ValueError):
+        manager.validate("props")
 
 
 def test_private_external_dependencies_prevent_promotion(manager, workspace):

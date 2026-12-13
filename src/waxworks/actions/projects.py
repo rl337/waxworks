@@ -165,3 +165,7 @@ class ProjectActions:
             storage=storage,
             coverage_policy=coverage_policy,
         )
+
+    def build_path(self, ident: str, relative: str = "") -> Path:
+        """Resolve shared disposable output by ID; never create or require a cache."""
+        return self.manager.build_path(ident, relative)

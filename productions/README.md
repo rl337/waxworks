@@ -20,6 +20,7 @@ Public productions:
 - `rain_cave/` — Riverbed Resonance, with source score editions and render records.
 
 Both retain legacy layouts and stable IDs. Public `scenes/` folders contain
-historical briefs. Generated deliveries stay in build; Riverbed's
-`generated-deliveries.json` records exact hashes and expected cache locations.
+historical briefs. Generated outputs stay in the shared workspace build root; Riverbed retains its
+imported soundtrack as a required source input. `delivery-history.json` is only
+historical provenance.
 See `docs/reference/production-structure.md` for the source inventory.

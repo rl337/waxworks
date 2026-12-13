@@ -33,11 +33,6 @@
       "scope": "workspace",
       "target": "scenes/001_tasklight/SCENE_BRIEF.md",
       "purpose": "Public scene brief"
-    },
-    {
-      "scope": "build",
-      "target": "scenes/001_tasklight",
-      "purpose": "Rebuildable optical preview and render derivatives"
     }
   ],
   "relocation": {

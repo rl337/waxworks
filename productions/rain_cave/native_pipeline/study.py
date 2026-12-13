@@ -64,7 +64,7 @@ def main():
     parser.add_argument('--stop-after-samples',type=int)
     parser.add_argument('--sequence-frames',type=int,default=5184)
     parser.add_argument('--deadline-seconds',type=float,default=21600)
-    parser.add_argument('--audio',type=Path,default=(repo_root()/'build/productions/riverbed-resonance/handoff-v5-camera/master.wav'))
+    parser.add_argument('--audio',type=Path,default=ProductionManager(ProductionWorkspace(repo_root())).source('riverbed-resonance','handoff-v5-camera/master.wav'))
     parser.add_argument('--profile-passes',action='store_true')
     parser.add_argument('--validation-references',type=Path)
     parser.add_argument('--matched-baseline',type=Path)

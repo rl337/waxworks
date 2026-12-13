@@ -402,6 +402,16 @@
         "tests/test_production_handoffs.py"
       ],
       "limits": "Real action-level fixtures; metadata contracts do not prove audiovisual quality."
+    },
+    {
+      "action": "ProjectActions.build_path",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_production_build_policy.py"
+      ],
+      "limits": "Resolves paths without building; real renderer rebuild recipes and quality remain separate checks."
     }
   ],
   "unimplemented": [

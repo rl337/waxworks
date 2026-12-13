@@ -56,3 +56,19 @@ source trees validate with zero warnings; shared labels and the frozen v1 editio
 are included, downloaded references and generated deliveries remain in build.
 The copied-source relocation check still passes at public-root depth. This is
 source publication, not a new rendered-film acceptance.
+
+## Shared disposable builds
+
+As Mina, I keep required source inputs with the production and share disposable
+build output by stable ID across public and private locations.
+
+9. PROD-STORY-9 (PROD-11): Resolve the same build path before/after relocation;
+   retain compatible output bytes, then delete build and validate sources strictly
+   with no warnings. Reject a build-scoped dependency or path traversal/symlink.
+   Reject nested build and cache paths in source roles, inputs and workspace or
+   private dependencies even when the target exists. Block moves with stray caches.
+10. PROD-STORY-10 (PROD-12): Retain an imported input with its hash; reject missing
+    and corrupted bytes even if a build cache exists. Source validation performs
+    no build or network operation. Real renderer rebuild coverage remains separate.
+
+Evidence: `tests/test_production_build_policy.py` through shared ProjectActions.

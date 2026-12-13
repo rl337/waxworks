@@ -63,7 +63,7 @@ It refuses collisions, symlinks, nested Git metadata, credentials, generated cac
 unreviewed public redistribution and declared portability blockers. Stop processes
 writing the source tree before moving; the lock coordinates management commands.
 
-Dependencies use stable production IDs or explicit workspace/private/build scopes.
+Dependencies use stable production IDs or explicit workspace/private scopes.
 Move dependencies separately and first when making a production public. Public
 productions cannot retain private source dependencies. A public dependent also
 blocks moving its input private until that dependent is moved or updated.
@@ -86,9 +86,8 @@ and declared dependencies rather than assuming sibling directory names.
 production ID; archived editions retain historical paths. Copied-source checks cover
 renamed private paths and public-root depth, without a GPU rerender. Both real
 productions now validate publicly without warnings or private dependencies. Original
-labels and frozen v1 scene/score sources are included. Generated audio, delivery
-archives and control caches remain under ``build/productions/riverbed-resonance``;
-``generated-deliveries.json`` pins their hashes. Strict validation treats warnings
+labels and frozen v1 scene/score sources are included. The imported spatial soundtrack is retained in source with checksum validation.
+``delivery-history.json`` is provenance only, never a required cache. Strict validation treats warnings
 as failures.
 
 The public ``scenes/`` directories contain briefs and review notes, not duplicate
@@ -201,3 +200,19 @@ and 64 ancestor levels. Git and deployment remain manual.
    Fraction(1, 1)
    >>> clock.interval
    (Fraction(0, 1), Fraction(216, 1))
+
+Shared disposable build paths
+-----------------------------
+
+Use ``waxworks projects build-path ID [relative]`` or ``ProjectActions.build_path``
+to resolve ``build/productions/<stable-id>/``. Resolution creates nothing; source
+visibility and directory moves do not change this shared workspace output path.
+Missing build outputs do not affect strict source validation. Build-scoped source
+dependencies are rejected. Cache reuse requires matching inputs/options/tools;
+rebuilding is the owning renderer/build recipe's responsibility.
+
+Retain required imported payloads in production sources, even if another project
+generated them. An optional manifest ``inputs`` list declares relative ``path``,
+``role`` and ``sha256``; missing, corrupted or linked files fail validation. A
+verified handoff receipt provides the same byte-integrity boundary. Build paths
+are not substitutes for these source inputs. Validation never renders or downloads.

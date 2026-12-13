@@ -1,6 +1,6 @@
 ---
 name: production-rendering
-description: Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, rendering research triage and feature planning, render progress or failure diagnosis, audiovisual exports, and scene editions.
+description: Check shared build paths and cache independence. Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, rendering research triage and feature planning, render progress or failure diagnosis, audiovisual exports, and scene editions.
 ---
 
 # Production rendering
@@ -48,7 +48,8 @@ requires replacing it. Do not launch competing GPU jobs by accident.
    masthead editions; keep generated video out of source commits by default.
    Commit or publish only within the user's authorized scope.
 
-Keep evidence under `build/benchmarks/` or `build/renders/`. Run targeted checks
+Keep production evidence under the stable production build path. Reserve
+`build/benchmarks/` for suite-wide measurements. Run targeted checks
 and `./run_checks.sh` after implementation changes. Record unimplemented gates
 explicitly rather than weakening requirements to fit the current prototype.
 
@@ -94,3 +95,19 @@ and cumulative rain independently of render order. Declare cache dependencies;
 static surface properties omit the camera while wetness/lighting caches include
 relevant weather/light state. Do not describe accumulated rain as simulated
 surface wetness. Follow `docs/release-milestones.md` for the next integration gates.
+
+## Shared disposable build policy
+
+Apply PROD-11–12: resolve default outputs through `ProjectActions.build_path` or
+`ProductionManager.build_path` into workspace build/productions/<stable-id>. Public
+and private locations share that directory. Never move outputs with sources,
+declare build-scoped source dependencies, or require an old cache for validation.
+Reuse only matching source/configuration/tool identities; rebuild missing/stale
+outputs with the owning recipe. Keep required imported handoff payloads in source
+editions with verified receipts or manifest inputs (path, role, SHA-256). They are
+inputs to this project even when another project generated them. Never promote
+scratch or downloaded references to source to hide an absent rebuild recipe.
+Check every source role, input and dependency for nested build or cache folders.
+Keep reference cache_path as optional metadata. Use an isolated workspace to
+test cold-cache validation, stable paths across moves and missing/corrupt input
+rejection. Distinguish that from actually running a full renderer rebuild.
