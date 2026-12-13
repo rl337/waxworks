@@ -145,6 +145,22 @@ class MovingRays(ProductionCommand):
     def get_description(cls):return 'Verify Metal ray refits against animated CPU geometry'
     def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--metal-job',self.args.job_id]
 
+class MovingMesh(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'moving-mesh'
+    @classmethod
+    def get_description(cls):return 'Render checkpointed Metal cutaway frames and encode the full sequence'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--resume-id',type=job_id)
+        parser.add_argument('--limit',type=int)
+    def invocation(self):
+        args=['--deliver','--metal-job',self.args.job_id]
+        if self.args.resume_id:args.extend(['--resume-id',self.args.resume_id])
+        if self.args.limit is not None:args.extend(['--limit',str(self.args.limit)])
+        return ROOT/'scripts/moving_ray_study.py',args
+
 class Preflight(ProductionCommand):
     @classmethod
     def get_name(cls):return 'preflight'
@@ -370,7 +386,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

@@ -148,12 +148,6 @@ Peak disk overlap remains about 0.015 mm. This measures contact proxies,
 not true mesh separation. Saved particle tracks support pose replay, not
 an interrupted solver restart.
 
-Next, update both visible meshes and ray acceleration geometry from one
-shutter pose on a Metal device. Check before, during and after emergence
-with grazing rays and shadow silhouettes. Measure rebuild and refit time
-on the same input and reject stale ray hits. The analytic camera study,
-this independent preview and packing a vertex buffer cannot prove that gate.
-
 ### LIVE-07 moving shadows and reflections
 
 Run `PYTHONPATH=src python scripts/moving_ray_study.py` with clang, NumPy
@@ -182,6 +176,32 @@ CPU triangle IDs. Maximum depth error was 5.59 nm against a 100 nm limit.
 Use double precision for CPU intersection products and break equal float32
 depth ties by triangle ID so traversal order cannot change the colour.
 
-The CPU clip illustrates the geometry. The Metal compute check measures
-intersections only. Production renderer integration, full 3D soil, fur
-and film-scale performance remain open.
+### Native mesh delivery
+
+The watcher version of `moving-rays` now renders the clip on Metal and
+checks every RGB frame against the CPU cutaway. On M5 Max the largest
+discrepancy exceeding three channel levels affected three pixels out of
+230,400. Nine fresh builds had zero pixels over that threshold relative
+to refits. Three backward seeks matched native frame hashes. Median GPU
+time for refit plus shading at 640×360 was 0.58 ms. This excludes mesh
+preparation, uploads, readback, checkpointing and encoding.
+
+Use the existing operations watcher with NumPy, Pillow, imageio-ffmpeg
+and Metal bindings available in the checkout environment. To exercise
+a controlled stop and resume, replace ID with the first job's identifier.
+
+```sh
+worker=productions/rain_cave/operations/watcher.py
+.venv/bin/python "$worker" --submit moving-mesh --timeout-seconds 300 -- --limit 12
+.venv/bin/python "$worker" --submit moving-mesh --timeout-seconds 300 -- --resume-id ID
+```
+
+Omit the limit for a complete run. The first job owns the directory
+`build/productions/reed-bed/motion/ID/`. Verified delivery reused 12 PNGs,
+rendered the other 132 and encoded 144 frames at 1280×720, 24 fps.
+Each frame averages four midpoint poses in linear light after decoding
+the shader's square-root RGB8 output. The last frame holds the final pose.
+The renderer shares the vertex buffer between shading and acceleration.
+This cutaway uses an orthographic camera, opaque flat colours, one
+directional light and a planar mirror. The full film still needs a
+perspective macro camera, 3D soil, production materials and scale tests.

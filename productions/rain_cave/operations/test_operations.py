@@ -23,6 +23,11 @@ class OperationsTests(unittest.TestCase):
         self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
         self.assertEqual(args,['--metal-job','motion-1'])
 
+    def test_mesh_delivery_resume(self):
+        script,args=self.run_command(['moving-mesh','--job-id','second','--resume-id','first'])
+        self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+        self.assertEqual(args,['--deliver','--metal-job','second','--resume-id','first'])
+
     def test_normal_and_high(self):
         for quality,samples in [('normal','128'),('high','256')]:
             script,args=self.run_command(['render-film','--quality',quality,'--job-id','test'])

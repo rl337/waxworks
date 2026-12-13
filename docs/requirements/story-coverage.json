@@ -291,10 +291,12 @@
         "docs/living-environments.md",
         "tests/test_mesh_motion.py",
         "tests/test_moving_geometry.py",
+        "tests/test_mesh_animation.py",
+        "scripts/mesh_delivery.py",
         "scripts/moving_ray_study.py",
         "scripts/emergence_study.py"
       ],
-      "limits": "CPU cutaway and Metal ray probes only. No production animation action, 3D soil solver or full film budget."
+      "limits": "Checkpointed Metal cutaway verified. No full-scene budget action, 3D soil solver or full film budget."
     },
     {
       "id": "reviewer_checks_continuous_take",

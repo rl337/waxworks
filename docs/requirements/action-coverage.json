@@ -546,7 +546,7 @@
     },
     {
       "story": "operator_budgets_living_scene",
-      "reason": "CPU cutaway and Metal ray probes only. No production animation action, 3D soil solver or full film budget."
+      "reason": "Checkpointed Metal cutaway verified. No full-scene budget action, 3D soil solver or full film budget."
     },
     {
       "story": "reviewer_checks_continuous_take",

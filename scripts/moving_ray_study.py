@@ -111,6 +111,41 @@ def run(out, require_metal=False):
         )
 
     errors = []
+    gpu_times = []
+    gpu_hashes = []
+    differences = []
+    renderer = MetalMotionProbe() if metal else None
+
+    def shade(scene, colors, rebuild=False):
+        rgba = renderer.render_cutaway(
+            scene,
+            colors,
+            W,
+            H,
+            span=0.014,
+            left=-0.0055,
+            top=0.00545,
+            eye=-0.022,
+            wall=0.0023,
+            mirror_x=0.00255,
+            mirror_y=-0.00192,
+            slope=2.4,
+            ground=-0.0001,
+            light=(-0.56, -1, 0.68),
+            rebuild=rebuild,
+        )
+        return np.frombuffer(rgba, np.uint8).reshape(-1, 4)[:, :3].tobytes()
+
+    def compare(a, b, i):
+        delta = np.abs(
+            np.frombuffer(a, np.uint8).astype(np.int16) - np.frombuffer(b, np.uint8)
+        )
+        fraction = float((delta.reshape(-1, 3).max(axis=1) > 3).mean())
+        if fraction > 0.001:
+            raise RuntimeError(
+                f"Frame {i} differs by >3 levels at {fraction:.4%} of pixels"
+            )
+        return fraction
 
     def verify(scene, i):
         actual = probe(native.probes, scene, rays)
@@ -153,12 +188,20 @@ def run(out, require_metal=False):
             render = perf_counter() - t
             times.append((update, render))
             actual = verify(scene, i)
+            if renderer:
+                rgb = shade(scene, colors)
+                gpu_times.append(renderer.last_gpu_seconds)
+                gpu_hashes.append(hashlib.sha256(rgb).hexdigest())
+                differences.append(compare(rgb, pixels, i))
             if i in (0, 18, 36, 54, 72, 90, 108, 126, 143):
                 t = perf_counter()
                 fresh = RayGeometry.sample(sample)
                 build = perf_counter() - t
                 if pixels != image(native.render, fresh, colors):
                     raise RuntimeError(f"Rebuilt frame differs at {i}")
+                if renderer:
+                    rebuilt = shade(fresh, colors, True)
+                    rebuild_diff = compare(rebuilt, rgb, i)
                 changed = None
                 if previous:
                     old = probe(native.probes, previous, rays)
@@ -168,6 +211,11 @@ def run(out, require_metal=False):
                 checks.append(
                     dict(
                         frame=i,
+                        gpu_rebuild_render_s=renderer.last_gpu_seconds
+                        if renderer
+                        else None,
+                        gpu_update_render_s=gpu_times[-1] if renderer else None,
+                        gpu_rebuild_diff=rebuild_diff if renderer else None,
                         update=scene.update,
                         build_s=build,
                         update_s=update,
@@ -176,13 +224,18 @@ def run(out, require_metal=False):
                     )
                 )
             hashes.append(hashlib.sha256(pixels).hexdigest())
-            encoder.send(pixels)
+            encoder.send(rgb if renderer else pixels)
             previous = scene
     finally:
         encoder.close()
     for i in (90, 18, 0):
         previous = RayGeometry.sample(pose(i), previous)
         verify(previous, i)
+        if (
+            renderer
+            and hashlib.sha256(shade(previous, colors)).hexdigest() != gpu_hashes[i]
+        ):
+            raise RuntimeError(f"Metal seek mismatch at {i}")
         if (
             hashlib.sha256(image(native.render, previous, colors)).hexdigest()
             != hashes[i]
@@ -192,6 +245,10 @@ def run(out, require_metal=False):
         raise RuntimeError("Incomplete clip")
     report = dict(
         metal=status,
+        video_backend="metal" if renderer else "cpu",
+        max_pixel_fraction_over_3=max(differences, default=None),
+        median_gpu_refit_render_s=float(np.median(gpu_times[1:])) if renderer else None,
+        gpu_hashes=gpu_hashes,
         poses_checked=N + 3,
         max_metal_error_m=max(errors, default=None),
         seek_frames=[90, 18, 0],
@@ -211,10 +268,30 @@ def run(out, require_metal=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metal-job")
-    job = parser.parse_args().metal_job
+    parser.add_argument("--deliver", action="store_true")
+    parser.add_argument("--resume-id")
+    parser.add_argument("--limit", type=int, default=N)
+    args = parser.parse_args()
+    job = args.metal_job
     out = Path("build/productions/reed-bed/rays")
     if job is not None:
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", job):
             parser.error("Invalid Metal job ID")
         out = out / "metal" / job
-    run(out, require_metal=job is not None)
+    if args.deliver:
+        from mesh_delivery import deliver
+
+        ident = args.resume_id or job
+        if (
+            not ident
+            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", ident)
+            or not 1 <= args.limit <= N
+        ):
+            parser.error("Invalid delivery ID or frame limit")
+        deliver(
+            Path("build/productions/reed-bed/motion") / ident,
+            args.resume_id is not None,
+            args.limit,
+        )
+    else:
+        run(out, require_metal=job is not None)
