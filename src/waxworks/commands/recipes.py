@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from mechaharness.durable_graph_generator import DurableGraphGenerator
 from pyiv.command import CLICommand
+
+from waxworks.actions import GeneratorActions
 
 
 class RecipesCommand(CLICommand):
@@ -26,8 +27,8 @@ class RecipesCommand(CLICommand):
         """Execute RecipesCommand with parsed arguments and injected services; emit output and set the exit code."""
         if self.injector is None:
             raise RuntimeError("RecipesCommand requires an injector")
-        gen = self.injector.inject(DurableGraphGenerator)
-        recipes = gen.list_recipes()
+        gen = self.injector.inject(GeneratorActions)
+        recipes = gen.list()
         for recipe in recipes:
             soft = ",".join(recipe.soft_points) if recipe.soft_points else "-"
             ver = recipe.version or "-"

@@ -16,9 +16,10 @@
       "path": "docs/requirements/stories/animator-shares-weather-state.md",
       "evidence": [
         "tests/test_production_checkpoints.py",
-        "tests/test_weather_timeline.py"
+        "tests/test_weather_timeline.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "artist_inspects_public_galleries",
@@ -28,9 +29,10 @@
         "scripts/build_gallery.py",
         "scripts/check_documentation.py",
         "tests/test_material_bake.py",
-        "tests/test_object_gallery.py"
+        "tests/test_object_gallery.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "creator_preserves_authored_source",
@@ -46,9 +48,10 @@
       "persona": "fangore",
       "path": "docs/requirements/stories/developer-injects-local-services.md",
       "evidence": [
-        "tests/test_local_execution.py"
+        "tests/test_local_execution.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "developer_selects_native_renderer",
@@ -56,9 +59,10 @@
       "path": "docs/requirements/stories/developer-selects-native-renderer.md",
       "evidence": [
         "scripts/render_study.py",
-        "tests/test_native_rendering.py"
+        "tests/test_native_rendering.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "foundry_operator_instantiates_asset",
@@ -68,18 +72,20 @@
         "tests/fixtures/parameterized_assets/",
         "tests/test_asset_commands.py",
         "tests/test_parameterized_assets.py",
-        "tests/test_waxworks_smoke.py"
+        "tests/test_waxworks_smoke.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "foundry_operator_produces_scene_look",
       "persona": "dace_tsutsuma",
       "path": "docs/requirements/stories/foundry-operator-produces-scene-look.md",
       "evidence": [
-        "tests/test_scene_objects_doctests.py"
+        "tests/test_scene_objects_doctests.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "librarian_builds_attributed_asset_pack",
@@ -87,9 +93,10 @@
       "path": "docs/requirements/stories/librarian-builds-attributed-asset-pack.md",
       "evidence": [
         "tests/test_asset_pack.py",
-        "tests/test_material_bake.py"
+        "tests/test_material_bake.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "librarian_manages_production_sources",
@@ -97,9 +104,10 @@
       "path": "docs/requirements/stories/librarian-manages-production-sources.md",
       "evidence": [
         "tests/test_operator_commands.py",
-        "tests/test_production_management.py"
+        "tests/test_production_management.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "librarian_traces_asset_derivatives",
@@ -118,18 +126,20 @@
         "scripts/check_distribution.py",
         "tests/test_asset_workspaces.py",
         "tests/test_container_mesh.py",
-        "tests/test_local_execution.py"
+        "tests/test_local_execution.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "modeller_builds_first_reference_scene",
       "persona": "harlan_jessop",
       "path": "docs/requirements/stories/modeller-builds-first-reference-scene.md",
       "evidence": [
-        "docs/story-implementation-plan.md"
+        "docs/story-implementation-plan.md",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "modeller_builds_optical_meshes",
@@ -139,9 +149,10 @@
         "tests/test_container_mesh.py",
         "tests/test_dielectric.py",
         "tests/test_lathe_profile.py",
-        "tests/test_model_hierarchy.py"
+        "tests/test_model_hierarchy.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "planner_tracks_feature_acceptance",
@@ -149,18 +160,20 @@
       "path": "docs/requirements/stories/planner-tracks-feature-acceptance.md",
       "evidence": [
         "scripts/check_story_coverage.py",
-        "tests/test_story_coverage.py"
+        "tests/test_story_coverage.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "producer_recovers_film_render",
       "persona": "pete",
       "path": "docs/requirements/stories/producer-recovers-film-render.md",
       "evidence": [
-        "tests/test_production_checkpoints.py"
+        "tests/test_production_checkpoints.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "reader_inspects_production_documentation",
@@ -170,18 +183,20 @@
         "scripts/check_documentation.py",
         "tests/fixtures/documentation-api.json",
         "tests/fixtures/documentation-urls.json",
-        "tests/test_documentation_gate.py"
+        "tests/test_documentation_gate.py",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     },
     {
       "id": "reviewer_reports_acceptance_evidence",
       "persona": "quinn_avery",
       "path": "docs/requirements/stories/reviewer-reports-acceptance-evidence.md",
       "evidence": [
-        "docs/story-implementation-plan.md"
+        "docs/story-implementation-plan.md",
+        "tests/test_action_acceptance.py"
       ],
-      "limits": "Evidence paths identify checks or plans, not a passing verdict. See story criteria and the implementation plan for unrun, partial, private-only and visual acceptance."
+      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
     }
   ],
   "requirements": [
@@ -233,7 +248,8 @@
         "DEV-06",
         "DEV-07",
         "DEV-08",
-        "DEV-09"
+        "DEV-09",
+        "DEV-10"
       ],
       "stories": [
         "planner_tracks_feature_acceptance",

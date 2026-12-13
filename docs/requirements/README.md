@@ -46,3 +46,7 @@ Every new feature is story-driven under DEV-07–09. The explicit
 stories, evidence paths and limitations. `scripts/check_story_coverage.py` checks
 structure and runs through pytest in the standard gate; semantic coverage and
 acceptance still require review. See the [audit and implementation plan](../story-implementation-plan.md).
+
+Implemented story workflows share [application actions](action-coverage.json)
+between CLI adapters and action acceptance under DEV-10. Direct public-service tests
+remain unit/component checks; the action inventory and CLI delegation are also gated.

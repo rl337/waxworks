@@ -8,13 +8,13 @@ import sys
 
 from pyiv.command import CLICommand, Command
 
-from waxworks.production.manager import ProductionManager
+from waxworks.actions import ProjectActions
 
 
 class _ProjectAction(CLICommand):
     def run(self):
         try:
-            result, code = self.action(self.injector.inject(ProductionManager))
+            result, code = self.action(self.injector.inject(ProjectActions))
             print(json.dumps(result, indent=2, sort_keys=True))
             self._exit_code = code
         except (ValueError, OSError) as exc:
@@ -34,10 +34,7 @@ class ProjectsList(_ProjectAction):
         return "List production IDs, locations and registration state"
 
     def action(self, manager):
-        return [
-            {k: v for k, v in row.items() if k != "manifest"}
-            for row in manager.discover()
-        ], 0
+        return manager.list(), 0
 
 
 class ProjectsShow(_ProjectAction):
@@ -56,7 +53,7 @@ class ProjectsShow(_ProjectAction):
         parser.add_argument("id")
 
     def action(self, manager):
-        return manager.get(self.args.id), 0
+        return manager.show(self.args.id), 0
 
 
 class ProjectsValidate(_ProjectAction):
@@ -80,38 +77,8 @@ class ProjectsValidate(_ProjectAction):
         )
 
     def action(self, manager):
-        if self.args.id:
-            rows = [manager.validate(self.args.id)]
-        else:
-            rows = []
-            for row in manager.discover():
-                if row["state"] == "registered":
-                    try:
-                        rows.append(manager.validate(row["id"]))
-                    except ValueError as exc:
-                        rows.append(
-                            {
-                                "id": row["id"],
-                                "valid": False,
-                                "errors": [str(exc)],
-                                "warnings": [],
-                            }
-                        )
-                else:
-                    rows.append(
-                        {
-                            "path": row["path"],
-                            "valid": row["state"] == "unregistered",
-                            "errors": [row["error"]] if "error" in row else [],
-                            "warnings": ["Unregistered production"]
-                            if row["state"] == "unregistered"
-                            else [],
-                        }
-                    )
-        passed = all(
-            r["valid"] and (not self.args.strict or not r["warnings"]) for r in rows
-        )
-        return {"valid": passed, "productions": rows}, 0 if passed else 1
+        result = manager.validate(self.args.id, strict=self.args.strict)
+        return result, 0 if result['valid'] else 1
 
 
 class ProjectsInit(_ProjectAction):
@@ -135,9 +102,7 @@ class ProjectsInit(_ProjectAction):
         )
 
     def action(self, manager):
-        return manager.create(
-            self.args.id, self.args.title, self.args.author, self.args.visibility
-        ), 0
+        return manager.init(self.args.id, self.args.title, self.args.author, self.args.visibility), 0
 
 
 class ProjectsMove(_ProjectAction):

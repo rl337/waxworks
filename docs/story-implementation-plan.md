@@ -197,3 +197,37 @@ For every feature PR: identify selected persona and story IDs, list changed
 requirement IDs/criteria, link actual evidence, and state remaining gaps. Code-only
 behaviour changes still require this semantic review even if the structural index
 has no new IDs to detect. No automatic publisher or scheduler is introduced.
+
+## Shared application actions — 2026-12-13
+
+DEV-10 and Fangore's ACTION-1–5 now define the test boundary. Existing pyiv CLI
+commands delegate to constructor-injected AssetActions, GeneratorActions,
+ProjectActions, OperatorActions and InfoActions. SceneActions exposes actual mesh,
+look-adjacent optics, weather and bounded renderer work; FrameActions opens verified
+frame-session actions. No action parses a Waxworks command namespace or captures
+terminal output to manufacture a result.
+
+`tests/test_action_acceptance.py` is the shared story-level suite. It exercises:
+
+- Harlan/Dace: original asset variants, unchanged source definitions, real look
+  overrides and invalid-parameter rejection.
+- Fangore: persisted guidance/completion across fresh hosts and cancellation.
+- Mina: private initialization, reference caches, guarded public/private moves,
+  original-byte preservation, real GLB packs and failed-build preservation.
+- Pete: offline preview artifacts and recovery of actual rendered PNG frames
+  without accepting corrupt content or changed run identity.
+- Harlan/Peter: real mesh output, glass absorption, seekable weather and bounded
+  CPU render cancellation through the selected renderer.
+- Dace/Enid: actual object/material gallery output and structural coverage errors.
+
+`tests/test_action_adapters.py` proves Config-selected actions reach both callers
+and rejects CLI injection of domain services. Existing public-service numerical
+and filesystem tests remain unit/component checks; existing CLI tests cover parsing,
+formatting and compatibility. `action-coverage.json` inventories each action method,
+its stories, evidence and limitations; `tests/test_action_coverage.py` gates drift.
+
+The local documentation/distribution/all-checks actions run their real external
+verification gate, outside pytest recursion. Private production and optional Metal
+study dispatch remain compatibility bridges with separate opt-in hardware evidence;
+no full-film GPU execution is claimed by headless tests. Source revision/lineage,
+motion authoring and structured acceptance-report capabilities remain planned.

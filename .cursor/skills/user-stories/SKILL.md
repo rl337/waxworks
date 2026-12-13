@@ -51,3 +51,9 @@ criterion actually describes an implementation. Record affected story/requiremen
 IDs and criterion-level evidence in the PR. Keep policy obligations, automated
 checks, private studies, visual review and planned work distinct. Adding a story
 retroactively documents coverage; it does not retroactively prove acceptance.
+
+Under DEV-10, map implemented capabilities to real application actions shared with
+the CLI. Put story acceptance through those actions, not directly through services
+or subprocess parsers. Service unit tests and CLI adapter tests supplement the
+story walks. Update docs/requirements/action-coverage.json; leave future capability
+rows explicitly planned rather than introducing fake or unimplemented actions.

@@ -64,5 +64,13 @@
   "waxworks.production.project.ProductionWorkspace",
   "waxworks.production.project.ProductionManifest",
   "waxworks.production.manager.ProductionManager",
-  "waxworks.commands.projects.ProjectsCommand"
+  "waxworks.commands.projects.ProjectsCommand",
+  "waxworks.actions.assets.AssetActions",
+  "waxworks.actions.generator.GeneratorActions",
+  "waxworks.actions.operator.OperatorActions",
+  "waxworks.actions.operator.InfoActions",
+  "waxworks.actions.projects.ProjectActions",
+  "waxworks.actions.scene.SceneActions",
+  "waxworks.actions.frames.FrameActions",
+  "waxworks.actions.frames.FrameSessionActions"
 ]

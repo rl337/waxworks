@@ -1,4 +1,4 @@
-"""Local operator acceptance and constructor-injected catalog behavior."""
+"""Public-service component checks for local execution and catalog injection."""
 
 from __future__ import annotations
 

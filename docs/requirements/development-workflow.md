@@ -7,8 +7,10 @@ agentic-recipe guidance. Waxworks uses its own local commands and story paths.
   an operational narrative, implementation pointers, and validation evidence. Select
   its stable identity from `../personas.md` and state the role separately; preserve
   source identity and mark new responsibilities as local adaptations.
-- **DEV-02:** Acceptance MUST use public entry points and observable outcomes;
-  unit tests alone MUST NOT be presented as complete end-to-end validation.
+- **DEV-02:** Story acceptance MUST invoke shared application actions and assert
+  observable outcomes. Public-service unit tests and CLI adapter tests alone MUST
+  NOT be presented as complete story validation. Use real files and workflows;
+  isolate environment-specific collaborators through constructor-injected bindings.
 - **DEV-03:** Tests SHOULD use the lightest suitable case table or fixture matrix.
   Interpreters MUST NOT branch by case ID or duplicate production control flow.
 - **DEV-04:** Deterministic host checks decide acceptance. Advisory model judgments
@@ -40,3 +42,11 @@ to local pytest checks. Default model inference and a general public scene rende
   the preserved outcome. Coverage is not acceptance: automated structure checks do
   not prove semantic completeness, live publication, GPU parity or visual quality.
   Unrun, stale or private-only evidence MUST remain explicit; never invent passed tests.
+
+- **DEV-10:** Implemented story capabilities MUST expose constructor-injected
+  application actions shared by CLI adapters and story acceptance tests. Actions
+  MUST execute real workflows, return values and raise domain errors without
+  depending on command parsers, terminal output or a service locator. CLI layers
+  parse/convert arguments and format results; they MUST NOT duplicate workflow
+  logic. Unit tests MAY invoke public services directly. Action-to-story coverage
+  MUST distinguish implemented operations from planned capabilities with no action.

@@ -204,3 +204,30 @@ Production management
 
 .. autoclass:: waxworks.commands.projects.ProjectsCommand
    :members:
+
+Application actions
+-------------------
+
+.. autoclass:: waxworks.actions.assets.AssetActions
+   :members:
+
+.. autoclass:: waxworks.actions.generator.GeneratorActions
+   :members:
+
+.. autoclass:: waxworks.actions.operator.OperatorActions
+   :members:
+
+.. autoclass:: waxworks.actions.operator.InfoActions
+   :members:
+
+.. autoclass:: waxworks.actions.projects.ProjectActions
+   :members:
+
+.. autoclass:: waxworks.actions.scene.SceneActions
+   :members:
+
+.. autoclass:: waxworks.actions.frames.FrameActions
+   :members:
+
+.. autoclass:: waxworks.actions.frames.FrameSessionActions
+   :members:

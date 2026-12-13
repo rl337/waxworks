@@ -38,3 +38,16 @@ class RepositoryTasks:
         except ValueError as exc:
             raise RuntimeError("This checkout has no local production command entry point") from exc
         return subprocess.call([sys.executable, str(entry), *arguments], cwd=root)
+
+    def story_coverage(self, root: Path) -> dict:
+        """Check real story/requirement coverage without executing linked evidence."""
+        module = runpy.run_path(str(root / "scripts/check_story_coverage.py"))
+        errors = module["check"](root)
+        actions = runpy.run_path(str(root / "scripts/check_action_coverage.py"))
+        errors.extend(actions["check"](root))
+        return {"valid": not errors, "errors": errors}
+
+    def gallery(self, root: Path, output: Path) -> set[str]:
+        """Build the real public object/material gallery in an explicit output directory."""
+        module = runpy.run_path(str(root / "scripts/build_gallery.py"))
+        return module["build_gallery"](output)

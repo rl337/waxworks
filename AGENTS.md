@@ -14,6 +14,11 @@ changes before editing. `docs/migration.md` records migration scope and exclusio
 
 ## Entry points and architecture
 
+- CLI adapters and story acceptance tests share constructor-injected application
+  actions in `src/waxworks/actions/`. Actions execute real work and return values;
+  CLI adapters parse/format only. Service tests are unit/component evidence.
+  Keep action-to-story coverage explicit under DEV-10.
+
 - `waxworks` → `waxworks.cli:cli`, through pyiv `CommandRunner` and `WaxworksConfig`.
 - `src/waxworks/assets/`: typed physical definitions, placement, validated parameter
   binding, manifests, and meta objects. Keep these injector-agnostic.

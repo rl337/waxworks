@@ -47,6 +47,7 @@ waxworks = ["py.typed"]
 "waxworks.asset_pack" = ["LICENSE", "*.md"]
 
 [tool.pytest.ini_options]
+markers = ["acceptance: persona story workflows through real application actions", "cli_adapter: CLI parsing, formatting and action delegation contracts"]
 testpaths = ["tests"]
 pythonpath = [".", "src"]
 
