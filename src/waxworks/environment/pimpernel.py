@@ -23,7 +23,7 @@ def ramp(t, a, b):
 
 
 def root(t, s):
-    """Trace a fixed curved path by extending the tip along it."""
+    """Trace a fixed guide curve by extending the tip along it."""
     u = np.asarray(s) * (0.015 + 0.985 * ramp(t, 3, 7.6))
     # Only the exposed collar straightens. Buried coordinates stay fixed.
     bend = ramp(t, 5.35, 7.8) * np.maximum(0, 1 - u / 0.28) ** 3
@@ -69,31 +69,33 @@ def collar_weights(indices):
     return np.stack([1 - stem, stem], axis=-1)
 
 
-def weighted_axis(t):
-    """Blend the free collar between two tangent handles before curve deformation.
+def root_shoot_centerline(t):
+    """Interpolate the root collar with a cubic Hermite curve.
 
     The Hermite basis matches both incoming directions. Applying weights
     to the centreline keeps the cross sections from shrinking at the bend.
     """
     stem, node, second, apex = shoot(t)
-    path = np.vstack((root(t, np.linspace(0, 1, 41))[::-1], stem[1:]))
+    guide_curve = np.vstack((root(t, np.linspace(0, 1, 41))[::-1], stem[1:]))
     a, b = 30, 47
     indices = np.arange(a, b + 1)
     u = ((indices - a) / (b - a))[:, None]
-    handles = path[[a, b]]
-    slopes = np.array([path[a] - path[a - 1], path[b + 1] - path[b]])
+    endpoints = guide_curve[[a, b]]
+    slopes = np.array(
+        [guide_curve[a] - guide_curve[a - 1], guide_curve[b + 1] - guide_curve[b]]
+    )
     slopes /= np.linalg.norm(slopes, axis=1, keepdims=True)
-    scale = np.linalg.norm(handles[1] - handles[0])
+    scale = np.linalg.norm(endpoints[1] - endpoints[0])
     tangents = u * (1 - u) * ((1 - u) * slopes[0] - u * slopes[1])
-    path[a : b + 1] = collar_weights(indices) @ handles + scale * tangents
-    return path, node, second, apex
+    guide_curve[a : b + 1] = collar_weights(indices) @ endpoints + scale * tangents
+    return guide_curve, node, second, apex
 
 
 def contact_shapes(t):
     """Spherical contact proxies for the swelling coat and growing radicle."""
     swell = ramp(t, 0.45, 2.8)
     split = ramp(t, 2.6, 6.5)
-    beads = weighted_axis(t)[0][40::-2]
+    beads = root_shoot_centerline(t)[0][40::-2]
     coat = [
         (
             x - 0.12 * split,
@@ -135,18 +137,18 @@ def surface(name, points, color, closed=False, bump=0.0):
 
 
 @lru_cache(maxsize=1)
-def axis_deformer():
+def root_shoot_deformer():
     """Straight unit-radius rest mesh, weighted once from root to apex."""
     rings = 90
     a = np.linspace(0, 2 * pi, 16, endpoint=False)
     z = np.arange(rings)
     points = np.stack(np.broadcast_arrays(np.cos(a), np.sin(a), z[:, None]), axis=-1)
-    masks = collar_weights(z).repeat(16, axis=0)
+    vertex_weights = collar_weights(z).repeat(16, axis=0)
     mesh = WeightedMesh(
         points.reshape(-1, 3),
         grid(rings, 16, True),
-        {"root": masks[:, 0], "shoot": masks[:, 1]},
-        regions={"radicle": (0, 40 * 32), "stem": (40 * 32, (rings - 1) * 32)},
+        {"root": vertex_weights[:, 0], "shoot": vertex_weights[:, 1]},
+        face_regions={"radicle": (0, 40 * 32), "stem": (40 * 32, (rings - 1) * 32)},
     )
     # Move only the transverse coordinates towards a four-sided stem.
     offset = points * (-0.075 * np.cos(4 * a))[:, None]
@@ -227,16 +229,16 @@ def blade(name, base, theta, length, width, angle, age, seed_leaf):
     return surface(name, pts, pigment)
 
 
-def growth_curve(t):
+def sample_guide_curve(t):
     """Sample the guide curve, taper and leaf attachments at presentation time."""
     if not 0 <= t <= DURATION:
         raise ValueError("Time outside pimpernel study")
-    stem, node, second, apex = weighted_axis(t)
+    stem, node, second, apex = root_shoot_centerline(t)
     age = ramp(t, 5.2, 10)
     s = np.linspace(0, 1, 41)
-    # Weld the radicle and shoot at one fixed neck ring. Preserve each
+    # Weld the radicle and shoot at one fixed root collar ring. Preserve each
     # organ's own triangle range for identity and diagnostics.
-    path = np.vstack(
+    guide_curve = np.vstack(
         (
             stem,
             np.linspace(node, second, 13)[1:],
@@ -246,15 +248,15 @@ def growth_curve(t):
     neck = 0.051 + 0.064 * ramp(t, 3, 6)
     radius = np.r_[
         neck * (1 - 0.94 * s[::-1] ** 3),
-        np.linspace(neck, 0.027 + 0.037 * age, len(path) - len(s)),
+        np.linspace(neck, 0.027 + 0.037 * age, len(guide_curve) - len(s)),
     ]
-    return path, radius, node, second, apex
+    return guide_curve, radius, node, second, apex
 
 
 def plant_axis(t):
     """Deform the same straight mesh at any growth time."""
-    path, radius, node, second, apex = growth_curve(t)
-    return axis_deformer().deform(path, radius), node, second, apex
+    guide_curve, radius, node, second, apex = sample_guide_curve(t)
+    return root_shoot_deformer().deform(guide_curve, radius), node, second, apex
 
 
 def pose(t, *, corner_attributes=None):
@@ -262,17 +264,17 @@ def pose(t, *, corner_attributes=None):
     mesh, node, second, apex = plant_axis(t)
     # Fourth channel controls the leaf-lighting contribution independently
     # of the actual pigment. Expand only at the ray buffer boundary.
-    rgba = mesh.blend({"root": [0.70, 0.55, 0.26, 0], "shoot": [0.26, 0.43, 0.046, 1]})[
-        mesh.faces
-    ]
+    material_attributes = mesh.blend(
+        {"root": [0.70, 0.55, 0.26, 0], "shoot": [0.26, 0.43, 0.046, 1]}
+    )[mesh.faces]
     if corner_attributes is not None:
-        corner_attributes.append(rgba.astype("<f4"))
-    normals = np.rint(mesh.normals()[mesh.faces] * 127).astype("i1")
+        corner_attributes.append(material_attributes.astype("<f4"))
+    normals = np.rint(mesh.vertex_normals()[mesh.faces] * 127).astype("i1")
     organs = [
         (
             "root-to-tip",
             mesh.vertices[mesh.faces],
-            rgba[:, :, :3].mean(axis=1),
+            material_attributes[:, :, :3].mean(axis=1),
             normals,
             0.052,
         ),

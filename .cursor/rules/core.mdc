@@ -19,3 +19,7 @@ alwaysApply: true
   visibility moves. Keep downloads under build/references/<stable-id>/.
   Validate offline with an empty build tree. Keep required imported inputs
   with maintained sources and verify hashes or receipts.
+
+- Use established modelling and rendering terms in code, tests and posts.
+  See “Curve deformation terminology for code and posts” in
+  `docs/living-environments.md` for vertex weights and curve deformation.

@@ -28,8 +28,8 @@ def test_contact_anchor_and_shared_neck():
         length = 0.015 + 0.985 * plant.ramp(t, 3, 7.6)
         assert np.allclose(plant.root(t, 0.53 / length), plant.root(15, 0.53))
         mesh = plant.plant_axis(t)[0]
-        split = mesh.regions["radicle"][1]
-        assert split == mesh.regions["stem"][0]
+        split = mesh.face_regions["radicle"][1]
+        assert split == mesh.face_regions["stem"][0]
         assert (
             len(set(mesh.faces[:split].ravel()) & set(mesh.faces[split:].ravel())) == 16
         )
@@ -37,7 +37,7 @@ def test_contact_anchor_and_shared_neck():
         axis = plant.pose(t, corner_attributes=corner_attributes)[0]
         assert np.array_equal(axis[1], mesh.vertices[mesh.faces])
         assert np.allclose(
-            corner_attributes[0][:, :, 3], mesh.weights["shoot"][mesh.faces]
+            corner_attributes[0][:, :, 3], mesh.vertex_weights["shoot"][mesh.faces]
         )
         assert np.array_equal(
             axis[3][split - 31 : split : 2, 2], axis[3][split : split + 32 : 2, 0]
@@ -96,7 +96,7 @@ def test_weighted_collar_preserves_anchors_and_spreads_bend():
     assert not weights[47:, 0].any()
     assert np.all(np.diff(weights[:, 1]) >= 0)
     for t in np.linspace(4, 12, 97):
-        path = plant.weighted_axis(t)[0]
+        path = plant.root_shoot_centerline(t)[0]
         assert np.allclose(path[:31], plant.root(t, np.linspace(0, 1, 41))[::-1][:31])
         assert np.allclose(path[47:], plant.shoot(t)[0][7:])
         tangent = np.diff(path[29:49], axis=0)
@@ -126,12 +126,12 @@ def test_invalid_focus_behind_lens_rejected():
 
 
 def test_one_rest_mesh_for_growth_and_leaf_attachments():
-    binding = plant.axis_deformer()
+    binding = plant.root_shoot_deformer()
     assert len(binding.rest_heights) == 90
     for t in (0, 4.5, 6.1, 8.5, 12.5, 15):
         mesh, *nodes = plant.plant_axis(t)
-        assert binding is plant.axis_deformer()
+        assert binding is plant.root_shoot_deformer()
         assert np.array_equal(mesh.faces, binding.rest_mesh.faces)
         centres = mesh.vertices.reshape(90, 16, 3).mean(1)
-        assert np.allclose(centres, plant.growth_curve(t)[0])
+        assert np.allclose(centres, plant.sample_guide_curve(t)[0])
         assert np.allclose(centres[[70, 82, 89]], nodes)

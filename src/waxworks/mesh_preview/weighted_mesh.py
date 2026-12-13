@@ -1,4 +1,4 @@
-"""Indexed surfaces with named vertex masks. NumPy is a modelling dependency."""
+"""Indexed surfaces with named vertex groups and per-vertex weights. NumPy is a modelling dependency."""
 
 from types import MappingProxyType
 
@@ -13,7 +13,7 @@ class WeightedMesh:
     never introduce a vertex split. Values use the caller's coordinate units.
     """
 
-    def __init__(self, vertices, faces, weights, *, regions=None):
+    def __init__(self, vertices, faces, vertex_weights, *, face_regions=None):
         xyz = np.array(vertices, dtype=float, copy=True)
         indices = np.array(faces, copy=True)
         if (
@@ -33,8 +33,8 @@ class WeightedMesh:
             or (np.diff(np.sort(indices, axis=1), axis=1) == 0).any()
         ):
             raise ValueError("Expected indexed triangles")
-        layers = {}
-        for key, values in weights.items():
+        vertex_groups = {}
+        for key, values in vertex_weights.items():
             v = np.array(values, dtype=float, copy=True)
             if (
                 not isinstance(key, str)
@@ -44,8 +44,8 @@ class WeightedMesh:
             ):
                 raise ValueError("Expected one finite weight in [0,1] per vertex")
             v.setflags(write=False)
-            layers[key] = v
-        labels = dict(regions or {})
+            vertex_groups[key] = v
+        labels = dict(face_regions or {})
         for start, stop in labels.values():
             if not 0 <= start < stop <= len(indices):
                 raise ValueError("Invalid face region")
@@ -53,14 +53,14 @@ class WeightedMesh:
         indices.setflags(write=False)
         self.vertices = xyz
         self.faces = indices
-        self.weights = MappingProxyType(layers)
-        self.regions = MappingProxyType(labels)
+        self.vertex_weights = MappingProxyType(vertex_groups)
+        self.face_regions = MappingProxyType(labels)
 
     def blend(self, values):
         """Mix vectors or per-vertex vector fields using named influences."""
         if not values:
             raise ValueError("No influences")
-        total = sum(self.weights[k] for k in values)
+        total = sum(self.vertex_weights[k] for k in values)
         if (total <= 0).any():
             raise ValueError("Unweighted vertex in blend")
         result = 0
@@ -72,20 +72,20 @@ class WeightedMesh:
                 or not np.isfinite(v).all()
             ):
                 raise ValueError("Expected constant or per-vertex vectors")
-            result = result + v * (self.weights[name] / total)[:, None]
+            result = result + v * (self.vertex_weights[name] / total)[:, None]
         return result
 
-    def displace(self, mask, offset):
+    def displace(self, vertex_group, offset):
         """Apply a masked translation field without modifying the source."""
         delta = np.broadcast_to(np.asarray(offset, dtype=float), self.vertices.shape)
         return WeightedMesh(
-            self.vertices + self.weights[mask][:, None] * delta,
+            self.vertices + self.vertex_weights[vertex_group][:, None] * delta,
             self.faces,
-            self.weights,
-            regions=self.regions,
+            self.vertex_weights,
+            face_regions=self.face_regions,
         )
 
-    def normals(self):
+    def vertex_normals(self):
         """Compute area-weighted unit normals over all incident regions."""
         a, b, c = self.vertices[self.faces].transpose(1, 0, 2)
         cross = np.cross(b - a, c - a)

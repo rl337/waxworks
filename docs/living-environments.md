@@ -337,17 +337,19 @@ direction. Root deflection from obstacles, exact coat fracture and measured
 water uptake remain open. Seeking reuses stored soil poses, not a solver
 restart. Each frame samples one growth instant with multiple lens rays.
 
-#### A reusable straight mesh and growth curve
+#### A reusable straight mesh and guide curve
 
-`WeightedMesh` stores one indexed surface with overlapping named masks.
+`WeightedMesh` stores one indexed surface with overlapping vertex groups.
+Each group has an array of scalar weights in `vertex_weights`.
 A displacement can use a mask independently. A material blend normalizes
-only the masks participating in that blend. Face regions are labels and
-share vertices and normals across their boundaries. The macro shader
-interpolates vertex RGB and foliage response at the ray hit.
+only the masks participating in that blend. The `face_regions` identify triangle ranges.
+Adjacent regions share vertices and vertex normals. The macro shader
+uses barycentric coordinates to interpolate `corner_attributes` at the ray hit.
+The four channels encode linear RGB and a foliage lighting weight.
 
-`CurveDeformer` maps each distinct rest Z to one sample on a path. Author
-the object straight along +Z. Animate the path positions and transverse
-scales independently. A reference direction at one curve sample fixes roll.
+`CurveDeformer` maps each distinct rest Z to one guide curve sample. Author
+the object straight along +Z. Animate `guide_curve` positions and
+`cross_section_scale` independently. A reference direction at one curve sample fixes roll.
 Parallel transport carries the local axes in both directions so every
 pose can be reconstructed without the previous frame. A reversed segment
 or an ambiguous roll reference fails explicitly.

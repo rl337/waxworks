@@ -31,7 +31,7 @@ def packet(t):
     return (
         SimpleNamespace(
             topology=topology,
-            corner_materials=corner_attributes[0].tobytes(),
+            corner_attributes=corner_attributes[0].tobytes(),
             order=range(len(points)),
             vertices=(points * 0.001).astype("<f4").tobytes(),
         ),
@@ -138,7 +138,7 @@ def run(out, proof=False):
                     vertices=select(scene.vertices, 36),
                     order=range(int(keep.sum())),
                     topology=("section", scene.topology),
-                    corner_materials=scene.corner_materials,
+                    corner_attributes=scene.corner_attributes,
                 )
                 data = section_gpu.render_macro(
                     cut,

@@ -1,4 +1,4 @@
-"""Bend a straight Z-axis weighted mesh along a sampled spatial curve."""
+"""Bend a straight Z-axis weighted mesh along a sampled guide curve."""
 
 import numpy as np
 
@@ -35,9 +35,9 @@ class CurveDeformer:
             raise ValueError("Expected a finite nonzero reference direction")
         self.up_vector /= np.linalg.norm(self.up_vector)
 
-    def frames(self, path):
+    def parallel_transport_frames(self, guide_curve):
         """Return local X, Y and tangent axes at each sampled curve point."""
-        p = np.asarray(path, dtype=float)
+        p = np.asarray(guide_curve, dtype=float)
         if p.shape != (len(self.rest_heights), 3) or not np.isfinite(p).all():
             raise ValueError("Supply one finite XYZ position per curve sample")
         delta = np.diff(p, axis=0)
@@ -66,21 +66,26 @@ class CurveDeformer:
                 x[i] = x[j] - (a + b) * (np.dot(x[j], b) / divisor)
         return x, np.cross(tangents, x), tangents
 
-    def deform(self, path, scale=1.0):
+    def deform(self, guide_curve, cross_section_scale=1.0):
         """Scale cross sections independently of longitudinal stretch."""
-        x, y, _ = self.frames(path)
-        scale = np.broadcast_to(np.asarray(scale, dtype=float), self.rest_heights.shape)
-        if not np.isfinite(scale).all() or np.any(scale <= 0):
-            raise ValueError("Section scales must be positive and finite")
+        x, y, _ = self.parallel_transport_frames(guide_curve)
+        cross_section_scale = np.broadcast_to(
+            np.asarray(cross_section_scale, dtype=float), self.rest_heights.shape
+        )
+        if not np.isfinite(cross_section_scale).all() or np.any(
+            cross_section_scale <= 0
+        ):
+            raise ValueError("Cross-section scales must be positive and finite")
         u, v = self.rest_mesh.vertices[:, :2].T
         ids = self.sample_indices
         pos = (
-            np.asarray(path)[ids]
-            + (u[:, None] * x[ids] + v[:, None] * y[ids]) * scale[ids, None]
+            np.asarray(guide_curve)[ids]
+            + (u[:, None] * x[ids] + v[:, None] * y[ids])
+            * cross_section_scale[ids, None]
         )
         return WeightedMesh(
             pos,
             self.rest_mesh.faces,
-            self.rest_mesh.weights,
-            regions=self.rest_mesh.regions,
+            self.rest_mesh.vertex_weights,
+            face_regions=self.rest_mesh.face_regions,
         )
