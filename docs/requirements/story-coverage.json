@@ -105,9 +105,10 @@
       "evidence": [
         "tests/test_operator_commands.py",
         "tests/test_production_management.py",
-        "tests/test_action_acceptance.py"
+        "tests/test_action_acceptance.py",
+        "tests/test_production_build_policy.py"
       ],
-      "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
+      "limits": "Build policy tests cover declared paths, source hygiene and cold validation. They do not prove renderer rebuilds or inspect arbitrary script dependencies."
     },
     {
       "id": "librarian_traces_asset_derivatives",
@@ -371,7 +372,9 @@
         "PROD-07",
         "PROD-08",
         "PROD-09",
-        "PROD-10"
+        "PROD-10",
+        "PROD-11",
+        "PROD-12"
       ],
       "stories": [
         "librarian_manages_production_sources"

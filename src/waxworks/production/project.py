@@ -29,6 +29,19 @@ def relative_path(value: object) -> str:
     return text
 
 
+_DISPOSABLE = {
+    "build", "cache", "caches", ".cache", "__pycache__", ".pytest_cache",
+    ".ruff_cache", ".mypy_cache",
+}
+
+
+def _source_path(value: object) -> str:
+    path = relative_path(value)
+    if any(part.casefold() in _DISPOSABLE for part in path.split("/")):
+        raise ValueError(f"Generated build or cache path is disposable: {path}")
+    return path
+
+
 def production_id(value: object) -> str:
     """Validate a permanent, lowercase hyphenated production identifier.
 
@@ -71,7 +84,7 @@ class ProductionManifest:
 
     ``paths`` maps source/assets/notes/scores/editions roles to existing paths
     within the production (roles may be omitted for legacy layouts). Dependencies
-    use production IDs or workspace/private/build-root-relative paths; they are
+    use production IDs or workspace/private-root-relative paths; they are
     references, never copied by a move. Units are metres, right-handed Z-up.
     ``relocation.ready`` is the author's portability declaration, not static
     proof that arbitrary scripts are relocatable. ``publication.reviewed``
@@ -99,7 +112,14 @@ class ProductionManifest:
             "relocation",
             "publication",
         }
-        optional = {"description", "card", "frame_rate", "duration_seconds", "references"}
+        optional = {
+            "description",
+            "card",
+            "frame_rate",
+            "duration_seconds",
+            "references",
+            "inputs",
+        }
         if (
             not isinstance(data, dict)
             or not required <= data.keys()
@@ -139,7 +159,7 @@ class ProductionManifest:
         }:
             raise ValueError("Unknown production path role")
         for path in paths.values():
-            relative_path(path)
+            _source_path(path)
         if data["layout"] == "standard" and set(paths) != {
             "source",
             "assets",
@@ -155,9 +175,12 @@ class ProductionManifest:
             raise ValueError("references must be a list")
         reference_ids = set()
         for reference in references:
-            if (not isinstance(reference, dict)
-                    or not {"id", "permalink", "purpose"} <= reference.keys()
-                    or set(reference) - {"id", "permalink", "purpose", "download_url", "cache_path"}):
+            if (
+                not isinstance(reference, dict)
+                or not {"id", "permalink", "purpose"} <= reference.keys()
+                or set(reference)
+                - {"id", "permalink", "purpose", "download_url", "cache_path"}
+            ):
                 raise ValueError("Reference needs id, permalink and purpose")
             key = production_id(reference["id"])
             if key in reference_ids:
@@ -168,12 +191,40 @@ class ProductionManifest:
                 if field not in reference:
                     continue
                 url = urlsplit(_text(reference[field], field))
-                if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
-                    raise ValueError("References require public HTTP(S) URLs without credentials")
+                if (
+                    url.scheme not in ("http", "https")
+                    or not url.hostname
+                    or url.username
+                    or url.password
+                ):
+                    raise ValueError(
+                        "References require public HTTP(S) URLs without credentials"
+                    )
             if "cache_path" in reference:
                 cache = relative_path(reference["cache_path"])
                 if not cache.startswith(f"references/{data['id']}/"):
-                    raise ValueError("Reference cache_path must be build-relative references/<production-id>/...")
+                    raise ValueError(
+                        "Reference cache_path must be build-relative references/<production-id>/..."
+                    )
+        inputs = data.get("inputs", [])
+        if not isinstance(inputs, list) or len(inputs) > 1024:
+            raise ValueError("Expected bounded maintained input list")
+        seen = set()
+        for item in inputs:
+            if not isinstance(item, dict) or set(item) != {"path", "role", "sha256"}:
+                raise ValueError("Input needs path, role and sha256")
+            path = _source_path(item["path"])
+            if path in seen or any(
+                part.startswith(".") or part.casefold() == "references"
+                for part in Path(path).parts
+            ):
+                raise ValueError("Unsafe, duplicate or generated input path")
+            seen.add(path)
+            _text(item["role"], "input role")
+            if not isinstance(item["sha256"], str) or not re.fullmatch(
+                "[0-9a-f]{64}", item["sha256"]
+            ):
+                raise ValueError("Input requires SHA-256")
         dependencies = data["dependencies"]
         if not isinstance(dependencies, list):
             raise ValueError("dependencies must be a list")
@@ -183,8 +234,12 @@ class ProductionManifest:
             _text(dep["purpose"], "dependency purpose")
             if dep["scope"] == "production":
                 production_id(dep["target"])
-            elif dep["scope"] in ("workspace", "private", "build"):
-                relative_path(dep["target"])
+            elif dep["scope"] == "build":
+                raise ValueError(
+                    "Build outputs are disposable, not source dependencies; use build_path"
+                )
+            elif dep["scope"] in ("workspace", "private"):
+                _source_path(dep["target"])
                 if dep["scope"] == "workspace" and dep["target"].split("/")[0] in (
                     "local-assets",
                     "build",
@@ -193,7 +248,7 @@ class ProductionManifest:
                     "productions",
                 ):
                     raise ValueError(
-                        "Use production IDs or explicit private/build scopes; metadata and credentials are not dependencies"
+                        "Use production IDs or explicit private scope; metadata and credentials are not dependencies"
                     )
                 if (
                     dep["scope"] == "private"

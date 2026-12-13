@@ -28,8 +28,8 @@ def main():
                 ast.parse(file.read_text(), filename=str(file))
             destinations[name] = destination
         # Only a path fixture is needed: no audio decoding or GPU work is performed.
-        score = destinations['rain_cave']/'handoff-v5-camera'
-        score.mkdir(); (score/'master.wav').write_bytes(b'path-fixture')
+        score = workspace/'build/productions/riverbed-resonance/handoff-v5-camera'
+        score.mkdir(parents=True); (score/'master.wav').write_bytes(b'path-fixture')
         kernel = workspace/'build/scenes/rain_cave/dielectric.glsl'
         kernel.parent.mkdir(parents=True)
         shutil.copy2(root/'build/scenes/rain_cave/dielectric.glsl', kernel)

@@ -69,6 +69,12 @@ The story/testing/DI/lifecycle guidance is adapted from the sibling MechaHarness
 project. Its internal story-sync tooling is not installed here; use the actual
 Waxworks story documents and tests. See `docs/requirements/development-workflow.md`.
 
+Public/private productions share `build/productions/<stable-id>/` through the
+project build-path resolver. Outputs are disposable and cannot be source
+manifest dependencies. Required non-media handoff inputs belong in maintained
+sources with hashes or verified receipts. See PROD-11–12; cold-cache source
+validation must not trigger a render or download.
+
 ## Verification and artifacts
 
 Run `./run_checks.sh` after functional or public documentation changes. CI uses the same entrypoint on PRs
@@ -120,3 +126,6 @@ subdivision surfaces; Efficio owns CSG. Prefer semantic inheritance, polymorphic
 mesh construction and typed parameters over public helper dispatchers. Compose
 owned parts; keep numerical helpers internal. The documented hierarchy is a target
 until migration tests demonstrate it is implemented.
+
+Keep rendered sound out of Git. Rebuild from Submediant project sources into
+`build/productions/<stable-id>/`. Retain source scores and provenance.

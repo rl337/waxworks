@@ -228,6 +228,26 @@ class ProjectsHandoff(_ProjectAction):
         return manager.handoff_export(a.id, a.artifact, a.output), 0
 
 
+class ProjectsBuildPath(_ProjectAction):
+    """Expose the stable shared build root without creating output."""
+
+    @classmethod
+    def get_name(cls):
+        return "build-path"
+
+    @classmethod
+    def get_description(cls):
+        return "Resolve disposable output by production ID"
+
+    @classmethod
+    def add_args(cls, parser):
+        parser.add_argument("id")
+        parser.add_argument("relative", nargs="?", default="")
+
+    def action(self, manager):
+        return {"path": str(manager.build_path(self.args.id, self.args.relative))}, 0
+
+
 class ProjectsCommand(Command):
     """Manage maintained productions through the registered pyiv command tree."""
 
@@ -252,6 +272,7 @@ class ProjectsCommand(Command):
             ProjectsValidate,
             ProjectsInit,
             ProjectsMove,
+            ProjectsBuildPath,
             ProjectsArtifact,
             ProjectsHandoff,
         ]

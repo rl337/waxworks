@@ -14,3 +14,8 @@ alwaysApply: true
 
 - Core meshes and animation are authored from scratch. Film/human-pose extraction
   is excluded; any later adoption must be evaluated as a separate plugin.
+- Follow PROD-11 and PROD-12 for production work. Resolve disposable output via
+  ProjectActions.build_path under outer build/productions/<stable-id>/ across
+  visibility moves. Keep downloads under build/references/<stable-id>/.
+  Validate offline with an empty build tree. Keep required imported inputs
+  with maintained sources and verify hashes or receipts.

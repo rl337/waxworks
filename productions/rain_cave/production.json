@@ -29,16 +29,6 @@
       "scope": "workspace",
       "target": "scenes/rain_cave/SCENE_BRIEF.md",
       "purpose": "Public original production brief"
-    },
-    {
-      "scope": "build",
-      "target": "scenes/rain_cave",
-      "purpose": "Rebuildable compiled scene package and simulation caches"
-    },
-    {
-      "scope": "build",
-      "target": "productions/riverbed-resonance",
-      "purpose": "Exact generated score deliveries; see generated-deliveries.json. Optional for source validation, required for audio playback/mux."
     }
   ],
   "relocation": {

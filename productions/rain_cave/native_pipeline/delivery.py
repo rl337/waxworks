@@ -6,6 +6,8 @@ from waxworks.production.checkpoints import atomic_json, file_digest
 
 
 def audio_identity(path, duration):
+    if not Path(path).is_file():
+        raise FileNotFoundError(f"Rebuild the soundtrack from Submediant sources or pass --audio. Missing {path}")
     with wave.open(str(path),'rb') as sound:
         info={'sha256':file_digest(path),'sample_rate':sound.getframerate(),
               'channels':sound.getnchannels(),'sample_frames':sound.getnframes()}
