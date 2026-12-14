@@ -35,3 +35,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Compare a distant whole storm and its approaching underside at fixed
   camera and cloud-base height. Check the nominal base projection against
   the ridgeline and keep the rainfall with the moving cell.
+- Watch the approach for different rates of motion in the core and
+  surrounding fragments. Check that rain fades across a broad curtain
+  without repeated columns or sharp light bands.

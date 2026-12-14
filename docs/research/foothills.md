@@ -183,3 +183,17 @@ measured from the top is `0.72 - base_km / (0.91125 * distance_km)`,
 moving from 64% to 46%. The near lip appears higher. Ridge relief is
 compressed to 42% for this composition. Rain stays behind the landscape
 plate until the next shot. Neither terrain depth nor rainfall is simulated.
+
+### Motion and rain review
+
+For the isolated approach (background set to zero), angular speed falls
+with radius and height. Rising turbulent lobes share the core motion while
+shallow fragments travel downwind at different speeds. Billows controls
+the strength of edge breakup and the density of those patches. These are
+procedural density fields, so the fragments can form and dissipate in place.
+
+The isolated rain curtain integrates 16 samples along each viewing ray.
+Broad changes in density fall through a finer layer of wind-sheared streaks.
+A soft sun-facing light gradient replaces the single-depth shadow that
+formerly cut bright vertical slots in the rain. Check the last five seconds
+for visible banding as the cloud base spreads across the frame.
