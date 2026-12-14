@@ -252,3 +252,56 @@ rain track. Trace towards the sun from samples in those zones and reduce
 their contribution through cloud and intervening mist. Compare with
 haze set to zero to isolate the shafts. These authored zones approximate
 droplet concentration without solving a humidity field.
+
+### Stronger shafts in the approach
+
+Compare with commit cdc1b43 at the same seed, sun, camera and cloud
+motion. Inspect the left ridge at 390, 450 and 510 weather seconds
+(6.5, 7.5 and 8.5 seconds on screen). A low aerosol layer peaks 6.8 km
+ahead of the cell. Its density is an artistic proxy for suspended dust
+ahead of rain. Shorter integration steps and stronger extinction through
+clouds keep the light directional. The preview boosts positive local
+contrast in the shaft pass before compositing. This can make narrow
+beams appear spotlike at the painted terrain boundary.
+
+Keep these distances and gains local to Reed Bed. For a future shared
+renderer, separate the solar direction and radiance, spatial aerosol
+density, absorption, scattering and angular response from the final
+contrast grade. Compare dust, mist and clear air under identical light
+before choosing reusable defaults.
+
+### Proposed air volumes after production
+
+Treat the world atmosphere as a participating medium. Bounded shapes
+supply local changes in composition with feathered edges. A particle
+field, animated path or static volume can supply concentration. A clear
+region can replace a dusty region. Add independent constituent densities
+where they coexist, counting the background air only once.
+
+Separate the thermodynamic state from what interacts with light. An
+artist can specify suspended water, ice or dust directly. A later weather
+model could derive condensate from temperature, pressure and water content.
+Keep the cloud particles as one source of droplet density.
+
+At each sample integrate absorption and scattering along the view ray.
+Evaluate each light through the same medium with its own direction,
+distance, falloff and occlusion. Bound the light path at the emitter
+for local lights. Weight incoming radiance by each constituent’s phase
+function. A gap between occluders then produces a bright shaft in mist
+without requiring a separate beam shape.
+
+For acceptance, move a spotlight behind a slatted screen in a dusty room,
+then repeat with low sun over the bench. Check zero density, doubling
+optical depth, overlapping volumes, a light inside a volume and a moving
+occluder. Keep the same medium when swapping light types. This is a
+design proposal. The current study still uses the sun and a dedicated
+shaft pass.
+
+Sample temperature in kelvin, pressure in pascals, wind velocity and
+water mixing ratios at each position and time. Derive relative humidity
+and dew point from the local state. For a first equilibrium test, hold
+pressure and total water fixed over the wet hollow. Cool through saturation
+overnight, transfer excess vapour to droplets and reverse the transfer
+as the air warms at dawn. Verify water conservation and keep dust unchanged.
+Only the condensed fraction contributes to visible mist in this test.
+See [NWS dew point](https://www.weather.gov/arx/why_dewpoint_vs_humidity).

@@ -380,8 +380,8 @@ static inline float visible(float y,float ground,float land){
 static float mist_light(const float *grid,const float *p,const Storm *cfg,
                         float u,float v,float ground,float land,float t){
     float total=0,tr=1,center=cfg->center_km+.001f*cfg->drift_m_s*t;
-    float ds=.38f;
-    for(float y=fmaxf(.1f,cfg->distance_km-cfg->shelf_km-7);y<extent(cfg)&&tr>.015f;y+=ds){
+    float ds=.30f;
+    for(float y=fmaxf(.1f,cfg->distance_km-cfg->shelf_km-12);y<extent(cfg)&&tr>.015f;y+=ds){
         float vis=visible(y,ground,land);
         if(vis<=0)break;
         float x=u*y,z=v*y,dy=y-cfg->distance_km;
@@ -394,12 +394,18 @@ static float mist_light(const float *grid,const float *p,const Storm *cfg,
         float spray=sat(1-.047f*wet*wet-.035f*dy*dy-.26f*z*z);
         float fringe=expf(-.24f*(dy+5)*(dy+5));
         float mist=((.24f+3.6f*fringe)*envelope*envelope+.55f*cfg->rain*spray)*ease(sat((z+.14f)*5));
+        // Shot-specific low aerosol layer ahead of the advancing rain.
+        // Concentrate scatter below the base so gaps cast long shadows.
+        float front=expf(-.38f*(dy+6.8f)*(dy+6.8f));
+        float dust=front*sat(1-.006f*dx*dx)*ease(sat(1.5f-z*.64f))
+                    *ease(sat((z+.16f)*5));
+        mist+=4.8f*dust;
         if(mist<.001f)continue;
         mist*=1+.24f*noise(p,dx*.64f,dy*.54f,z*.8f+.002f*t);
         float optical=0;
         for(float d=.14f;y+d<extent(cfg)&&optical<1.8f;d+=.32f)
             optical+=.32f*bank(grid,p,cfg,x+cfg->sun_x*d,y+d,z+cfg->sun_z*d,t,0);
-        total+=vis*tr*mist*ds*expf(-4*optical);
+        total+=vis*tr*mist*ds*expf(-5.6f*optical);
         tr*=expf(-.07f*cfg->haze*mist*ds);
     }
     return total;
@@ -472,9 +478,10 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
             rays+=beam(grid,p,cfg,u*y,y,v*y,t);
         }
         float glow=1/(1+9*((u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z)));
-        float shaft=cfg->background==0?255*(1-expf(-rays*glow*.72f)):rays*glow*9*ease(sat((v+.06f)*5));
+        float shaft=cfg->background==0?255*(1-expf(-rays*sqrtf(glow)*.62f*cfg->haze*cfg->sun_strength))
+            :rays*glow*9*ease(sat((v+.06f)*5))*cfg->haze*cfg->sun_strength;
         int idx=3*(j*w+i);
-        shafts[j*w+i]=fminf(255,shaft*cfg->haze*cfg->sun_strength);
+        shafts[j*w+i]=fminf(255,shaft);
         rgb[idx]=255*sat(cfg->background==0?shadow:(.58f+.75f*shadow)/2);
         rgb[idx+1]=255*sat(rain);
         rgb[idx+2]=255*sat(lit);

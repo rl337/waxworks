@@ -60,11 +60,16 @@ def relight(frame, land, lighting, rays, distant=False):
     frame.paste(shade, offset, land)
     frame.paste(curtain.resize(frame.size), (0, 0), rain.resize(frame.size))
 
+    if distant:
+        # Keep broad haze subdued while preserving narrow sunlit gaps.
+        broad = rays.filter(ImageFilter.GaussianBlur(6))
+        detail = ImageChops.subtract(rays, broad).point(lambda v: min(255, 3 * v))
+        rays = ImageChops.add(rays.point(lambda v: v * 0.72), detail)
     shafts = Image.new("RGB", lighting.size, (255, 192, 105))
     shafts = Image.composite(
         shafts,
         Image.new("RGB", lighting.size),
-        rays.filter(ImageFilter.GaussianBlur(1.2)),
+        rays.filter(ImageFilter.GaussianBlur(0.55 if distant else 1.2)),
     )
     frame = ImageChops.screen(frame, shafts.resize(frame.size))
     # Soft optical bloom from the visible highlights, after occultation.
@@ -208,7 +213,7 @@ def run(
             render(seconds).save(OUTPUT / f"{name}-{seconds:g}.jpg", quality=96)
             return
         if approach and not movie:
-            for t in (0, 300, 600, 900):
+            for t in (0, 300, 390, 450, 510, 570, 600, 900):
                 render(t).save(OUTPUT / f"approach-{t}.jpg", quality=95)
             return
         if backlit and not movie:

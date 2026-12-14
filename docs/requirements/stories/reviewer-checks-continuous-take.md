@@ -53,3 +53,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Check that a distant rain curtain disappears behind the ridge and
   obscures it progressively as it approaches. Look for crepuscular rays
   in sunlit mist near the storm that fade in shadow and in clear air.
+- Hold the sun, particle paths and storm track fixed while tuning airborne
+  scattering. Check the shafts against shadowed ground and preserve
+  dark bands between them. Verify zero haze removes the light pass.
