@@ -44,3 +44,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Scrub the same seeded approach in either direction. Cloud particles
   should appear and expire partway along winding paths. Rain should
   originate in active patches and continue falling after a patch fades.
+- Compare identical particle frames under revised lighting. Look for warm
+  rims on thin edges, cool shaded interiors and dark undersides without
+  a uniform glow around the silhouette.

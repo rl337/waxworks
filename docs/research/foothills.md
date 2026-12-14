@@ -204,3 +204,15 @@ storm's forward motion. It does not solve individual droplet trajectories.
 The grid has seven samples per km and 24 precipitation slices. It is sized
 for the approach study. Extreme custom recipes can extend past the grid.
 The background-enabled studies retain their original analytic clouds.
+
+### Particle lighting comparison
+
+Keep the seed, camera, weather time and particle density fixed. Compare
+the approach at 0, 600 and 900 seconds against the first particle study
+(commit 15b0d62). In the revised study, short rays probe the overhead
+sky and the sunward flank at three distances each. Sheltered particles
+receive less cool skylight. A forward scattering approximation uses the
+angle between view and sun, with a softer term for indirect light.
+Distance blends the cloud colour towards the sky. These are lighting
+approximations in the preview renderer, without a full multiple scattering
+solve. No extra moving noise is added to particle brightness.

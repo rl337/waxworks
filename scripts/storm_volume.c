@@ -291,6 +291,10 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
         float haze=sat(1.1f-v*1.72f);
         float high=noise(p,u*3-t*.008f,v*6,t*.004f);
         float R=44+194*haze+high*19,G=60+109*haze+high*17,B=87+26*haze+high*12;
+        // Approximate forward scattering from the actual view/sun angle.
+        float mu=(1+u*cfg->sun_x+v*cfg->sun_z)/
+            sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
+        float phase=1/(1+34*(1-sat(mu)));
         float tr=1,r=0,g=0,b=0;
         float near=cfg->background==0?fmaxf(.1f,2*cfg->distance_km-extent(cfg)):2.2f;
         float step=(extent(cfg)-near)/samples;
@@ -302,16 +306,29 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
             if(d<=0)continue;
             float alpha=tr*(1-expf(-d*step*5.4f));
             float sun=beam(grid,p,cfg,x,y,z,t);
-            float edge=cfg->sun_strength*sun*(100+315*glow);
-            float ambient=22+34*sat((z-1)*.56f)+2*y+
-                9*noise(p,3*(x-.024f*t),3*(y+.009f*t),z);
-            if(cfg->background==0 && cfg->bands>0){
-                float above=bank(grid,p,cfg,x-.12f,y-.24f,z+.34f,t,0);
-                ambient+=sat(cfg->bands)*(19-34*above);
+            if(cfg->background==0){
+                // Probe sky visibility above and towards the sunlit flank.
+                float cover=0;
+                for(int k=0;k<3;k++){
+                    float ds=.18f*(1<<k);
+                    cover+=ds*(bank(grid,p,cfg,x,y-.24f*ds,z+ds,t,0)
+                        +bank(grid,p,cfg,x-.86f*ds,y-.38f*ds,z+.46f*ds,t,0));
+                }
+                float sky=expf(-1.38f*cover)*sat(.42f+(z-cfg->base_km)*.45f);
+                float rim=cfg->sun_strength*(sun*(76+405*phase)+
+                    sqrtf(sun)*(29+89*phase));
+                float air=1-expf(-.014f*y);
+                r+=alpha*blend(30+80*sky+rim,R,.75f*air);
+                g+=alpha*blend(32+86*sky+.76f*rim,G,.75f*air);
+                b+=alpha*blend(41+100*sky+.50f*rim,B,.75f*air);
+            }else{
+                float edge=cfg->sun_strength*sun*(100+315*glow);
+                float ambient=22+34*sat((z-1)*.56f)+2*y+
+                    9*noise(p,3*(x-.024f*t),3*(y+.009f*t),z);
+                r+=alpha*(ambient+edge+glow*39);
+                g+=alpha*(ambient+edge*.77f+glow*24+5);
+                b+=alpha*(ambient+edge*.53f+glow*8+17);
             }
-            r+=alpha*(ambient+edge+glow*39);
-            g+=alpha*(ambient+edge*.77f+glow*24+5);
-            b+=alpha*(ambient+edge*.53f+glow*8+17);
             tr-=alpha;
         }
         float direct=cfg->sun_strength*tr*(200*glow+125*glow*glow+1200*disc);
