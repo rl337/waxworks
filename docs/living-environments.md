@@ -453,10 +453,11 @@ soil positions to place litter and the settled positions to render the bed.
 `fruit.mp4` continues from the last rendered growth pose for 24 seconds.
 Four pedicels follow the original axils. Five scarlet lobes spread around
 a darker eye, five anthers and a central style. Each local flower clock uses the
-same sequence. At 10.8 seconds the spent corolla carries away the five
+same sequence. From 7.25 to 10.8 seconds the end of the pedicel bends
+until the flower faces downwards. At 10.8 seconds the spent corolla carries away the five
 stamens with their anthers and filament hairs. The style stays with the
 small ovary inside the five sepals. Axial swelling starts at 11.46 seconds,
-then the pedicel begins to bend at 11.94 seconds and the capsule broadens
+then the pedicel elongates and bends further at 11.94 seconds and the capsule broadens
 at 12 seconds. These are presentation times for the featured flower.
 Pollination is implied and the interval to shedding is inferred.
 The featured capsule separates along a transverse seam. Its distal lid
@@ -542,8 +543,11 @@ The bound cases must stay below 0.25 levels and each control must exceed 1.
 As petals senesce, integrated strip rotations produce lengthwise curl
 and transverse pleats. An area constraint corrects residual stretching
 before contact. Radial support planes around the ovary keep the lobes
-outside its shoulders. During release the ring slides clear of the stationary ovary
-before its authored tumble. The stalk bends after the ring has cleared. Regression tests
+outside its shoulders. The ring starts from rest. The component of gravity along
+the inclined style drives a 2.1 mm slide. Free fall inherits the exit
+velocity and uses the same slowed gravity as the seeds. Tumble is
+choreographed after clearance. The path ends at an approximate ground
+height outside the close-up. Wind and aerodynamic drag are omitted. Regression tests
 measure triangle area against the open pose and test clearance against
 an enclosing fruit cylinder and the individual sepal faces during release.
 

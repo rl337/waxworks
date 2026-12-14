@@ -76,6 +76,7 @@ def flower_frame(i, t):
     base, tip = attachment(i)
     heading = unit((tip - base) * [1, 1, 0])
     opening = ramp(t, 0, 3.7)
+    bow = ramp(t, 7.25, ABSCISSION)
     bend = ramp(t, FRUIT_SET + 0.48, 15)
     u = np.linspace(0, 1, 13)[:, None]
     start = (
@@ -85,18 +86,21 @@ def flower_frame(i, t):
     )
     erect = base + heading * 11 * u + UP * (8 * u - 2 * u * u)
     arch = base + heading * (19 * u - 1.7 * u**5) + UP * (7 * u - 12 * u**3)
-    path = mix(mix(start, erect, opening), arch, bend)
-    axis = unit(
+    # The terminal part of the pedicel nods before the fruit adds load.
+    # Its tangent at the tip is 9 heading - 10 up at abscission.
+    nod = erect - 2 * u**5 * (0.2 * heading + 1.4 * UP)
+    path = mix(mix(mix(start, erect, opening), nod, bow), arch, bend)
+    bloom = unit(
         mix(
-            mix(
-                0.73 * heading + 0.684 * UP,
-                unit(0.48 * heading + np.array([0.04, -0.62, 0.89])),
-                opening,
-            ),
-            0.17 * heading - UP,
-            bend,
+            0.73 * heading + 0.684 * UP,
+            unit(0.48 * heading + np.array([0.04, -0.62, 0.89])),
+            opening,
         )
     )
+    # Swing through the outward horizontal, avoiding a twist at vertical.
+    lowered = unit(0.9 * heading - UP)
+    nod_axis = unit(mix(bloom, lowered, bow) + 2 * bow * (1 - bow) * heading)
+    axis = unit(mix(nod_axis, unit(0.17 * heading - UP), bend))
     side = unit(np.cross(UP, heading))
     front = unit(np.cross(side, axis))
     return path, front, np.cross(axis, front), axis
@@ -148,24 +152,26 @@ def abscission_pose(i):
 
 
 def fallen_corolla(i, t):
-    path, x, y, axis = flower_frame(i, ABSCISSION)
-    elapsed = min(t - ABSCISSION, 1.48)
-    # Slide off the style before tumbling. Keep the plane of the whorl
-    # perpendicular to the direction of withdrawal until clear of the calyx.
-    flight = max(0, elapsed - 0.31)
-    spin = flight * 3.1
+    path, _, _, axis = flower_frame(i, ABSCISSION)
+    elapsed = t - ABSCISSION
+    # Gravity projected along the style guides the ring out of the calyx.
+    # Carry the exit velocity into free fall without a lateral impulse.
+    acceleration = -GRAVITY * axis[2]
+    clearance = 2.1
+    slide_time = sqrt(2 * clearance / acceleration)
+    slide = min(elapsed, slide_time)
+    # Solve for the ground crossing to stop the off-camera drift.
+    exit_z = path[-1, 2] + axis[2] * clearance
+    velocity_z = axis[2] * acceleration * slide_time
+    impact = (
+        velocity_z + sqrt(velocity_z**2 + 2 * GRAVITY * (exit_z - 0.64))
+    ) / GRAVITY
+    flight = min(impact, max(0, elapsed - slide_time))
+    centre = path[-1] + axis * acceleration * slide * (0.5 * slide + flight)
+    centre[2] -= 0.5 * GRAVITY * flight**2
+    spin = 2.6 * flight * ramp(flight, 0, 0.38)
     c, s = cos(spin), sin(spin)
     rotation = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-    # Carry contact with the moving receptacle through the slide.
-    tracked, tx, ty, ta = flower_frame(i, ABSCISSION + min(elapsed, 0.25))
-    rotation = rotation @ np.column_stack([tx, ty, ta]) @ np.stack([x, y, axis])
-    out = unit(axis * [1, 1, 0])
-    centre = (
-        tracked[-1]
-        + ta * 2.0 * ramp(elapsed, 0, 0.32)
-        + out * (5.8 * ramp(elapsed, 0.18, 0.73) + 2 * flight)
-    )
-    centre[2] = max(0.64, centre[2] - 40 * flight**2)
     for name, (triangles, color, normals, bump) in abscission_pose(i).items():
         points = (triangles - path[-1]) @ rotation.T + centre
         yield name, points, color, np.rint(normals @ rotation.T).astype("i1"), bump

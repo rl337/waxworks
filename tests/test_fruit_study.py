@@ -153,7 +153,7 @@ def test_ovary_swells_at_flower_base_then_dries_with_an_unbroken_skin():
     for t in (fruit.ABSCISSION, fruit.FRUIT_SET):
         np.testing.assert_allclose(profile(t), bloom)
         np.testing.assert_allclose(
-            fruit.flower_frame(1, t)[0], fruit.flower_frame(1, 6)[0]
+            fruit.flower_frame(1, t)[0], fruit.flower_frame(1, fruit.ABSCISSION)[0]
         )
     assert bloom[0] < young[0] < green[0]
     assert young[0] > 1.4 * young[1]
@@ -176,3 +176,40 @@ def test_grass_blade_opens_above_a_persistent_sheath(blue):
     assert margin_gap(adult, 6) == pytest.approx(margin_gap(young, 6))
     assert margin_gap(adult, 12) > 6 * margin_gap(young, 12)
     assert adult[:, :, 2].max() > 4 * young[:, :, 2].max()
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_nodding_flower_releases_ring_from_rest_under_gravity(index):
+    release = fruit.ABSCISSION
+    upright, _, _, before = fruit.flower_frame(index, 7)
+    lowered, _, _, axis = fruit.flower_frame(index, release)
+    assert before[2] > 0 > axis[2]
+    assert lowered[-1, 2] < upright[-1, 2]
+    tangent = lowered[-1] - lowered[-2]
+    assert tangent @ axis > 0.98 * np.linalg.norm(tangent)
+
+    # The five equally spaced collar anchors recover the centre of the ring
+    # independent of its spin, even as individual petals pass edge-on.
+    def collar(elapsed):
+        lobes = [
+            p[0, 0]
+            for n, p, *_ in fruit.fallen_corolla(index, release + elapsed)
+            if "-lobe" in n
+        ]
+        return np.mean(lobes, axis=0)
+
+    dt = 1 / 24
+    samples = np.stack([collar(k * dt) for k in range(23)])
+    assert np.all(np.diff(samples[:, 2]) < 0)
+    np.testing.assert_allclose(
+        samples[1] - samples[0],
+        -0.5 * fruit.GRAVITY * axis[2] * axis * dt**2,
+        atol=1e-9,
+    )
+    # Once clear, only gravity accelerates the centre. No sideways kick.
+    acceleration = np.diff(samples[10:], n=2, axis=0) / dt**2
+    np.testing.assert_allclose(
+        acceleration,
+        np.broadcast_to(-fruit.GRAVITY * fruit.UP, acceleration.shape),
+        atol=1.0e-8,
+    )
