@@ -489,6 +489,13 @@ curves to express swelling at the flower base, then the skin contracts as
 it dries. These proportions are exaggerated for legibility. The central
 placenta and developing ovules are omitted.
 
+Drying is staged independently for each sepal, the pedicel and the
+capsule. Sepal tips and exposed edges turn straw-coloured first, with some
+green persisting at each attachment. Inspect frames 371, 396, 420 and 445
+for the colour progression from the style end of the capsule towards
+the stalk. These drying fronts are inferred for the shot. The shader
+blends the green tissue lighting response continuously as pigment changes.
+
 The two capsule halves share equatorial positions and normals until lid
 release. The [IDTools fruit description](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html)
 places this opening near the equator. Keep the lengthwise opening for
@@ -529,7 +536,10 @@ follow those corners after a seek or a change of draw order.
 
 Pimpernel blades carry cell coordinates in the three unused origin fields
 of bound surfaces. The signed row count encodes triangle orientation.
-The Metal shader reconstructs the midrib and lateral veins in blade space,
+The mature membrane dips between lateral veins by about 2.2% of the
+local half-width. The folds taper out at the midrib and margin. The
+`corrugation` argument on `blade` controls this depth. The Metal shader
+reconstructs the raised midrib and lateral veins in the same blade space,
 modulates the specular lobe with fine relief and samples light through the
 opposite face. This thin-sheet approximation uses a 72 micrometre mean
 diffusion distance, truncated at triangle edges. Pale tissue transmits

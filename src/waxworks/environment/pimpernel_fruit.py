@@ -193,6 +193,12 @@ def sheet_area(p):
     )
 
 
+def drying_color(t, onset, duration, green, straw, retention=0.0):
+    """Smooth local pigment change, independent of capsule contraction."""
+    w = np.clip((t - onset) / duration, 0, 1)
+    return mix(green, straw, (w * w * (3 - 2 * w) * (1 - retention))[..., None])
+
+
 def reproductive(i, t, heights):
     name = f"bud{i}"
     old = mature_bud(i)
@@ -205,7 +211,7 @@ def reproductive(i, t, heights):
     fade = ramp(t, 7, ABSCISSION)
     fruit = ramp(t, FRUIT_SET, 14.5)
     dry = ramp(t, 14, 18.7)
-    stalk = mix([0.143, 0.257, 0.029], [0.31, 0.161, 0.046], dry)
+    stalk = mix([0.143, 0.257, 0.029], [0.31, 0.161, 0.046], ramp(t, 16.6, 21.2))
     yield tube(
         name + "-pedicel",
         path,
@@ -393,10 +399,27 @@ def reproductive(i, t, heights):
                 [0.99, 0.53, 0.027],
             )
         sep = old[6 + j]
+        # The free tips and exposed edges dry first. Leave a wash of
+        # chlorophyll around the attachment, even after the lid comes off.
+        phase = 2.4 * j + 1.7 * i
+        onset = (
+            18.35
+            - 4.9 * s
+            - 0.54 * q * q
+            + 0.28 * sin(phase)
+            + 0.16 * np.sin(11 * s + 3 * q + phase)
+        )
         sepal = surface(
             sep[0],
             sepals[j],
-            mix([0.064, 0.174, 0.018], [0.41, 0.25, 0.085], dry),
+            drying_color(
+                t,
+                onset,
+                3.2,
+                [0.064, 0.174, 0.018],
+                [0.41, 0.25, 0.085],
+                0.78 * (1 - s) ** 2.2,
+            ),
             bump=0.04,
         )
         yield sepal
@@ -424,7 +447,14 @@ def reproductive(i, t, heights):
     split = ramp(t, 18.6, 19.55) if i == 1 else 0
     a = np.linspace(0, 2 * pi, 64, endpoint=False)[None, :]
     b = np.linspace(0.002, pi - 0.002, 43)[:, None]
-    color = mix([0.104, 0.235, 0.024], [0.49, 0.265, 0.096], dry)
+    # One continuous drying front from the style end towards the stalk.
+    # Longitude-dependent variation vanishes at both poles.
+    onset = (
+        15.45
+        - 1.15 * np.cos(b)
+        + np.sin(b) * (0.24 * np.sin(5 * a + i) + 0.13 * np.cos(9 * a + 4 * b))
+    )
+    color = drying_color(t, onset, 2.95, [0.104, 0.235, 0.024], [0.49, 0.265, 0.096])
     ray = np.cos(a)[:, :, None] * x + np.sin(a)[:, :, None] * y
     shoulders = (
         1

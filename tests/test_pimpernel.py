@@ -136,3 +136,21 @@ def test_one_rest_mesh_for_growth_and_leaf_attachments():
         centres = mesh.vertices.reshape(90, 16, 3).mean(1)
         assert np.allclose(centres, plant.sample_guide_curve(t)[0])
         assert np.allclose(centres[[70, 82, 89]], nodes)
+
+
+def test_interveinal_folds_leave_midrib_and_margin_in_place():
+    def points(maturity, **settings):
+        return plant.blade(
+            "test", np.zeros(3), 0, 8, 3, 0, 1, False, maturity, **settings
+        )[1]
+
+    np.testing.assert_array_equal(points(0), points(0, corrugation=0))
+    relief = points(1, corrugation=0) - points(1)
+    np.testing.assert_allclose(relief[:, :, :2], 0)
+    drops = relief[::2, 0, 2].reshape(32, 24)
+    np.testing.assert_allclose(drops[:, [0, 12]], 0)
+    assert 0.035 < drops.max() < 0.09
+    # Several shallow troughs along the blade, separated by raised ribs.
+    section = drops[:, 18]
+    peaks = (section[1:-1] > section[:-2]) & (section[1:-1] > section[2:])
+    assert peaks.sum() >= 4

@@ -213,3 +213,23 @@ def test_nodding_flower_releases_ring_from_rest_under_gravity(index):
         np.broadcast_to(-fruit.GRAVITY * fruit.UP, acceleration.shape),
         atol=1.0e-8,
     )
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_drying_starts_at_free_ends_and_preserves_green_sepal_bases(index):
+    def colors(t):
+        return {
+            n.split("-", 1)[1]: rgb
+            for n, _, rgb, *_ in fruit.reproductive(index, t, np.zeros(12))
+        }
+
+    green, turning, open_pod = map(colors, (13, 16, 19.6))
+    for j in range(5):
+        name = f"sepal{j}"
+        # Each row of the sepal grid contains twelve triangles.
+        np.testing.assert_allclose(turning[name][:12], green[name][:12])
+        assert turning[name][-12:, 0].mean() > turning[name][-12:, 1].mean()
+        assert open_pod[name][:12, 1].mean() > open_pod[name][:12, 0].mean()
+    assert turning["lid"][:128, 0].mean() > turning["bowl"][-128:, 0].mean() + 0.12
+    np.testing.assert_allclose(turning["pedicel"], green["pedicel"])
+    assert np.ptp([turning[f"sepal{j}"][:, 0].mean() for j in range(5)]) > 0.01

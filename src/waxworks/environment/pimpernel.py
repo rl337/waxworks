@@ -195,7 +195,18 @@ def coat(t, sign):
 
 
 def blade(
-    name, base, theta, length, width, angle, age, seed_leaf, maturity=0.0, detail=1
+    name,
+    base,
+    theta,
+    length,
+    width,
+    angle,
+    age,
+    seed_leaf,
+    maturity=0.0,
+    detail=1,
+    *,
+    corrugation=0.022,
 ):
     # A folded blade opens around its midrib. Transverse curvature and
     # secondary veins are expressed in the evolving blade's own coordinates.
@@ -221,9 +232,8 @@ def blade(
     rib = np.exp(-v * v * 170) + 0.52 * veins
     # Paired, arching lateral veins taper before reaching the margin.
     d = abs(v)
-    veins_mature = np.exp(
-        -(((u - 0.36 * d + 0.055 * d * d - 0.025 * v + 0.1) % 0.21 - 0.105) ** 2) * 2800
-    )
+    branch = (u - 0.36 * d + 0.055 * d * d - 0.025 * v + 0.1) % 0.21 - 0.105
+    veins_mature = np.exp(-(branch**2) * 2800)
     rib += maturity * (np.exp(-v * v * 240) + 0.59 * veins_mature * (1 - d**3) - rib)
     edge += (
         maturity
@@ -235,7 +245,17 @@ def blade(
             + 0.022 * np.cos(12 * u + theta) * v * v
         )
     )
-    lift = edge + 0.025 * width * rib * span
+    # Soft troughs midway between successive ribs. Taper into the midrib
+    # and the rim so the silhouette stays smooth as the blade unfolds.
+    folds = np.sin(pi * branch / 0.21) ** 2
+    envelope = (
+        (1 - np.exp(-65 * d * d))
+        * (1 - d**3)
+        * (1 + 0.18 * np.sin(9 * u + theta + 3 * v))
+    )
+    lift = edge + width * span * (
+        0.025 * rib - corrugation * maturity * envelope * folds
+    )
     pts = (
         base
         + (u * length * cos(angle) - lift * sin(angle))[:, :, None] * along
