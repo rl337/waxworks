@@ -82,7 +82,17 @@ def combined(organs):
 def neighbours(t):
     rng = np.random.default_rng(97)
     for i, (x, y, h) in enumerate(DRABA):
-        parts = list(draba(rng, h, t - 0.28 * i))
+        parts = list(draba(rng, h, t - 0.28 * i, sparse=i % 2 == 1))
+        # Material ranges match plant_textures.blade_coordinates.
+        parts.sort(
+            key=lambda part: (
+                0
+                if part[0].startswith("rosette")
+                else 1
+                if part[0].endswith("/septum")
+                else 2
+            )
+        )
         points, rgb, normals = combined(parts)
         yield f"draba-{i}", np.array([x, y, -0.32]) + points, rgb, normals, 0.032
     rng = np.random.default_rng(97)

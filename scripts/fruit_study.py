@@ -59,9 +59,12 @@ WIDE = [
     0,
     42,
     83,
+    98,
     120,
     165,
     201,
+    214,
+    220,
     228,
     252,
     288,
@@ -74,6 +77,8 @@ WIDE = [
     449,
     457,
     473,
+    482,
+    505,
     511,
     575,
 ]
@@ -217,17 +222,28 @@ def camera(t):
     if t < PATCH_SECONDS:
         # Follow the first draba from ground level to the fruiting raceme.
         rise = ramp(t, 4.12, 8.77)
-        wide = ramp(t, 1.8, 5.75) - ramp(t, 6.1, 9.8) + ramp(t, 19.7, 23.4)
-        close = ramp(t, 12, 16.65) - ramp(t, 19.25, 21.55)
-        span = 5.8 + 21 * ramp(t, 0.45, 3.8) + 6 * rise - 16 * close
+        wide = ramp(t, 3.95, 6.1) - ramp(t, 6.1, 9.8) + ramp(t, 21.15, 23.94)
+        close = ramp(t, 12, 16.65) - ramp(t, 19.55, 21.1)
+        span = 5.8 + 21 * ramp(t, 0.45, 3.8) + 6 * rise - 20.5 * close
+        bloom = ramp(t, 7.8, 9.3) - ramp(t, 10, 12)
+        wide *= 1 - bloom
+        span -= 17 * bloom
         tilt = 1.25 - 0.58 * rise
 
         def blend(a, b):
             return a * (1 - wide) + b * wide
 
         return dict(
-            target_x=blend(-35 - 7.7 * close, 0) * 0.001,
-            target_z=blend(6.5 + 48 * rise + 3 * ramp(t, 9, 14) - 1.25 * close, 30)
+            target_x=blend(-35 + 1.4 * bloom - 7.25 * close, 0) * 0.001,
+            target_z=blend(
+                6.5
+                + 3.5 * bloom
+                + 48 * rise
+                + 3 * ramp(t, 9, 14)
+                - 1.78 * close
+                + 7 * ramp(t, 19.55, 21.1),
+                30,
+            )
             * 0.001,
             span=blend(span, 160) * 0.001,
             tilt=blend(tilt, 0.78),

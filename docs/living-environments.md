@@ -553,8 +553,35 @@ pullback shows the dry drabas among flowering pimpernel and green tufts.
 
 The [Burke Herbarium description](https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Draba+verna)
 and the spring draba photographs above inform the dimensions and flower
-arrangement. The cotyledon shape, 24 seeds per fruit, valve motion and
-compressed timing are modelling choices. Falling parts use a local soil
+arrangement. Additional photographic comparisons for this study include
+
+- [OregonFlora](https://oregonflora.org/taxa/index.php?taxon=4648) and
+  [Go Botany](https://gobotany.nativeplanttrust.org/species/draba/verna/)
+  for the compact cluster of hairy green buds, rounded pairs of white
+  lobes, green pistil and six yellow anthers. Look at 9 seconds.
+- [Michigan State University MISIN](https://www.misin.msu.edu/facts/514)
+  for the hairy leaf margins at 4 seconds and a fruit with a broad gap
+  between the seed rows.
+- [Awkward Botany](https://awkwardbotany.com/2018/05/23/tiny-plants-draba-verna/)
+  for a crowded opened chamber. Look at 18.5 seconds for the russet seeds
+  and pale funicles connecting them to the rim. The cutaway informs the
+  packing, not the motion of the valves.
+- [Adam Schneider](https://adamschneider.net/photos/2021-03-cc/?p=20210331-162207)
+  for the papery septa on straw-coloured stalks among later green fruits.
+  At 20–21 seconds the Metal shader traces through the septum, with
+  slight scattering and less transmission near its edges. Seeds, valves
+  and the narrow rim remain solid. The shader follows up to two sheets.
+- [Draba verna gallery](https://en.wikipedia.org/wiki/Draba_verna) for
+  the wine-coloured leaf margins, mottled fruit and forked hairs. The
+  hairs bind to triangles with barycentric weights. The rosette uses the
+  same leaf shader as pimpernel for vein relief and diffuse transmission.
+
+At about 11 seconds the first flower sheds each sepal after petal fall.
+The bare fruit bases in these photographs guide the final silhouette.
+The release order and timing are inferred.
+
+The cotyledons, timing, and 12 or 24 seeds per chamber (24 or 48 per
+fruit) are modelling choices. Falling parts use a local soil
 height estimate. They can intersect individual clods or neighbouring plants.
 
 #### Rest-space shading and petal contact
