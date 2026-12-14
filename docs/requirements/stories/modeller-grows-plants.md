@@ -45,3 +45,12 @@ offered to inspection and ray geometry before attempting GPU acceleration.
   positions and orientation. Keep leaves attached as stem segments elongate.
 - Apply overlapping weights to deformation and material response. Verify
   that a second operation preserves unrelated weights and connectivity.
+
+### Seed orientation and emergence
+
+- Seat each patch grain against the rendered soil. Inspect the opening from
+  the side for daylight and check the hidden pre-emergence organs.
+- Start a slender radicle in the seed's local direction and turn it down
+  without sliding the buried tip. Let the shoot turn up from the same seed.
+  Compare opposing orientations, including both grasses, and preserve the
+  established mature poses and organ topology when seeking.

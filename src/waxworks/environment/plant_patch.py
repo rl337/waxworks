@@ -4,17 +4,18 @@ from math import pi, sin
 
 import numpy as np
 
+from waxworks.environment.germination import Grain
 from waxworks.environment.pimpernel import UP, ramp, surface
 from waxworks.environment.pimpernel_fruit import mix
 from waxworks.environment.pimpernel_growth import direction
-from waxworks.environment.spring_draba import draba, grain
+from waxworks.environment.spring_draba import draba
 
 DRABA = ((-36, 5, 53), (-26, 17, 49), (-44, 19, 57), (32, 20, 50), (43, 14, 55))
 AIRA = ((-52, -7), (-33, -12), (-19, -21), (-6, 31), (18, 30), (47, -8), (56, 10))
 POA = ((-48, 24), (44, 33), (-17, 35))
 
 
-def grass(rng, blue, t):
+def grass(rng, blue, t, *, crown=None):
     """A continuous leaf surface from split basal sheath to free blade."""
     # Reserve six cross sections below the collar, even on a short shoot.
     s = np.linspace(0, 1, 7)[:-1, None]
@@ -31,12 +32,13 @@ def grass(rng, blue, t):
         elongation = ramp(age, -0.75, 5.6)
         sheath_height = height * (0.052 + 0.13 * ramp(age, -0.9, 2.5))
         radius = width * 0.36
-        offset = 1.5 * along
+        offset = 1.5 * along * ramp(t, 1.5, 5.6)
         emergence = 0.001 + 0.999 * ramp(age, -0.3, 1.1)
         sheath = (
-            offset
+            (s**1.4)[:, :, None] * offset
             + (sheath_height * s)[:, :, None] * UP
-            + radius
+            + (0.14 + 0.86 * s)[:, :, None]
+            * radius
             * (
                 np.cos(v * 3.04)[:, :, None] * along
                 + np.sin(v * 3.04)[:, :, None] * side
@@ -70,7 +72,13 @@ def grass(rng, blue, t):
         # The oldest blades bend and age while the later tillers stay green.
         senescence = ramp(age, 12 if not blue else 16, 22 if not blue else 26)
         tip = np.vstack([0.18 * s, 0.18 + 0.82 * u])
-        points[:, :, 2] *= emergence * (1 - 0.28 * senescence * tip**2)
+        points[:, :, 2] *= 1 - 0.28 * senescence * tip**2
+        # Unopened sheaths stay inside the grain. Widen the first narrow
+        # rolled blade gradually as the emerging axis turns upwards.
+        points[:, :, :2] *= emergence * (0.07 + 0.93 * ramp(age, 0.55, 3.6))
+        points[:, :, 2] *= emergence * ramp(t, 0.98 + min(j, 3) * 0.22, 3.8)
+        if crown is not None:
+            points += crown
         color = mix(color, [0.36, 0.229, 0.06], (senescence * tip**2)[:, :, None])
         yield surface("blade" + str(j), points, color)
 
@@ -79,11 +87,30 @@ def combined(organs):
     return tuple(np.concatenate([o[k] for o in organs]) for k in (1, 2, 3))
 
 
-def neighbours(t):
+def patch_seed(species, i):
+    heading = -0.31 + 2.4 * i
+    pitch = 0.14 * sin(1.7 * i + 1.5)
+    if species == "draba":
+        return Grain(heading=heading, pitch=pitch)
+    return Grain(
+        0.702, 0.183, 0.141, heading + (0.8 if species == "poa" else 2.9), pitch
+    )
+
+
+def neighbours(t, *, supports=None):
+    def origin(species, i, x, y):
+        return np.array([x, y, -0.32 if supports is None else supports[species, i]])
+
     rng = np.random.default_rng(97)
     for i, (x, y, h) in enumerate(DRABA):
         parts = list(
-            draba(rng, h, t - (0.0, 0.64, 0.19, 1.06, 0.91)[i], sparse=i % 2 == 1)
+            draba(
+                rng,
+                h,
+                t - (0.0, 0.64, 0.19, 1.06, 0.91)[i],
+                sparse=i % 2 == 1,
+                seed=patch_seed("draba", i),
+            )
         )
         # Material ranges match plant_textures.blade_coordinates.
         parts.sort(
@@ -96,21 +123,15 @@ def neighbours(t):
             )
         )
         points, rgb, normals = combined(parts)
-        yield f"draba-{i}", np.array([x, y, -0.32]) + points, rgb, normals, 0.032
+        yield f"draba-{i}", origin("draba", i, x, y) + points, rgb, normals, 0.032
     rng = np.random.default_rng(97)
-    _, kernel, seed_rgb, seed_normals, _ = grain()
     for species, layout in [("aira", AIRA), ("poa", POA)]:
         for i, (x, y) in enumerate(layout):
             # Each tuft emerges from a single grain at ground level.
-            parts = list(grass(rng, species == "poa", t - 0.18 * (i % 3)))
-            parts.append(
-                (
-                    "grain",
-                    kernel[:, :, [2, 0, 1]] * [2.6, 1.05, 1.6] + UP * 0.54,
-                    seed_rgb,
-                    seed_normals[:, :, [2, 0, 1]],
-                    0.05,
-                )
-            )
+            age = t - 0.18 * (i % 3)
+            seed = patch_seed(species, i)
+            parts, crown = seed.growth(age, grass=True)
+            parts.append(seed.shell())
+            parts.extend(grass(rng, species == "poa", age, crown=crown))
             points, rgb, normals = combined(parts)
-            yield f"{species}-{i}", np.array([x, y, -0.32]) + points, rgb, normals, 0.0
+            yield f"{species}-{i}", origin(species, i, x, y) + points, rgb, normals, 0.0

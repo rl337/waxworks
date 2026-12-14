@@ -5,6 +5,7 @@ from math import cos, pi, sin
 
 import numpy as np
 
+from waxworks.environment.germination import Grain
 from waxworks.environment.pimpernel import UP, grid, ramp, surface
 from waxworks.environment.pimpernel_fruit import ellipsoid, mix, unit
 from waxworks.environment.pimpernel_growth import direction, tube
@@ -185,7 +186,7 @@ def silicle(name, tip, x, y, axis, age, scale, *, sparse=False):
 
 def scape(height, reach, t, crown):
     u = U
-    bolt = 0.002 + 0.998 * ramp(t, 4.25, 8.66)
+    bolt = 0.0001 + 0.0019 * ramp(t, 1, 3) + 0.998 * ramp(t, 4.25, 8.66)
     stretch = ramp(t, 8.4, 14)
     path = crown + bolt * (
         u * (height - 1.4) * (1 + 0.19 * stretch) * UP
@@ -487,25 +488,17 @@ def leaf_hairs(j, points, grow, along, side, elevation, dry):
     )
 
 
-def draba(rng, height, t, *, sparse=False):
-    u, v = U, V
-    _, p, rgb, normals, bump = grain()
-    yield "seed", p + UP * 0.52, rgb, normals, bump
-    emergence = ramp(t, 0.3, 2.3)
-    crown = UP * (0.48 + 0.92 * emergence)
-    yield tube(
-        "root",
-        crown - u * (0.035 + 4.3 * ramp(t, 0.05, 2.35)) * UP,
-        np.full(len(u), 0.075),
-        [0.63, 0.52, 0.33],
-    )
+def draba(rng, height, t, *, sparse=False, seed=Grain()):
+    yield seed.shell()
+    organs, crown = seed.growth(t)
+    yield from organs
     u = np.linspace(0, 1, BLADE_ROWS + 1)[:, None]
     v = np.linspace(-1, 1, BLADE_COLS + 1)[None, :]
     for j in range(-2, ROSETTE_LEAVES):
         first = j < 0
         a = (j * pi + 0.32) if first else j * 2.4
         along, side = direction(a), direction(a + pi / 2)
-        age = t - (0.48 if first else 1.42 + 0.33 * j)
+        age = t - (0.85 if first else 1.42 + 0.33 * j)
         grow = 0.002 + 0.998 * ramp(age, 0, 1.88 if first else 3.55)
         unfold = ramp(age, 0.35, 2.42)
         dry = ramp(age, 4.8 if first else 12.2, 7.2 if first else 19.2)

@@ -6,13 +6,14 @@ from types import SimpleNamespace
 
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from pimpernel_study import SIZE, N, packet
 from soil_macro import FPS, render_frames, simulate, soil
 from soil_rounding import rounded
 from vegetative_study import camera as growth_camera
 from vegetative_study import surroundings
 
+from waxworks.environment.germination import seating_height
 from waxworks.environment.pimpernel import contact_shapes, ramp, surface
 from waxworks.environment.pimpernel import pose as seedling
 from waxworks.environment.pimpernel_fruit import (
@@ -23,7 +24,7 @@ from waxworks.environment.pimpernel_fruit import (
     pose,
 )
 from waxworks.environment.pimpernel_growth import pose as growing
-from waxworks.environment.plant_patch import neighbours
+from waxworks.environment.plant_patch import AIRA, DRABA, POA, neighbours, patch_seed
 from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.metal_motion import MetalMotionProbe
 
@@ -57,7 +58,13 @@ KEYS = [
 ]
 WIDE = [
     0,
+    8,
+    15,
+    21,
+    26,
+    33,
     42,
+    55,
     83,
     98,
     120,
@@ -192,6 +199,18 @@ def landing_heights():
     return np.array(heights)
 
 
+@lru_cache(maxsize=1)
+def patch_supports():
+    terrain = np.frombuffer(bed(True)[0], "<f4").reshape(-1, 3, 3) * 1000
+    heights = {}
+    for species, sites in (("draba", DRABA), ("aira", AIRA), ("poa", POA)):
+        for i, (x, y, *_) in enumerate(sites):
+            grain = patch_seed(species, i).shell()[1] + [x, y, 0]
+            # Settle a little into the loose surface after first contact.
+            heights[species, i] = seating_height(terrain, grain) - 0.018
+    return heights
+
+
 def sample(t, *, corner_attributes):
     if t < 0:
         age = t + PATCH_SECONDS
@@ -201,7 +220,7 @@ def sample(t, *, corner_attributes):
             main = growing((age - 4) * 2.4, corner_attributes=corner_attributes)
         else:
             main = pose(age - 14, corner_attributes=corner_attributes)
-        return main + list(neighbours(age))
+        return main + list(neighbours(age, supports=patch_supports()))
     return pose(t, heights=landing_heights(), corner_attributes=corner_attributes)
 
 
@@ -224,7 +243,7 @@ def camera(t):
         rise = ramp(t, 4.12, 8.77)
         wide = ramp(t, 3.95, 6.1) - ramp(t, 6.1, 9.8) + ramp(t, 21.15, 23.94)
         close = ramp(t, 12, 16.65) - ramp(t, 19.55, 21.1)
-        span = 5.8 + 21 * ramp(t, 0.45, 3.8) + 6 * rise - 20.5 * close
+        span = 2.45 + 24.35 * ramp(t, 0.78, 3.8) + 6 * rise - 20.5 * close
         bloom = ramp(t, 7.8, 9.3) - ramp(t, 10, 12)
         wide *= 1 - bloom
         span -= 17 * bloom
@@ -390,7 +409,69 @@ def draba_opening(gpu, out):
     path.replace(out / "draba-opening.mp4")
 
 
-def run(out, proof=False, patch_only=False):
+def emergence_views(gpu, out):
+    """Inspect seedlings in place, including both distant ground covers."""
+    stages = (0, 17, 30, 39, 61)
+    subjects = (
+        ("Draba", DRABA[0], "draba"),
+        ("Aira", AIRA[0], "aira"),
+        ("Poa", POA[0], "poa"),
+    )
+    width, height = 420, 330
+    sheet = Image.new("RGB", (width * len(stages), height * len(subjects)))
+    draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=20)
+
+    def capture(i, scene, colors, buffers):
+        if i not in stages:
+            return
+        col = stages.index(i)
+        for row, (label, (x, y, *_), key) in enumerate(subjects):
+            # Project the site onto the lens target plane along the same
+            # forward vector as motion.metal. Focus on the actual grain.
+            tilt = 0.86
+            shift = y * np.sqrt(1 + 0.22**2 + tilt**2)
+            distance = 50 - shift
+            span = (
+                (1.7, 1.7, 2.5, 4.3, 8.2) if row == 0 else (2.6, 2.6, 2.95, 3.8, 9.8)
+            )[col]
+            z = (
+                patch_supports()[key, 0]
+                + (0.14, 0.14, 0.36, 0.86, 1.75 if row == 0 else 2.85)[col]
+            )
+            rgba = gpu.render_macro(
+                scene,
+                colors,
+                width,
+                height,
+                samples=48,
+                target_x=(x + 0.22 * y) * 0.001,
+                target_z=(z + tilt * y) * 0.001,
+                distance=distance * 0.001,
+                tilt=tilt,
+                focus_offset=shift * 0.001,
+                span=span * distance / 50 * 0.001,
+                aperture=0.00016,
+                **buffers,
+            )
+            xy = (col * width, row * height)
+            sheet.paste(Image.frombytes("RGBA", (width, height), rgba), xy)
+            draw.text(
+                (xy[0] + 10, xy[1] + 8),
+                f"{label}  {i / FPS:.2f} s",
+                font=font,
+                fill="white",
+                stroke_width=2,
+                stroke_fill="#22180e",
+            )
+        if i == stages[-1]:
+            sheet.save(out / "seedlings.jpg", quality=95)
+
+    return capture
+
+
+def run(out, proof=False, patch_only=False, emergence=False):
+    patch_only = patch_only or emergence
     out.mkdir(parents=True, exist_ok=True)
     track, r = simulate(stats={}, frames=N, collider=contact_shapes)
     frames = np.broadcast_to(track[-1], (MIXED + COUNT, *track.shape[1:])).copy()
@@ -404,6 +485,8 @@ def run(out, proof=False, patch_only=False):
     if patch_only:
         movies = movies[:1]
         selected = WIDE
+    if emergence:
+        movies = [("emergence", 4 * FPS)]
     total = sum(n for _, n in movies)
     # The tracking camera leaves the oldest foliage behind during flowering.
     # Keep the same framing and lens for the three leaf senescence proofs.
@@ -458,7 +541,11 @@ def run(out, proof=False, patch_only=False):
             camera,
             stats,
             plant_packet=render_packet,
-            additional_view=leaf_view if not patch_only else None,
+            additional_view=emergence_views(gpu, out)
+            if emergence
+            else leaf_view
+            if not patch_only
+            else None,
             rebuild=True,
             initial_centres=track[0],
             indices=selected if proof else range(total),

@@ -14,6 +14,7 @@ from waxworks.mesh_preview.weighted_mesh import WeightedMesh
 
 DURATION = 15
 UP = np.array([0.0, 0.0, 1.0])
+SEED_PITCH = 0.105  # Resting radicle end points slightly down.
 NECK = np.array([0.23, -0.08, 0.345])
 
 
@@ -22,22 +23,36 @@ def ramp(t, a, b):
     return u * u * (3 - 2 * u)
 
 
-def root(t, s):
+@lru_cache(maxsize=32)
+def seating_offset(pitch):
+    """Keep the lowest testa point embedded in the settled damp bed (mm)."""
+    bottom = min(
+        (0.39 - (0.63 * x - 0.395) * sin(pitch) + z * cos(pitch)).min()
+        for x, _, z, _ in (coat_profile(-1), coat_profile(1))
+    )
+    return -0.105 - bottom
+
+
+def root(t, s, *, pitch=SEED_PITCH):
     """Trace a fixed guide curve by extending the tip along it."""
     u = np.asarray(s) * (0.015 + 0.985 * ramp(t, 3, 7.6))
     # Only the exposed collar straightens. Buried coordinates stay fixed.
     bend = ramp(t, 5.35, 7.8) * np.maximum(0, 1 - u / 0.28) ** 3
-    return NECK + np.stack(
-        [
-            0.33 * (1 - np.exp(-7 * u)) + 0.043 * np.sin(9 * u) + 0.226 * bend,
-            -0.13 * np.sin(4 * u),
-            -1.43 * u**1.18,
-        ],
-        axis=-1,
+    return (
+        NECK
+        + seating_offset(pitch) * UP
+        + np.stack(
+            [
+                0.33 * (1 - np.exp(-7 * u)) + 0.043 * np.sin(9 * u) + 0.226 * bend,
+                -0.13 * np.sin(4 * u),
+                -1.43 * u**1.18 - sin(pitch) * 2.7 * u * np.exp(-10 * u),
+            ],
+            axis=-1,
+        )
     )
 
 
-def shoot(t):
+def shoot(t, *, pitch=SEED_PITCH):
     rise = ramp(t, 5.1, 9.7)
     straight = ramp(t, 5.25, 7.65)
     hook = sin(pi * straight)
@@ -45,14 +60,17 @@ def shoot(t):
         [
             0.105 + 0.355 * straight,
             0.005 * straight,
-            0.39 + 0.35 * straight + 2.35 * rise,
+            0.39
+            + seating_offset(pitch) * (1 - straight)
+            + 0.35 * straight
+            + 2.35 * rise,
         ]
     )
     second = node + np.array([-0.15, 0.12, 1.52]) * (0.026 + 0.974 * ramp(t, 9.35, 14))
     apex = second + UP * (0.032 + 0.43 * ramp(t, 12.1, 14.7))
     u = np.linspace(0, 1, 31)[:, None]
     stem = (
-        (1 - u) * root(t, 0.0)
+        (1 - u) * root(t, 0.0, pitch=pitch)
         + u * node
         + np.sin(pi * u)
         * np.array(
@@ -69,14 +87,16 @@ def collar_weights(indices):
     return np.stack([1 - stem, stem], axis=-1)
 
 
-def root_shoot_centerline(t):
+def root_shoot_centerline(t, *, pitch=SEED_PITCH):
     """Interpolate the root collar with a cubic Hermite curve.
 
     The Hermite basis matches both incoming directions. Applying weights
     to the centreline keeps the cross sections from shrinking at the bend.
     """
-    stem, node, second, apex = shoot(t)
-    guide_curve = np.vstack((root(t, np.linspace(0, 1, 41))[::-1], stem[1:]))
+    stem, node, second, apex = shoot(t, pitch=pitch)
+    guide_curve = np.vstack(
+        (root(t, np.linspace(0, 1, 41), pitch=pitch)[::-1], stem[1:])
+    )
     a, b = 30, 47
     indices = np.arange(a, b + 1)
     u = ((indices - a) / (b - a))[:, None]
@@ -91,20 +111,18 @@ def root_shoot_centerline(t):
     return guide_curve, node, second, apex
 
 
-def contact_shapes(t):
+def contact_shapes(t, *, pitch=SEED_PITCH):
     """Spherical contact proxies for the swelling coat and growing radicle."""
-    beads = root_shoot_centerline(t)[0][40::-2]
+    beads = root_shoot_centerline(t, pitch=pitch)[0][40::-2]
     coat = []
     for sign in (-1, 1):
-        points, _ = _coat_points(t, sign)
+        points, _ = _coat_points(t, sign, pitch=pitch)
         # Follow the broad side of the testa through lift and settling.
         for row in (17, 28, 39):
             ring = points[row]
             centre = ring.mean(0)
-            coat.append((*centre, 0.67 * np.linalg.norm(ring[0] - ring[-1]) / 2))
-    return np.vstack(
-        (np.column_stack((beads, np.linspace(0.102, 0.04, len(beads)))), coat)
-    )
+            coat.append((*centre, 0.63 * np.linalg.norm(ring[0] - ring[-1]) / 2))
+    return np.vstack((np.column_stack((beads, axis_radii(t)[40::-2])), coat))
 
 
 @lru_cache(None)
@@ -197,7 +215,7 @@ def coat_profile(sign):
     return np.cos(u), 0.47 * radius * np.sin(az), 0.40 * radius * np.cos(az), pigment
 
 
-def seed_frame(t, node):
+def seed_frame(t, node, *, pitch=SEED_PITCH):
     """Cotyledon expansion fills the testa before exceeding its capacity."""
     hydration = ramp(t, 0.45, 2.8)
     pressure = ramp(t, 2.55, 5.15)
@@ -205,19 +223,19 @@ def seed_frame(t, node):
     size = 1 + min(0.145, expansion)
     strain = max(0.0, expansion - 0.145) / 0.26
     lift = ramp(t, 4.95, 7.25)
-    tilt = pi / 2 * lift
+    tilt = pitch * (1 - lift) + pi / 2 * lift
     axis = np.array([cos(tilt), 0, -sin(tilt)])
     across = np.array([sin(tilt), 0, cos(tilt)])
     centre = node - 0.395 * axis + UP * (0.05 * hydration * (1 - lift))
     return centre, axis, across, size, strain
 
 
-def _coat_points(t, sign):
+def _coat_points(t, sign, *, pitch=SEED_PITCH):
     # The halves ride up on the lobes until flattening releases their grip.
     detach = 6.93 + 0.14 * sign
     attached = min(t, detach)
-    node = shoot(attached)[1]
-    centre, axis, across, size, strain = seed_frame(attached, node)
+    node = shoot(attached, pitch=pitch)[1]
+    centre, axis, across, size, strain = seed_frame(attached, node, pitch=pitch)
     x, y, z, _ = coat_profile(sign)
     # The crack propagates from the radicle end. Expansion behind the
     # advancing front holds each half against the cotyledons.
@@ -237,12 +255,12 @@ def _coat_points(t, sign):
     return pts, split
 
 
-def coat(t, sign):
-    points, split = _coat_points(t, sign)
+def coat(t, sign, *, pitch=SEED_PITCH):
+    points, split = _coat_points(t, sign, pitch=pitch)
     pigment = coat_profile(sign)[-1]
     # Borrow one column from across the split for smooth normals where
     # the shell remains closed. Discard the extra faces before rendering.
-    opposite, _ = _coat_points(t, -sign)
+    opposite, _ = _coat_points(t, -sign, pitch=pitch)
     weight = np.clip(split * 10, 0, 1)
 
     def adjacent(edge, inner):
@@ -365,13 +383,11 @@ def blade(
     return surface(name, pts, pigment, bump=0.054)
 
 
-def sample_guide_curve(t):
+def sample_guide_curve(t, *, pitch=SEED_PITCH):
     """Sample the guide curve, taper and leaf attachments at presentation time."""
     if not 0 <= t <= DURATION:
         raise ValueError("Time outside pimpernel study")
-    stem, node, second, apex = root_shoot_centerline(t)
-    age = ramp(t, 5.2, 10)
-    s = np.linspace(0, 1, 41)
+    stem, node, second, apex = root_shoot_centerline(t, pitch=pitch)
     # Weld the radicle and shoot at one fixed root collar ring. Preserve each
     # organ's own triangle range for identity and diagnostics.
     guide_curve = np.vstack(
@@ -381,17 +397,22 @@ def sample_guide_curve(t):
             np.linspace(second, apex, 8)[1:],
         )
     )
-    neck = 0.051 + 0.064 * ramp(t, 3, 6)
-    radius = np.r_[
+    return guide_curve, axis_radii(t), node, second, apex
+
+
+def axis_radii(t):
+    age = ramp(t, 5.2, 10)
+    s = np.linspace(0, 1, 41)
+    neck = 0.029 + 0.022 * ramp(t, 3, 6) + 0.064 * ramp(t, 5.9, 9.6)
+    return np.r_[
         neck * (1 - 0.94 * s[::-1] ** 3),
-        np.linspace(neck, 0.027 + 0.037 * age, len(guide_curve) - len(s)),
+        np.linspace(neck, 0.027 + 0.037 * age, 90 - len(s)),
     ]
-    return guide_curve, radius, node, second, apex
 
 
-def plant_axis(t):
+def plant_axis(t, *, pitch=SEED_PITCH):
     """Deform the same straight mesh at any growth time."""
-    guide_curve, radius, node, second, apex = sample_guide_curve(t)
+    guide_curve, radius, node, second, apex = sample_guide_curve(t, pitch=pitch)
     return root_shoot_deformer().deform(guide_curve, radius), node, second, apex
 
 
@@ -410,9 +431,9 @@ def growing_tip(name, base, radius, tangent=UP):
     return surface(name, points, [0.19, 0.36, 0.048], True, 0.018)
 
 
-def cotyledon(t, node, sign):
+def cotyledon(t, node, sign, *, pitch=SEED_PITCH):
     """A folded reserve lobe unfolds into the same leaf, then senesces."""
-    centre, axis, across, size, strain = seed_frame(t, node)
+    centre, axis, across, size, strain = seed_frame(t, node, pitch=pitch)
     unfold = ramp(t, 6.65 + 0.18 * sign, 10.35 + 0.18 * sign)
     expand = ramp(t, 6.2, 10.95)
     dry = ramp(t, 17.2 + 0.55 * sign, 22.6 + 0.55 * sign)
@@ -478,15 +499,15 @@ def cotyledon(t, node, sign):
     )
 
 
-def pose(t, *, corner_attributes=None):
+def pose(t, *, corner_attributes=None, pitch=SEED_PITCH):
     """Sample persistent organs at arbitrary shutter times in seconds."""
-    mesh, node, second, apex = plant_axis(t)
-    organs = axis_and_coat(mesh, t, corner_attributes)
-    radii = sample_guide_curve(t)[1]
+    mesh, node, second, apex = plant_axis(t, pitch=pitch)
+    organs = axis_and_coat(mesh, t, corner_attributes, pitch=pitch)
+    radii = sample_guide_curve(t, pitch=pitch)[1]
     organs.append(growing_tip("apex", apex, radii[-1]))
     for sign in [-1, 1]:
         turn = pi if sign < 0 else 0
-        organs.append(cotyledon(t, node, sign))
+        organs.append(cotyledon(t, node, sign, pitch=pitch))
         expand = ramp(t, 9.28 + 0.21 * sign, 14.08 + 0.15 * sign)
         organs.append(
             blade(
@@ -520,7 +541,7 @@ def pose(t, *, corner_attributes=None):
     return organs
 
 
-def axis_and_coat(mesh, t, corner_attributes):
+def axis_and_coat(mesh, t, corner_attributes, *, pitch=SEED_PITCH):
     # Fourth channel controls the leaf-lighting contribution independently
     # of the actual pigment. Expand only at the ray buffer boundary.
     material_attributes = mesh.blend(
@@ -537,6 +558,6 @@ def axis_and_coat(mesh, t, corner_attributes):
             normals,
             0.052,
         ),
-        coat(t, -1),
-        coat(t, 1),
+        coat(t, -1, pitch=pitch),
+        coat(t, 1, pitch=pitch),
     ]

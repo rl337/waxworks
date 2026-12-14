@@ -186,8 +186,9 @@ class FruitStudy(Germination):
         modes=parser.add_mutually_exclusive_group()
         modes.add_argument('--proof',action='store_true')
         modes.add_argument('--patch-only',action='store_true')
+        modes.add_argument('--emergence',action='store_true')
     def invocation(self):
-        mode='patch' if self.args.patch_only else 'proof' if self.args.proof else 'take'
+        mode='emergence' if self.args.emergence else 'patch' if self.args.patch_only else 'proof' if self.args.proof else 'take'
         return ROOT/'scripts/moving_ray_study.py',['--fruit-study',mode,'--metal-job',self.args.job_id]
 
 class SoilComparison(ProductionCommand):

@@ -47,7 +47,7 @@ class OperationsTests(unittest.TestCase):
             self.assertEqual(args,['--bumblebee-study',mode,'--metal-job','bee'])
 
     def test_fruit_study_dispatch(self):
-        for extra,mode in [([], 'take'),(['--proof'],'proof'),(['--patch-only'],'patch')]:
+        for extra,mode in [([], 'take'),(['--proof'],'proof'),(['--patch-only'],'patch'),(['--emergence'],'emergence')]:
             script,args=self.run_command(['fruit-study','--job-id','seed',*extra])
             self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
             self.assertEqual(args,['--fruit-study',mode,'--metal-job','seed'])
