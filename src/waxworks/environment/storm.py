@@ -237,3 +237,78 @@ class StormOpening:
             haze=self.initial.haze * cover,
         )
         return cell, wet
+
+
+@dataclass(frozen=True)
+class LightningFlash:
+    """A fixed source in camera-space km with an authored exposure envelope."""
+
+    frame: int
+    x: float
+    y: float
+    z: float
+    grounded: bool
+    gain: float = 1.0
+
+    def strength(self, frame):
+        envelope = (
+            (0.22, 0.65, 1.0, 0.82, 0.56, 0.38, 0.27, 0.18, 0.1, 0.05, 0.02)
+            if not self.grounded
+            else (0.18, 1.0, 0.36, 0.16, 0.58, 0.24, 0.10, 0.04)
+        )
+        index = frame - self.frame
+        return self.gain * envelope[index] if 0 <= index < len(envelope) else 0.0
+
+    def thunder_frame(self, rate=40, fps=24):
+        """Nearest presentation frame for the first sound at 343 m/s."""
+        distance = (self.x**2 + self.y**2 + (0 if self.grounded else self.z**2)) ** 0.5
+        return self.frame + round(distance * 1000 * fps / (343 * rate))
+
+
+def opening_flashes():
+    """Visible events selected for the 40x shot. Heights and distances in km."""
+    # Frame, horizontal camera slope, height above ground, peak exposure.
+    # The main tower lights first, followed by both flanks and the low base.
+    cues = (
+        (249, 0.17, 5.4, 0.28),
+        (301, 0.04, 4.6, 0.32),
+        (337, 0.2, 4.1, 0.51),
+        (361, -0.58, 3.4, 0.29),
+        (390, 0.36, 4.5, 0.41),
+        (407, 0.10, 3.8, 0.34),
+        (424, -0.57, 3.7, 0.47),
+        (439, -0.12, 3.2, 0.32),
+        (466, 0.57, 3.5, 0.25),
+        (479, 0.28, 3.6, 0.48),
+        (491, -0.25, 3.1, 0.29),
+        (503, -0.55, 2.8, 0.24),
+        (516, 0.12, 3.3, 0.39),
+        (528, 0.45, 2.8, 0.32),
+        (539, -0.34, 2.9, 0.42),
+        (553, -0.08, 2.6, 0.23),
+        (566, 0.51, 2.6, 0.36),
+        (578, 0.27, 2.3, 0.26),
+        (589, -0.43, 2.6, 0.44),
+        (602, 0.12, 2.5, 0.31),
+        (614, 0.37, 2.2, 0.24),
+        (638, -0.37, 2.4, 0.30),
+        (650, 0.42, 2.5, 0.38),
+        (667, -0.03, 2.4, 0.27),
+        (685, 0.56, 2.6, 0.34),
+        (708, 0.31, 2.5, 0.21),
+        (739, 0.48, 2.3, 0.22),
+    )
+    flashes = [
+        LightningFlash(452, -2.8, 10.6, 1.64, True),
+        LightningFlash(626, 0.92, 5.9, 1.64, True),
+    ]
+    for frame, slope, height, gain in cues:
+        cell, _ = StormOpening().sample(frame / 24)
+        distance = cell.distance_km - min(2.8, cell.distance_km * 0.31)
+        flashes.append(
+            LightningFlash(frame, slope * distance, distance, height, False, gain)
+        )
+    return tuple(sorted(flashes, key=lambda event: event.frame))
+
+
+OPENING_FLASHES = opening_flashes()

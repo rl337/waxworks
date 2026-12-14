@@ -6,7 +6,7 @@ from the flooded plain to a germinating seed, through spring bloom and
 visiting bees, then back out across this year’s dry stand. Keep a distinctive fork in a
 crack and a worn stone visible on the way down and on the way back out.
 See [the timed treatment](#4--animation-and-delivery) and the
-[provisional Submediant cue sheet](reed-bed-cues.csv).
+[provisional Submediant cue sheet](reed-bed-cues.csv) with [lightning and thunder frames](reed-bed-lightning.csv).
 
 [Eight stories and their acceptance criteria](requirements/living-environments.md)
 define the target. The weather timeline, inspection renderer, production paths
@@ -127,9 +127,9 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 | Screen time | Mode | Picture and camera |
 | --- | --- | --- |
 | 0:00–0:10 | Time-lapse | Open on a mostly clear sky. Hold wide as one distant tower rises over the saddle. Beyond a clear apron of cracked clay, dense patches of broken grass, empty pimpernel cups and pale draba partitions flicker in the wind. A forked stem leans over the worn stone. |
-| 0:10–0:19 | Time-lapse | Two flanking cells build alongside the first as it crosses the far ridge. Its shadow races ahead of a narrow rain curtain. Scattered dark spots join along the cracks. |
-| 0:19–0:29 | Time-lapse | A sliver of sunlight catches the wet seams. Overlapping cells fill almost the entire sky. Lightning silhouettes the bank and rain sweeps across the bench. Sheet flow carries loose chaff downhill and gathers in shallow pools on either side of the stone. |
-| 0:29–0:38 | Time-lapse | The downpour joins the pools and bows the brittle stems. Sunlight returns through widening gaps. The last wisps drift away. Hold the clear sky and its reflection on the wet ground. |
+| 0:10–0:19 | Time-lapse | Two flanking cells build alongside the first as it crosses the far ridge. Bursts of light spread inside different clouds. A fork briefly connects the bank to the bench. Scattered dark spots join along the cracks. |
+| 0:19–0:29 | Time-lapse | A sliver of sunlight catches the wet seams. Overlapping cells fill almost the entire sky. Local glows overlap the rain rhythm. A closer fork lights the wet bench. Sheet flow carries loose chaff downhill and gathers in shallow pools on either side of the stone. |
+| 0:29–0:38 | Time-lapse | The downpour joins the pools and bows the brittle stems. Sunlight returns through widening gaps. One last muffled flash lights the retreating cloud. The last wisps drift away. Hold the clear sky and its reflection on the wet ground. |
 | 0:38–0:46 | Time-lapse | Zoom into the reflected sky as night passes and dawn breaks. Follow the reflection down to the stone. Rack focus to a seed lodged in the fork of the crack as the water recedes. |
 | 0:46–1:08 | Time-lapse | The coat splits and the root turns into wet soil. Ease back as seedlings emerge in waves through flattened litter. Short winter days pass over low grass and draba rosettes. |
 | 1:08–1:30 | Time-lapse | Lengthening spring light catches the first draba stalk shooting above the rosette. A wave of bolting crosses the field. White clusters open at staggered heights among branching scarlet pimpernels. Settle into steady daylight. |

@@ -180,3 +180,23 @@ def test_opening_holds_water_after_clearance():
     assert samples[0][0].haze == samples[-1][0].haze == 0
     with pytest.raises(ValueError):
         opening.sample(-1)
+
+
+def test_lightning_envelopes_and_sound_handoff():
+    import csv
+
+    from waxworks.environment.storm import OPENING_FLASHES
+
+    path = Path(__file__).resolve().parents[1] / "docs/reed-bed-lightning.csv"
+    rows = list(csv.DictReader(path.read_text().splitlines()))
+    assert sum(e.grounded for e in OPENING_FLASHES) == 2
+    assert len(OPENING_FLASHES) == 29
+    for row, event in zip(rows, OPENING_FLASHES, strict=True):
+        assert int(row["start_frame"]) == event.frame
+        assert int(row["thunder_frame"]) == event.thunder_frame() > event.frame
+        assert (row["event"] == "ground") == event.grounded
+        assert event.strength(int(row["peak_frame"])) == event.gain
+        assert event.strength(event.frame - 1) == event.strength(event.frame + 11) == 0
+        assert -1 <= float(row["pan"]) <= 1
+    for frame in range(912):
+        assert sum(e.strength(frame) > 0 for e in OPENING_FLASHES) <= 1

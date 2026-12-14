@@ -12,9 +12,15 @@ from pathlib import Path
 import imageio_ffmpeg as ff
 import numpy as np
 from foothill_study import OUT, H, draw_key, fissures, noise, ridge_profile
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from waxworks.environment.storm import StormApproach, StormCell, StormOpening, presets
+from waxworks.environment.storm import (
+    OPENING_FLASHES,
+    StormApproach,
+    StormCell,
+    StormOpening,
+    presets,
+)
 
 OUTPUT = OUT / "storm-volume"
 
@@ -79,6 +85,66 @@ def relight(frame, land, lighting, rays, distant=False):
     return ImageChops.screen(frame, glow.resize(frame.size))
 
 
+def strike_light(frame, flash, energy):
+    """Project a seeded descending channel and illuminate the lower atmosphere."""
+    w, h = frame.size
+
+    def project(x, y, z):
+        return (w * (0.5 + x / y / 1.62), h * (0.72 - z / y / 0.91125))
+
+    cx, _ = project(flash.x, flash.y, flash.z)
+    yy, xx = np.ogrid[:h, :w]
+    lateral = ((xx - cx) / (0.14 * w)) ** 2
+    spill = np.exp(-lateral - ((yy - 0.72 * h) / (0.18 * h)) ** 2)
+    spill *= energy * (0.30 if flash.grounded else 0.075)
+    layer = Image.fromarray(np.uint8(spill[:, :, None] * np.array([175, 195, 255])))
+    frame = ImageChops.screen(frame, layer)
+    if not flash.grounded:
+        return frame
+    rng = np.random.default_rng(flash.frame)
+    mask = Image.new("L", (w * 3, h * 3))
+    draw = ImageDraw.Draw(mask)
+
+    def channel(start, end, steps, value, width, branch):
+        pts = [start, end]
+        while len(pts) - 1 < steps:
+            split = [pts[0]]
+            for left, right in zip(pts, pts[1:]):
+                scale = np.linalg.norm(right - left)
+                offset = rng.normal(size=3) * scale * np.array([0.145, 0.11, 0.052])
+                split.extend([(left + right) * 0.5 + offset, right])
+            pts = split
+        steps = len(pts) - 1
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            line = [tuple(3 * k for k in project(*point)) for point in (a, b)]
+            draw.line(
+                line,
+                fill=int(value * (1 - 0.95 * i / steps if branch else 1)),
+                width=width,
+            )
+        return pts
+
+    foot = np.array([flash.x, flash.y, flash.y * np.log((flash.y - 0.12) / 12.88) / 35])
+    top = np.array([flash.x - 0.32, flash.y, flash.z])
+    pts = channel(top, foot, 54, 255, max(3, round(w * 0.005)), False)
+    for k in (3, 9, 16, 24, 33):
+        a = pts[k]
+        b = a + np.array(
+            [
+                rng.choice([-1, 1]) * rng.uniform(0.21, 0.55),
+                0.08,
+                -rng.uniform(0.18, 0.49),
+            ]
+        )
+        channel(a, b, 18, 205, max(1, round(w * 0.002)), True)
+    mask = mask.resize((w, h), Image.Resampling.LANCZOS)
+    glow = np.asarray(mask.filter(ImageFilter.GaussianBlur(0.009 * w)), dtype="f")
+    core = np.asarray(mask, dtype="f")
+    opacity = np.clip((core * 2.3 + glow * 3.4) * energy, 0, 255)
+    light = Image.fromarray(np.uint8(opacity[:, :, None] * np.array([0.89, 0.92, 1.0])))
+    return ImageChops.screen(frame, light)
+
+
 def wet_bench(frame, elevation, water):
     """Preview water retained in shallow hollows of the painted foreground."""
     if water <= 0:
@@ -118,7 +184,7 @@ def run(
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
     if opening:
-        study = "opening"
+        study = "opening-lightning"
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -165,6 +231,8 @@ def run(
     sky.restype = None
     native.illuminate.argtypes = [ct.c_void_p, ct.c_void_p, *sky.argtypes[:-1]]
     native.illuminate.restype = None
+    if backlit:
+        sky.argtypes = [*sky.argtypes, ct.c_void_p]
     lut = (
         np.random.default_rng(cell.seed if backlit else 19)
         .uniform(-1, 1, 128**3)
@@ -198,6 +266,14 @@ def run(
     with ThreadPoolExecutor(12) as pool:
 
         def render(t):
+            source = None
+            if opening:
+                index = round(t * 24 / opening.rate)
+                for flash in OPENING_FLASHES:
+                    energy = flash.strength(index)
+                    if energy:
+                        source = (ct.c_float * 4)(flash.x, flash.y, flash.z, energy)
+                        break
             if opening:
                 current, water = opening.sample(t / opening.rate)
                 for key in ("distance_km", "haze"):
@@ -221,6 +297,7 @@ def run(
                     min(j + 5, height),
                     t,
                     144 if movie else 180,
+                    *((source,) if backlit else ()),
                 )
                 for j in range(0, height, 5)
             ]
@@ -255,6 +332,8 @@ def run(
                     Image.fromarray(shafts),
                     distant=bool(approach),
                 )
+                if source is not None:
+                    result = strike_light(result, flash, energy)
                 return wet_bench(result, elevation, water) if opening else result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
@@ -265,6 +344,12 @@ def run(
             render(seconds).save(OUTPUT / f"{name}-{seconds:g}.jpg", quality=96)
             return
         if opening and not movie:
+            for event in OPENING_FLASHES:
+                if not event.grounded and event.frame not in (337, 539):
+                    continue
+                render(
+                    (event.frame + (1 if event.grounded else 2)) * opening.rate / 24
+                ).save(OUTPUT / f"flash-{event.frame}.jpg", quality=95)
             for sec in (0, 6, 11, 16, 21, 25, 29, 32, 35, 38):
                 render(sec * opening.rate).save(
                     OUTPUT / f"opening-{sec}.jpg", quality=95

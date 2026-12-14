@@ -62,3 +62,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Check the 38-second wide opening from mostly clear sky through one
   growing cell, a crowded sky and isolated remnants to a cell-free
   horizon. Verify that wet seams and pools survive into the zoom.
+- Check local illumination inside the bank, a branched channel visible
+  through rain, reflected light on wet ground and a stable channel on
+  return strokes. Verify delayed thunder cues against the weather clock.

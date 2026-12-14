@@ -335,5 +335,36 @@ emission times so falling drops can outlive their sources.
 The foreground uses an authored wetting curve and a fixed relief mask.
 Shallow depressions reflect the current sky as the ground darkens. The
 reflection is a screen-space preview. This pass does not simulate runoff
-or include litter, lightning, night or the macro zoom. Preserve the final
+or include litter, night or the macro zoom. Preserve the final
 wet mask and clear sky when blocking the next stage.
+
+### Lightning in the opening
+
+[NOAA NSSL](https://www.nssl.noaa.gov/education/svrwx101/lightning/types/)
+describes roughly five to ten cloud flashes per ground flash, with
+substantial storm variability. [Medici et al.](https://repository.library.noaa.gov/view/noaa/43950/noaa_43950_DS1.pdf)
+report an intracloud fraction of 0.81 for coastal California. This is a
+regional comparison only. Chico is inland. A [mapped intracloud flash](https://doi.org/10.1029/2021GL096846)
+had multiple branches. A luminous patch can hide a complex channel.
+
+The [STERAO-A study](https://doi.org/10.1029/2010JD014405) reports
+10–30 flashes per minute during one storm's multicell and transition
+stages. At 40× that would yield roughly 7–20 events per screen second.
+Select 27 cloud illuminations and two exposed channels for this camera.
+These are visible story beats, not a census of all discharges. Keep
+frequent glows local, subdued and irregular, leaving gaps at either end.
+At peak activity the 11-frame cloud envelopes nearly touch. An exposed
+fork holds its shape for a weaker second pulse. These stretched pulses
+are artistic timing. Sources are authored, with local scattering through
+rendered density and a projected channel and spill over the terrain.
+
+[Thunder](https://www.weather.gov/safety/lightning-science-thunder)
+comes from the rapid expansion of air heated along the discharge.
+Use the [cue frames](../reed-bed-lightning.csv) at 24 fps. Delay the
+onset by the estimated path length divided by 343 m/s and the 40×
+weather rate. Pan runs from −1 on the left to +1 on the right. Merge
+most arrivals into a rolling texture with distinct accents for the two
+ground flashes. Sound is a separate Submediant deliverable.
+
+Run `python scripts/storm_study.py --opening --timelapse` for the silent
+opening-lightning preview. It contains intermittent lightning flashes.

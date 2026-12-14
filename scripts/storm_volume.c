@@ -343,7 +343,7 @@ static float beam(const float *grid,const float *p,const Storm *cfg,float x,floa
     return expf(-3.65f*depth);
 }
 
-void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples){
+void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples,const float *flash){
     for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float d2=(u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z);
@@ -401,6 +401,14 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
                 r+=alpha*(ambient+edge+glow*39);
                 g+=alpha*(ambient+edge*.77f+glow*24+5);
                 b+=alpha*(ambient+edge*.53f+glow*8+17);
+            }
+            if(flash){
+                float dx=x-flash[0],dy=y-flash[1],dz=z-flash[2];
+                // Embedded discharges spread laterally through the bank.
+                float scatter=alpha*flash[3]*(flash[2]>cfg->base_km+.3f
+                    ?185/(1+.18f*dx*dx+.42f*dy*dy+.88f*dz*dz)
+                    :310/(1+.76f*(dx*dx+dy*dy+dz*dz)));
+                r+=.72f*scatter;g+=.79f*scatter;b+=scatter;
             }
             tr-=alpha;
         }
