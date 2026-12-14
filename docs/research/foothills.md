@@ -305,3 +305,19 @@ overnight, transfer excess vapour to droplets and reverse the transfer
 as the air warms at dawn. Verify water conservation and keep dust unchanged.
 Only the condensed fraction contributes to visible mist in this test.
 See [NWS dew point](https://www.weather.gov/arx/why_dewpoint_vs_humidity).
+
+### Three cells moving together
+
+Use `python scripts/storm_study.py --cluster wide --timelapse` or
+`--cluster tight --timelapse`. Omit the last flag for review stills.
+Keep `--approach` as the single-cell control. Both clusters retain the
+same central storm, exposure, air, sun and camera. Additional particle
+streams share the density and precipitation grids, with separate ages,
+sizes, lateral velocities and paths. All cells contribute to light
+occlusion and terrain shadows.
+
+The tight arrangement closes the left gap early. The wide arrangement
+moves the left cell closer to camera, farther left and more slowly
+towards the centre. Its size increases slightly. Look for light reaching
+the left ridge between 7.5 and 8.5 seconds. This compares simultaneous
+cells, separate from the three successive passes in the treatment.

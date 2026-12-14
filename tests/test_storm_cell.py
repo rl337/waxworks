@@ -94,15 +94,28 @@ def test_particle_field_seeking_and_rain_transport(tmp_path):
     lut = np.random.default_rng(cell.seed).uniform(-1, 1, 128**3).astype("f")
     grid = np.empty(native.field_size(), "f")
 
-    def sample(t, recipe=cell):
+    native.prepare_cluster.argtypes = native.prepare_field.argtypes + [ct.c_int]
+    native.prepare_cluster.restype = None
+
+    def sample(t, recipe=cell, *, cluster=False):
         params = asdict(recipe)
         del params["seed"]
         block = (ct.c_float * len(params))(*params.values())
-        native.prepare_field(lut.ctypes.data, block, grid.ctypes.data, t)
+        prepare = native.prepare_cluster if cluster else native.prepare_field
+        extra = (int(cluster == "wide"),) if cluster else ()
+        prepare(lut.ctypes.data, block, grid.ctypes.data, t, *extra)
         return grid.reshape(144, 128, 256).copy()
 
     first = sample(300)
+    grouped = sample(300, cluster=True)
     later = sample(450)
+    assert np.array_equal(grouped, sample(300, cluster=True))
+    assert np.all(grouped >= first)
+    for side in (slice(0, 85), slice(155, None)):
+        for height in (slice(0, 24), slice(24, None)):
+            assert np.any(grouped[height, :, side] > first[height, :, side])
+    assert not np.array_equal(grouped, sample(300, cluster="wide"))
+    del grouped
     assert np.array_equal(first, sample(300))
     for region in (slice(0, 24), slice(24, None)):
         assert first[region].max() > 0

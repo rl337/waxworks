@@ -80,8 +80,15 @@ def relight(frame, land, lighting, rays, distant=False):
 
 
 def run(
-    movie, timelapse=False, cell=None, name="sunlight", seconds=None, approach=None
+    movie,
+    timelapse=False,
+    cell=None,
+    name="sunlight",
+    seconds=None,
+    approach=None,
+    cluster=False,
 ):
+    study = f"cluster-{cluster}" if cluster else "approach"
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -116,8 +123,11 @@ def run(
         del values["seed"]
         block = (ct.c_float * len(values))(*values.values())
         native.field_size.restype = ct.c_size_t
-        native.prepare_field.argtypes = [ct.c_void_p] * 3 + [ct.c_float]
-        native.prepare_field.restype = None
+        prepare = native.prepare_cluster if cluster else native.prepare_field
+        prepare.argtypes = [ct.c_void_p] * 3 + [ct.c_float]
+        if cluster:
+            prepare.argtypes += [ct.c_int]
+        prepare.restype = None
         grid = np.empty(native.field_size() if cell.background == 0 else 1, "f")
         params = (block,)
         sky.argtypes = [ct.c_void_p, ct.c_void_p, *sky.argtypes]
@@ -133,7 +143,7 @@ def run(
     width = (1024 if backlit else 1280) if movie else 1600
     if approach:
         width = 896 if movie else 1280
-        (OUTPUT / "approach.json").write_text(json.dumps(asdict(approach), indent=2))
+        (OUTPUT / f"{study}.json").write_text(json.dumps(asdict(approach), indent=2))
     land = landscape(width)
     if approach:
         # Keep the horizon fixed while lowering the apparent relief of
@@ -157,7 +167,8 @@ def run(
                     t
                 ).distance_km
             if backlit and cell.background == 0:
-                native.prepare_field(lut.ctypes.data, block, grid.ctypes.data, t)
+                extra = (int(cluster == "wide"),) if cluster else ()
+                prepare(lut.ctypes.data, block, grid.ctypes.data, t, *extra)
             jobs = [
                 pool.submit(
                     sky,
@@ -214,7 +225,7 @@ def run(
             return
         if approach and not movie:
             for t in (0, 300, 390, 450, 510, 570, 600, 900):
-                render(t).save(OUTPUT / f"approach-{t}.jpg", quality=95)
+                render(t).save(OUTPUT / f"{study}-{t}.jpg", quality=95)
             return
         if backlit and not movie:
             for t in (0, 30, 60, 90, 120, 150):
@@ -235,7 +246,7 @@ def run(
         rate = 12 if timelapse else 1
         if approach:
             rate = 60
-            path = OUTPUT / "approach.mp4"
+            path = OUTPUT / f"{study}.mp4"
         writer = ff.write_frames(
             str(path), (width, height), fps=24, quality=9, macro_block_size=1
         )
@@ -260,6 +271,7 @@ if __name__ == "__main__":
     mode.add_argument("--timelapse", action="store_true")
     mode.add_argument("--at", type=float)
     source = parser.add_mutually_exclusive_group()
+    source.add_argument("--cluster", choices=("tight", "wide"))
     source.add_argument("--approach", action="store_true")
     source.add_argument("--sun", action="store_true")
     source.add_argument("--preset", choices=presets())
@@ -270,12 +282,20 @@ if __name__ == "__main__":
     if args.recipe:
         cell = StormCell.from_json(args.recipe.read_text())
         name = "custom-" + args.recipe.stem
-    approach = StormApproach() if args.approach else None
+    approach = StormApproach() if args.approach or args.cluster else None
     if approach:
-        name = "approach-initial"
+        name = f"cluster-{args.cluster}-initial" if args.cluster else "approach-initial"
         cell = approach.initial
         if args.movie or args.at is not None:
-            parser.error("Use --approach alone or with --timelapse")
+            parser.error("Use --approach or --cluster alone or with --timelapse")
     if args.at is not None and cell is None:
         parser.error("--at requires --sun, --preset or --recipe")
-    run(args.timelapse or args.movie, args.timelapse, cell, name, args.at, approach)
+    run(
+        args.timelapse or args.movie,
+        args.timelapse,
+        cell,
+        name,
+        args.at,
+        approach,
+        args.cluster,
+    )

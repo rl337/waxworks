@@ -56,3 +56,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Hold the sun, particle paths and storm track fixed while tuning airborne
   scattering. Check the shafts against shadowed ground and preserve
   dark bands between them. Verify zero haze removes the light pass.
+- Compare single and grouped cells at identical times, exposure and sun
+  position. Check for moving gaps between independently evolving towers,
+  overlapping shadows and distinct rain sources.
