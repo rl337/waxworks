@@ -161,3 +161,25 @@ glare and rim light. Haze controls the scattered shafts. Reproduce a frame
 with the same code version, recipe, time, resolution and sample settings.
 Still images and movies use different sample counts. These are visual
 controls, not measured winds or a reconstruction of a particular storm.
+
+## Approaching cell and cloud base
+
+The [WMO Cloud Atlas](https://cloudatlas.wmo.int/observation-of-clouds-from-aircraft-descriptions-cumulonimbus.html)
+places the usual cumulonimbus base below 2 km. Rising air expands and cools
+until it reaches saturation. Similar temperature and moisture across the
+inflow give a roughly level base. Use the [Purdue parcel estimate](https://web.ics.purdue.edu/~dchavas/teaching/interactive/cloud-formation.html)
+of 125 m above ground per degree Celsius of temperature minus dew point.
+
+[Chico airport observations](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=CIC&network=CA_ASOS&data=metar&year1=2024&month1=9&day1=16&year2=2024&month2=9&day2=17&tz=Etc%2FUTC&format=onlycomma&report_type=3)
+on 16 September 2024 at 20:58 UTC give 22/09 and BKN046. That yields a
+1.625 km estimate alongside a reported broken layer at 4,600 ft (1.40 km).
+This single report sets a local scale without establishing a storm type.
+
+Run `python scripts/storm_study.py --approach` for five-minute intervals
+and append `--timelapse` for 15 seconds at 60×. The camera stays put.
+At an assumed closing speed of 18 m/s the tower travels from 23 to 6.8 km
+in 900 seconds. The nominal anvil starts at 10.225 km. The axis base row
+measured from the top is `0.72 - base_km / (0.91125 * distance_km)`,
+moving from 64% to 46%. The near lip appears higher. Ridge relief is
+compressed to 42% for this composition. Rain stays behind the landscape
+plate until the next shot. Neither terrain depth nor rainfall is simulated.

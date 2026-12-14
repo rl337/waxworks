@@ -2,6 +2,7 @@
 
 import argparse
 import ctypes as ct
+import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -13,7 +14,7 @@ import numpy as np
 from foothill_study import OUT, H, draw_key, fissures, noise, ridge_profile
 from PIL import Image, ImageChops, ImageFilter
 
-from waxworks.environment.storm import StormCell, presets
+from waxworks.environment.storm import StormApproach, StormCell, presets
 
 OUTPUT = OUT / "storm-volume"
 
@@ -28,7 +29,7 @@ def landscape(width):
     return land.resize((width, width * 9 // 16), Image.Resampling.LANCZOS)
 
 
-def relight(frame, land, lighting, rays):
+def relight(frame, land, lighting, rays, distant=False):
     # The landscape is a fixed colour key. Project the cloud shadow onto
     # it separately from the atmospheric light scattered by distant rain.
     shadow, rain, light = lighting.split()
@@ -41,13 +42,17 @@ def relight(frame, land, lighting, rays):
     )
     shade = ImageChops.multiply(shade, Image.new("RGB", frame.size, (255, 223, 197)))
     shade = ImageChops.add(shade, shade, 1, 8)
-    frame.paste(shade, (0, round(0.22 * frame.height)), land)
     curtain = Image.composite(
         Image.new("RGB", lighting.size, (255, 191, 94)),
         Image.new("RGB", lighting.size, (52, 47, 52)),
         light,
     )
+    offset = (0, round(0.22 * frame.height))
+    if not distant:
+        frame.paste(shade, offset, land)
     frame.paste(curtain.resize(frame.size), (0, 0), rain.resize(frame.size))
+    if distant:
+        frame.paste(shade, offset, land)
     shafts = Image.new("RGB", lighting.size, (255, 192, 105))
     shafts = Image.composite(
         shafts,
@@ -62,7 +67,9 @@ def relight(frame, land, lighting, rays):
     return ImageChops.screen(frame, glow.resize(frame.size))
 
 
-def run(movie, timelapse=False, cell=None, name="sunlight", seconds=None):
+def run(
+    movie, timelapse=False, cell=None, name="sunlight", seconds=None, approach=None
+):
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -108,12 +115,26 @@ def run(movie, timelapse=False, cell=None, name="sunlight", seconds=None):
         .astype("f")
     )
     width = (1024 if backlit else 1280) if movie else 1600
+    if approach:
+        width = 896 if movie else 1280
+        (OUTPUT / "approach.json").write_text(json.dumps(asdict(approach), indent=2))
     land = landscape(width)
+    if approach:
+        # Keep the horizon fixed while lowering the apparent relief of
+        # the distant ridge. The opening sky needs room below the anvil.
+        half = land.height // 2
+        ridge = land.crop((0, 0, width, half)).resize((width, round(half * 0.42)))
+        land.paste((0, 0, 0, 0), (0, 0, width, half))
+        land.paste(ridge, (0, half - ridge.height))
     height = land.height
     data = np.empty((height, width, 3), "uint8")
     with ThreadPoolExecutor(12) as pool:
 
         def render(t):
+            if approach:
+                block[list(values).index("distance_km")] = approach.sample(
+                    t
+                ).distance_km
             jobs = [
                 pool.submit(
                     sky,
@@ -151,7 +172,11 @@ def run(movie, timelapse=False, cell=None, name="sunlight", seconds=None):
                 for job in jobs:
                     job.result()
                 return relight(
-                    frame, land, Image.fromarray(lighting), Image.fromarray(shafts)
+                    frame,
+                    land,
+                    Image.fromarray(lighting),
+                    Image.fromarray(shafts),
+                    distant=bool(approach),
                 )
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
@@ -160,6 +185,10 @@ def run(movie, timelapse=False, cell=None, name="sunlight", seconds=None):
             if not isfinite(seconds) or not 0 <= seconds <= 180:
                 raise ValueError("Expected 0 to 180 seconds")
             render(seconds).save(OUTPUT / f"{name}-{seconds:g}.jpg", quality=96)
+            return
+        if approach and not movie:
+            for t in (0, 300, 600, 900):
+                render(t).save(OUTPUT / f"approach-{t}.jpg", quality=95)
             return
         if backlit and not movie:
             for t in (0, 30, 60, 90, 120, 150):
@@ -178,6 +207,9 @@ def run(movie, timelapse=False, cell=None, name="sunlight", seconds=None):
             path = OUTPUT / (f"{name}.mp4" if timelapse else f"{name}-real.mp4")
         frames = 360 if timelapse else 240
         rate = 12 if timelapse else 1
+        if approach:
+            rate = 60
+            path = OUTPUT / "approach.mp4"
         writer = ff.write_frames(
             str(path), (width, height), fps=24, quality=9, macro_block_size=1
         )
@@ -202,6 +234,7 @@ if __name__ == "__main__":
     mode.add_argument("--timelapse", action="store_true")
     mode.add_argument("--at", type=float)
     source = parser.add_mutually_exclusive_group()
+    source.add_argument("--approach", action="store_true")
     source.add_argument("--sun", action="store_true")
     source.add_argument("--preset", choices=presets())
     source.add_argument("--recipe", type=Path)
@@ -211,6 +244,12 @@ if __name__ == "__main__":
     if args.recipe:
         cell = StormCell.from_json(args.recipe.read_text())
         name = "custom-" + args.recipe.stem
+    approach = StormApproach() if args.approach else None
+    if approach:
+        name = "approach-initial"
+        cell = approach.initial
+        if args.movie or args.at is not None:
+            parser.error("Use --approach alone or with --timelapse")
     if args.at is not None and cell is None:
         parser.error("--at requires --sun, --preset or --recipe")
-    run(args.timelapse or args.movie, args.timelapse, cell, name, args.at)
+    run(args.timelapse or args.movie, args.timelapse, cell, name, args.at, approach)

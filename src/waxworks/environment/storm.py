@@ -64,10 +64,10 @@ class StormCell:
         ):
             if getattr(self, key) <= 0:
                 raise ValueError(key)
-        if not 0.3 <= self.base_km <= 2.5 or self.base_km + self.depth_km > 5.1:
+        if not 0.3 <= self.base_km <= 2.5 or self.base_km + self.depth_km > 15:
             raise ValueError("Storm outside study altitude range")
         if (
-            not 3 <= self.distance_km <= 9
+            not 3 <= self.distance_km <= 40
             or not 0 < self.sun_z <= 1
             or abs(self.sun_x) > 1
         ):
@@ -151,3 +151,63 @@ def presets():
             rain=1.5,
         ),
     }
+
+
+def condensation_height_km(temperature_c, dewpoint_c):
+    """Estimate a surface parcel's lifting condensation level above ground."""
+    if (
+        not all(isfinite(x) for x in (temperature_c, dewpoint_c))
+        or dewpoint_c > temperature_c
+    ):
+        raise ValueError("Expected finite temperature at or above dew point")
+    return 0.125 * (temperature_c - dewpoint_c)
+
+
+@dataclass(frozen=True)
+class StormApproach:
+    """Fixed-camera study. Seconds are atmospheric time, not playback time."""
+
+    initial: StormCell = StormCell(
+        base_km=1.625,
+        depth_km=8.6,
+        distance_km=23,
+        center_km=-1.35,
+        drift_m_s=1.5,
+        rise_m_s=9,
+        rotation_rad_s=0.0018,
+        radius_km=3.25,
+        shelf_km=5.1,
+        anvil_km=10.4,
+        flare_km=2.1,
+        tilt=0.17,
+        bands=0.55,
+        band_spacing_km=1.1,
+        texture=1.3,
+        billows=1.15,
+        background=0,
+        rain=0.98,
+        rain_offset_km=1.65,
+        sun_x=-0.25,
+        sun_z=0.235,
+        haze=0.75,
+        sun_strength=0.65,
+    )
+    speed_m_s: float = 18
+
+    def sample(self, seconds):
+        if (
+            not isfinite(seconds)
+            or seconds < 0
+            or not isfinite(self.speed_m_s)
+            or self.speed_m_s <= 0
+        ):
+            raise ValueError("Invalid approach time or speed")
+        return replace(
+            self.initial,
+            distance_km=self.initial.distance_km - 0.001 * self.speed_m_s * seconds,
+        )
+
+    def base_row(self, seconds):
+        """Nominal base at the tower axis, in fractions of frame height."""
+        cell = self.sample(seconds)
+        return 0.72 - cell.base_km / (0.91125 * cell.distance_km)

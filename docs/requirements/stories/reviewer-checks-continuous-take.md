@@ -32,3 +32,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Save and reload named storm parameters. Repeat an identical seed and
   physical time after another camera sample. Vary tower, bands, anvil,
   lighting and rainfall independently without editing shader code.
+- Compare a distant whole storm and its approaching underside at fixed
+  camera and cloud-base height. Check the nominal base projection against
+  the ridgeline and keep the rainfall with the moving cell.
