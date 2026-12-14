@@ -5,7 +5,7 @@ from math import cos, pi, sin, sqrt
 
 import numpy as np
 
-from waxworks.environment.pimpernel import UP, ramp, surface
+from waxworks.environment.pimpernel import UP, ramp, seed_profile, surface
 from waxworks.environment.pimpernel_growth import age_leaf, folded_lobe, tube
 from waxworks.environment.pimpernel_growth import pose as juvenile
 from waxworks.environment.shell_contact import separate
@@ -25,33 +25,37 @@ def mix(a, b, w):
     return np.asarray(a) * (1 - w) + np.asarray(b) * w
 
 
-def ellipsoid(name, centre, axes, radii, color, seed=False):
-    u = np.linspace(0.003, pi - 0.003, 21 if seed else 11)[:, None]
-    v = np.linspace(0, 2 * pi, 36 if seed else 16, endpoint=False)[None, :]
+@lru_cache(maxsize=12)
+def seed_mesh(index):
+    u = np.linspace(0.003, pi - 0.003, 25)[:, None]
+    v = np.linspace(0, 2 * pi, 40, endpoint=False)[None, :]
+    r, color = seed_profile(u, v, index)
+    local = np.stack(
+        [
+            0.394 * r * np.sin(v),
+            0.343 * r * np.cos(v),
+            np.broadcast_to(0.555 * np.cos(u), r.shape),
+        ],
+        axis=-1,
+    )
+    # Spin around the centre of the sampled mesh to avoid a false wobble.
+    local -= local[1:-1].mean((0, 1)) * (len(u) - 2) / (len(u) - 1) + (
+        local[0] + local[-1]
+    ).mean(0) / (2 * (len(u) - 1))
+    return local, color
+
+
+def ellipsoid(name, centre, axes, radii, color):
+    u = np.linspace(0.003, pi - 0.003, 11)[:, None]
+    v = np.linspace(0, 2 * pi, 16, endpoint=False)[None, :]
     x, y, z = axes
-    relief = 1
-    if seed:
-        relief = (
-            1
-            + 0.091 * np.cos(4 * v)
-            + 0.04 * np.cos(3 * v + u)
-            + 0.045 * np.sin(15 * u) * np.sin(13 * v)
-        )
-        color = (
-            np.asarray(color)
-            * (
-                1
-                + 0.29 * np.sin(15 * u) * np.sin(13 * v)
-                + 0.19 * np.cos(9 * v + 3 * u)
-            )[:, :, None]
-        )
     radial = radii[0] * np.cos(v)[:, :, None] * x + radii[1] * np.sin(v)[:, :, None] * y
     points = (
         centre
-        + (np.sin(u) * relief)[:, :, None] * radial
+        + (np.sin(u))[:, :, None] * radial
         + (radii[2] * np.cos(u))[:, :, None] * z
     )
-    return surface(name, points, color, True, 0.23 if seed else 0.017)
+    return surface(name, points, color, True, 0.017)
 
 
 @lru_cache(maxsize=1)
@@ -133,14 +137,11 @@ def seeds(t, centre, axes, heights):
             + (0.24 + 0.05 * (j % 3)) * sin(pi * min(1, impact / 0.19))
         )
         spin = (4 + 0.42 * j) * min(time, flight + 0.19)
-        yield ellipsoid(
-            "seed-" + str(j),
-            p,
-            (cos(spin) * x + sin(spin) * axis, y, cos(spin) * axis - sin(spin) * x),
-            (0.51, 0.416, 0.47),
-            [0.101, 0.027, 0.008],
-            True,
+        local, color = seed_mesh(j)
+        basis = np.stack(
+            [cos(spin) * x + sin(spin) * axis, y, cos(spin) * axis - sin(spin) * x]
         )
+        yield surface("seed-" + str(j), p + local @ basis, color, True, 0.135)
 
 
 @lru_cache(maxsize=4)
@@ -211,7 +212,7 @@ def reproductive(i, t, heights):
     fade = ramp(t, 7, ABSCISSION)
     fruit = ramp(t, FRUIT_SET, 14.5)
     dry = ramp(t, 14, 18.7)
-    stalk = mix([0.143, 0.257, 0.029], [0.31, 0.161, 0.046], ramp(t, 16.6, 21.2))
+    stalk = mix([0.143, 0.257, 0.029], [0.233, 0.066, 0.048], ramp(t, 16.1, 19.8))
     yield tube(
         name + "-pedicel",
         path,
@@ -318,13 +319,13 @@ def reproductive(i, t, heights):
         # Sepals remain attached outside the maturing fruit.
         s = np.linspace(0, 1, 13)[:, None]
         q = np.linspace(-1, 1, 7)[None, :]
-        a = 2 * pi * j / 5 + q * (0.61 - 0.596 * s**1.38)
+        a = 2 * pi * j / 5 + q * (0.61 - 0.596 * s**1.38) * (1 - 0.35 * fruit)
         ray = np.cos(a)[:, :, None] * x + np.sin(a)[:, :, None] * y
         r = 0.12 + 0.81 * np.sin(0.88 * pi * s) ** 0.74 + 0.08 * q * q
         r = mix(bud_scale * r, 3.09 * s**0.72, peel) + fruit * 0.46 * np.sin(pi * s)
         h = mix(
             bud_scale * (2.91 * s - 0.09),
-            s * (0.27 + 0.98 * fruit) - 0.45 * np.sin(pi * s) - 0.09 * (1 - s),
+            s * (0.27 + 1.96 * fruit) - 0.45 * np.sin(pi * s) - 0.09 * (1 - s),
             peel,
         )
         sepals.append(tip + r[:, :, None] * ray + h[:, :, None] * axis)
@@ -417,29 +418,20 @@ def reproductive(i, t, heights):
                 onset,
                 3.2,
                 [0.064, 0.174, 0.018],
-                [0.41, 0.25, 0.085],
-                0.78 * (1 - s) ** 2.2,
+                [0.39, 0.218, 0.14],
+                0.68 * (1 - s) ** 2.2,
             ),
             bump=0.04,
         )
         yield sepal
     if t > ABSCISSION:
         yield from fallen_corolla(i, t)
-    # The style stays on the ovary after the corolla drops.
-    size = 0.005 + opening * (1 - 0.999 * ramp(t, ABSCISSION, FRUIT_SET + 0.45))
-    style = tip + axis * (2 * depth + s * size * 1.05)
-    yield tube(
-        name + "-style",
-        style,
-        np.linspace(0.088, 0.054, len(style)) * size,
-        [0.46, 0.147, 0.087],
-    )
-    yield ellipsoid(
-        name + "-stigma",
-        style[-1],
-        (x, y, axis),
-        np.full(3, 0.103 * size),
-        [0.82, 0.42, 0.063],
+    # Retain the slender bent style on the lid through separation.
+    size = 0.005 + opening * (1 - 0.42 * ramp(t, ABSCISSION, FRUIT_SET + 0.45))
+    style = (
+        tip
+        + axis * (2 * depth + s * size * 1.05)
+        + x * fruit * (0.15 * s**2 + 0.14 * s**6)
     )
     # One continuous skin across the equator, including shared normals.
     # Grow axial length first, fill out the shoulders and finally dry down.
@@ -454,12 +446,22 @@ def reproductive(i, t, heights):
         - 1.15 * np.cos(b)
         + np.sin(b) * (0.24 * np.sin(5 * a + i) + 0.13 * np.cos(9 * a + 4 * b))
     )
-    color = drying_color(t, onset, 2.95, [0.104, 0.235, 0.024], [0.49, 0.265, 0.096])
+    # The pollinated ovary pales to ivory, with a rosy blush around
+    # the attachment and a warm ochre cap as the wall dries.
+    pole = np.cos(b)
+    blush = (0.5 - 0.5 * pole) ** 1.6
+    ivory = mix([0.88, 0.63, 0.43], [0.34, 0.105, 0.134], blush[..., None])
+    young = mix([0.104, 0.235, 0.024], ivory, ramp(t, 12.1, 15.4))
+    ripe = mix([0.82, 0.42, 0.047], [0.29, 0.104, 0.075], blush[..., None])
+    color = drying_color(t, onset, 2.95, young, ripe)
+    ribs = np.cos(5 * a + 0.09 * np.sin(3 * b)) * np.sin(b)
+    color *= (1 + 0.078 * ribs - 0.17 * np.maximum(0, -ribs) ** 9)[..., None]
     ray = np.cos(a)[:, :, None] * x + np.sin(a)[:, :, None] * y
     shoulders = (
         1
-        - 0.3 * (1 - fruit) * np.cos(b)
-        + (0.045 * (1 - fruit) + 0.013) * np.cos(5 * a)
+        - 0.3 * (1 - fruit) * pole
+        + fruit * (0.085 * pole + 0.12 * pole**2)
+        + (0.045 * (1 - fruit) + 0.018) * ribs
     )
     points = (
         centre
@@ -469,9 +471,9 @@ def reproductive(i, t, heights):
     _, triangles, rgb, normals, bump = surface(
         name,
         points,
-        color * (0.92 + 0.1 * np.cos(5 * a) + 0.05 * np.cos(13 * a))[:, :, None],
+        color,
         True,
-        0.155,
+        0.044,
     )
     half = len(triangles) // 2
     yield name + "-bowl", triangles[half:], rgb[half:], normals[half:], bump
@@ -489,8 +491,22 @@ def reproductive(i, t, heights):
         rotation = np.column_stack(
             [x * cos(angle) - axis * sin(angle), y, axis * cos(angle) + x * sin(angle)]
         ) @ np.stack([x, y, axis])
+        style = origin + (style - centre) @ rotation.T
         lid = origin + (lid - centre) @ rotation.T
         lid_normals = np.rint(lid_normals @ rotation.T).astype("i1")
+    yield tube(
+        name + "-style",
+        style,
+        np.linspace(0.088, 0.054, len(style)) * size,
+        [0.19, 0.061, 0.024],
+    )
+    yield ellipsoid(
+        name + "-stigma",
+        style[-1],
+        (x, y, axis),
+        np.full(3, 0.103 * size),
+        mix([0.82, 0.42, 0.063], [0.19, 0.067, 0.024], fruit),
+    )
     yield name + "-lid", lid, rgb[:half], lid_normals, bump
     if i == 1 and t >= 14.5:
         yield from seeds(t, centre, (x, y, axis), heights)

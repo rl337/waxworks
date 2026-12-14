@@ -465,7 +465,7 @@ detaches and the proximal bowl remains on the plant. See the
 [UC IPM photographs](https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/)
 and [capsule detail in figure 3](https://www.jardibotanic-gombren.cat/docs/ANAGALLIS%20ARVENSIS.pdf).
 
-Check 5.8 seconds for lobe separation, 15.5 for the green capsule and
+Check 5.8 seconds for lobe separation, 15.5 for the blushed capsule and
 19.5 for the exposed seeds. The packing test bounds twelve irregular seeds
 inside a 4.2 mm capsule and checks pairwise clearance. The descent uses
 12× slow motion. The landing model samples the terrain under a 0.46 mm
@@ -473,7 +473,7 @@ contact envelope at each endpoint. Lateral scatter, cap motion and bounce
 are choreographed. There is no coupled collision solver or bee visit in
 this take. The leaves hold their final vegetative pose while their pigment ages.
 The fixed-camera proof `leaf-age.png` compares the lower leaves at the
-start of the fruit study, at the green capsule (frame 371) and at seed
+start of the fruit study, at the blushed capsule (frame 371) and at seed
 release (frame 504).
 
 The [species description by Prigge and Gibson](https://www.smmflowers.org/mobile/ANF-descriptions/Anagallis_arvensis_UCLA_SantaMonicas.pdf)
@@ -488,6 +488,19 @@ The ovary is present during bloom. Axial and radial growth run on separate
 curves to express swelling at the flower base, then the skin contracts as
 it dries. These proportions are exaggerated for legibility. The central
 placenta and developing ovules are omitted.
+
+The [Makaques gallery](http://www.makaques.com/gallery.php?sp=1523)
+photographs supplied for the study inform the cream shell, pink shading
+near the pedicel, amber lid and bent remnant of the style. The style travels
+with the lid. The thin shell appearance is a surface shading approximation.
+The colour sequence is inferred from the photographs.
+
+The [IDTools seed description](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html)
+describes dark seeds with three to five sides and raised scales. The
+germinating seed and the twelve released seeds share a tapered profile
+and a deterministic field of irregular bumps. The opening close-up uses
+a denser grid split into two halves. The released seeds are smaller
+(1.11 mm long versus 1.26 mm) to fit the capsule.
 
 Drying is staged independently for each sepal, the pedicel and the
 capsule. Sepal tips and exposed edges turn straw-coloured first, with some

@@ -155,22 +155,54 @@ def root_shoot_deformer(rings=90):
     return CurveDeformer(mesh.displace("shoot", offset.reshape(-1, 3)), anchor=30)
 
 
+def seed_profile(u, az, index):
+    """Rounded polygonal testa with scattered raised scales in angular coordinates."""
+    pole = np.cos(u)
+    sides = (4, 3, 5)[index % 3]
+    angle = az + 0.29 * index + 0.12 * np.sin(3 * u)
+    lobes = np.cos(sides * angle)
+    # Broad, nearly flat distal face narrows towards the hilum.
+    radius = np.sin(u) ** (0.76 + 0.23 * pole) * (1 - 0.24 * pole)
+    radius = radius * (0.98 + 0.088 * lobes + 0.024 * lobes**2 + 0.027 * np.sin(az + u))
+    # Irregular raised cells. Wrap azimuth so both seam edges agree.
+    rng = np.random.default_rng(1523 + index)
+    rows, cols = 16, 32
+    centres = rng.uniform(0.14, 0.86, (rows, cols, 2))
+    lat, lon = u * rows / pi, az * cols / (2 * pi)
+    row, col = np.floor(lat).astype(int), np.floor(lon).astype(int)
+    nearest = np.full(radius.shape, 4.0)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            jitter = centres[(row + dy) % rows, (col + dx) % cols]
+            dist = (lat - row - dy - jitter[..., 0]) ** 2 + (
+                lon - col - dx - jitter[..., 1]
+            ) ** 2
+            nearest = np.minimum(nearest, dist)
+    scales = np.exp(-11 * nearest) * np.sin(u) ** 1.5
+    radius *= 1 + 0.046 * scales
+    pigment = (
+        np.array([0.031, 0.014, 0.013])
+        * (0.81 + 0.16 * lobes + 0.14 * np.sin(5 * az + 3 * u + index))[..., None]
+    )
+    pigment += scales[..., None] * [0.045, 0.024, 0.012]
+    return radius, pigment
+
+
+@lru_cache(maxsize=2)
+def coat_profile(sign):
+    u = np.linspace(0.004, pi - 0.004, 57)[:, None]
+    v = np.linspace(0, pi, 45)[None, :]
+    az = sign * v + 0.046 * np.sin(17 * u) + 0.029 * np.cos(27 * u)
+    radius, pigment = seed_profile(u, az, 0)
+    return np.cos(u), 0.47 * radius * np.sin(az), 0.40 * radius * np.cos(az), pigment
+
+
 def coat(t, sign):
     swelling = ramp(t, 0.45, 2.8)
     release = ramp(t, 5.4, 7.55)
     split = ramp(t, 2.72, 5.32)
     # Shared, ragged longitudinal seam, peeling away from the radicle end.
-    u = np.linspace(0.004, pi - 0.004, 57)[:, None]
-    v = np.linspace(0, pi, 45)[None, :]
-    x = np.cos(u)
-    az = sign * v + 0.046 * np.sin(17 * u) + 0.029 * np.cos(27 * u)
-    radius = np.sin(u) ** 0.82 * (1 - 0.14 * x) * (0.97 + 0.074 * np.cos(4 * az + 0.4))
-    ridge = (0.5 + 0.5 * np.cos(35 * u + 1.9 * np.sin(13 * az))) ** 5
-    net = (0.5 + 0.5 * np.cos(38 * az + 2 * np.cos(19 * u))) ** 6
-    relief = np.maximum(ridge, net)
-    radius *= 1 + 0.044 * relief
-    y = 0.47 * radius * np.sin(az)
-    z = 0.40 * radius * np.cos(az)
+    x, y, z, pigment = coat_profile(sign)
     theta = sign * (split * (0.26 + 0.24 * x) + (0.52 + 0.11 * sign) * release)
     scale = 1 + 0.145 * swelling
     pts = np.stack(
@@ -186,12 +218,7 @@ def coat(t, sign):
         ],
         axis=-1,
     )
-    pigment = (
-        np.array([0.115, 0.038, 0.013])
-        * (0.36 + 1.65 * relief[:, :, None])
-        * (1 - 0.69 * np.exp(-(u[:, :, None] ** 2) / 0.056))
-    )
-    return surface("coat" + str(sign), pts, pigment, bump=0.36)
+    return surface("coat" + str(sign), pts, pigment, bump=0.135)
 
 
 def blade(

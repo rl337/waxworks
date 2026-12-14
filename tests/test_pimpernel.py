@@ -154,3 +154,8 @@ def test_interveinal_folds_leave_midrib_and_margin_in_place():
     section = drops[:, 18]
     peaks = (section[1:-1] > section[:-2]) & (section[1:-1] > section[2:])
     assert peaks.sum() >= 4
+
+
+def test_raised_scales_and_colour_match_at_both_seed_coat_seams():
+    for a, b in zip(plant.coat_profile(-1)[1:], plant.coat_profile(1)[1:], strict=True):
+        np.testing.assert_allclose(a[:, [0, -1]], b[:, [0, -1]], atol=1e-12)

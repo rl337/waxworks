@@ -233,3 +233,42 @@ def test_drying_starts_at_free_ends_and_preserves_green_sepal_bases(index):
     assert turning["lid"][:128, 0].mean() > turning["bowl"][-128:, 0].mean() + 0.12
     np.testing.assert_allclose(turning["pedicel"], green["pedicel"])
     assert np.ptp([turning[f"sepal{j}"][:, 0].mean() for j in range(5)]) > 0.01
+
+
+def test_seed_profiles_are_dark_tapered_and_vary_with_packing_position():
+    profiles = []
+    for index in range(12):
+        local, rgb = fruit.seed_mesh(index)
+        assert 1.0 < np.ptp(local[:, :, 2]) < 1.5
+        assert np.ptp(local[6, :, 0]) < np.ptp(local[-7, :, 0])
+        assert rgb.mean((0, 1)).max() < 0.05
+        assert np.ptp(rgb[:, :, 0]) > 0.02
+        # Count prominent ridges in the central cross section.
+        r = np.linalg.norm(local[12, :, :2] / [0.394, 0.343], axis=1)
+        profiles.append(np.abs(np.fft.rfft(r))[1:].argmax() + 1)
+    assert set(profiles) == {3, 4, 5}
+
+
+def test_capsule_blush_and_style_travel_with_lid():
+    def sample(t):
+        return {
+            name: (p, rgb)
+            for name, p, rgb, *_ in fruit.reproductive(1, t, np.zeros(12))
+        }
+
+    pale = sample(15.4)
+    amber = sample(18.5)
+    assert pale["bud1-lid"][1][:, 2].mean() > 0.25
+    assert amber["bud1-lid"][1][:, 2].mean() < 0.1
+    assert pale["bud1-lid"][1][:, 1].mean() > 2 * pale["bud1-bowl"][1][:, 1].mean()
+    for t in (15.4, 18.5, 19.4, 19.65, 20.1):
+        parts = sample(t)
+        pole = parts["bud1-lid"][0][:128:2, 0].mean(0)
+        style = parts["bud1-style"][0]
+        base = style[:32:2, 0].mean(0)
+        end = style[-32::2, 2].mean(0)
+        np.testing.assert_allclose(base, pole, atol=0.0001)
+        assert np.linalg.norm(end - pole) > 0.6
+        np.testing.assert_allclose(
+            parts["bud1-stigma"][0].mean((0, 1)), end, atol=0.0001
+        )
