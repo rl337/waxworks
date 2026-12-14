@@ -323,7 +323,7 @@ before accepting the clips.
 
 | Screen time | Evidence and interpretation |
 | --- | --- |
-| 0–3 s | [IDTools](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html) informed the brown ridged seed and approximately 1.26 mm length. Swelling by 14.5% is an artistic estimate. |
+| 0–3 s | [IDTools](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html) informed the dark angular seed and approximately 1.26 mm length. Swelling by 14.5% is an artistic estimate. |
 | 3–7 s | [Primula vulgaris, figure 6](https://purews.inbo.be/ws/portalfiles/portal/5612152/Jacquemyn_etal_2009_JEcol.pdf#page=17) supplies family-level sequencing. The seam, coat peeling and settling, hook and root trajectory are inferred. |
 | 7–11 s | [Lysimachia tyrrhenia, p. 48](https://obv-na.fr/ofsa/ressources/6_conservation/Etude_Lysimachia_tyrrhenia_VF.pdf#page=49) informs the paired cotyledon pose by analogy. |
 | 11–15 s | [UC IPM scarlet pimpernel](https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/) informs the opposite leaves and growing tip. Use the final rooted pose as the starting point for later growth. |
@@ -331,8 +331,16 @@ before accepting the clips.
 The [AOSA seedling guide, Primrose Family II](https://analyzeseeds.com/wp-content/uploads/download-manager-files/2023-AOSA-Rules-Volume-4.pdf#page=126)
 lists scarlet pimpernel as an epigeal dicot with reserves in leaf-like
 cotyledons and endosperm. The model combines that reserve volume into two
-pale lobes for the macro shot. Their cross sections flatten as they rise,
-separate and turn green. The seed coat peels away independently. After the
+pale lobes for the macro shot. Their rounded outer faces use the same
+tapered profile as the coat and their inner faces meet across a narrow
+gap. Expansion beyond the closed coat capacity drives a tear from the
+radicle end. Both halves share a deterministic jagged fracture and sample
+the opposite lip for smooth shading before separation.
+
+From about 5 to 7 seconds, the halves ride up on the expanding seed leaves.
+As the lobes flatten, the halves slip off at slightly different times.
+Three contact proxies on each half follow it through lifting and landing.
+These times and the slip paths are authored for the shot. After the
 true leaves expand, the same seed leaves curl, discolour and drop at
 slightly different times. Packing, senescence timing and trajectories are
 reconstructions. There is no separate endosperm mesh or nutrient simulation.

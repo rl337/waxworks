@@ -159,3 +159,24 @@ def test_interveinal_folds_leave_midrib_and_margin_in_place():
 def test_raised_scales_and_colour_match_at_both_seed_coat_seams():
     for a, b in zip(plant.coat_profile(-1)[1:], plant.coat_profile(1)[1:], strict=True):
         np.testing.assert_allclose(a[:, [0, -1]], b[:, [0, -1]], atol=1e-12)
+
+
+def test_progressive_tear_and_delayed_coat_release():
+    a, _ = plant._coat_points(2.5, -1)
+    b, _ = plant._coat_points(2.5, 1)
+    np.testing.assert_allclose(a[:, [0, -1]], b[:, [0, -1]], atol=1e-10)
+    assert np.ptp(a[:, 0, 1]) > 0.1
+    _, front = plant._coat_points(3.55, 1)
+    assert front[0, 0] > 0 and front[-1, 0] == 0
+    for sign in (-1, 1):
+
+        def height(t):
+            return plant.coat(t, sign)[1][:, :, 2].mean()
+
+        assert height(6.35) > height(4) + 0.75
+        assert height(8) < height(6.9) - 0.7
+
+        def thickness(t):
+            return np.ptp(plant.cotyledon(t, plant.shoot(t)[1], sign)[1][:, :, 1])
+
+        assert thickness(6.95) < thickness(6.35) * 0.8

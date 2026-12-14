@@ -283,3 +283,19 @@ def test_pimpernel_ages_from_older_tips_through_seed_set():
     brown = blade[..., 0] > 1.65 * blade[..., 1]
     assert 0 < brown.mean() < 0.15
     assert not brown[:24, 4:-4].any()
+
+
+@pytest.mark.parametrize("t", [2.5, 3.5, 4.33, 5.1, 6.35, 6.9, 7.25])
+def test_cotyledons_fill_the_coat_and_clear_the_fracture(t):
+    plant = textures.pimpernel
+    organs = plant.pose(t)
+    coats = [p for n, p, *_ in organs if n.startswith("coat")]
+    lobes = [p for n, p, *_ in organs if n.startswith("cotyledon")]
+    for shell in coats:
+        for lobe in lobes:
+            assert not _triangles_cross(shell, lobe)
+    if t <= 6.35:
+        outer = np.concatenate(coats).reshape(-1, 3)
+        inner = np.concatenate(lobes).reshape(-1, 3)
+        assert np.all(np.ptp(inner, axis=0) > 0.85 * np.ptp(outer, axis=0))
+        np.testing.assert_allclose(inner.mean(0), outer.mean(0), atol=0.04)

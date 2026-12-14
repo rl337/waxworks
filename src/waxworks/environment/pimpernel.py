@@ -93,19 +93,15 @@ def root_shoot_centerline(t):
 
 def contact_shapes(t):
     """Spherical contact proxies for the swelling coat and growing radicle."""
-    swell = ramp(t, 0.45, 2.8)
-    split = ramp(t, 2.6, 6.5)
     beads = root_shoot_centerline(t)[0][40::-2]
-    coat = [
-        (
-            x - 0.12 * split,
-            side * 0.23 * split,
-            0.35 - 0.065 * split,
-            (0.29 + 0.052 * swell - 0.04 * split) * scale,
-        )
-        for side in (-1, 1)
-        for x, scale in [(-0.6, 0.82), (-0.3, 1), (0.02, 0.82)]
-    ]
+    coat = []
+    for sign in (-1, 1):
+        points, _ = _coat_points(t, sign)
+        # Follow the broad side of the testa through lift and settling.
+        for row in (17, 28, 39):
+            ring = points[row]
+            centre = ring.mean(0)
+            coat.append((*centre, 0.67 * np.linalg.norm(ring[0] - ring[-1]) / 2))
     return np.vstack(
         (np.column_stack((beads, np.linspace(0.102, 0.04, len(beads)))), coat)
     )
@@ -192,33 +188,94 @@ def seed_profile(u, az, index):
 def coat_profile(sign):
     u = np.linspace(0.004, pi - 0.004, 57)[:, None]
     v = np.linspace(0, pi, 45)[None, :]
-    az = sign * v + 0.046 * np.sin(17 * u) + 0.029 * np.cos(27 * u)
+    # One repeatable fracture shared by both lips, with coarse excursions
+    # and finer teeth. Both ends of the seam converge at the poles.
+    rng = np.random.default_rng(1523)
+    teeth = rng.uniform(-0.115, 0.115, u.shape)
+    az = sign * v + np.sin(u) * (0.126 * np.sin(8 * u) + 0.073 * np.sin(21 * u) + teeth)
     radius, pigment = seed_profile(u, az, 0)
     return np.cos(u), 0.47 * radius * np.sin(az), 0.40 * radius * np.cos(az), pigment
 
 
-def coat(t, sign):
-    swelling = ramp(t, 0.45, 2.8)
-    release = ramp(t, 5.4, 7.55)
-    split = ramp(t, 2.72, 5.32)
-    # Shared, ragged longitudinal seam, peeling away from the radicle end.
-    x, y, z, pigment = coat_profile(sign)
-    theta = sign * (split * (0.26 + 0.24 * x) + (0.52 + 0.11 * sign) * release)
-    scale = 1 + 0.145 * swelling
-    pts = np.stack(
-        [
-            np.broadcast_to(-0.29 + 0.63 * x * scale - 0.165 * release, y.shape),
-            scale * (y * np.cos(theta) + z * np.sin(theta))
-            + sign * (split * (0.205 + 0.045 * x) + 0.12 * release),
-            0.39
-            + 0.26 * sin(pi * release)
-            + 0.05 * swelling
-            - 0.14 * release
-            + (1 - 0.42 * release) * scale * (z * np.cos(theta) - y * np.sin(theta)),
-        ],
-        axis=-1,
+def seed_frame(t, node):
+    """Cotyledon expansion fills the testa before exceeding its capacity."""
+    hydration = ramp(t, 0.45, 2.8)
+    pressure = ramp(t, 2.55, 5.15)
+    expansion = 0.145 * hydration + 0.26 * pressure
+    size = 1 + min(0.145, expansion)
+    strain = max(0.0, expansion - 0.145) / 0.26
+    lift = ramp(t, 4.95, 7.25)
+    tilt = pi / 2 * lift
+    axis = np.array([cos(tilt), 0, -sin(tilt)])
+    across = np.array([sin(tilt), 0, cos(tilt)])
+    centre = node - 0.395 * axis + UP * (0.05 * hydration * (1 - lift))
+    return centre, axis, across, size, strain
+
+
+def _coat_points(t, sign):
+    # The halves ride up on the lobes until flattening releases their grip.
+    detach = 6.93 + 0.14 * sign
+    attached = min(t, detach)
+    node = shoot(attached)[1]
+    centre, axis, across, size, strain = seed_frame(attached, node)
+    x, y, z, _ = coat_profile(sign)
+    # The crack propagates from the radicle end. Expansion behind the
+    # advancing front holds each half against the cotyledons.
+    split = np.clip(1.65 * strain - 0.325 * (1 - x), 0, 1)
+    split = split * split * (3 - 2 * split)
+    slip = ramp(t, detach - 0.32, detach + 0.45)
+    flight = min(1.0, max(0.0, (t - detach) / 0.9))
+    turn = sign * (split * (0.077 + 0.067 * x) + 0.93 * slip)
+    lateral = size * (y * np.cos(turn) + z * np.sin(turn)) + sign * (
+        split * (0.145 + 0.048 * x) + 0.59 * slip
     )
-    return surface("coat" + str(sign), pts, pigment, bump=0.135)
+    vertical = size * (z * np.cos(turn) - y * np.sin(turn))
+    pts = centre + (0.63 * size * x)[..., None] * axis + vertical[..., None] * across
+    pts[:, :, 1] += lateral
+    pts[:, :, 0] -= 0.39 * slip
+    pts[:, :, 2] += (0.035 - pts[:, :, 2].min()) * flight**2
+    return pts, split
+
+
+def coat(t, sign):
+    points, split = _coat_points(t, sign)
+    pigment = coat_profile(sign)[-1]
+    # Borrow one column from across the split for smooth normals where
+    # the shell remains closed. Discard the extra faces before rendering.
+    opposite, _ = _coat_points(t, -sign)
+    weight = np.clip(split * 10, 0, 1)
+
+    def adjacent(edge, inner):
+        ghost = 2 * points[:, edge] - points[:, inner]
+        return ghost * weight + opposite[:, inner] * (1 - weight)
+
+    padded = np.concatenate(
+        [adjacent(0, 1)[:, None], points, adjacent(-1, -2)[:, None]], axis=1
+    )
+    name, tri, rgb, normals, bump = surface(
+        "coat" + str(sign),
+        padded,
+        np.pad(pigment, ((0, 0), (1, 1), (0, 0)), mode="edge"),
+        bump=0.135,
+    )
+
+    def trim(data):
+        return data.reshape(len(points) - 1, -1, *data.shape[1:])[:, 2:-2].reshape(
+            -1, *data.shape[1:]
+        )
+
+    return name, trim(tri), trim(rgb), trim(normals), bump
+
+
+@lru_cache(maxsize=2)
+def _reserve_profile(sign):
+    # A D-shaped cross section gives each cotyledon a rounded outer
+    # surface and a nearly flat inner face against its partner.
+    u = np.linspace(0.04, pi - 0.04, 41)[:, None]
+    v = np.arange(32) * pi / 16
+    angle = sign * np.arccos(np.cos(v))
+    r, _ = seed_profile(u, angle, 0)
+    return np.cos(u), r * np.cos(v), r * np.maximum(0, np.sin(v))
 
 
 def blade(
@@ -355,8 +412,7 @@ def growing_tip(name, base, radius, tangent=UP):
 
 def cotyledon(t, node, sign):
     """A folded reserve lobe unfolds into the same leaf, then senesces."""
-    swell = ramp(t, 0.45, 2.8)
-    lift = ramp(t, 4.65, 7.45)
+    centre, axis, across, size, strain = seed_frame(t, node)
     unfold = ramp(t, 6.65 + 0.18 * sign, 10.35 + 0.18 * sign)
     expand = ramp(t, 6.2, 10.95)
     dry = ramp(t, 17.2 + 0.55 * sign, 22.6 + 0.55 * sign)
@@ -365,20 +421,22 @@ def cotyledon(t, node, sign):
     v = np.arange(32) * pi / 16
     span = np.sin(pi * u) ** (0.54 + 0.14 * expand)
     turn = 0.94 + (pi if sign < 0 else 0)
-    # Raise the paired cotyledons together before they fan out.
-    tilt = pi / 2 * lift
-    along = np.array([-cos(tilt), 0, sin(tilt)])
-    across = np.array([sin(tilt), 0, cos(tilt)])
-    size = 1 + 0.145 * swell
-    width = 0.286 * size
+    x, z, y = _reserve_profile(sign)
+    flatten = ramp(t, 6.35, 7.6)
     packed = (
-        node
-        + size * (0.903 * u)[:, :, None] * along
-        + (width * span * np.cos(v))[:, :, None] * across
+        centre
+        + (0.603 * size * x)[..., None] * axis
+        + (0.36 * size * z * (1 - 0.018 * np.maximum(0, -z)))[..., None] * across
     )
-    packed = packed + sign * (0.012 + 0.161 * size * span * (1 + 0.96 * np.sin(v)))[
-        :, :, None
-    ] * np.array([0, 1, 0])
+    packed[:, :, 1] += sign * (
+        0.006
+        + size
+        * 0.434
+        * y
+        * (1 + (0.13 + 0.03 * ramp(t, 3.9, 4.25)) * strain)
+        * (1 - 0.66 * flatten)
+        + strain * 0.016 * span
+    )
     radial = np.array([cos(turn), sin(turn), 0])
     # Match the packed cross-section orientation through the unfolding arc.
     side = -sign * np.cross(UP, radial)
@@ -403,7 +461,7 @@ def cotyledon(t, node, sign):
         :, :, None
     ] * UP
     leaf += ((0.126 - 0.085 * expand) * span * np.sin(v))[:, :, None] * outward
-    blend = ramp(t, 6.25, 7.6)
+    blend = ramp(t, 6.95, 8.35)
     points = (1 - blend) * packed + blend * leaf
     green = ramp(t, 4.2, 8.1)
     color = (1 - green) * np.array([0.64, 0.55, 0.235]) + green * np.array(
