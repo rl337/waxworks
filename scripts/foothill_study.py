@@ -48,6 +48,21 @@ def fissures():
     return (second - first) * np.clip(d * 4, 0, 1)
 
 
+def ridge_profile(i):
+    x = X[0]
+    ridge = np.interp(
+        x,
+        [0, 0.13, 0.24, 0.36, 0.49, 0.66, 0.78, 0.86, 1],
+        [
+            [0.33, 0.31, 0.35, 0.39, 0.41, 0.37, 0.32, 0.30, 0.27],
+            [0.36, 0.37, 0.40, 0.425, 0.445, 0.40, 0.39, 0.35, 0.33],
+            [0.39, 0.42, 0.444, 0.455, 0.48, 0.45, 0.41, 0.407, 0.378],
+        ][i],
+    )
+    ridge += noise(50 + i, 12, 0)[0] * 0.005
+    return ridge
+
+
 def draw_key(stage, cracks, clouds, field):
     storm = stage == 0
     green = stage == 1
@@ -67,17 +82,7 @@ def draw_key(stage, cracks, clouds, field):
     rgb = mix(sky, cloud, density * 2)
     grains = rng.normal(size=X.shape)
     for i in range(3):
-        x = X[0]
-        ridge = np.interp(
-            x,
-            [0, 0.13, 0.24, 0.36, 0.49, 0.66, 0.78, 0.86, 1],
-            [
-                [0.33, 0.31, 0.35, 0.39, 0.41, 0.37, 0.32, 0.30, 0.27],
-                [0.36, 0.37, 0.40, 0.425, 0.445, 0.40, 0.39, 0.35, 0.33],
-                [0.39, 0.42, 0.444, 0.455, 0.48, 0.45, 0.41, 0.407, 0.378],
-            ][i],
-        )
-        ridge += noise(50 + i, 12, 0)[0] * 0.005
+        ridge = ridge_profile(i)
         slope = Y - ridge
         shade = field * 5 + noise(i, 11, 1.8) * 6 + 3 * grains
         base = ([122, 129, 130], [94, 106, 111], [72, 84, 79])[i]

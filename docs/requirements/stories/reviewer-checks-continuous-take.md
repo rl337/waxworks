@@ -18,3 +18,9 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Compare the same horizon, rocks and open foreground in dry, flowering
   and senescent views. Keep the flight corridor legible and record which
   features come from a location reference and which are invented.
+
+### Storm sky
+
+- Judge a shared level cloud base in perspective, dark undersides, lit
+  rising lobes and distinct near and far motion above the same ridges.
+  Compare a repeated time sample after seeking. Reject sliding flat noise.

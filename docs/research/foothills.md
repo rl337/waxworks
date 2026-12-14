@@ -45,3 +45,26 @@ secondary drops and shared wetness history. The 64 × 64 grid covers
 coverage only. Resolve individual splash marks locally, displace loose
 grains and let water soak in. Compare dry crust and already damp soil
 under identical impacts before integrating the camera descent.
+
+## Storm sky motion study
+
+Run `python scripts/storm_study.py` for matched stills ten seconds apart,
+or add `--movie` for the 240-frame 720p preview. The script uses Clang,
+NumPy, Pillow and imageio-ffmpeg. Outputs stay under
+`build/productions/reed-bed/foothills/storm-volume/`. The view gives the
+sky more room by shifting the existing ridge plate down 22% of the frame.
+
+The [UIUC cloud catalogue](https://www.meteor.iastate.edu/~mt206/scout_pres/clouds/more_fair_cumulus.html)
+describes the lifting condensation level. The [WMO cumulus description](https://cloudatlas.wmo.int/en/definition-cumulus-cu.html)
+guides the sunlit towers. Compare the [storm base](https://cloudatlas.wmo.int/en/observation-of-clouds-from-aircraft-descriptions-cumulonimbus.html)
+with the distant, flatter deck.
+
+The CPU study traces a three-dimensional density field. A nominal 1 km
+condensation level softens over a shallow layer. The same altitude appears
+at different screen heights with distance. Unequal towers share that base.
+The field advects right and towards the viewer with faster flow aloft.
+Fine detail rises through the envelope and the principal tower grows.
+Lighting probes towards the sun approximate self-shadowing. The heights
+and velocities are artistic parameters. This is a procedural model, not
+a forecast or fluid simulation. Terrain shading remains fixed. Rain shafts,
+lightning and moving shadows on the ground are separate integration work.

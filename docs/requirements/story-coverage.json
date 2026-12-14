@@ -316,6 +316,8 @@
       "path": "docs/requirements/stories/reviewer-checks-continuous-take.md",
       "evidence": [
         "scripts/foothill_study.py",
+        "scripts/storm_study.py",
+        "scripts/storm_volume.c",
         "docs/research/foothills.md",
         "docs/living-environments.md"
       ],
