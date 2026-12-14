@@ -134,3 +134,12 @@ effective lever, 0.069 N/m stiffness, 9.2 rad/s natural frequency and 0.64
 damping ratio tune one angular mode. A landing impulse precedes a 290 ms
 weight transfer. This study models neither soil contact for the tall stem
 nor the insect's reasons for choosing a side.
+
+The worker braces in response to the absolute angular speed of the support.
+A smooth response from 0.65 to 5.5 rad/s engages over a 35 ms time constant
+and relaxes over 245 ms. The bee draws its thorax nearer the rim, folds
+the abdomen to 0.94 rad, tucks the head and quiets the antennae. The slower
+release carries the tuck through the reversal. As the stem settles the
+abdomen eases to about 0.5 rad and the forefeet sweep the anthers.
+These are pose controls for the study. The frame log records the response
+and abdominal curl alongside the bloom angle.

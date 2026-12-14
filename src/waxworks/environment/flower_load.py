@@ -233,7 +233,7 @@ class FlowerLoad:
         )
         return pose, posture @ rotation, offset
 
-    def local_pose(self, t, bee, phase, room):
+    def local_pose(self, t, bee, phase, room, *, brace=0.0, working_curl=0.8):
         scale = bee.instance.parameters["length_m"] / 16
         # Slow flight retains a hanging abdomen. Fast transit extends it.
         before = max(0, TOUCH - t)
@@ -243,19 +243,22 @@ class FlowerLoad:
         reach = ramp(air, 0, 0.38)
         beat = 1 - self.transfer(t)
         lean = ramp(t, TOUCH + 0.14, 2.1) * (1 - ramp(t, 3.04, LIFT - 0.09))
-        work = lean * (0.93 + 0.07 * sin(12 * t))
+        work = (1 - brace) * lean * (0.93 + 0.07 * sin(12 * t))
         # Pitch about the centre of the thorax, independently of the neck
         # and abdominal joints. The head advances only after contact.
         attitude = -0.30 * (1 - speed) + 0.36 * work + 0.07 * speed
-        posture = pitch(attitude)
-        curl = (0.35 + 0.45 * work) * (0.68 + 0.32 * room) * (1 - speed) - 0.23 * speed
-        nod = 0.13 * (1 - speed) + 0.33 * work
+        posture = pitch(attitude - 0.16 * brace)
+        curl = (0.35 + (working_curl - 0.35) * work) * (0.68 + 0.32 * room) * (
+            1 - speed
+        ) - 0.23 * speed
+        curl += (0.94 - curl) * brace
+        nod = 0.13 * (1 - speed) + 0.33 * work + 0.42 * brace
         pivot = np.array([0, 0, 5.5]) * scale
         center = np.array(
             [
                 -0.0015 - (5.49 - 2.05 * work) * scale,
                 0,
-                0.00122 + (5.75 - 0.66 * work) * scale,
+                0.00122 + (5.75 - 0.66 * work - 0.85 * brace) * scale,
             ]
         )
         origin = center - pivot @ posture
@@ -282,7 +285,10 @@ class FlowerLoad:
             stroke=beat * (0.32 + 0.54 * sin(2 * pi * phase)),
             gather=gather,
             probe=0.04 + 0.12 * work,
-            antenna_sweep=0.58 * sin(7 * t + 0.56 * sin(9 * t)) * (1 - beat),
+            antenna_sweep=0.58
+            * sin(7 * t + 0.56 * sin(9 * t))
+            * (1 - beat)
+            * (1 - brace),
             feet=tuple(map(tuple, feet)),
             curl=curl,
             nod=nod,
@@ -467,6 +473,23 @@ class ArchedVisit(FlowerLoad):
                 normals=np.rint(part.normals @ orient).clip(-127, 127).astype("i1"),
             )
 
+    @cached_property
+    def brace_history(self):
+        # Fast recruitment and slower release keep the worker tucked
+        # through the reversal without reacting to every small oscillation.
+        response = np.zeros_like(self.history)
+        for i, speed in enumerate(abs(np.diff(self.history)) * RATE, 1):
+            target = ramp(speed, 0.65, 5.5)
+            tau = 0.035 if target > response[i - 1] else 0.245
+            response[i] = response[i - 1] + (target - response[i - 1]) / (RATE * tau)
+        return response
+
+    def brace(self, t):
+        if not self.touch < t < self.lift:
+            return 0.0
+        level = np.interp(t * RATE, np.arange(len(self.history)), self.brace_history)
+        return float(level * (1 - ramp(t, self.lift - 0.3, self.lift)))
+
     def clock(self, t):
         return float(
             np.interp(
@@ -486,7 +509,9 @@ class ArchedVisit(FlowerLoad):
 
     def placement(self, t, bee, phase=0.0):
         local = self.clock(t)
-        pose, posture, origin = self.local_pose(local, bee, phase, 1.0)
+        pose, posture, origin = self.local_pose(
+            local, bee, phase, 1.0, brace=self.brace(t), working_curl=0.52
+        )
         stem, grip_rotation = self.frame(min(t, self.lift))
         base = stem[-1]
         # Orbit the far half of the corolla while keeping the head turned in.

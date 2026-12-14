@@ -108,6 +108,8 @@ def run_arch(out, gpu, assets, proof):
                 dict(
                     frame=i,
                     turn_deg=np.degrees(visit.bend(t)),
+                    brace=visit.brace(t),
+                    curl_rad=pose.curl,
                     bloom_mm=(stem[-1] * 1000).tolist(),
                     clearance_mm=float(low * 1000),
                 )

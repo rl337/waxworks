@@ -382,3 +382,23 @@ def test_pimpernel_side_shoots_share_the_load_and_recover():
         assert np.linalg.norm(rest[name] - loaded[name]) > 0.0002
         assert released[name] == pytest.approx(rest[name], abs=1e-6)
     assert np.linalg.norm(loaded["shoot-tip"] - rest["shoot-tip"]) > 0.02
+
+
+def test_brace_tracks_swing_speed_and_relaxes_for_pollen(assets):
+    visit = support.ArchedVisit()
+    light = support.ArchedVisit(mass_kg=0.00006)
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+    fast = 87 / 24
+    reversal = 94 / 24
+    settled = 128 / 24
+    assert visit.brace(fast) > 0.95
+    assert light.brace(fast) < 0.2
+    assert 0.3 < visit.brace(reversal) < 0.6
+    assert visit.brace(settled) < 0.01
+    assert visit.brace(visit.lift + 0.3) == 0
+    tucked, relaxed = (visit.placement(t, bee)[0] for t in (fast, settled))
+    assert tucked.curl > relaxed.curl + 0.35
+    assert tucked.nod > relaxed.nod
+    assert tucked.probe < relaxed.probe
+    assert abs(tucked.antenna_sweep) < 0.01
+    assert visit.foot_sites(visit.clock(fast)) == pytest.approx(visit.landing_sites)
