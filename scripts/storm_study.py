@@ -57,11 +57,9 @@ def relight(frame, land, lighting, rays, distant=False):
         light,
     )
     offset = (0, round(0.22 * frame.height))
-    if not distant:
-        frame.paste(shade, offset, land)
+    frame.paste(shade, offset, land)
     frame.paste(curtain.resize(frame.size), (0, 0), rain.resize(frame.size))
-    if distant:
-        frame.paste(shade, offset, land)
+
     shafts = Image.new("RGB", lighting.size, (255, 192, 105))
     shafts = Image.composite(
         shafts,
@@ -120,7 +118,7 @@ def run(
         sky.argtypes = [ct.c_void_p, ct.c_void_p, *sky.argtypes]
         (OUTPUT / f"{name}.json").write_text(cell.to_json())
     sky.restype = None
-    native.illuminate.argtypes = [ct.c_void_p, *sky.argtypes[:-1]]
+    native.illuminate.argtypes = [ct.c_void_p, ct.c_void_p, *sky.argtypes[:-1]]
     native.illuminate.restype = None
     lut = (
         np.random.default_rng(cell.seed if backlit else 19)
@@ -140,6 +138,11 @@ def run(
         land.paste((0, 0, 0, 0), (0, 0, width, half))
         land.paste(ridge, (0, half - ridge.height))
     height = land.height
+    terrain = Image.new("L", land.size)
+    terrain.paste(land.getchannel("A"), (0, round(height * 0.22)))
+    coverage = np.asarray(
+        terrain.resize((width // 4, height // 4), Image.Resampling.BOX)
+    )
     data = np.empty((height, width, 3), "uint8")
     with ThreadPoolExecutor(12) as pool:
 
@@ -179,6 +182,7 @@ def run(
                         *params,
                         lighting.ctypes.data,
                         shafts.ctypes.data,
+                        coverage.ctypes.data,
                         width // 4,
                         j,
                         min(j + 4, height // 4),

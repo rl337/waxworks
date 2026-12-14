@@ -50,3 +50,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Compare successive rising turrets against the steady tower. Check
   for a closing gap, fading older growth and warm light scattered into
   thin flanks. Follow the last sunlit patch across the bench into shade.
+- Check that a distant rain curtain disappears behind the ridge and
+  obscures it progressively as it approaches. Look for crepuscular rays
+  in sunlit mist near the storm that fade in shadow and in clear air.

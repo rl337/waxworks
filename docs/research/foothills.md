@@ -181,8 +181,8 @@ At an assumed closing speed of 18 m/s the tower travels from 23 to 6.8 km
 in 900 seconds. The nominal anvil starts at 10.225 km. The axis base row
 measured from the top is `0.72 - base_km / (0.91125 * distance_km)`,
 moving from 64% to 46%. The near lip appears higher. Ridge relief is
-compressed to 42% for this composition. Rain stays behind the landscape
-plate until the next shot. Neither terrain depth nor rainfall is simulated.
+compressed to 42% for this composition. The ridge is assigned an
+approximate depth for rain, shadows and mist.
 
 ### Particle paths and rain sources
 
@@ -238,3 +238,17 @@ point on the landscape towards the sun through the same particle field.
 Blend warm direct light and cool shade by transmitted sunlight. Depth
 comes from the screen row of the painted landscape, so the moving shadow
 is a blocking test pending the 3D terrain.
+
+### Rain occlusion and crepuscular rays
+
+Use the landscape silhouette to clip individual atmospheric samples.
+The ridge is staged at roughly 13 km and the ground recedes towards it
+from the camera. A cell starting at 23 km rains behind the hills. As it
+approaches 6.8 km the advancing curtain gradually veils the ridge.
+
+Haze controls an envelope of suspended droplets moving with the cell,
+a denser fringe 5 km ahead of the core and a low spray zone around the
+rain track. Trace towards the sun from samples in those zones and reduce
+their contribution through cloud and intervening mist. Compare with
+haze set to zero to isolate the shafts. These authored zones approximate
+droplet concentration without solving a humidity field.

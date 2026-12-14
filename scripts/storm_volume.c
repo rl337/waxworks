@@ -369,9 +369,44 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
     }
 }
 
+// Approximate the bench and distant ridge in the painted landscape.
+// The fractional silhouette masks only samples beyond the terrain.
+static inline float visible(float y,float ground,float land){
+    return 1-land*ease(sat(.5f+(y-ground)*1.6f));
+}
+
+// Integrate light scattered by suspended droplets in the cloud envelope
+// and precipitation zone. Stop at the opaque core or the landscape.
+static float mist_light(const float *grid,const float *p,const Storm *cfg,
+                        float u,float v,float ground,float land,float t){
+    float total=0,tr=1,center=cfg->center_km+.001f*cfg->drift_m_s*t;
+    float ds=.38f;
+    for(float y=fmaxf(.1f,cfg->distance_km-cfg->shelf_km-7);y<extent(cfg)&&tr>.015f;y+=ds){
+        float vis=visible(y,ground,land);
+        if(vis<=0)break;
+        float x=u*y,z=v*y,dy=y-cfg->distance_km;
+        float h=z-cfg->base_km,dx=x-center;
+        float cloud=bank(grid,p,cfg,x,y,z,t,0);
+        tr*=expf(-5.4f*ds*cloud);
+        float lateral=(dx-cfg->tilt*fmaxf(0,h))/cfg->shelf_km;
+        float envelope=sat(1-.46f*lateral*lateral-.005f*dy*dy-.095f*h*h);
+        float wet=dx-cfg->rain_offset_km;
+        float spray=sat(1-.047f*wet*wet-.035f*dy*dy-.26f*z*z);
+        float fringe=expf(-.24f*(dy+5)*(dy+5));
+        float mist=((.24f+3.6f*fringe)*envelope*envelope+.55f*cfg->rain*spray)*ease(sat((z+.14f)*5));
+        if(mist<.001f)continue;
+        mist*=1+.24f*noise(p,dx*.64f,dy*.54f,z*.8f+.002f*t);
+        float optical=0;
+        for(float d=.14f;y+d<extent(cfg)&&optical<1.8f;d+=.32f)
+            optical+=.32f*bank(grid,p,cfg,x+cfg->sun_x*d,y+d,z+cfg->sun_z*d,t,0);
+        total+=vis*tr*mist*ds*expf(-4*optical);
+        tr*=expf(-.07f*cfg->haze*mist*ds);
+    }
+    return total;
+}
 // Project column shadows over the distant bench and sample a sloping
 // curtain of rain in front of the hills. Fixed world samples, no frame RNG.
-void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,int w,int start,int stop,float t){
+void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,const uint8_t *coverage,int w,int start,int stop,float t){
     for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float range=cfg->distance_km-0.72f*cfg->shelf_km;
@@ -379,11 +414,12 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
         float x=u*range,z=v*range;
         float h=sat((.08f-v)*5);
         float ground=2.8f-2.5f*h;
+        float land=coverage[j*w+i]/255.f;
         float shadow;
         if(cfg->background==0){
             // Approximate depth of the painted foothills. Integrate the
             // solar ray in short segments so thin passing gaps stay legible.
-            ground=.12f+6.4f*expf(-19*fmaxf(0,-v));
+            ground=.12f+12.88f*expf(-35*fmaxf(0,-v));
             float depth=0;
             float begin=fmaxf(ground,cfg->distance_km-cfg->shelf_km-1);
             for(float y=begin+.12f;y<extent(cfg)&&depth<2;y+=.24f){
@@ -408,7 +444,7 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
                 float local=u*depth-cfg->center_km-.001f*cfg->drift_m_s*t;
                 float mass=sample_field(grid,local,dy,-fmaxf(.15f,fall),1);
                 float streak=noise(p,(local-.26f*fall)*9,dy,fall-.008f*t);
-                tau+=mass*(1+.65f*streak)*ease(sat((fall+.08f)*4));
+                tau+=visible(depth,ground,land)*mass*(1+.65f*streak)*ease(sat((fall+.08f)*4));
             }
             rain=1-expf(-cfg->rain*tau*.48f);
             lit=.08f+.48f*cfg->sun_strength*expf(-6*(u-cfg->sun_x)*(u-cfg->sun_x))
@@ -430,12 +466,13 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
         }
         // Integrate sun visibility through foreground haze along each ray.
         float rays=0;
-        for(int k=0;k<10;k++){
+        if(cfg->background==0)rays=mist_light(grid,p,cfg,u,v,ground,land,t);
+        else for(int k=0;k<10;k++){
             float y=.24f+.36f*k;
             rays+=beam(grid,p,cfg,u*y,y,v*y,t);
         }
         float glow=1/(1+9*((u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z)));
-        float shaft=rays*glow*9*ease(sat((v+.06f)*5));
+        float shaft=cfg->background==0?255*(1-expf(-rays*glow*.72f)):rays*glow*9*ease(sat((v+.06f)*5));
         int idx=3*(j*w+i);
         shafts[j*w+i]=fminf(255,shaft*cfg->haze*cfg->sun_strength);
         rgb[idx]=255*sat(cfg->background==0?shadow:(.58f+.75f*shadow)/2);

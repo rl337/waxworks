@@ -112,3 +112,35 @@ def test_particle_field_seeking_and_rain_transport(tmp_path):
     assert np.allclose(first[:24, :, :-7], shifted[:24, :, 7:], atol=0.0001)
     assert not np.array_equal(first[24:30], shifted[24:30])
     assert np.array_equal(first[40:], shifted[40:])
+
+    native.illuminate.argtypes = [ct.c_void_p] * 6 + [ct.c_int] * 3 + [ct.c_float]
+    native.illuminate.restype = None
+
+    def lighting(distance, coverage, haze=1):
+        recipe = replace(cell, distance_km=distance, haze=haze)
+        sample(300, recipe)
+        params = asdict(recipe)
+        del params["seed"]
+        block = (ct.c_float * len(params))(*params.values())
+        rgb = np.zeros((36, 64, 3), dtype="uint8")
+        rays = np.zeros((36, 64), dtype="uint8")
+        land = np.full_like(rays, coverage)
+        native.illuminate(
+            grid.ctypes.data,
+            lut.ctypes.data,
+            block,
+            rgb.ctypes.data,
+            rays.ctypes.data,
+            land.ctypes.data,
+            64,
+            0,
+            36,
+            300,
+        )
+        return rgb[:, :, 1], rays
+
+    assert lighting(23, 0)[0].any()
+    assert not lighting(23, 255)[0].any()
+    assert lighting(7, 255)[0].any()
+    assert lighting(14, 0)[1].any()
+    assert not lighting(14, 0, 0)[1].any()
