@@ -31,6 +31,14 @@ The groom uses a local direction field on each body surface. Each ribbon narrows
 - [Pretarsal anatomy](https://documentserver.uhasselt.be/bitstream/1942/26391/1/Asperges.pdf#page=7) is a **honeybee proxy** for the paired claws. The model has six jointed legs with five tarsal units each. Claw attachment is posed, without a simulated adhesive pad.
 - [Bee hair measurements](https://pubmed.ncbi.nlm.nih.gov/32211170/) motivate separate hair length and density controls. Seeded, area-weighted samples fix strand roots to body triangles. Tapered ribbons, local lean, colour variation and shorter leg bristles break up the silhouette. These are geometric strands without microscopic branching or contact compression.
 
+### Side profile and coat
+
+Compare the [SciStarter flight pose](https://scistarter.org/ask-a-bumblebee) for the continuous curve from shoulder to tail, the [Will County flower visit](https://www.reconnectwithnature.org/headlines/news/the-plight-of-the-bumble-bee) for the raised thorax over the wing hinge, and the [Cirrus Image brown-belted bee](https://www.cirrusimage.com/brown-belted-bumble-bee/) for the belly, flank tufts and trailing leg fringe. These are visual references across species. Keep the colour pattern of the selected worker.
+
+Each shell uses two joined cubic Bézier curves for the dorsal contour, belly and half-width. Angling the last abdominal cross sections brings the belly under the arch and narrows the tip. The proof renders bare.png and profile.png with matching framing. Check the shoulder and tail in both. The general catalogue blockout still uses bounding ellipsoids.
+
+At 16 mm body length, the main body ribbons span 11.6–24 micrometres at the base. This is an artistic choice for visibility. Neighbouring hairs share some length variation, with longer guards above a shorter layer. Keep the pile multiplier at 1 for comparisons across seeds.
+
 ## Make another bee
 
 Use a Waxworks development environment with NumPy installed for detailed geometry. The ordinary catalogue definition provides a blockout. Use the dedicated export for the coat and articulated parts.

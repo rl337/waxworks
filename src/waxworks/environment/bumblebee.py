@@ -169,6 +169,45 @@ def pigment(species, queen, region, normal, rng):
     return coat * rng.uniform(0.62, 1.16, (count, 1))
 
 
+# Cubic Bezier stations in mm, neck to tail. Each row controls the
+# longitudinal position, upper and lower contours, and lateral radius.
+THORAX = (
+    (3.30, 5.20, 5.16, 0.02),
+    (3.04, 7.88, 3.28, 2.61),
+    (2.26, 8.79, 2.40, 3.04),
+    (0.42, 8.79, 2.36, 3.13),
+    (-1.42, 8.79, 2.32, 3.22),
+    (-3.18, 8.13, 2.51, 2.38),
+    (-3.37, 5.22, 5.18, 0.02),
+)
+ABDOMEN = (
+    (-1.95, 5.12, 5.08, 0.02),
+    (-2.79, 7.20, 3.26, 2.40),
+    (-3.55, 7.56, 2.86, 3.12),
+    (-5.16, 7.38, 2.54, 3.13),
+    (-6.77, 7.20, 2.22, 3.14),
+    (-9.48, 5.66, 2.34, 1.52),
+    (-10.35, 1.09, 1.05, 0.02),
+)
+
+
+def body_shell(name, stations, girth):
+    """Loft elliptical cross sections along two tangent-matched cubics."""
+    t = np.linspace(0, 1, 25)[:, None]
+    basis = np.hstack(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3))
+    x, top, bottom, width = np.vstack(
+        (basis[:-1] @ stations[:4], basis @ stations[3:])
+    ).T
+    angle = -np.arange(80) * pi / 40
+    y = width[:, None] * girth * np.cos(angle)
+    z = ((top + bottom)[:, None] + (top - bottom)[:, None] * np.sin(angle)) * 0.5
+    # Tilt the terminal rings down along the curve so the leading edge
+    # of the belly rolls underneath the overhanging dorsal surface.
+    tilt = np.clip((-x - 4.4) / 5.95, 0, 1) ** 2
+    axial = x[:, None] - (0.27 * tilt * (top - bottom))[:, None] * np.sin(angle)
+    return sheet(name, np.stack((axial, y, z), axis=2), CUTICLE)
+
+
 def groom(host, center, p, count):
     """Area-weighted triangle samples and barycentric roots on the actual host."""
     rng = np.random.default_rng(
@@ -188,7 +227,13 @@ def groom(host, center, p, count):
             keep = np.linalg.norm(local / (np.array(radii) + 0.075), axis=1) > 1
             roots, normal = roots[keep], normal[keep]
     count = len(roots)
-    colors = pigment(p["species"], p["caste"] == "queen", host.name, normal, rng)
+    # Pattern bands follow longitudinal position even when the tail bends.
+    markings = normal.copy()
+    if host.name == "abdomen":
+        markings[:, 0] = (roots[:, 0] + 5.85) / 4.5
+    elif host.name == "thorax":
+        markings[:, 0] = roots[:, 0] / 3.175
+    colors = pigment(p["species"], p["caste"] == "queen", host.name, markings, rng)
     x, y, z = normal.T
     # A continuous flow field combs the dorsal guard hairs back. The
     # undercoat is shorter and less aligned. Vary lean locally in tufts.
@@ -200,8 +245,19 @@ def groom(host, center, p, count):
         colors *= rng.uniform(1.1, 2.3, (count, 1))
         scatter = 0.20
     else:
-        flow = -X - (0.28 * (1 - back))[:, None] * Z
+        tail = np.clip((-roots[:, 0] - 5.8) / 4.55, 0, 1)
+        flow = -X - (0.28 * (1 - back) + 2.35 * tail**2)[:, None] * Z
+        # Neighbouring hairs share a tuft. Preserve shorter underfur
+        # between the longer guard hairs, and expose the pointed tip.
+        phase = rng.uniform(0, 2 * pi, 3)
+        locks = np.sin(
+            3.4 * roots + phase + 0.6 * np.sin(6 * roots[:, [2, 0, 1]])
+        ).mean(1)
         mean = (0.97 if host.name == "thorax" else 0.76) * (0.61 + 0.58 * back)
+        mean *= (
+            (1 + 0.34 * back + 0.25 * y * y) * (1 + 0.32 * locks) * (1 - 0.68 * tail**3)
+        )
+        mean *= np.where(rng.random(count) < 0.24, 0.68, 1.07)
         scatter = (0.34 - 0.23 * back)[:, None]
     comb = flow - (normal * flow).sum(1, keepdims=True) * normal
     tuft = 0.10 * np.sin(5 * roots + np.roll(roots, 1, axis=1))
@@ -220,7 +276,9 @@ def groom(host, center, p, count):
         normal,
         direction,
         lengths,
-        rng.uniform(0.0045, 0.0105, count),
+        rng.uniform(0.0058, 0.012, count)
+        if host.name != "head"
+        else rng.uniform(0.0045, 0.0105, count),
         colors,
         rng,
     )
@@ -459,7 +517,7 @@ def leg(pair, sign, pose, p):
                 roots,
                 n,
                 0.58 * n + 1.39 * tangent - 0.26 * k * cross,
-                p["pile"] * rng.uniform(0.38, 0.64, len(t)) * (1 - 0.72 * t[:, 0]),
+                p["pile"] * rng.uniform(0.48, 0.84, len(t)) * (1 - 0.72 * t[:, 0]),
                 0.008,
                 [0.19, 0.083, 0.022],
                 rng,
@@ -500,7 +558,14 @@ def leg(pair, sign, pose, p):
         n = unit(roots - start - u[:, None] * (end - start))
         back = np.clip(0.75 - 0.28 * n[:, 0] + 0.20 * abs(n[:, 1]), 0.4, 1)
         length = 0.39 - 0.31 * u if index else 0.56 * back
-        lean = n * 0.54 + 1.22 * axis - 0.38 * Z + 0.085 * rng.normal(size=n.shape)
+        length *= 1 + 0.67 * np.maximum(0, -n[:, 0])
+        rear = np.maximum(0, -n[:, 0])[:, None]
+        lean = (
+            n * (0.54 + 0.55 * rear)
+            + 1.22 * axis
+            - 0.38 * Z
+            + 0.085 * rng.normal(size=n.shape)
+        )
         if not len(u):
             continue
         yield bristles(
@@ -509,7 +574,7 @@ def leg(pair, sign, pose, p):
             n,
             lean,
             length * p["pile"] * rng.uniform(0.72, 1.19, len(u)),
-            rng.uniform(0.004, 0.009, len(u)),
+            rng.uniform(0.0046, 0.010, len(u)),
             [0.128, 0.091, 0.054],
             rng,
         )
@@ -558,23 +623,11 @@ class Bumblebee:
                 14000,
             ),
             (
-                oval("thorax", 5.25 * Z, [3.175, 3.1 * g, 3.125], CUTICLE, detail=36),
-                5.25 * Z,
+                body_shell("thorax", THORAX, g),
+                5.5 * Z,
                 42000,
             ),
-            (
-                oval(
-                    "abdomen",
-                    -5.85 * X + 4.97 * Z,
-                    [3.18 * g, 3.025, 4.5],
-                    CUTICLE,
-                    (Y, Z, X),
-                    detail=40,
-                    taper=0.13,
-                ),
-                -5.85 * X + 4.97 * Z,
-                47000,
-            ),
+            (body_shell("abdomen", ABDOMEN, g), -5.16 * X + 4.7 * Z, 47000),
         ]
         parts = []
         for host, center, budget in regions:

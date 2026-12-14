@@ -33,3 +33,10 @@ each shot. I also need to see whether a low flower can carry a large worker.
 - Compare fine, rearward dorsal hair with shorter, less ordered belly hair.
   Check that femoral hairs follow the leg and tibial hairs shorten distally.
 - Vary pollen load dimensions independently of fill without resizing the legs.
+
+### Curved body profile
+
+- Compare bare and groomed profiles in the same pose. Keep the high shoulder
+  above the wing roots and carry the abdominal arch into a low tapered tip.
+- Break up the coat with longer tufts on the back and flanks. Lengthen the
+  posterior leg fringe while preserving the taper towards each ankle.

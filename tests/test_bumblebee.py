@@ -170,7 +170,7 @@ def test_dorsal_comb_and_fine_taper(assets):
     tri = fur.triangles.reshape(-1, 3, 3, 3)
     width = np.linalg.norm(tri[:, :, 1] - tri[:, :, 0], axis=2)
     assert (width[:, 2] < 0.4 * width[:, 0]).all()
-    assert width[:, 0].max() < 0.000022
+    assert 0.000023 < width[:, 0].max() <= 0.000024
     head = parts["head"].triangles.reshape(-1, 3)
     assert np.ptp(head[head[:, 2] < 0.0034, 1]) < 0.7 * np.ptp(
         head[head[:, 2] > 0.005, 1]
@@ -212,3 +212,38 @@ def test_pollen_scale_preserves_leg_and_fill(assets):
         np.testing.assert_array_equal(large[side + "tibia"], empty[side + "tibia"])
     with pytest.raises(ValueError):
         mesh(1.51)
+
+
+@pytest.mark.parametrize("girth", [0.83, 1.0, 1.17])
+def test_hunched_thorax_and_curved_tail(assets, girth):
+    bee = assets.bumblebee(girth=girth, density=0)
+    parts = {p.name: p.triangles.reshape(-1, 3) * 1000 for p in bee.mesh()}
+    thorax, abdomen = parts["thorax"], parts["abdomen"]
+    assert thorax[:, 2].max() > abdomen[:, 2].max() + 1
+    assert thorax[:, 2].max() > parts["head"][:, 2].max() + 2
+    high = abdomen[abdomen[:, 2].argmax()]
+    assert -6 < high[0] < -4
+    tip = abdomen[abdomen[:, 2] < 1.25]
+    assert len(tip) and tip[:, 0].max() < -9.5
+    assert np.ptp(tip[:, 1]) < 0.12 * np.ptp(abdomen[:, 1])
+    assert abdomen[abdomen[:, 0] > -6, 2].min() > 2.3
+    assert abdomen[:, 2].min() > 0
+
+
+def test_coat_has_longer_flanks_and_rear_leg_fringe(assets):
+    parts = {p.name: p for p in assets.bumblebee(density=0.35).mesh()}
+    roots, hairs = strands(parts["thorax/pile"])
+    flank = abs(roots[:, 1]) > 0.00285
+    lengths = np.linalg.norm(hairs[flank], axis=1) * 1000
+    assert lengths.mean() > 1.0
+    assert np.percentile(lengths, 90) > 1.6 * np.percentile(lengths, 10)
+    # Compare the two sides of the same tibia at similar distances from the knee.
+    roots, hairs = strands(parts["middle1/setae1"])
+    knee = parts["middle1/knee"].triangles.mean((0, 1))
+    axis = model.unit(parts["middle1/tibia"].triangles.mean((0, 1)) - knee)
+    radial = roots - knee - ((roots - knee) @ axis)[:, None] * axis
+    lengths = np.linalg.norm(hairs, axis=1)
+    assert (
+        lengths[radial[:, 0] < -0.00012].mean()
+        > 1.2 * lengths[radial[:, 0] > 0.00012].mean()
+    )

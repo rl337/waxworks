@@ -130,7 +130,7 @@ def proof(out, gpu, assets):
             render(
                 gpu, centered + [floor()], (1200, 800), 0.0098, 0.015, (0, 0.00465), 64
             ).save(out / "front.png")
-            view(0.24, 0.18, 0.026, (980, 600)).save(out / "profile.png")
+            view(np.arctan(0.22), 0.18, 0.026, (980, 600)).save(out / "profile.png")
             loads = Image.new("RGB", (1800, 455), "#eff2e9")
             labels = ImageDraw.Draw(loads)
             for column, scale in enumerate((0.0, 0.55, 1.15)):
@@ -150,6 +150,18 @@ def proof(out, gpu, assets):
                     font=title,
                 )
             loads.save(out / "pollen.jpg", quality=96)
+            bare = assets.bumblebee(**dict(bee.instance.parameters, density=0))
+            side = yaw(np.arctan(0.22))
+            bare_parts = list(move(bare.mesh(pose), side, np.array([0.0017, 0, 0])))
+            render(
+                gpu,
+                bare_parts + [floor()],
+                (980, 600),
+                0.026,
+                0.18,
+                (0, length * 0.00031),
+                32,
+            ).save(out / "bare.png")
             path = out / "turntable.partial.mp4"
             writer = ff.write_frames(str(path), (960, 640), fps=24, quality=9)
             writer.send(None)
