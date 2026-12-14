@@ -145,7 +145,7 @@ def test_claws_follow_six_petal_sites_during_load_transfer(assets):
         claws = [p.triangles.reshape(-1, 3)[-1] for p in parts if "/claw" in p.name]
         centres = np.array(claws).reshape(6, 2, 3).mean(axis=1)
         drop = load.displacement(t)
-        targets = load.landing_sites @ load.rotation(drop) + load.stalk(drop)[-1]
+        targets = load.foot_sites(t) @ load.rotation(drop) + load.stalk(drop)[-1]
         assert np.linalg.norm(centres - targets, axis=1).max() < 0.000033
 
 
@@ -247,3 +247,64 @@ def test_coat_has_longer_flanks_and_rear_leg_fringe(assets):
         lengths[radial[:, 0] < -0.00012].mean()
         > 1.2 * lengths[radial[:, 0] > 0.00012].mean()
     )
+
+
+def test_rim_and_anther_targets_are_on_real_surfaces():
+    load = support.FlowerLoad()
+    radius = np.linalg.norm(load.landing_sites[:, :2], axis=1)
+    assert np.all(radius[[2, 5]] > 0.004)
+    assert np.all((load.landing_sites @ support.HEADING.T)[:, 0] < 0)
+    assert not np.array_equal(load.anthers[0], load.anthers[1])
+    for t in np.linspace(support.TOUCH, support.LIFT, 61):
+        fixed = [1, 2, 4, 5]
+        np.testing.assert_array_equal(
+            load.foot_sites(t)[fixed], load.landing_sites[fixed]
+        )
+    np.testing.assert_allclose(load.foot_sites(2.65)[[0, 3]], load.anthers)
+    np.testing.assert_allclose(load.foot_sites(support.LIFT), load.landing_sites)
+
+
+@pytest.mark.parametrize("mass,length", [(105, 12), (260, 16)])
+def test_brake_grip_curl_and_release(assets, mass, length):
+    load = support.FlowerLoad(mass * 1e-6)
+    bee = assets.bumblebee(length_m=length / 1000, density=0.03)
+    transit, hover, grip, visit, exit_pose = [
+        load.placement(t, bee)[0] for t in (0.1, 1.08, 1.25, 2.65, 5.3)
+    ]
+    assert transit.curl < 0 < hover.curl <= grip.curl < visit.curl
+    assert visit.nod > grip.nod and exit_pose.curl == transit.curl
+
+    def local(t):
+        drop = load.displacement(t)
+        origin = load.stalk(drop)[-1]
+        return {
+            p.name: (p.triangles - origin) @ load.rotation(drop).T
+            for p in load.visitor(t, bee)
+        }
+
+    first, lean = local(1.25), local(2.65)
+    assert first["abdomen"][..., 2].min() < 0
+    assert lean["abdomen"][..., 2].min() < 0
+    assert lean["head"][..., 2].mean() < first["head"][..., 2].mean() - 0.001
+    assert np.linalg.norm(lean["proboscis"][..., :2], axis=-1).min() < 0.0017
+    for bad in (dict(curl=1.4), dict(nod=float("nan"))):
+        with pytest.raises(ValueError):
+            model.BeePose(**bad)
+
+
+def test_body_joints_move_coat_and_mouthparts_rigidly(assets):
+    bee = assets.bumblebee(density=0.04)
+    neutral = {p.name: p.triangles for p in bee.mesh()}
+    curled = {p.name: p.triangles for p in bee.mesh(model.BeePose(curl=0.7, nod=0.32))}
+    for names, angle, pivot in [
+        (("abdomen", "abdomen/pile"), -0.7, [-2.5, 0, 5.1]),
+        (("head", "head/pile", "head/1/eye", "proboscis"), 0.32, [2.48, 0, 4.99]),
+    ]:
+        joint = np.array(pivot) * 0.001
+        for name in names:
+            np.testing.assert_allclose(
+                curled[name],
+                (neutral[name] - joint) @ model.pitch(angle) + joint,
+                atol=1e-12,
+            )
+    np.testing.assert_array_equal(curled["thorax"], neutral["thorax"])

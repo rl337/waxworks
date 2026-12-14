@@ -40,3 +40,11 @@ each shot. I also need to see whether a low flower can carry a large worker.
   above the wing roots and carry the abdominal arch into a low tapered tip.
 - Break up the coat with longer tufts on the back and flanks. Lengthen the
   posterior leg fringe while preserving the taper towards each ankle.
+
+### Approach and pollen visit
+
+- Compare level transit, tail-down braking, rim contact and an inward lean.
+  Curl the abdomen independently of the head, preserving hair attachments.
+- Keep the supporting feet planted as the stalk dips. Reach towards real
+  anthers with the forelegs, retract before lift and ease out of the curl
+  when the soil limits travel. Inspect each worker at touchdown and release.

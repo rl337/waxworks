@@ -76,7 +76,10 @@ def landing(out, gpu, assets, proof=False):
     width, height = 720, 620
     title = ImageFont.load_default(size=23)
     text = ImageFont.load_default(size=18)
-    chosen = (22, 30, 34, 39, 54, 85, 91, 99, 114)
+    chosen = (20, 22, 25, 30, 34, 39, 54, 63, 85, 91, 99, 114)
+    stages = {22: "Braking", 30: "Petal grip", 63: "Anther contact", 99: "Departure"}
+    strip = Image.new("RGB", (1440, 896), "#142c29")
+    captions = ImageDraw.Draw(strip)
     path = out / "landing.partial.mp4"
     if not proof:
         writer = ff.write_frames(
@@ -116,15 +119,27 @@ def landing(out, gpu, assets, proof=False):
                         aperture=0.00125,
                     )
                     images.append(np.asarray(view))
-                pair.paste(
-                    Image.fromarray(np.mean(images, axis=0).astype("u1")),
-                    (j * width, 84),
-                )
+                panel = Image.fromarray(np.mean(images, axis=0).astype("u1"))
+                pair.paste(panel, (j * width, 84))
+                if i in stages and j == 0:
+                    k = list(stages).index(i)
+                    x, y = 720 * (k % 2), 448 * (k // 2)
+                    # The approach and departure are higher in the fixed view.
+                    top = 0 if i in (22, 99) else 62 if i == 30 else 199
+                    strip.paste(panel.crop((0, top, width, top + 402)), (x, y + 46))
+                    captions.text(
+                        (x + 20, y + 10), stages[i], font=title, fill="#fff1ca"
+                    )
+                    if k == 3:
+                        strip.save(out / "visit.jpg", quality=96)
                 drop = load.displacement(t)
                 ground = abs(drop - load.stop) < 1.0e-8
+                pose, _, _ = load.placement(t, bee)
                 metrics.append(
                     dict(
                         frame=i,
+                        curl_rad=pose.curl,
+                        nod_rad=pose.nod,
                         mass_mg=round(load.mass_kg * 1.0e6),
                         drop_mm=drop * 1000,
                         ground=ground,

@@ -6,7 +6,7 @@ from math import cos, isfinite, pi, sin, sqrt
 
 import numpy as np
 
-from waxworks.environment.bumblebee import BeePose, Part
+from waxworks.environment.bumblebee import BeePose, Part, pitch
 from waxworks.environment.pimpernel import ramp
 from waxworks.environment.pimpernel_fruit import flower_frame, reproductive
 from waxworks.environment.pimpernel_growth import tube
@@ -17,10 +17,8 @@ RATE = 480
 DURATION = 5.5
 
 
-def pitch(angle):
-    return np.array(
-        [[cos(angle), 0, -sin(angle)], [0, 1, 0], [sin(angle), 0, cos(angle)]]
-    )
+# Approach obliquely from the near side, clear of the supporting stalk.
+HEADING = np.array([[cos(0.48), sin(0.48), 0], [-sin(0.48), cos(0.48), 0], [0, 0, 1]])
 
 
 @dataclass(frozen=True)
@@ -75,11 +73,12 @@ class FlowerLoad:
                 [
                     (x, y * s)
                     for s in (-1, 1)
-                    for x, y in ((1.12, 2.06), (-1.55, 2.77), (-3.82, 1.49))
+                    for x, y in ((-1.86, 1.58), (-3.17, 2.12), (-4.45, 1.11))
                 ]
             )
             * 0.001
         )
+        aims = aims @ HEADING[:2, :2]
         return centres[
             np.linalg.norm(centres[:, None, :2] - aims, axis=2).argmin(axis=0)
         ]
@@ -175,40 +174,106 @@ class FlowerLoad:
                 normals=np.rint(p.normals @ rotation).clip(-127, 127).astype("i1"),
             )
 
-    def visitor(self, t, bee, phase=0.0):
-        """Pose the animal in the flower frame, then release on a separate path."""
-        drop = self.displacement(t)
-        carried = self.stalk(drop)[-1]
-        # Blend away from the moving flower once the feet have cleared it.
-        fly = 1 - ramp(t, TOUCH - 0.78, TOUCH) + ramp(t, LIFT, LIFT + 0.85)
-        if t > LIFT:
-            departed = self.displacement(LIFT)
-            carried = self.stalk(departed)[-1]
-            drop = departed
-        rotation = self.rotation(drop * (1 - fly))
-        scale = bee.instance.parameters["length_m"] / 16
-        origin = np.array([-3.74 * scale, 0, 0.00106])
-        posture = pitch(0.17 * (1 - fly))
-        # Six target constraints, with the paired claw tips just above the sheet.
-        feet = self.landing_sites - origin + np.array([-0.12, 0, 0.096]) * scale
-        feet[:, 2] += fly * 0.0012
-        feet[:, :2] *= 1 - 0.3 * fly
-        feet = feet @ posture.T
-        beat = 1 - self.transfer(t)
-        pose = BeePose(
-            0.14 + 0.83 * beat + 0.04 * (1 - beat) * sin(8 * t),
-            beat * (0.32 + 0.54 * sin(2 * pi * phase)),
-            0.0,
-            0.12 + (0.69 + 0.10 * sin(13 * t)) * (1 - beat),
-            antenna_sweep=0.76 * sin(7 * t + 0.56 * sin(9 * t)) * (1 - beat),
-            feet=tuple(map(tuple, feet)),
+    @cached_property
+    def anthers(self):
+        tips = []
+        for p in self.bloom:
+            if "-anther" in p.name:
+                vertices = p.triangles.reshape(-1, 3)
+                tips.append(vertices[vertices[:, 2].argmax()])
+        tips = np.array(tips)
+        # One distinct pollen-bearing surface on each side of the approach.
+        local = tips @ HEADING.T
+        return np.array(
+            [tips[np.argmin(local[:, 0] - sign * local[:, 1])] for sign in (-1, 1)]
         )
+
+    def foot_sites(self, t):
+        sites = self.landing_sites.copy()
+        for side, index in enumerate((0, 3)):
+            start = 1.78 + 0.39 * side
+            sweep = ramp(t, start, start + 0.34) * (
+                1 - ramp(t, 2.81 + 0.18 * side, 3.18 + 0.18 * side)
+            )
+            sites[index] += sweep * (self.anthers[side] - sites[index])
+            sites[index, 2] += 0.00067 * sin(pi * sweep)
+        return sites
+
+    def placement(self, t, bee, phase=0.0):
+        """Brake into the rim, then shift weight towards the anthers."""
+        drop = self.displacement(min(t, LIFT))
+        carried = self.stalk(drop)[-1]
+        scale = bee.instance.parameters["length_m"] / 16
+        # Slow flight retains a hanging abdomen. Fast transit extends it.
+        before = max(0, TOUCH - t)
+        after = max(0, t - LIFT)
+        air = before + after
+        speed = ramp(air, 0.24, 0.95)
+        reach = ramp(air, 0, 0.38)
+        beat = 1 - self.transfer(t)
+        lean = ramp(t, TOUCH + 0.14, 2.1) * (1 - ramp(t, 3.04, LIFT - 0.09))
+        work = lean * (0.93 + 0.07 * sin(12 * t))
+        room = ramp(self.rest_height - drop, 0.001, 0.005)
+        rotation = HEADING @ self.rotation(drop)
+        # Pitch about the centre of the thorax, independently of the neck
+        # and abdominal joints. The head advances only after contact.
+        attitude = -0.30 * (1 - speed) + 0.36 * work + 0.07 * speed
+        posture = pitch(attitude)
+        curl = (0.35 + 0.45 * work) * (0.68 + 0.32 * room) * (1 - speed) - 0.23 * speed
+        nod = 0.13 * (1 - speed) + 0.33 * work
+        pivot = np.array([0, 0, 5.5]) * scale
+        center = np.array(
+            [
+                -0.0015 - (5.49 - 2.05 * work) * scale,
+                0,
+                0.00122 + (5.75 - 0.66 * work) * scale,
+            ]
+        )
+        origin = center - pivot @ posture
+        sites = self.foot_sites(t) @ HEADING.T
+        feet = (sites - origin) @ posture.T + np.array([-0.12, 0, 0.096]) * scale
+        tucked = (
+            np.array(
+                [
+                    (x, s * y, z)
+                    for s in (-1, 1)
+                    for x, y, z in (
+                        (3.35, 2.18, 1.25),
+                        (0.45, 2.68, 0.94),
+                        (-2.94, 2.51, 0.65),
+                    )
+                ]
+            )
+            * scale
+        )
+        feet = feet * (1 - reach) + tucked * reach
+        gather = 1 - 0.72 * speed
+        pose = BeePose(
+            spread=0.14 + 0.83 * beat + 0.04 * (1 - beat) * sin(8 * t),
+            stroke=beat * (0.32 + 0.54 * sin(2 * pi * phase)),
+            gather=gather,
+            probe=0.04 + 0.12 * work,
+            antenna_sweep=0.58 * sin(7 * t + 0.56 * sin(9 * t)) * (1 - beat),
+            feet=tuple(map(tuple, feet)),
+            curl=curl,
+            nod=nod,
+        )
+        # Lift vertically before crossing the recovering flower.
         offset = (
             carried
             + origin @ rotation
-            + fly * np.array([-0.036 if t < TOUCH else 0.043, 0.002, 0.011])
+            + np.array(
+                [
+                    -0.036 * before**2 + 0.029 * after**2,
+                    -0.005 * air**2,
+                    0.0033 * ramp(air, 0, 0.40) + 0.005 * air**2,
+                ]
+            )
         )
-        rotation = posture @ rotation
+        return pose, posture @ rotation, offset
+
+    def visitor(self, t, bee, phase=0.0):
+        pose, rotation, offset = self.placement(t, bee, phase)
         for p in bee.mesh(pose):
             yield p._replace(
                 triangles=p.triangles @ rotation + offset,

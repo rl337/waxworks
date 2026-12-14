@@ -43,6 +43,10 @@ class BeePose:
     # Optional six distal tarsus targets in metres, negative Y side first.
     feet: tuple[tuple[float, float, float], ...] | None = None
 
+    # Relative rotations in radians, positive values lower the tail and face.
+    curl: float = 0.0
+    nod: float = 0.0
+
     def __post_init__(self):
         if self.feet is not None and (
             np.shape(self.feet) != (6, 3) or not np.isfinite(self.feet).all()
@@ -52,8 +56,27 @@ class BeePose:
             not all(0 <= v <= 1 for v in (self.spread, self.gather, self.probe))
             or not -1.0 <= self.antenna_sweep <= 1.0
             or not -1.3 <= self.stroke <= 1.3
+            or not -0.38 <= self.curl <= 0.95
+            or not -0.35 <= self.nod <= 0.85
         ):
             raise ValueError("Invalid bee pose")
+
+
+def pitch(angle):
+    """Row-vector rotation about the transverse axis."""
+    return np.array(
+        [[cos(angle), 0, -sin(angle)], [0, 1, 0], [sin(angle), 0, cos(angle)]]
+    )
+
+
+def articulate(part, pivot, angle):
+    if not angle:
+        return part
+    rotation = pitch(angle)
+    return part._replace(
+        triangles=(part.triangles - pivot) @ rotation + pivot,
+        normals=np.rint(part.normals @ rotation).clip(-127, 127).astype("i1"),
+    )
 
 
 def unit(v):
@@ -468,6 +491,9 @@ def leg(pair, sign, pose, p):
     knee = hip + np.array(
         [[2.37, 1.88, 0.26], [0.98, 2.44, 0.24], [-1.78, 2.13, 0.16]]
     )[pair] * [1, sign, 1]
+    if pose.feet is not None:
+        # Fold the hind knees forward as the hind claws catch the rim.
+        knee += (0.06, 0.42, 1.43)[pair] * pose.gather * X
     ankle = toe + (-1.34, 0.0, -0.43)[pair] * X + 0.46 * out + 1.22 * Z
     joint = hip + 0.53 * out - 0.37 * Z
     yield tube(name + "coxa", [hip, joint], [0.36, 0.28])
@@ -664,4 +690,8 @@ class Bumblebee:
                     yield from leg(pair, sign, pose, p)
 
         for part in parts():
+            if part.name.startswith("abdomen"):
+                part = articulate(part, -2.5 * X + 5.1 * Z, -pose.curl)
+            elif part.name.startswith("head") or part.name == "proboscis":
+                part = articulate(part, 2.48 * X + 4.99 * Z, pose.nod)
             yield part._replace(triangles=part.triangles * scale)

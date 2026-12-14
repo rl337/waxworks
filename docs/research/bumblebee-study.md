@@ -78,6 +78,14 @@ assets.export_bee(Path("build/garden.glb"), params, pose=pose)
 
 Spread, leg gathering and proboscis extension run from 0 to 1. Stroke is ±1.3 radians and antenna sweep is −1 to 1. To grip a moving surface, supply six local XYZ tarsal targets in `feet`, fore to hind on the negative Y side then fore to hind on the positive side. Check reach and intersections visually.
 
+## Braking, grip and pollen collection
+
+Use the [supplied flight reference](https://biologydictionary.net/bumblebee/) for the diagonal approach. In `BeePose`, `curl` rotates the abdomen at its base (−0.38 to 0.95 radians) and `nod` rotates the head at the neck (−0.35 to 0.85 radians). Both default to zero for standing. The head carries the eyes, antennae, mouthparts and brow. The abdominal coat rotates with its host. These are separate rigid joints.
+
+Keep the abdomen extended during fast transit. As the bee brakes, lower the tail and deploy the legs. Grip the near petals at 1.25 s, then lean forward. The hind claws land more than 4 mm from the flower centre. The forelegs reach different anthers in succession while the middle and hind feet stay planted. Retract the forelegs, lift at 3.72 s and extend into faster flight. The prescribed pose eases the curl when clearance is low. This timing is animation direction inferred from photographs.
+
+[Jiménez-López and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC7725749/) describe pollen as the only reward of scarlet pimpernel and report small solitary bees visiting Mediterranean populations. The [Bumblebee Conservation Trust](https://www.bumblebeeconservation.org/wp-content/uploads/2024/04/Insect-pollination_combined.pdf) explains the role of pollen in feeding larvae. Our larger visitor is an artistic choice. Keep the proboscis mostly folded. The current movement targets the anthers without simulating grain pickup or nectar intake.
+
 ## Can the flower touch the soil?
 
 The [radio-tracking study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3095635/) estimated live masses around 200–300 mg for its *B. terrestris* workers. We use 260 mg as a heavy case and 105 mg as a lighter comparison. The length and mass pairs are independent scenario inputs. The [flight study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10072941/) discusses a 160–180 Hz free-flight range. We use 169 Hz with up to eight shutter samples. The [moving-flower experiment](https://pubmed.ncbi.nlm.nih.gov/40019036/) and [video](https://movie.biologists.com/video/10.1242/jeb.249380/video-2) are useful for approach and grip timing on artificial flowers. They supply no stiffness calibration for scarlet pimpernel.
@@ -86,8 +94,8 @@ The open scarlet pimpernel mesh rides a 14 mm constant-length bending arc. A dam
 
 | Worker | Peak dip | Frames touching soil at 24 fps | Minimum bee clearance |
 | --- | ---: | ---: | ---: |
-| 12 mm, 105 mg | 5.65 mm | 0 of 132 | 5.27 mm |
-| 16 mm, 260 mg | 9.39 mm | 52 of 132 | 1.39 mm |
+| 12 mm, 105 mg | 5.65 mm | 0 of 132 | 4.42 mm |
+| 16 mm, 260 mg | 9.39 mm | 52 of 132 | 2.00 mm |
 
 These values describe the rendered trial. A lower flower, a stiffer stalk or an off-centre grip would change the result. The stop tests the bloom against a plane, without resolving individual clods, petal flexure or the bee’s whole body against the terrain. Before using this in the continuous take, check contact with the actual patch, pollen transfer, grip slip and hair compression. Spring draba needs its own branching support test.
 
