@@ -1,11 +1,12 @@
 # Living Environments · path to a continuous take
 
-The proposed cut lasts 210 seconds at 24 fps (5,040 frames, numbered 0–5,039).
-The subject starts and ends on soil within a 15 mm field of view. Pull back to
-600 mm as plants mature. Show a large fuzzy bumblebee near real time, then
-stay with one flower as it becomes a fruit. The final seeds land beside the
-opening landmark. Keep one continuous camera and separate clocks for biology,
-wind, contact and falling seeds. Sound follows presentation time.
+The working cut lasts 210 seconds at 24 fps (5,040 frames, numbered 0–5,039).
+One uninterrupted camera travels from a parched plain to one falling drop,
+through a mass bloom and a succession of pollinators, then back out to
+the same landscape covered in dry plants. Keep a distinctive fork in a
+crack and a worn stone visible on the way down and on the way back out.
+See [the timed treatment](#4--animation-and-delivery) and the
+[provisional Submediant cue sheet](reed-bed-cues.csv).
 
 [Eight stories and their acceptance criteria](requirements/living-environments.md)
 define the target. The weather timeline, inspection renderer, production paths
@@ -80,28 +81,65 @@ Review the whole transition together using the [plant growth criteria](requireme
 Use one biological timeline with variable rates. Keep the film’s opening
 time allocation provisional until the continuous render has been reviewed.
 
-### Follow-on asset work
+### Next integration studies
 
-1. Carry the final rooted pose into later maturation and branching. Retain
-   the seed model and soil landmark for the closing composition.
-2. After C, adapt the growth stages to spring draba and stagger the two
-   species, then add low hair-grass and juvenile bluegrass. Record whether
-   each reference is direct, same genus, same family or inferred.
-3. After D, groom the featured bumblebee. Prioritise believable feet, silhouette,
-   antennae and pollen. Add a smaller visitor only if the cut has room.
-4. After E, match the opening seed family to the closing capsule. Test the
-   combined patch before increasing particle counts.
+1. Render matched wide views of the cracked plain, peak bloom and dry
+   stand. Choose terrain landmarks and camera height before populating
+   the horizon. Extend the four-species patch with seeded clusters, gaps
+   and staggered ages. Count visible individuals and check silhouette,
+   memory and detail transitions at the horizon and at ground level.
+2. Test a single continuous dive from the storm into a tracked drop.
+   Carry impact darkening, displaced grit and rain accumulation through
+   the night. Review the same crack at dawn. Keep the seeds in place
+   from the dry state, partly buried until emergence.
+3. Compare the two time modes on one patch in a silent preview. Then
+   test a handoff between two workers in the crowd and a final handoff
+   to one identified pimpernel. Keep the selected plant and its neighbours
+   in the same simulation through seed release and drying.
+4. Assemble the low-resolution take. Check the full time budget before
+   increasing particle, hair or plant density.
 
 ## 4 · Animation and delivery
 
-| Screen seconds | Action and review point |
-| --- | --- |
-| 0–45 | Seed swelling, germination and early growth on damp soil. Pull back through the first true leaves. |
-| 45–90 | Mature the patch at staggered rates. Leave the landing area clear. |
-| 90–120 | White flowers give way to scarlet. Hold the wide view before the push. |
-| 120–150 | Reserve about 20 seconds for the featured bee. Ease growth down before landing, then resume on the same flower. |
-| 150–190 | Follow the curving stalk into capsule ripening. Line up the descent. |
-| 190–210 | Open the lid, retime only the short fall, and hold after settling. |
+### Two ways to read time
+
+**Real time.** Hold the daylight trend steady. Let gusts pass across the
+field at normal speed. The storm has individual lightning events with
+delayed thunder. Only the tracked impact stretches physical time briefly,
+including nearby drops, without switching to the growth lighting cue.
+
+**Time-lapse.** Sweep sunlight and shadows across the terrain. Roll from
+warm low light to cool dim skylight and back over several screen seconds.
+Use broad changes in colour and direction, avoiding abrupt full-screen
+flashes. Keep detail in the dark ground. Shorten the wind rhythm and let
+leaves flutter around their stems with a little motion blur. Sample a
+shared gust field at each plant, keeping roots fixed. Compress visible
+gusts less than biological time to avoid flicker. Keep a recognisable
+rhythm across rain, growth and senescence even under cloud cover.
+
+Ease rates at the boundaries. Resolve the final growth cycle into steady
+daylight before a bee enters close focus. Resume the light sweep after
+the last visitor clears the chosen flower. Keep sound on presentation
+time. Review the changes muted before adding audio.
+
+### Working cut
+
+Times are start-inclusive and end-exclusive. The camera never cuts.
+
+| Screen time | Mode | Picture and camera |
+| --- | --- | --- |
+| 0:00–0:12 | Real | Start wide on bare, cracked earth stretching to the horizon. Heavy, towering clouds drift overhead. Lightning lights a bank of cloud. Hear the rising wind across the empty ground. |
+| 0:12–0:24 | Real | First isolated drops, then a strengthening shower. Pick up a single falling drop against the sky and descend with it, narrowing from the landscape to the crack beside the stone. |
+| 0:24–0:34 | Real, stretched impact | Slow just before contact. Hold macro focus through the splash and displaced grains. Watch several neighbouring drops strike and leave dark spots. |
+| 0:34–0:46 | Time-lapse | Accelerate the rest of the rain. Wet patches merge, evening falls and night passes. Dawn reveals wet soil in the same frame. |
+| 0:46–1:08 | Time-lapse | A split coat and root lead into shoots breaking the surface. Pull back to reveal successive waves of seedlings across the plain. |
+| 1:08–1:30 | Time-lapse | Low grasses fill gaps. Draba rosettes bolt and clusters open among branching pimpernel. Reveal a field of flowers before daylight settles. |
+| 1:30–1:52 | Real | Bring in many visitors at different depths. Pick one out of the crowd and descend with it to a swinging flower. |
+| 1:52–2:26 | Real | Follow the worker from bloom to bloom. Trade focus with a crossing bee, contrasting a deep brace with a quiet landing. Vary flight paths, pollen loads and visit durations. |
+| 2:26–2:48 | Real | Follow a last worker to a scarlet pimpernel. Let the bee leave and stay on that exact flower as the stem recovers. |
+| 2:48–3:08 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
+| 3:08–3:18 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
+| 3:18–3:30 | Time-lapse easing to real | Pull back past dry capsules to a vast brown stand. Match the opening horizon and let the last gust pass through dry stems at normal speed. |
 
 Review a full low-resolution silent cut before locking sound cues. Build sound
 from Submediant sources into the shared build tree. After F, verify the 210 s

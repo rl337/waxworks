@@ -7,6 +7,7 @@ As Quinn, I want to review a complete uninterrupted season before committing to 
 
 ## Acceptance
 
+- Identify the two time modes with sound muted. Check the storm-to-impact track, the wet dawn, mass emergence, visitor handoffs and the same flower through seed release. Match the barren and dry-stand horizons.
 - LIVE-08 — Review the entire low-resolution take for focus, time continuity, scale, identity and endpoint composition. Record timestamped failures.
 - Verify duration, decoded frame count, silent gaps, soundtrack sync and resume equivalence. Require a Submediant rebuild for missing sound. Preserve visual review, edition and credits separately from caches.
 

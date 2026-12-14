@@ -7,6 +7,7 @@ As Peter, I want to show a round fuzzy bumblebee land, adjust its footing and li
 
 ## Acceptance
 
+- Follow several workers through a dense bloom without synchronised loops. Check the focus handoff from bee to bee and from the final bee to the flower that will set fruit.
 - LIVE-05 — Test a jointed stand-in with wing blur, planted feet, flexible stem, rooted hairs and transferable pollen. Freeze growth during contact.
 - Inspect a backlit silhouette and close contact. Reject floating feet, sliding hair roots, duplicated pollen and unrecovered stem deflection. A smaller visitor is optional.
 

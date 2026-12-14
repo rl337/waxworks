@@ -35,13 +35,11 @@ RF-01–03 are not fully closed by adding recovery alone.
 
 [Story sequence, render experiments and production gates](living-environments.md)
 
-**Demonstration:** *Reed Bed* (working title), a continuous 3–4 minute time-lapse
-with a working cut of 3:30.
-Open close on seeds on plain soil. Zoom out as the sprouts emerge and grow
-into spring draba and scarlet pimpernel among sparse, low grasses. Follow
-one scarlet flower as it develops into a lidded capsule.
-Return to real time as the pod opens and its seeds fall onto the soil.
-End at the opening scale with the new seeds at rest.
+**Demonstration:** *Reed Bed* (working title), one 3–4 minute camera move.
+The [3:30 treatment](living-environments.md) travels from a dry plain through
+a storm, one drop's impact, mass germination, a flowering meadow and many
+pollinators. Follow one flower through seed release and pull back to match
+the opening landscape with a field of dry plants.
 
 **Groundwork now:** immutable weather keys, seeded spatial gusts, seekable wind/rain/
 cloud state, analytic rainfall accumulation and versioned cache dependencies.
@@ -50,18 +48,12 @@ by the scene author. Consumers share the timeline rather than separate clocks.
 
 **Next build sequence:**
 
-1. **Seed swelling, germination and early growth.** Follow one scarlet
-   pimpernel from a resting seed on damp soil through its first expanded
-   true leaves in one continuous render. Review the pullback alongside a
-   fixed view. See the [acceptance criteria](requirements/stories/modeller-grows-plants.md).
-2. Extend the same growth system to spring draba and stagger the patch.
-   Continue into mature branching, flowering and pod development. Keep
-   the same plant anchored and the flower-to-pod transition legible.
-3. Test the pod split, seed release, descent and soil contact at close range.
-   Compare the final seed and soil scale with the opening frame.
-4. Check motion at shutter time across raster and ray views. Use shared weather
-   for secondary movement if needed. Keep the storm, runoff and material
-   wetness experiments separate from this film’s acceptance criteria.
+1. Match the barren, blooming and dry landscapes at wide scale.
+2. Track a raindrop from storm to splash. Keep the wet soil through
+   accelerated night, dawn and emergence.
+3. Test the time cues, mass growth and real-time pollinator handoffs.
+4. Follow one visited flower through capsule opening and seed contact
+   in time-lapse. Verify the final pullback and inspect the silent cut.
 5. Build the production, request the matching Submediant handoff, capture a card
    with stills/experiments and run the same recovery/delivery gates as milestone 1.
 
