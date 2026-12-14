@@ -6,8 +6,8 @@ from math import cos, pi, sin, sqrt
 import numpy as np
 
 from waxworks.environment.pimpernel import UP, ramp, surface
+from waxworks.environment.pimpernel_growth import folded_lobe, tube
 from waxworks.environment.pimpernel_growth import pose as juvenile
-from waxworks.environment.pimpernel_growth import tube
 from waxworks.environment.shell_contact import separate
 
 SECONDS = 24
@@ -59,9 +59,14 @@ def mature():
     return organs, attributes[0]
 
 
+@lru_cache(maxsize=4)
+def mature_bud(i):
+    return [o for o in mature()[0] if o[0].startswith(f"bud{i}-")]
+
+
 def attachment(i):
     # Recover the end rings of the actual pedicel, including delays in bud growth.
-    triangles = mature()[0][-28 + 7 * i][1]
+    triangles = mature_bud(i)[0][1]
     return triangles[:32:2, 0].mean(0), triangles[-32::2, 2].mean(0)
 
 
@@ -128,9 +133,39 @@ def seeds(t, centre, axes, heights):
         )
 
 
+@lru_cache(maxsize=4)
+def abscission_pose(i):
+    """Cache the attached corolla's last pose for random-access free fall."""
+    return {
+        name: (triangles, color, normals, bump)
+        for name, triangles, color, normals, bump in reproductive(i, 10.8, np.zeros(12))
+        if "-lobe" in name
+    }
+
+
+def fallen_corolla(i, t):
+    path, x, y, axis = flower_frame(i, 10.8)
+    elapsed = min(t - 10.8, 1.48)
+    # The spent corolla leaves as a whorl. Drift and time compression
+    # are art directed. Its shape stays intact as the pedicel bends away.
+    spin = elapsed * 3.1
+    c, s = cos(spin), sin(spin)
+    rotation = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    drift = (
+        axis * (4.7 * ramp(elapsed, 0, 0.48) + 0.51 * ramp(elapsed, 0, 0.12))
+        + x * (2.4 * sin(3 * elapsed))
+        + np.array([2.9 * elapsed, -6.1 * elapsed, 0])
+    )
+    centre = path[-1] + drift
+    centre[2] = max(0.64, centre[2] - 17 * elapsed**2)
+    for name, (triangles, color, normals, bump) in abscission_pose(i).items():
+        points = (triangles - path[-1]) @ rotation.T + centre
+        yield name, points, color, np.rint(normals @ rotation.T).astype("i1"), bump
+
+
 def reproductive(i, t, heights):
     name = f"bud{i}"
-    old = mature()[0][-28 + i * 7 :][:7]
+    old = mature_bud(i)
     if t <= 0:
         yield from old
         return
@@ -153,14 +188,8 @@ def reproductive(i, t, heights):
         * (1 + 0.54 * fruit),
         stalk,
     )
-    # The bud shell contracts inside the expanding corolla.
-    bud_tip = attachment(i)[1]
-    shell = old[1]
-    yield (
-        shell[0],
-        tip + (shell[1] - bud_tip) * (1 - 0.998 * ramp(t, 0.72, 2.37)),
-        *shell[2:],
-    )
+    base, bud_tip = attachment(i)
+    bud_scale = np.linalg.norm((bud_tip - base)[:2]) / 8.5
     lobes, sepals, pigments = [], [], []
     for j in range(5):
         phi = 2 * pi * j / 5 + 0.16 * i
@@ -169,18 +198,23 @@ def reproductive(i, t, heights):
         u = np.linspace(0, 1, 29)[:, None]
         v = np.linspace(-1, 1, 19)[None, :]
         progress = ramp(t, 0.08 * j, 3.4 + 0.14 * j)
-        length = (0.015 + 4.82 * ramp(t, 0, 2.58)) * (1 - 0.994 * fade)
-        spread = length * (0.48 + 0.52 * progress)
+        length = 4.835 * (1 - 0.47 * fade)
+        spread = length * (1 - 0.56 * fade)
         width = 0.372 * spread * (0.026 + np.sin(pi * u**1.55) ** 0.53) * v
-        distance = length * (0.012 + u * (0.22 + 0.72 * progress))
+        distance = length * (0.012 + 0.94 * u - 0.27 * fade * u**2)
         height = length * (
-            u * (0.78 - 0.72 * progress - 0.62 * fade)
+            u * (0.06 - 0.54 * fade)
             + 0.158 * np.sin(pi * u)
             + 0.076 * v * v * np.sin(pi * u)
             + 0.032 * np.sin(9 * v + phi) * np.sin(pi * u**3)
             + 0.064 * sin(phi * 3) * u
         )
-        height += 0.045 * opening
+        height += 0.045 + fade * (
+            0.126 * np.sin(13 * v + 6 * u + phi) * u
+            + 0.23 * np.sin(8 * u + phi) * u
+            + 0.49 * u**4
+        )
+        width += 0.11 * fade * u * np.sin(9 * u + phi)
         points = (
             tip
             + distance[:, :, None] * radial
@@ -199,8 +233,16 @@ def reproductive(i, t, heights):
             + 0.08 * np.sin(5 * v + phi)
             + 0.14 * u
         )[:, :, None]
+        folded = folded_lobe(i, j, tip, x, y, axis, bud_scale)
+        # Uncurl at the margins first and retain the length of each fold.
+        w = progress + 0.14 * progress * (1 - progress) * (v * v - u)
+        mid = mix(folded, points, w[:, :, None])
+        arc = 4 * w * (1 - w) * u
+        points = mid + arc[:, :, None] * (0.55 * radial + 0.85 * axis)
         lobes.append(points)
-        pigments.append(mix(red * tint, [0.29, 0.094, 0.022], fade))
+        pigments.append(
+            mix(old[1 + j][2][0], mix(red * tint, [0.265, 0.072, 0.018], fade), opening)
+        )
         # Sepals remain attached outside the maturing fruit.
         s = np.linspace(0, 1, 13)[:, None]
         q = np.linspace(-1, 1, 7)[None, :]
@@ -238,16 +280,19 @@ def reproductive(i, t, heights):
             np.array([0.165, 0.249, 0.138]) * size,
             [0.99, 0.53, 0.027],
         )
-    if 3.7 <= t <= 10.8:
+    if 3.7 <= t < 11.24:
         # Work relative to the flower so the contact grid follows the stalk.
         frame = np.column_stack([x, y, axis])
         petals, calyx = separate(
             np.asarray(lobes) - tip, np.asarray(sepals) - tip, frame
         )
-        lobes, sepals = petals + tip, calyx + tip
+        # Relax the calyx progressively as the corolla loses contact.
+        lobes = petals + tip
+        sepals = mix(calyx + tip, sepals, ramp(t, 10.8, 11.24))
     for j in range(5):
-        yield surface(name + "-lobe" + str(j), lobes[j], pigments[j])
-        sep = old[2 + j]
+        if t <= 10.8:
+            yield surface(name + "-lobe" + str(j), lobes[j], pigments[j])
+        sep = old[6 + j]
         sepal = surface(
             sep[0],
             sepals[j],
@@ -255,6 +300,8 @@ def reproductive(i, t, heights):
             bump=0.04,
         )
         yield (sepal[0], mix(sep[1], sepal[1], ramp(t, 0, 0.75)), *sepal[2:])
+    if t > 10.8:
+        yield from fallen_corolla(i, t)
     style = tip + axis * s * (size * 1.67 + 0.02)
     yield tube(
         name + "-style",
@@ -269,36 +316,52 @@ def reproductive(i, t, heights):
         np.full(3, 0.103 * size),
         [0.82, 0.42, 0.063],
     )
-    radius = 0.08 + 2.02 * fruit
-    centre = tip + axis * radius
+    # One continuous skin across the equator, including shared normals.
+    # Grow axial length first, fill out the shoulders and finally dry down.
+    radius = 0.245 + 2.025 * ramp(t, 9.6, 15.25) - 0.17 * dry
+    depth = 0.32 + 1.95 * ramp(t, 8.2, 14.4) - 0.17 * dry
+    centre = tip + axis * depth
     split = ramp(t, 18.6, 19.55) if i == 1 else 0
     a = np.linspace(0, 2 * pi, 64, endpoint=False)[None, :]
+    b = np.linspace(0.002, pi - 0.002, 43)[:, None]
     color = mix([0.104, 0.235, 0.024], [0.49, 0.265, 0.096], dry)
-    for lid in (False, True):
-        b = np.linspace(0.002, pi / 2, 22)[:, None]
-        sign = 1 if lid else -1
-        origin = centre.copy()
-        if lid:
-            origin += split * (axis * 4.2 - x * 5.3)
-            elapsed = min(max(0, t - 19.55), 0.675) if i == 1 else 0
-            origin += -x * elapsed * 6 - UP * 0.5 * GRAVITY * elapsed**2
-        angle = split * 1.13 if lid else 0.0
-        normal = axis * cos(angle) + x * sin(angle)
-        radial = (
-            np.cos(a)[:, :, None] * (x * cos(angle) - axis * sin(angle))
-            + np.sin(a)[:, :, None] * y
+    ray = np.cos(a)[:, :, None] * x + np.sin(a)[:, :, None] * y
+    shoulders = (
+        1
+        - 0.3 * (1 - fruit) * np.cos(b)
+        + (0.045 * (1 - fruit) + 0.013) * np.cos(5 * a)
+    )
+    points = (
+        centre
+        + radius * (np.sin(b) * shoulders)[:, :, None] * ray
+        + depth * np.cos(b)[:, :, None] * axis
+    )
+    _, triangles, rgb, normals, bump = surface(
+        name,
+        points,
+        color * (0.92 + 0.1 * np.cos(5 * a) + 0.05 * np.cos(13 * a))[:, :, None],
+        True,
+        0.155,
+    )
+    half = len(triangles) // 2
+    yield name + "-bowl", triangles[half:], rgb[half:], normals[half:], bump
+    lid = triangles[:half]
+    lid_normals = normals[:half]
+    if split:
+        elapsed = min(max(0, t - 19.55), 0.675)
+        origin = (
+            centre
+            + split * (axis * 4.2 - x * 5.3)
+            - x * elapsed * 6
+            - UP * 0.5 * GRAVITY * elapsed**2
         )
-        points = origin + radius * (
-            (np.sin(b) * (1 + 0.013 * np.cos(5 * a)))[:, :, None] * radial
-            + sign * (np.cos(b) + 0.009)[:, :, None] * normal
-        )
-        yield surface(
-            name + ("-lid" if lid else "-bowl"),
-            points,
-            color * (0.92 + 0.1 * np.cos(5 * a) + 0.05 * np.cos(13 * a))[:, :, None],
-            True,
-            0.155,
-        )
+        angle = split * 1.13
+        rotation = np.column_stack(
+            [x * cos(angle) - axis * sin(angle), y, axis * cos(angle) + x * sin(angle)]
+        ) @ np.stack([x, y, axis])
+        lid = origin + (lid - centre) @ rotation.T
+        lid_normals = np.rint(lid_normals @ rotation.T).astype("i1")
+    yield name + "-lid", lid, rgb[:half], lid_normals, bump
     if i == 1 and t >= 14.5:
         yield from seeds(t, centre, (x, y, axis), heights)
 
@@ -309,7 +372,7 @@ def pose(t, *, corner_attributes=None, heights=None):
     organs, attr = mature()
     if corner_attributes is not None:
         corner_attributes.append(attr)
-    result = organs[:-28]
+    result = [o for o in organs if not o[0].startswith("bud")]
     for i, delay in enumerate((1.65, 0, 0.81, 3.32)):
         result.extend(
             reproductive(i, t - delay, np.zeros(12) if heights is None else heights)

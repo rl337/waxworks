@@ -50,8 +50,17 @@ def test_opposite_leaves_and_axillary_attachments():
                 leaf = organs[f"main{j}/{sign}"]
                 columns = 24 if j == 0 else 48
                 base = leaf[: columns * 2 : 2, 0]
-                # The raised midrib adds up to two microns of relief.
-                np.testing.assert_allclose(base[columns // 2], node(j + 1), atol=0.002)
+                # The blade overlaps the sidewall just inside the node.
+                offset = base[columns // 2] - node(j + 1)
+                ring_index = 82 + (j + 1) * growth.STEPS
+                section = (
+                    axis[ring_index * 32 : (ring_index + 1) * 32 : 2, 0]
+                    if j < 6
+                    else axis[-32::2, 2]
+                )
+                radius = np.linalg.norm(section - node(j + 1), axis=1).mean()
+                assert 0.88 * radius < np.linalg.norm(offset[:2]) < 0.94 * radius
+                assert abs(offset[2]) < 0.002
                 tips.append(leaf[-1, 1, :2] - node(j + 1)[:2])
             assert np.dot(*tips) < 0
 
@@ -66,8 +75,40 @@ def test_buds_extend_and_replay_without_topology_changes():
         assert np.isfinite(last[name]).all()
         np.testing.assert_array_equal(triangles, replay[name])
     for i in range(4):
-        name = f"bud{i}-corolla"
-        assert np.ptp(first[name], axis=(0, 1)).max() < 0.01
-        assert np.ptp(last[name], axis=(0, 1)).max() > 1
+        for j in range(5):
+            name = f"bud{i}-lobe{j}"
+            assert np.ptp(first[name], axis=(0, 1)).max() < 0.01
+            assert np.ptp(last[name], axis=(0, 1)).max() > 1
     with pytest.raises(ValueError):
         growth.pose(25)
+
+
+def test_packed_cotyledons_rise_green_and_abscise():
+    def parts(t):
+        return {o[0]: o for o in seed.pose(t)}
+
+    closed, raised, expanded = map(parts, (0, 6.2, 14))
+    for sign in (-1, 1):
+        key = f"cotyledon{sign}"
+        lobe = closed[key][1]
+        assert np.ptp(lobe, axis=(0, 1)).min() > 0.29
+        assert np.ptp(lobe[:, :, 0]) > 0.85
+        assert (lobe[:, :, 1] * sign > 0).all()
+        assert raised[key][1][:, :, 2].mean() > lobe[:, :, 2].mean() + 0.4
+        assert expanded[key][2][:, 1].mean() > expanded[key][2][:, 0].mean()
+        assert expanded[key][1].shape == geometry(10)[key].shape
+        assert geometry(10)[key][:, :, 2].max() < 1
+        assert geometry(2)[key][:, :, 2].min() > 2
+
+
+def test_central_tip_and_lateral_leaf_bases_survive_emergence():
+    for t in (7, 10, 12, 15):
+        sample = {o[0]: o[1] for o in seed.pose(t)}
+        _, _, node, second, apex = seed.sample_guide_curve(t)
+        assert sample["apex"][:, :, 2].max() > apex[2]
+        for prefix, origin in [("true", second), ("tip", apex)]:
+            roots = [
+                sample[prefix + str(sign)][24, 0, :2] - origin[:2] for sign in (1, -1)
+            ]
+            assert np.dot(*roots) < 0
+            assert min(map(np.linalg.norm, roots)) > 0.02

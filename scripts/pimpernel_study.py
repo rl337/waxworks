@@ -16,7 +16,28 @@ from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.metal_motion import MetalMotionProbe
 
 N = DURATION * FPS
-KEYS = [0, 55, 83, 105, 127, 149, 175, 196, 224, 263, 302, 359]
+KEYS = [
+    0,
+    21,
+    55,
+    83,
+    105,
+    120,
+    127,
+    133,
+    139,
+    145,
+    149,
+    159,
+    168,
+    175,
+    196,
+    224,
+    240,
+    263,
+    302,
+    359,
+]
 SIZE = (1280, 720)
 LOCK = (768, 576)
 
@@ -50,7 +71,13 @@ def camera(t):
         target_x=(-0.20 + 0.4 * ramp(t, 2.2, 5) + 0.13 * rise) * 0.001,
         target_z=(0.40 - 0.08 * ramp(t, 2.7, 4.4) + 1.88 * rise + 1.48 * leaves)
         * 0.001,
-        span=(3.15 + 7.15 * rise + 3.75 * leaves) * 0.001,
+        span=(
+            3.15
+            + 7.15 * rise
+            + 3.75 * leaves
+            + 1.41 * ramp(t, 4.6, 7) * (1 - ramp(t, 7, 10))
+        )
+        * 0.001,
         tilt=0.91 - 0.44 * rise + 1.85 * leaves,
         distance=0.009 + 0.01 * rise + 0.005 * leaves,
         aperture=0.00036 + 0.00010 * rise - 0.00013 * leaves,

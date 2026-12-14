@@ -47,7 +47,8 @@ def test_contact_anchor_and_shared_neck():
 
 def test_persistent_organs_at_shutter_times_and_seek():
     final = plant.pose(15)
-    assert len({organ[0] for organ in final}) == 9
+    assert len({organ[0] for organ in final}) == 10
+    assert "apex" in {organ[0] for organ in final}
     for t in (0, 3.25, 5.81, 9.02, 13.4, 15, 5.81):
         sample = plant.pose(t)
         for (name, faces, colors, normals, _), last in zip(sample, final, strict=True):

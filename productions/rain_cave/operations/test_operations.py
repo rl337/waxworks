@@ -41,7 +41,7 @@ class OperationsTests(unittest.TestCase):
             self.assertEqual(args,['--vegetative-growth',mode,'--metal-job','seed'])
 
     def test_fruit_study_dispatch(self):
-        for extra,mode in [([], 'take'),(['--proof'],'proof')]:
+        for extra,mode in [([], 'take'),(['--proof'],'proof'),(['--patch-only'],'patch')]:
             script,args=self.run_command(['fruit-study','--job-id','seed',*extra])
             self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
             self.assertEqual(args,['--fruit-study',mode,'--metal-job','seed'])

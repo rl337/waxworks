@@ -43,20 +43,20 @@ def shoot(t):
     hook = sin(pi * straight)
     node = np.array(
         [
-            -0.18 + 0.64 * straight,
-            -0.04 + 0.045 * straight,
-            0.42 + 0.32 * straight + 2.35 * rise,
+            0.105 + 0.355 * straight,
+            0.005 * straight,
+            0.39 + 0.35 * straight + 2.35 * rise,
         ]
     )
-    second = node + np.array([-0.15, 0.12, 1.52]) * (0.012 + 0.988 * ramp(t, 9.1, 14))
-    apex = second + UP * (0.012 + 0.45 * ramp(t, 12.1, 14.7))
+    second = node + np.array([-0.15, 0.12, 1.52]) * (0.026 + 0.974 * ramp(t, 9.35, 14))
+    apex = second + UP * (0.032 + 0.43 * ramp(t, 12.1, 14.7))
     u = np.linspace(0, 1, 31)[:, None]
     stem = (
         (1 - u) * root(t, 0.0)
         + u * node
         + np.sin(pi * u)
         * np.array(
-            [0.14 * hook + 0.082 * straight, -0.09 * straight, 0.07 + 0.58 * hook]
+            [-0.106 * hook + 0.082 * straight, -0.09 * straight, 0.018 + 0.11 * hook]
         )
     )
     return stem, node, second, apex
@@ -157,8 +157,8 @@ def root_shoot_deformer(rings=90):
 
 def coat(t, sign):
     swelling = ramp(t, 0.45, 2.8)
-    release = ramp(t, 4.3, 6.9)
-    split = ramp(t, 2.45, 4.9)
+    release = ramp(t, 5.4, 7.55)
+    split = ramp(t, 2.72, 5.32)
     # Shared, ragged longitudinal seam, peeling away from the radicle end.
     u = np.linspace(0.004, pi - 0.004, 57)[:, None]
     v = np.linspace(0, pi, 45)[None, :]
@@ -177,8 +177,9 @@ def coat(t, sign):
         [
             np.broadcast_to(-0.29 + 0.63 * x * scale - 0.165 * release, y.shape),
             scale * (y * np.cos(theta) + z * np.sin(theta))
-            + sign * (split * (0.095 + 0.093 * x) + 0.12 * release),
+            + sign * (split * (0.205 + 0.045 * x) + 0.12 * release),
             0.39
+            + 0.26 * sin(pi * release)
             + 0.05 * swelling
             - 0.14 * release
             + (1 - 0.42 * release) * scale * (z * np.cos(theta) - y * np.sin(theta)),
@@ -290,35 +291,109 @@ def plant_axis(t):
     return root_shoot_deformer().deform(guide_curve, radius), node, second, apex
 
 
+def growing_tip(name, base, radius, tangent=UP):
+    """Close the central shoot above the last pair of lateral primordia."""
+    axis = tangent / np.linalg.norm(tangent)
+    side = np.cross(axis, [1.0, 0.0, 0.0])
+    side /= np.linalg.norm(side)
+    u = np.linspace(0, 1, 12)[:, None]
+    v = np.arange(16) * pi / 8
+    ring = np.cos(v)[:, None] * side + np.sin(v)[:, None] * np.cross(axis, side)
+    points = base + radius * (
+        (2.65 * u - 0.23)[:, :, None] * axis
+        + (0.01 + 1.1 * np.cos(u * pi / 2))[:, :, None] * ring
+    )
+    return surface(name, points, [0.19, 0.36, 0.048], True, 0.018)
+
+
+def cotyledon(t, node, sign):
+    """A folded reserve lobe unfolds into the same leaf, then senesces."""
+    swell = ramp(t, 0.45, 2.8)
+    lift = ramp(t, 4.65, 7.45)
+    unfold = ramp(t, 6.65 + 0.18 * sign, 10.35 + 0.18 * sign)
+    expand = ramp(t, 6.2, 10.95)
+    dry = ramp(t, 17.2 + 0.55 * sign, 22.6 + 0.55 * sign)
+    fall = ramp(t, 22.6 + 0.55 * sign, 23.8 + 0.55 * sign)
+    u = np.linspace(0.001, 0.999, 41)[:, None]
+    v = np.arange(32) * pi / 16
+    span = np.sin(pi * u) ** (0.54 + 0.14 * expand)
+    turn = 0.94 + (pi if sign < 0 else 0)
+    # Raise the paired cotyledons together before they fan out.
+    tilt = pi / 2 * lift
+    along = np.array([-cos(tilt), 0, sin(tilt)])
+    across = np.array([sin(tilt), 0, cos(tilt)])
+    size = 1 + 0.145 * swell
+    width = 0.286 * size
+    packed = (
+        node
+        + size * (0.903 * u)[:, :, None] * along
+        + (width * span * np.cos(v))[:, :, None] * across
+    )
+    packed = packed + sign * (0.012 + 0.161 * size * span * (1 + 0.96 * np.sin(v)))[
+        :, :, None
+    ] * np.array([0, 1, 0])
+    radial = np.array([cos(turn), sin(turn), 0])
+    # Match the packed cross-section orientation through the unfolding arc.
+    side = -sign * np.cross(UP, radial)
+    length = (1.12 + 1.35 * expand) * (1 - 0.32 * dry)
+    angle = 1.36 - (1.45 - 0.07 * sign) * unfold - 0.98 * dry + 1.06 * fall
+    curl = 0.13 * expand * np.sin(pi * u) + dry * (
+        0.14 * np.sin(6 * u + sign) + 0.042 * np.cos(v * 2) * span
+    )
+    radius = (0.29 + 0.39 * expand) * (1 - 0.44 * dry)
+    base = (
+        node
+        + radial * (0.074 + 1.8 * fall)
+        + UP * (0.28 * sin(pi * fall) - 2.80 * fall)
+    )
+    leaf = (
+        base
+        + (length * u * cos(angle))[:, :, None] * radial
+        + (radius * span * np.cos(v))[:, :, None] * side
+    )
+    outward = sin(angle) * radial - cos(angle) * UP
+    leaf += (length * u * sin(angle) + curl + 0.09 * span * np.cos(v) ** 2)[
+        :, :, None
+    ] * UP
+    leaf += ((0.126 - 0.085 * expand) * span * np.sin(v))[:, :, None] * outward
+    blend = ramp(t, 6.25, 7.6)
+    points = (1 - blend) * packed + blend * leaf
+    green = ramp(t, 4.2, 8.1)
+    color = (1 - green) * np.array([0.64, 0.55, 0.235]) + green * np.array(
+        [0.137, 0.322, 0.023]
+    )
+    color = (1 - dry) * color + dry * np.array([0.22, 0.098, 0.021])
+    rib = np.exp(-75 * np.cos(v) ** 2)
+    return surface(
+        "cotyledon" + str(sign),
+        points,
+        color * (1 + 0.21 * rib + 0.065 * np.sin(13 * u + sign))[:, :, None],
+        True,
+        0.018,
+    )
+
+
 def pose(t, *, corner_attributes=None):
     """Sample persistent organs at arbitrary shutter times in seconds."""
     mesh, node, second, apex = plant_axis(t)
     organs = axis_and_coat(mesh, t, corner_attributes)
+    radii = sample_guide_curve(t)[1]
+    organs.append(growing_tip("apex", apex, radii[-1]))
     for sign in [-1, 1]:
         turn = pi if sign < 0 else 0
-        opening = ramp(t, 6.75 + 0.23 * sign, 10.35 + 0.18 * sign)
-        grow = ramp(t, 5.55, 10.95)
-        organs.append(
-            blade(
-                "cotyledon" + str(sign),
-                node,
-                0.94 + turn,
-                0.15 + 2.32 * grow,
-                0.035 + 0.64 * grow,
-                1.43 - 1.52 * opening + 0.07 * sign,
-                opening,
-                True,
-            )
-        )
+        organs.append(cotyledon(t, node, sign))
         expand = ramp(t, 9.28 + 0.21 * sign, 14.08 + 0.15 * sign)
         organs.append(
             blade(
                 "true" + str(sign),
-                second,
+                second
+                + 0.91
+                * radii[82]
+                * np.array([cos(0.94 + pi / 2 + turn), sin(0.94 + pi / 2 + turn), 0]),
                 0.94 + pi / 2 + turn,
                 0.022 + 2.92 * expand,
                 0.008 + 1.02 * expand,
-                1.385 - 1.19 * expand + 0.075 * sign,
+                1.01 - 0.815 * expand + 0.075 * sign,
                 expand,
                 False,
             )
@@ -327,11 +402,12 @@ def pose(t, *, corner_attributes=None):
         organs.append(
             blade(
                 "tip" + str(sign),
-                apex,
+                apex
+                + 0.91 * radii[-1] * np.array([cos(0.95 + turn), sin(0.95 + turn), 0]),
                 0.95 + turn,
                 0.009 + 0.85 * bud,
                 0.003 + 0.27 * bud,
-                1.41 - 0.52 * bud,
+                1.09 - 0.20 * bud,
                 bud * 0.53,
                 False,
             )
@@ -343,7 +419,7 @@ def axis_and_coat(mesh, t, corner_attributes):
     # Fourth channel controls the leaf-lighting contribution independently
     # of the actual pigment. Expand only at the ray buffer boundary.
     material_attributes = mesh.blend(
-        {"root": [0.70, 0.55, 0.26, 0], "shoot": [0.26, 0.43, 0.046, 1]}
+        {"root": [0.82, 0.73, 0.52, 0], "shoot": [0.26, 0.43, 0.046, 1]}
     )[mesh.faces]
     if corner_attributes is not None:
         corner_attributes.append(material_attributes.astype("<f4"))

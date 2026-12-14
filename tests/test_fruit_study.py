@@ -50,17 +50,15 @@ def test_capsule_packing_and_slowed_release():
     distances = np.linalg.norm(centres[:, None] - centres, axis=2)
     assert np.all((distances > radii[:, None] + radii) | np.eye(12, dtype=bool))
     opening = organs(19.55)
+    # The remaining capsules continue to dry. Their equators stay joined.
     for j in range(4):
-        for part in ["bowl", "lid"]:
-            key = f"bud{j}-{part}"
-            if j == 1 and part == "lid":
-                assert (
-                    np.linalg.norm(opening[key].mean((0, 1)) - closed[key].mean((0, 1)))
-                    > 4
-                )
+        for shot in (closed, opening):
+            lid = shot[f"bud{j}-lid"][-127::2, 2]
+            bowl = shot[f"bud{j}-bowl"][:128:2, 0]
+            if j == 1 and shot is opening:
+                assert np.linalg.norm(lid.mean(0) - bowl.mean(0)) > 4
             else:
-                # Compare after all four capsules have reached full size.
-                np.testing.assert_allclose(opening[key], closed[key], atol=1e-10)
+                np.testing.assert_array_equal(lid, bowl)
     falling = organs(fruit.RELEASE + 0.32)
     drop = centres[0, 2] - falling["seed-0"][:, :, 2].mean()
     assert drop == pytest.approx(0.5 * fruit.GRAVITY * 0.32**2, abs=0.01)
@@ -91,3 +89,65 @@ def test_patch_species_ground_cover_and_replay():
         else:
             assert p[:, :, 2].max() < 30
         np.testing.assert_array_equal(a[1], c[1])
+
+
+def test_folded_lobes_open_in_place_and_the_spent_corolla_falls():
+    def sample(t):
+        return {n: p for n, p, *_ in fruit.reproductive(1, t, np.zeros(12))}
+
+    folded, early, open_flower, spent, released, fallen = map(
+        sample, (0, 1e-6, 6, 10.8, 10.800001, 11.8)
+    )
+    assert not any(name.endswith("-corolla") for name in folded)
+    for j in range(5):
+        name = f"bud1-lobe{j}"
+        np.testing.assert_allclose(folded[name], early[name], atol=1e-8)
+        assert folded[name].shape == open_flower[name].shape == fallen[name].shape
+        assert (
+            np.linalg.norm(folded[name].mean((0, 1)) - open_flower[name].mean((0, 1)))
+            > 1
+        )
+        np.testing.assert_allclose(spent[name], released[name], atol=0.00005)
+        assert fallen[name][:, :, 2].max() < spent[name][:, :, 2].min() - 8
+        np.testing.assert_allclose(
+            np.linalg.norm(np.diff(spent[name], axis=1), axis=-1),
+            np.linalg.norm(np.diff(fallen[name], axis=1), axis=-1),
+            atol=1e-10,
+        )
+
+
+def test_ovary_swells_at_flower_base_then_dries_with_an_unbroken_skin():
+    def profile(t):
+        parts = {o[0]: o for o in fruit.reproductive(1, t, np.zeros(12))}
+        cap, bowl = parts["bud1-lid"], parts["bud1-bowl"]
+        for field in (1, 3):
+            np.testing.assert_array_equal(
+                cap[field][-127::2, 2], bowl[field][:128:2, 0]
+            )
+        path, x, _, axis = fruit.flower_frame(1, t)
+        points = np.concatenate([cap[1], bowl[1]]).reshape(-1, 3) - path[-1]
+        assert abs((points @ axis).min()) < 0.001
+        return np.ptp(points @ axis), np.ptp(points @ x)
+
+    bloom, young, green, dry = map(profile, (6, 11.5, 15.25, 18.59))
+    assert bloom[0] < young[0] < green[0]
+    assert young[0] > 1.4 * young[1]
+    assert abs(green[0] - green[1]) < 0.1
+    assert dry[0] < green[0] and dry[1] < green[1]
+
+
+@pytest.mark.parametrize("blue", [False, True])
+def test_grass_blade_opens_above_a_persistent_sheath(blue):
+    def blade(t):
+        return next(patch.grass(np.random.default_rng(97), blue, t))[1]
+
+    young, adult = blade(0), blade(9)
+
+    def margin_gap(triangles, row):
+        strip = triangles[20 * row : 20 * (row + 1)]
+        return np.linalg.norm(strip[0, 0] - strip[-2, 1])
+
+    np.testing.assert_array_equal(young[:20:2, 0], adult[:20:2, 0])
+    assert margin_gap(adult, 6) == pytest.approx(margin_gap(young, 6))
+    assert margin_gap(adult, 12) > 6 * margin_gap(young, 12)
+    assert adult[:, :, 2].max() > 4 * young[:, :, 2].max()

@@ -9,6 +9,8 @@ from waxworks.environment.pimpernel import (
     UP,
     axis_and_coat,
     blade,
+    cotyledon,
+    growing_tip,
     ramp,
     root_shoot_deformer,
     sample_guide_curve,
@@ -65,7 +67,7 @@ def tube(name, path, radii, color):
     return surface(name, pts, color, True, 0.045)
 
 
-def pair(name, node, theta, t, length, first=False, tip=False):
+def pair(name, node, theta, t, length, radius, first=False, tip=False):
     for sign in [-1, 1]:
         phase = theta + (pi if sign < 0 else 0)
         age = t - 0.21 * sign if not (first or tip) else t
@@ -75,7 +77,7 @@ def pair(name, node, theta, t, length, first=False, tip=False):
         start_length, start_width, incline, opening = (
             (2.942, 1.028, 0.195 + 0.075 * sign, 1)
             if first
-            else ((0.859, 0.273, 0.89, 0.53) if tip else (0.012, 0.004, 1.36, 0.04))
+            else ((0.859, 0.273, 0.89, 0.53) if tip else (0.012, 0.004, 1.03, 0.04))
         )
         size = length * (1 + sign * 0.047 * sin(theta * 4))
         angle = incline * (1 - unfold) + unfold * (
@@ -83,7 +85,7 @@ def pair(name, node, theta, t, length, first=False, tip=False):
         )
         yield blade(
             name + str(sign),
-            node,
+            node + 0.91 * radius * direction(phase + 0.085 * sign * grow),
             phase + 0.085 * sign * grow,
             start_length + (size - start_length) * grow,
             start_width + (0.335 * size - start_width) * grow,
@@ -93,6 +95,16 @@ def pair(name, node, theta, t, length, first=False, tip=False):
             grow,
             detail=2 if name.startswith("main") and not tip else 1,
         )
+
+
+def folded_lobe(index, j, tip, x, y, axis, size):
+    """Wrapped edges and converging tips form the closed corolla."""
+    u = np.linspace(0, 1, 29)[:, None]
+    v = np.linspace(-1, 1, 19)[None, :]
+    theta = 2 * pi * j / 5 + 0.16 * index + 0.645 * v + 0.51 * (1 - u)
+    radius = (0.016 + 0.765 * np.sin(pi * u) ** 0.68) * (0.97 + 0.038 * np.cos(3 * v))
+    ray = np.cos(theta)[:, :, None] * x + np.sin(theta)[:, :, None] * y
+    return tip + size * ((3.34 * u)[:, :, None] * axis + radius[:, :, None] * ray)
 
 
 def bud(name, base, theta, age):
@@ -109,19 +121,15 @@ def bud(name, base, theta, age):
     )
     axis = direction(theta) * 0.73 + UP * 0.684
     side = direction(theta + pi / 2)
+    axis /= np.linalg.norm(axis)
     front = np.cross(side, axis)
-    a = np.arange(40) * pi / 20
-    radial = np.cos(a)[:, None] * front + np.sin(a)[:, None] * side
-    lobes = np.cos(5 * a)
-    r = (0.008 + np.sin(pi * u) ** 0.69) * (0.77 + 0.085 * lobes)
-    pts = path[-1] + size * (u[:, :, None] * 3.34 * axis + r[:, :, None] * radial)
     blush = ramp(age, 3.6, 6.7)
     color = np.array([0.24, 0.36, 0.045]) * (1 - blush) + blush * np.array(
         [0.89, 0.085, 0.022]
     )
-    yield surface(
-        name + "-corolla", pts, color * (0.91 + 0.23 * lobes[:, None]), True, 0.025
-    )
+    for j in range(5):
+        points = folded_lobe(int(name[3:]), j, path[-1], front, side, axis, size)
+        yield surface(name + "-lobe" + str(j), points, color)
     for j in range(5):
         v = np.linspace(-1, 1, 7)[None, :]
         phi = j * 2 * pi / 5 + v * (0.61 - 0.596 * u**1.38)
@@ -142,6 +150,8 @@ def pose(t, *, corner_attributes=None):
         second, t, 0, 0.18, [5.3, 7.3, 8.4, 7.6, 6.1, 4.8, 2.6], 0.84 * mature
     )
     junction = len(guide) - STEPS - 1
+    # The dormant upper nodes are already inside the growing tip at handoff.
+    emerged = ramp(t, 0, 2.5)
     guide = np.vstack([guide[:junction], main])
     radius = np.r_[
         radii[:junction] * (1 + 3.4 * mature),
@@ -157,20 +167,19 @@ def pose(t, *, corner_attributes=None):
     radius[70 : junction + 1] = np.linspace(radius[70], radius[junction], junction - 69)
     mesh = root_shoot_deformer(len(guide)).deform(guide, radius)
     organs = axis_and_coat(mesh, DURATION, corner_attributes)
-    for sign in [-1, 1]:
-        organs.append(
-            blade(
-                "cotyledon" + str(sign),
-                node,
-                0.94 + (pi if sign < 0 else 0),
-                2.47,
-                0.675,
-                -0.09 + 0.07 * sign - 0.79 * mature,
-                1,
-                True,
-            )
+    organs.append(
+        growing_tip(
+            "apex",
+            main[STEPS] * (1 - emerged) + main[-1] * emerged,
+            radius[-1],
+            main[-1] - main[-2],
         )
-    organs.extend(pair("true", second, 0.94 + pi / 2, t, 6.8, first=True))
+    )
+    for sign in (-1, 1):
+        organs.append(cotyledon(t + DURATION, node, sign))
+    organs.extend(
+        pair("true", second, 0.94 + pi / 2, t, 6.8, radius[junction], first=True)
+    )
     for j in range(7):
         theta = 0.95 + j * (pi / 2 + 0.042)
         organs.extend(
@@ -180,6 +189,7 @@ def pose(t, *, corner_attributes=None):
                 theta,
                 t - 2.65 * j,
                 [8.4, 9.3, 9.1, 8.6, 7.5, 5.6, 3.1][j],
+                radius[junction + (j + 1) * STEPS],
                 tip=j == 0,
             )
         )
@@ -195,11 +205,19 @@ def pose(t, *, corner_attributes=None):
         branch = shoot_curve(
             main[parent * STEPS], t, start, heading, [7.1, 8.5, 7.2, 4.5], reach
         )
+        branch_radii = 0.003 + np.linspace(0.31, 0.08, len(branch)) * ramp(
+            t - start, 0, 8
+        )
+        organs.append(
+            growing_tip(
+                name + "apex", branch[-1], branch_radii[-1], branch[-1] - branch[-2]
+            )
+        )
         organs.append(
             tube(
                 name + "stem",
                 branch,
-                0.003 + np.linspace(0.31, 0.08, len(branch)) * ramp(t - start, 0, 8),
+                branch_radii,
                 [0.156, 0.311, 0.036],
             )
         )
@@ -211,6 +229,7 @@ def pose(t, *, corner_attributes=None):
                     heading + pi / 2 * (j + 1),
                     t - start - 2.65 * j - 1.5,
                     [7.8, 7.4, 6.7, 4.5][j],
+                    branch_radii[(j + 1) * STEPS],
                 )
             )
     for i, (j, theta, start) in enumerate(

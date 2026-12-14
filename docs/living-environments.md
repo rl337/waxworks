@@ -313,7 +313,7 @@ watcher running, submit the following from the checkout.
 .venv/bin/python productions/rain_cave/operations/watcher.py --submit germination --timeout-seconds 360
 ```
 
-Append `-- --proof` for twelve stills. The full run writes the 720p
+Append `-- --proof` for twenty stills. The full run writes the 720p
 pullback, a synchronized locked view and a seven-second root section
 under `build/productions/reed-bed/germination/ID/`. The section spans
 seconds 2–9 and hides foreground clods by initial centre to expose the
@@ -327,6 +327,20 @@ before accepting the clips.
 | 3–7 s | [Primula vulgaris, figure 6](https://purews.inbo.be/ws/portalfiles/portal/5612152/Jacquemyn_etal_2009_JEcol.pdf#page=17) supplies family-level sequencing. The seam, coat peeling and settling, hook and root trajectory are inferred. |
 | 7–11 s | [Lysimachia tyrrhenia, p. 48](https://obv-na.fr/ofsa/ressources/6_conservation/Etude_Lysimachia_tyrrhenia_VF.pdf#page=49) informs the paired cotyledon pose by analogy. |
 | 11–15 s | [UC IPM scarlet pimpernel](https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/) informs the opposite leaves and growing tip. Use the final rooted pose as the starting point for later growth. |
+
+The [AOSA seedling guide, Primrose Family II](https://analyzeseeds.com/wp-content/uploads/download-manager-files/2023-AOSA-Rules-Volume-4.pdf#page=126)
+lists scarlet pimpernel as an epigeal dicot with reserves in leaf-like
+cotyledons and endosperm. The model combines that reserve volume into two
+pale lobes for the macro shot. Their cross sections flatten as they rise,
+separate and turn green. The seed coat peels away independently. After the
+true leaves expand, the same seed leaves curl, discolour and drop at
+slightly different times. Packing, senescence timing and trajectories are
+reconstructions. There is no separate endosperm mesh or nutrient simulation.
+
+Each opposite pair attaches just inside the stem surface on either side
+of a node. A rounded growing tip continues above the pair. Review the
+silhouette at seven and ten seconds for exposed open tube ends. The grasses
+in the wide study use separate sheath and blade growth controls.
 
 The root and shoot share one indexed mesh. Procedural weights move from
 100% root at ring 30 to 100% shoot at ring 47. A cubic Hermite blend
@@ -410,8 +424,8 @@ pedicels. The model alternates successive leaf pairs by about a quarter turn.
 The main guide curve continues the seedling's indexed root and stem.
 Each lateral shoot starts at a sampled node. Its separate swept surface
 overlaps the main stem at the junction. Folded leaves expand around the
-midrib and develop arched lateral veins. Five sepals surround each closed
-corolla. The metal renderer rebuilds the acceleration structure for each
+midrib and develop arched lateral veins. Five sepals surround the same five folded lobes
+that later open. The Metal renderer rebuilds the acceleration structure for each
 pose as the small folded organs expand.
 
 Internode lengths, branching order, bud timing, pigment changes, wind and
@@ -423,7 +437,7 @@ reference photographs again when adding open flowers.
 ### Flower to seed and four-species composition studies
 
 Run the worker as for germination. The proof renders three patch views and
-fourteen reproductive poses. Omit the trailing `-- --proof` to encode both clips.
+twenty-one reproductive poses. Omit the trailing `-- --proof` to encode both clips.
 
 ```sh
 .venv/bin/python productions/rain_cave/operations/watcher.py --submit fruit-study --timeout-seconds 480 -- --proof
@@ -451,8 +465,23 @@ inside a 4.2 mm capsule and checks pairwise clearance. The descent uses
 12× slow motion. The landing model samples the terrain under a 0.46 mm
 contact envelope at each endpoint. Lateral scatter, cap motion and bounce
 are choreographed. There is no coupled collision solver or bee visit in
-this take. The leaves hold their final vegetative pose. The bud shell
-recedes as the petals unfold and the spent petals contract during ripening.
+this take. The leaves hold their final vegetative pose.
+
+The [species description by Prigge and Gibson](https://www.smmflowers.org/mobile/ANF-descriptions/Anagallis_arvensis_UCLA_SantaMonicas.pdf)
+describes five lobes joined at the base and circumscissile dehiscence.
+Each folded lobe retains its identity and material coordinates through
+opening, wrinkling, browning and abscission. The spent corolla tumbles as
+one whorl from its last attached pose. Its exact motion is inferred.
+The ovary is present during bloom. Axial and radial growth run on separate
+curves to express swelling at the flower base, then the skin contracts as
+it dries. These proportions are exaggerated for legibility. The central
+placenta and developing ovules are omitted.
+
+The two capsule halves share equatorial positions and normals until lid
+release. The [IDTools fruit description](https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html)
+places this opening near the equator. Keep the lengthwise opening for
+spring draba. Review the bud at 39 seconds, petal withdrawal at 47 seconds
+and corolla fall just before 50 seconds in the joined study.
 
 #### Mixed planting
 
@@ -465,8 +494,13 @@ flowers have four cleft petals and six anthers. The grass references are
 [early hair-grass](https://linnet.geog.ubc.ca/Atlas/Atlas.aspx?sciname=Aira+praecox)
 and [annual bluegrass](https://ipm.ucanr.edu/weeds-identification-gallery/annual-bluegrass/).
 
-This small planting tests silhouette, colour and sightlines. The neighbours
-use staggered whole-plant scaling with fixed bases. Draba starts in bloom.
+This small planting tests silhouette, colour and sightlines. Rebuild just
+this clip by passing `-- --patch-only` to the fruit study. Each grass leaf
+is a continuous surface from a split basal sheath to a free blade. Staggered
+elongation precedes opening above the collar. Hair-grass keeps a narrow
+[inrolled blade](https://www.nzflora.info/factsheet/Taxon/Aira-praecox.html)
+and bluegrass spreads into a broader fold. The timing is inferred.
+Draba still uses whole-plant scaling with fixed bases and starts in bloom.
 Its own germination, bolting, senescence and two-valved fruit still need
 animation. The two grasses remain vegetative in the intended composition.
 
@@ -492,7 +526,8 @@ between two deformable layers in its local coordinate frame. Projected
 quad bounds cover both triangles of each cell. The contact envelope uses
 0.06 mm of clearance. The softer petal takes 80% of the separation and
 the sepal takes 20%. A cantilever approximation distributes deflection
-towards the free edge. These are artistic settings. Each pose starts from
+towards the free edge. The calyx relaxes over 0.44 seconds after release.
+These are artistic settings. Each pose starts from
 the authored motion, so evaluation order cannot change the outcome.
 This is a one-sided, quasi-static shell constraint. It assumes the petals
 remain outside the calyx and does not solve petal self-contact, friction,

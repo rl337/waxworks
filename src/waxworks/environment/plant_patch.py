@@ -14,28 +14,58 @@ AIRA = ((-52, -7), (-33, -12), (-19, -21), (-6, 31), (18, 30), (47, -8), (56, 10
 POA = ((-48, 24), (44, 33), (-17, 35))
 
 
-def grass(rng, blue):
+def grass(rng, blue, t):
+    """A continuous leaf surface from split basal sheath to free blade."""
+    # Reserve six cross sections below the collar, even on a short shoot.
+    s = np.linspace(0, 1, 7)[:-1, None]
     u = np.linspace(0, 1, 19)[:, None]
-    v = np.linspace(-1, 1, 5)[None, :]
+    v = np.linspace(-1, 1, 11)[None, :]
     for j in range(13 if blue else 19):
         theta = j * 2.4 + rng.uniform(-0.3, 0.3)
-        along = direction(theta)
-        side = direction(theta + pi / 2)
+        along, side = direction(theta), direction(theta + pi / 2)
         width = rng.uniform(0.49, 0.89) if blue else rng.uniform(0.105, 0.235)
         height = rng.uniform(16, 31) if blue else rng.uniform(12, 24)
         arc = rng.uniform(0.12, 0.61)
         reach = rng.uniform(4, 13)
-        span = width * (1 - u ** (6 if blue else 2.2) + 0.008)
-        fold = abs(v) * 0.39 if blue else v * v * 0.82
-        points = (
-            (1.5 + reach * u**1.65 + span * fold)[:, :, None] * along
-            + (span * v)[:, :, None] * side
-            + (height * (u - arc * u**3))[:, :, None] * UP
+        age = t - (j % 5) * 0.67 - 0.22 * sin(theta)
+        elongation = ramp(age, -0.75, 5.6)
+        sheath_height = height * (0.052 + 0.13 * ramp(age, -0.9, 2.5))
+        radius = width * 0.36
+        offset = 1.5 * along
+        sheath = (
+            offset
+            + (sheath_height * s)[:, :, None] * UP
+            + radius
+            * (
+                np.cos(v * 3.04)[:, :, None] * along
+                + np.sin(v * 3.04)[:, :, None] * side
+            )
         )
+        # The emerging blade straightens first. Its sides open progressively
+        # above the collar and retain species-specific transverse curvature.
+        opened = ramp(age, 0.65, 6.05)
+        bend = (0.03 + 0.97 * opened) * reach * u**1.65
+        z = sheath_height + (0.02 + 0.98 * elongation) * height * 0.82 * (
+            u - arc * opened * u**3
+        )
+        free = np.clip(u * (0.15 + opened * 5), 0, 1)
+        free = free * free * (3 - 2 * free)
+        taper = 1 - u ** (6 if blue else 2.2) + 0.008
+        fold = abs(v) * 0.39 if blue else v * v * 0.82
+        x = bend + taper * (
+            (1 - free) * radius * np.cos(v * 3.04) + free * width * fold
+        )
+        y = taper * ((1 - free) * radius * np.sin(v * 3.04) + free * width * v)
+        blade = (
+            offset + x[:, :, None] * along + y[:, :, None] * side + z[:, :, None] * UP
+        )
+        points = np.concatenate([sheath, blade])
         green = np.array(
             [0.034, 0.165, 0.048] if blue else [0.103, 0.212, 0.021]
         ) * rng.uniform(0.69, 1.35)
-        color = (0.48 + 0.61 * u + 0.2 * v * v)[:, :, None] * green
+        color = (0.48 + 0.61 * np.vstack([0.18 * s, 0.18 + 0.82 * u]) + 0.2 * v * v)[
+            :, :, None
+        ] * green
         yield surface("blade" + str(j), points, color)
 
 
@@ -108,20 +138,32 @@ def draba(rng, height):
             )
 
 
+def combined(organs):
+    return tuple(np.concatenate([o[k] for o in organs]) for k in (1, 2, 3))
+
+
 @lru_cache(maxsize=1)
-def plants():
+def rosettes():
     rng = np.random.default_rng(97)
-    groups = []
-    for species, layout in [("draba", DRABA), ("aira", AIRA), ("poa", POA)]:
-        for i, (x, y, *h) in enumerate(layout):
-            organs = list(draba(rng, h[0]) if h else grass(rng, species == "poa"))
-            arrays = [np.concatenate([o[k] for o in organs]) for k in (1, 2, 3)]
-            groups.append((f"{species}-{i}", np.array([x, y, -0.32]), *arrays))
-    return groups
+    return [combined(list(draba(rng, h))) for _, _, h in DRABA]
 
 
 def neighbours(t):
-    for i, (name, base, points, rgb, normals) in enumerate(plants()):
+    for i, ((x, y, _), (points, rgb, normals)) in enumerate(
+        zip(DRABA, rosettes(), strict=True)
+    ):
         age = ramp(t, 0.1 + 0.11 * (i % 5), 6.1 + 0.53 * (i % 4))
-        size = 0.54 + 0.46 * age if name.startswith("draba") else 0.26 + 0.74 * age
-        yield name, base + points * size, rgb, normals, 0.0
+        yield (
+            f"draba-{i}",
+            np.array([x, y, -0.32]) + points * (0.54 + 0.46 * age),
+            rgb,
+            normals,
+            0.0,
+        )
+    rng = np.random.default_rng(97)
+    for species, layout in [("aira", AIRA), ("poa", POA)]:
+        for i, (x, y) in enumerate(layout):
+            points, rgb, normals = combined(
+                list(grass(rng, species == "poa", t - 0.18 * (i % 3)))
+            )
+            yield f"{species}-{i}", np.array([x, y, -0.32]) + points, rgb, normals, 0.0

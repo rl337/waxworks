@@ -27,7 +27,29 @@ from waxworks.rendering.metal_motion import MetalMotionProbe
 
 COUNT = SECONDS * FPS
 MIXED = 10 * FPS
-KEYS = [0, 63, 140, 192, 204, 223, 299, 371, 445, 467, 484, 490, 504, 575]
+KEYS = [
+    0,
+    21,
+    42,
+    63,
+    140,
+    192,
+    204,
+    223,
+    252,
+    263,
+    270,
+    280,
+    299,
+    322,
+    371,
+    445,
+    467,
+    484,
+    490,
+    504,
+    575,
+]
 WIDE = [0, 90, 200]
 
 
@@ -225,7 +247,7 @@ def verify_texture_attachment(gpu):
     return errors
 
 
-def run(out, proof=False):
+def run(out, proof=False, patch_only=False):
     out.mkdir(parents=True, exist_ok=True)
     track, r = simulate(stats={}, frames=N, collider=contact_shapes)
     frames = np.broadcast_to(track[-1], (MIXED + COUNT, *track.shape[1:]))
@@ -233,6 +255,10 @@ def run(out, proof=False):
     stats = {"texture_error": verify_texture_attachment(gpu)}
     selected = WIDE + [MIXED + i for i in KEYS]
     movies = [("patch", MIXED), ("fruit", COUNT)]
+    if patch_only:
+        movies = movies[:1]
+        selected = WIDE
+    total = sum(n for _, n in movies)
     with ExitStack() as stack:
         writers = []
         if not proof:
@@ -258,7 +284,7 @@ def run(out, proof=False):
             plant_packet=render_packet,
             rebuild=True,
             initial_centres=track[0],
-            indices=selected if proof else range(MIXED + COUNT),
+            indices=selected if proof else range(total),
         ):
             if i in selected:
                 name = f"patch-{i:03}" if i < MIXED else f"fruit-{i - MIXED:03}"
@@ -275,8 +301,8 @@ def run(out, proof=False):
         out / "report.json",
         dict(
             stats,
-            frames=len(selected) if proof else COUNT + MIXED,
+            frames=len(selected) if proof else total,
             fps=FPS,
-            landing_mm=landing_heights().tolist(),
+            landing_mm=[] if patch_only else landing_heights().tolist(),
         ),
     )

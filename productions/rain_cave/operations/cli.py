@@ -168,7 +168,15 @@ class FruitStudy(Germination):
     def get_name(cls):return 'fruit-study'
     @classmethod
     def get_description(cls):return 'Render pimpernel seed release and a four-species patch'
-    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--fruit-study','proof' if self.args.proof else 'take','--metal-job',self.args.job_id]
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        modes=parser.add_mutually_exclusive_group()
+        modes.add_argument('--proof',action='store_true')
+        modes.add_argument('--patch-only',action='store_true')
+    def invocation(self):
+        mode='patch' if self.args.patch_only else 'proof' if self.args.proof else 'take'
+        return ROOT/'scripts/moving_ray_study.py',['--fruit-study',mode,'--metal-job',self.args.job_id]
 
 class SoilComparison(ProductionCommand):
     @classmethod
