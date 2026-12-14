@@ -69,3 +69,46 @@ def test_approach_limits():
     for t in (-1, float("nan"), 1200):
         with pytest.raises(ValueError):
             StormApproach().sample(t)
+
+
+def test_particle_field_seeking_and_rain_transport(tmp_path):
+    import ctypes as ct
+    import shutil
+    import subprocess
+    from dataclasses import asdict
+
+    np = pytest.importorskip("numpy")
+    clang = shutil.which("clang")
+    if not clang:
+        pytest.skip("Native storm study requires clang")
+    source = Path(__file__).resolve().parents[1] / "scripts/storm_volume.c"
+    output = tmp_path / "field.so"
+    subprocess.run(
+        [clang, "-shared", "-fPIC", str(source), "-o", str(output), "-lm"], check=True
+    )
+    native = ct.CDLL(str(output))
+    native.field_size.restype = ct.c_size_t
+    native.prepare_field.argtypes = [ct.c_void_p] * 3 + [ct.c_float]
+    native.prepare_field.restype = None
+    cell = StormApproach().initial
+    lut = np.random.default_rng(cell.seed).uniform(-1, 1, 128**3).astype("f")
+    grid = np.empty(native.field_size(), "f")
+
+    def sample(t, recipe=cell):
+        params = asdict(recipe)
+        del params["seed"]
+        block = (ct.c_float * len(params))(*params.values())
+        native.prepare_field(lut.ctypes.data, block, grid.ctypes.data, t)
+        return grid.reshape(144, 128, 256).copy()
+
+    first = sample(300)
+    later = sample(450)
+    assert np.array_equal(first, sample(300))
+    for region in (slice(0, 24), slice(24, None)):
+        assert first[region].max() > 0
+        assert not np.array_equal(first[region], later[region])
+    assert not np.array_equal(first[20], first[12])
+    shifted = sample(300, replace(cell, rain_offset_km=cell.rain_offset_km + 1))
+    assert np.allclose(first[:24, :, :-7], shifted[:24, :, 7:], atol=0.0001)
+    assert not np.array_equal(first[24:30], shifted[24:30])
+    assert np.array_equal(first[40:], shifted[40:])

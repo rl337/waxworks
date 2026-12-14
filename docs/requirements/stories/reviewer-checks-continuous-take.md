@@ -41,3 +41,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Inspect the backlit storm for staggered, independently evolving lower
   rolls, a leaning asymmetric crown and visible slanted precipitation
   streaks with soft gaps throughout the approach.
+- Scrub the same seeded approach in either direction. Cloud particles
+  should appear and expire partway along winding paths. Rain should
+  originate in active patches and continue falling after a patch fades.

@@ -103,8 +103,12 @@ def run(
         values = asdict(cell)
         del values["seed"]
         block = (ct.c_float * len(values))(*values.values())
+        native.field_size.restype = ct.c_size_t
+        native.prepare_field.argtypes = [ct.c_void_p] * 3 + [ct.c_float]
+        native.prepare_field.restype = None
+        grid = np.empty(native.field_size() if cell.background == 0 else 1, "f")
         params = (block,)
-        sky.argtypes = [ct.c_void_p, *sky.argtypes]
+        sky.argtypes = [ct.c_void_p, ct.c_void_p, *sky.argtypes]
         (OUTPUT / f"{name}.json").write_text(cell.to_json())
     sky.restype = None
     native.illuminate.argtypes = [ct.c_void_p, *sky.argtypes[:-1]]
@@ -135,9 +139,12 @@ def run(
                 block[list(values).index("distance_km")] = approach.sample(
                     t
                 ).distance_km
+            if backlit and cell.background == 0:
+                native.prepare_field(lut.ctypes.data, block, grid.ctypes.data, t)
             jobs = [
                 pool.submit(
                     sky,
+                    *((grid.ctypes.data,) if backlit else ()),
                     lut.ctypes.data,
                     *params,
                     data.ctypes.data,
@@ -158,6 +165,7 @@ def run(
                 jobs = [
                     pool.submit(
                         native.illuminate,
+                        grid.ctypes.data,
                         lut.ctypes.data,
                         *params,
                         lighting.ctypes.data,

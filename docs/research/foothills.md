@@ -184,32 +184,23 @@ moving from 64% to 46%. The near lip appears higher. Ridge relief is
 compressed to 42% for this composition. Rain stays behind the landscape
 plate until the next shot. Neither terrain depth nor rainfall is simulated.
 
-### Motion and rain review
+### Particle paths and rain sources
 
-For the isolated approach (background set to zero), angular speed falls
-with radius and height. Rising turbulent lobes share the core motion while
-shallow fragments travel downwind at different speeds. Billows controls
-the strength of edge breakup and the density of those patches. These are
-procedural density fields, so the fragments can form and dissipate in place.
+For the isolated approach (background zero), 2,240 seeded particle slots
+feed a density grid. Three winding inflow paths define the lower bands.
+Other particles climb twisted updrafts of different heights, spread
+downwind at the anvil or drift across the flanks. The paths have no
+rendered surface. Each cycle selects its own birth and death positions,
+with smooth opacity ramps at both ends. Some particles travel the full
+path. Camera and shadow rays sample the same accumulated density.
 
-The isolated rain curtain integrates 16 samples along each viewing ray.
-Broad changes in density fall through a finer layer of wind-sheared streaks.
-A soft sun-facing light gradient replaces the single-depth shadow that
-formerly cut bright vertical slots in the rain. Check the last five seconds
-for visible banding as the cloud base spreads across the frame.
+The first 64 slots are low cloud patches that also shed rain. For each
+height below the base, the renderer samples these same patches at the
+earlier emission time assuming 8 m/s descent, with patch-specific crosswind
+displacement. A streak can remain below a gap in the cloud. The calculation
+uses storm-relative coordinates and assumes precipitation shares the
+storm's forward motion. It does not solve individual droplet trajectories.
 
-### Layered approach
-
-The isolated study uses a tilt of 0.66 km per vertical km and an
-inflow flank of successively shorter turrets. At full band strength
-three shallow, overlapping rolls replace the single lower shelf. Their
-spacing follows band_spacing_km. Separate moving noise fields vary their
-depth and slope while local eddies perturb the radial rotation profile.
-The upper cloud texture follows only part of the tilt to avoid stretching
-every small billow along the same diagonal. The added light contrast uses
-a nearby density sample as an approximation of ambient occlusion.
-
-Rain streaks modulate integrated optical depth with two scales of falling
-noise. Their axes bend with the wind and share the cell's horizontal drift.
-The study keeps the prior tracking distance, camera and playback rate
-for direct comparison. This is an art-directed procedural model.
+The grid has seven samples per km and 24 precipitation slices. It is sized
+for the approach study. Extreme custom recipes can extend past the grid.
+The background-enabled studies retain their original analytic clouds.

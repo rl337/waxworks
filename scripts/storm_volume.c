@@ -1,6 +1,7 @@
 // LIVE-08. Kilometres, seconds. Camera looks along +Y, Z is altitude.
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 static inline float blend(float a,float b,float t){return a+(b-a)*t;}
 static inline float sat(float x){return fminf(1,fmaxf(x,0));}
 static inline float ease(float x){return x*x*(3-2*x);}
@@ -123,32 +124,119 @@ static inline float extent(const Storm *cfg){
 static inline float ceiling_km(const Storm *cfg){
     return fmaxf(5.7f,cfg->base_km+cfg->depth_km*1.13f+1);
 }
-static float bank(const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){
+// A frame-local density lattice, shared read-only by the camera and light rays.
+// Coordinates are storm-relative km. The lower 24 slices hold precipitation.
+enum { NX=256, NY=128, NZ=144, NZRAIN=24, PLANE=NX*NY };
+size_t field_size(void){return (size_t)PLANE*NZ;}
+static inline float sample_field(const float *grid,float x,float y,float z,int rain){
+    x=x*7+120; y=y*7+64; z=z*7+NZRAIN;
+    if(x<0||x>=NX-1||y<0||y>=NY-1||z<(rain?0:NZRAIN)||z>=(rain?NZRAIN-1:NZ-1))return 0;
+    int i=(int)x,j=(int)y,k=(int)z;
+    const float *a=grid+k*PLANE+j*NX+i,*b=a+PLANE;
+    return blend(blend(blend(a[0],a[1],x-i),blend(a[NX],a[NX+1],x-i),y-j),
+                 blend(blend(b[0],b[1],x-i),blend(b[NX],b[NX+1],x-i),y-j),z-k);
+}
+static void deposit(float *grid,float x,float y,float z,float r,float rz,float weight,int rain){
+    x=x*7+120;y=y*7+64;z=z*7+NZRAIN;
+    r*=7;rz*=7;
+    int lo=rain?(int)z:(int)fmaxf(NZRAIN,z-rz);
+    int hi=rain?lo:(int)fminf(NZ-1,z+rz);
+    for(int k=lo;k<=hi;k++){
+        float dz=rain?0:(k-z)/rz;
+        for(int j=(int)fmaxf(0,y-r);j<=fminf(NY-1,y+r);j++){
+            float dy=(j-y)/r,remain=1-dz*dz-dy*dy;
+            if(remain<=0)continue;
+            for(int i=(int)fmaxf(0,x-r);i<=fminf(NX-1,x+r);i++){
+                float dx=(i-x)/r,d=fmaxf(0,remain-dx*dx);
+                grid[k*PLANE+j*NX+i]+=weight*d*d;
+            }
+        }
+    }
+}
+// Each particle occupies a seeded subinterval of a path. Absolute time
+// makes seeking independent of frame order, including rain already in flight.
+static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice){
+    float scale=cfg->radius_km/3.25f;
+    int rain=slice<NZRAIN;
+    for(int i=0;i<(rain?64:2240);i++){
+        const float *s=p+16*i;
+        float period=440+120*s[0],clock=t/period+.5f*(1+s[1]);
+        int cycle=(int)floorf(clock);
+        const float *q=p+65536+16*i+((unsigned)cycle&31)*32768;
+        float u=clock-cycle,start=.35f*fmaxf(0,q[0]),end=1-.32f*fmaxf(0,q[1]);
+        if(u<=start||u>=end)continue;
+        float age=(u-start)/(end-start);
+        float alpha=ease(sat(age*4))*ease(sat((1-age)*3));
+        float x,y,z,r,rz,w;
+        if(i<64){
+            // Rain-bearing parcels move across the lower inflow.
+            x=cfg->rain_offset_km+scale*(1.75f*q[2]+1.8f*(u-.5f));
+            y=scale*(1.46f*q[3]+.6f*sinf(4*u+q[4]));
+            z=.22f;r=.54f+.19f*q[5];rz=.48f;w=.65f;
+            if(rain){
+                float fall=(NZRAIN-slice)/7.f;
+                if(fall<=cfg->base_km+.3f)
+                    deposit(grid,x+(.26f+.08f*q[6])*fall,y,slice/7.f-NZRAIN/7.f+.01f,
+                            r*.71f,1,alpha*.86f,1);
+                continue;
+            }
+        }else if(i<920){
+            int band=i%3;
+            float a=-1.62f+q[2]*2.55f+(u-.5f)*period*cfg->rotation_rad_s*(1.8f-.34f*band);
+            float radius=cfg->shelf_km*(.84f-.091f*band+.085f*q[3]+.04f*sinf(3*a+band));
+            z=cfg->band_spacing_km*(.32f+.84f*band+.35f*(u-.5f)+.19f*q[4]+.25f*sinf(2*a+band)+.13f*sinf(5*a-band));
+            x=radius*cosf(a)-.64f+cfg->tilt*z;
+            y=.86f*radius*sinf(a);
+            r=1.04f+.31f*q[5];rz=.55f+.14f*q[6];w=.34f*cfg->bands;
+        }else if(i<1840){
+            // Rising, twisting columns with shorter paths on the inflow side.
+            float flank=i%4==0?.5f*(1+q[2]):0;
+            z=cfg->depth_km*(1.38f*u-.19f)*(1-.78f*flank);
+            float a=3.14f*q[3]+cfg->rotation_rad_s*period*u;
+            float radius=cfg->radius_km*(.49f+.39f*q[4]);
+            x=cfg->tilt*z+radius*cosf(a)-flank*cfg->shelf_km*1.38f;
+            y=radius*sinf(a)+.38f*sinf(z+q[6]);
+            r=1.58f+.53f*q[5];rz=r;w=.38f;
+        }else if(i<2070){
+            z=cfg->depth_km+.28f*q[2]+.22f*sinf(3*u);
+            x=cfg->tilt*z+cfg->flare_km+cfg->anvil_km*(q[3]*.81f+.58f*(u-.5f));
+            y=2*q[4];r=1.65f+.54f*q[5];rz=.47f;w=.38f;
+        }else{
+            x=15*q[2]+3*u;y=4*q[3];z=.32f+1.8f*u+.52f*q[4];
+            r=1.13f+.45f*q[5];rz=.68f;w=.32f*cfg->billows;
+        }
+        deposit(grid,x,y,z,r,rz,alpha*w,0);
+    }
+}
+void prepare_field(const float *p,const Storm *cfg,float *grid,float t){
+    memset(grid,0,field_size()*sizeof(float));
+    paths(p,cfg,grid,t,NZRAIN);
+    for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k);
+}
+static float bank(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){
     if(z<cfg->base_km-.08f||z>ceiling_km(cfg))return 0;
     // The tower persists on the upwind side of the rain core. Swirl
     // around a tilted axis, spread downwind under the upper lid.
     float h=z-cfg->base_km, cx=cfg->center_km+.001f*cfg->drift_m_s*t+cfg->tilt*h;
     float dx=x-cx,dy=y-cfg->distance_km;
-    if(cfg->background==0 && fabsf(dy)>fmaxf(cfg->shelf_km,cfg->radius_km)+1)return 0;
+    if(cfg->background==0){
+        float local=dx+cfg->tilt*h;
+        float mass=sample_field(grid,local,dy,fmaxf(0,h),0);
+        if(mass<=0)return 0;
+        float lift=h-.001f*cfg->rise_m_s*t;
+        float curl=noise(p,local*2-.005f*t,dy*2,lift*2);
+        float wisps=noise(p,local*6,dy*6,lift*5);
+        return cfg->opacity*sat(mass*(1+cfg->texture*(.78f*curl+.42f*wisps))-.072f)
+               *sat((h+.06f)*14);
+    }
     float turn=cfg->rotation_rad_s*t+.18f*h;
-    // Faster rotation near the updraft, with outflow sheared downwind.
-    float height=sat(h/cfg->depth_km);
-    if(cfg->background==0){
-        float r2=(dx*dx+dy*dy)/(cfg->radius_km*cfg->radius_km);
-        turn=cfg->rotation_rad_s*t*(1-.79f*height)/(1+.85f*r2)+.07f*h;
-    }
-    if(cfg->background==0){
-        float eddy=noise(p,dx*.38f,dy*.4f,h*.72f-.003f*t);
-        turn+=cfg->rotation_rad_s*155*eddy;
-    }
     float c=cosf(turn),s=sinf(turn);
-    float local=dx+(cfg->background==0?.78f*cfg->tilt*h:0);
-    float ax=c*local+s*dy,ay=c*dy-s*local;
+    float ax=c*dx+s*dy,ay=c*dy-s*dx;
     float swirl=noise(p,ax*1.8f,ay*1.8f,z*1.6f-.0016f*cfg->rise_m_s*t);
     float curl=noise(p,ax*4.1f,ay*4.1f,z*3.7f-.00325f*cfg->rise_m_s*t);
     float ripple=cfg->texture*(.28f*swirl+.12f*curl);
     float radius=cfg->radius_km;
-    if(cfg->bands>0 && cfg->background!=0){
+    if(cfg->bands>0){
         float phase=6.2831853f*h/cfg->band_spacing_km+atan2f(ay,ax);
         float rolls=sinf(phase)+.23f*sinf(2*phase);
         radius*=1+cfg->bands*.105f*rolls*sat(1-h/cfg->depth_km);
@@ -173,56 +261,14 @@ static float bank(const float *p,const Storm *cfg,float x,float y,float z,float 
         lip+=growth*(.12f*turbulent+.17f*swirl);
         lid+=growth*(.105f*turbulent+.13f*swirl);
     }
-    if(cfg->background==0 && cfg->billows>0){
-        float lift=.001f*cfg->rise_m_s*t;
-        float plume=noise(p,ax*.64f,ay*.7f,(h-lift)*.58f);
-        float shear=local-(.003f+.006f*height)*t;
-        float wisps=noise(p,shear*1.16f,dy*1.32f+.002f*t,h*2.1f-.44f*lift);
-        float detail=cfg->billows*(.68f*plume+.34f*wisps+.19f*curl);
-        tower+=detail;
-        lip+=.37f*detail;
-        lid+=.33f*detail;
-        if(cfg->bands>0){
-            // Leaning convection and a train of progressively lower turrets
-            // on the inflow side. Their tops pulse out of phase.
-            float pulse=noise(p,dx*.36f,dy*.28f,t*.005f);
-            float flank=lobe(dx,dy,h,-1.35f*radius,.35f,scale,
-                             1.05f*radius,2.2f,scale*(1.15f+.28f*pulse));
-            float tail=lobe(dx,dy,h,-2.08f*radius,.1f,.52f*scale,
-                            .86f*radius,1.6f,scale*(.76f-.23f*pulse));
-            tower=fmaxf(tower,fmaxf(flank,tail)+detail+ripple);
-            // Overlapping shallow shelves wrap partway around the updraft.
-            // Different widths, slopes and advection rates break symmetry.
-            float bh=h/cfg->band_spacing_km;
-            float warp=.17f*plume+.085f*wisps+.08f*pulse;
-            float drift=noise(p,ax*.46f+.0014f*t,ay*.44f,.004f*t);
-            float curlback=noise(p,ax*.38f+9,ay*.51f-.0026f*t,.003f*t);
-            float a=lobe(dx,dy,bh+warp+.056f*dx,-.64f,-.75f+.76f*drift,.42f,
-                         cfg->shelf_km,4.46f,.55f);
-            float b=lobe(dx,dy,bh+warp-.042f*dx+.14f*pulse,-1.32f,-1+1.24f*curlback,1.19f,
-                         cfg->shelf_km*.85f,3.95f,.49f);
-            float capping=lobe(dx,dy,bh+warp+.08f*ax,.45f,-.92f-1.12f*drift,2.13f,
-                               cfg->shelf_km*.78f,3.37f,.66f);
-            float rolls=fmaxf(a,fmaxf(b,capping))+.115f*detail+.055f*swirl;
-            float strength=sat(cfg->bands)*ease(sat((3.4f-bh)*1.5f));
-            tower-=strength*(.56f+.58f*drift);
-            lip=blend(lip,rolls,strength);
-        }
-        // Shallow patches advect across the inflow and evaporate independently.
-        float layer=h-.82f-.42f*plume-1.4f*sat(2-fabsf(dx)/radius);
-        float patches=noise(p,shear*.39f,dy*.53f+.003f*t,h*.58f+.001f*t);
-        float fringe=patches+.48f*wisps+.22f*swirl+.1f*curl-.52f
-                    -.16f*layer*layer-.21f*fmaxf(0,fabsf(dy)-4);
-        lip=fmaxf(lip,fringe*.48f*cfg->billows);
-    }
     float core=sat(3.4f*fmaxf(lip,fmaxf(tower,lid)))*sat((h+.06f)*14);
-    if(cfg->background==0)return cfg->opacity*core;
+
     float notch=(x+2.75f-.023f*t+.25f*(z-2))*.94f;
     float gap=ease(sat((z-1.56f)*1.6f+.52f*swirl))*ease(sat(1.08f-.68f*notch*notch+.2f*curl));
     return cfg->opacity*fmaxf(core,cfg->background*density(p,x,y,h+1,t,fine)*(1-gap));
 }
 
-static float beam(const float *p,const Storm *cfg,float x,float y,float z,float t){
+static float beam(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t){
     float depth=0,ds=.075f;
     if(cfg->background==0){
         float skip=fmaxf(0,cfg->distance_km-fmaxf(cfg->shelf_km,cfg->radius_km)-1-y);
@@ -231,13 +277,13 @@ static float beam(const float *p,const Storm *cfg,float x,float y,float z,float 
     for(int k=0;k<10;k++){
         x+=cfg->sun_x*ds;y+=ds;z+=cfg->sun_z*ds;
         if(y>extent(cfg))break;
-        depth+=bank(p,cfg,x,y,z,t,0)*ds;
+        depth+=bank(grid,p,cfg,x,y,z,t,0)*ds;
         ds*=1.55f;
     }
     return expf(-3.65f*depth);
 }
 
-void sunset(const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples){
+void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples){
     for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float d2=(u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z);
@@ -252,15 +298,15 @@ void sunset(const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int sto
         for(float y=fmaxf(near,(cfg->base_km-.08f)/v)+step*jitter;y<extent(cfg)&&tr>.004f;y+=step){
             float x=y*u,z=v*y;
             if(z>ceiling_km(cfg))break;
-            float d=bank(p,cfg,x,y,z,t,1);
+            float d=bank(grid,p,cfg,x,y,z,t,1);
             if(d<=0)continue;
             float alpha=tr*(1-expf(-d*step*5.4f));
-            float sun=beam(p,cfg,x,y,z,t);
+            float sun=beam(grid,p,cfg,x,y,z,t);
             float edge=cfg->sun_strength*sun*(100+315*glow);
             float ambient=22+34*sat((z-1)*.56f)+2*y+
                 9*noise(p,3*(x-.024f*t),3*(y+.009f*t),z);
             if(cfg->background==0 && cfg->bands>0){
-                float above=bank(p,cfg,x-.12f,y-.24f,z+.34f,t,0);
+                float above=bank(grid,p,cfg,x-.12f,y-.24f,z+.34f,t,0);
                 ambient+=sat(cfg->bands)*(19-34*above);
             }
             r+=alpha*(ambient+edge+glow*39);
@@ -279,14 +325,14 @@ void sunset(const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int sto
 
 // Project column shadows over the distant bench and sample a sloping
 // curtain of rain in front of the hills. Fixed world samples, no frame RNG.
-void illuminate(const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,int w,int start,int stop,float t){
+void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,int w,int start,int stop,float t){
     for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float range=cfg->distance_km-0.72f*cfg->shelf_km;
         range=fmaxf(.2f,range);
         float x=u*range,z=v*range;
         float h=sat((.08f-v)*5);
-        float shadow=beam(p,cfg,u*(2.8f-2.5f*h),2.8f-2.5f*h,0,t);
+        float shadow=beam(grid,p,cfg,u*(2.8f-2.5f*h),2.8f-2.5f*h,0,t);
         float m=x-.001f*cfg->drift_m_s*t+.22f*z;
         float rain,lit;
         if(cfg->background==0){
@@ -300,24 +346,12 @@ void illuminate(const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,int
                 float altitude=v*depth;
                 float fall=cfg->base_km-altitude;
                 if(fall<-.08f)continue;
-                float axis=u*depth-cfg->center_km-.001f*cfg->drift_m_s*t
-                           -cfg->rain_offset_km-.18f*fall;
-                float q=axis+.28f*dy-.001f*t;
-                float broad=noise(p,q*.86f,dy*.78f+.003f*t,altitude*.58f+t*.005f);
-                float fine=noise(p,q*5.2f,dy*2.2f,altitude*1.3f+t*.012f);
-                float weight=expf(-.38f*axis*axis-.46f*dy*dy);
-                tau+=weight*(1+.68f*broad+.23f*fine)*ease(sat((fall+.08f)*4));
+                float local=u*depth-cfg->center_km-.001f*cfg->drift_m_s*t;
+                float mass=sample_field(grid,local,dy,-fmaxf(.15f,fall),1);
+                float streak=noise(p,(local-.26f*fall)*9,dy,fall-.008f*t);
+                tau+=mass*(1+.65f*streak)*ease(sat((fall+.08f)*4));
             }
-            // Coherent shafts share the drift of the rain core. Vary
-            // their slant and let finer detail travel down each streak.
-            float fall=cfg->base_km-v*cfg->distance_km;
-            float cross=u*cfg->distance_km-cfg->center_km-.001f*cfg->drift_m_s*t
-                       -cfg->rain_offset_km;
-            float slant=cross-fall*(.26f+.09f*noise(p,cross,.002f*t,2));
-            float shaft=noise(p,slant*2.6f,.006f*t,fall*.43f-.003f*t);
-            float streak=noise(p,slant*9,.008f*t,fall*.85f-.006f*t);
-            float modulation=fmaxf(.09f,1+1.2f*shaft+.44f*streak);
-            rain=1-expf(-cfg->rain*tau*.165f*modulation);
+            rain=1-expf(-cfg->rain*tau*.48f);
             lit=.08f+.48f*cfg->sun_strength*expf(-6*(u-cfg->sun_x)*(u-cfg->sun_x))
                 *sat(1-v*3);
         }else{
@@ -326,20 +360,20 @@ void illuminate(const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,int
             float source=0;
             for(int k=0;k<6;k++){
                 float y=range-.4f+.43f*k;
-                source+=bank(p,cfg,u*y-.16f*(1-z),y,cfg->base_km+.16f,t,0);
+                source+=bank(grid,p,cfg,u*y-.16f*(1-z),y,cfg->base_km+.16f,t,0);
             }
             float under=ease(sat((cfg->base_km+.07f-z)*4.1f));
             float veil=expf(-.76f*(m-(cfg->center_km+cfg->rain_offset_km))*(m-(cfg->center_km+cfg->rain_offset_km)));
             rain=cfg->rain*under*ease(sat((z+.38f)*1.8f))*veil*
                 sat(source*.47f)*sat(.70f+.16f*streak+.21f*rag);
-            lit=beam(p,cfg,x,range,fmaxf(z,.1f),t);
+            lit=beam(grid,p,cfg,x,range,fmaxf(z,.1f),t);
             lit=sat(lit+.31f*expf(-1.6f*m*m))*sat(.94f-.62f*z);
         }
         // Integrate sun visibility through foreground haze along each ray.
         float rays=0;
         for(int k=0;k<10;k++){
             float y=.24f+.36f*k;
-            rays+=beam(p,cfg,u*y,y,v*y,t);
+            rays+=beam(grid,p,cfg,u*y,y,v*y,t);
         }
         float glow=1/(1+9*((u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z)));
         float shaft=rays*glow*9*ease(sat((v+.06f)*5));
