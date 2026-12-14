@@ -402,3 +402,49 @@ def test_brace_tracks_swing_speed_and_relaxes_for_pollen(assets):
     assert tucked.probe < relaxed.probe
     assert abs(tucked.antenna_sweep) < 0.01
     assert visit.foot_sites(visit.clock(fast)) == pytest.approx(visit.landing_sites)
+
+
+def test_inspection_grip_release_and_inward_reach(assets):
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+    visit = support.ArchedVisit()
+
+    def thorax(t):
+        stem, rotation = visit.frame(t)
+        _, body, origin = visit.placement(t, bee)
+        return (origin + 0.0055 * body[2] - stem[-1]) @ rotation.T
+
+    assert thorax(1.7)[2] > thorax(1.0)[2] + 0.008
+    assert thorax(3.35)[2] < thorax(visit.touch)[2] - 0.0018
+    assert thorax(4.25)[2] > thorax(3.35)[2] + 0.0015
+    assert thorax(5.3)[0] < thorax(4.25)[0] - 0.001
+    assert visit.placement(3.35, bee)[0].flex > 0.95
+    assert visit.placement(3.35, bee)[0].spread > 0.7
+    assert visit.placement(3.48, bee)[0].spread < 0.2
+    stable = support.ArchedVisit(stiffness_n_m=1.0, mass_kg=0.00006)
+    assert max(stable.brace(t) for t in np.arange(3.25, 5, 0.01)) == 0
+    for load, touch in [(support.FlowerLoad(), support.TOUCH), (stable, stable.touch)]:
+        assert load.placement(touch + 0.1, bee)[0].flex <= 0.22
+        assert load.placement(touch + 1.4, bee)[0].probe > 0.1
+
+
+def test_six_knees_fold_at_fixed_femur_length(assets):
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+    visit = support.ArchedVisit()
+
+    def joints(t):
+        pose = visit.placement(t, bee)[0]
+        return {
+            p.name: p.triangles.mean(axis=(0, 1))
+            for p in bee.mesh(pose)
+            if p.name.endswith(("/trochanter", "/knee"))
+        }
+
+    start, folded = joints(visit.touch), joints(3.35)
+    knees = [name for name in start if name.endswith("/knee")]
+    assert len(knees) == 6
+    for name in knees:
+        joint = name.replace("/knee", "/trochanter")
+        assert folded[name][2] > start[name][2] + 0.0006
+        assert np.linalg.norm(folded[name] - folded[joint]) == pytest.approx(
+            np.linalg.norm(start[name] - start[joint]), abs=0.000005
+        )

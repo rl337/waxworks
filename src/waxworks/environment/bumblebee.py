@@ -46,6 +46,7 @@ class BeePose:
     # Relative rotations in radians, positive values lower the tail and face.
     curl: float = 0.0
     nod: float = 0.0
+    flex: float = 0.0
 
     def __post_init__(self):
         if self.feet is not None and (
@@ -53,7 +54,9 @@ class BeePose:
         ):
             raise ValueError("Expected six finite foot positions")
         if (
-            not all(0 <= v <= 1 for v in (self.spread, self.gather, self.probe))
+            not all(
+                0 <= v <= 1 for v in (self.spread, self.gather, self.probe, self.flex)
+            )
             or not -1.0 <= self.antenna_sweep <= 1.0
             or not -1.3 <= self.stroke <= 1.3
             or not -0.38 <= self.curl <= 0.95
@@ -496,6 +499,17 @@ def leg(pair, sign, pose, p):
         knee += (0.06, 0.42, 1.43)[pair] * pose.gather * X
     ankle = toe + (-1.34, 0.0, -0.43)[pair] * X + 0.46 * out + 1.22 * Z
     joint = hip + 0.53 * out - 0.37 * Z
+    if pose.feet is not None and pose.flex:
+        # Swing each femur up about the trochanter while its claw stays put.
+        axis = knee - joint
+        radial = axis - axis[2] * Z
+        angle = (0.51, 0.64, 0.55)[pair] * pose.flex
+        knee = (
+            joint
+            + axis * cos(angle)
+            + (np.linalg.norm(radial) * Z - axis[2] * unit(radial)) * sin(angle)
+        )
+        ankle += pose.flex * (0.42 * out - 0.39 * Z)
     yield tube(name + "coxa", [hip, joint], [0.36, 0.28])
     yield oval(name + "trochanter", joint, [0.31] * 3, LEG, detail=6)
     femur = tube(

@@ -114,8 +114,12 @@ class FlowerLoad:
         return low
 
     @staticmethod
-    def transfer(t):
-        return ramp(t, TOUCH, TOUCH + 0.23) * (1 - ramp(t, LIFT - 0.21, LIFT))
+    def landed_weight(elapsed):
+        return ramp(elapsed, 0.045, 0.23)
+
+    @classmethod
+    def transfer(cls, t):
+        return cls.landed_weight(t - TOUCH) * (1 - ramp(t, LIFT - 0.21, LIFT))
 
     @cached_property
     def history(self):
@@ -242,12 +246,18 @@ class FlowerLoad:
         speed = ramp(air, 0.24, 0.95)
         reach = ramp(air, 0, 0.38)
         beat = 1 - self.transfer(t)
-        lean = ramp(t, TOUCH + 0.14, 2.1) * (1 - ramp(t, 3.04, LIFT - 0.09))
+        # Inspect from above, catch with all six feet, settle, then feed.
+        inspect = ramp(t, 0.39, 0.68) * (1 - ramp(t, 0.76, 1.04))
+        catch = ramp(t, TOUCH, TOUCH + 0.085) * (
+            1 - ramp(t, TOUCH + 0.14, TOUCH + 0.34)
+        )
+        flex = brace + (1 - brace) * 0.22 * catch
+        lean = ramp(t, TOUCH + 0.36, 2.1) * (1 - ramp(t, 3.04, LIFT - 0.09))
         work = (1 - brace) * lean * (0.93 + 0.07 * sin(12 * t))
         # Pitch about the centre of the thorax, independently of the neck
         # and abdominal joints. The head advances only after contact.
         attitude = -0.30 * (1 - speed) + 0.36 * work + 0.07 * speed
-        posture = pitch(attitude - 0.16 * brace)
+        posture = pitch(attitude + 0.14 * flex + 0.19 * inspect)
         curl = (0.35 + (working_curl - 0.35) * work) * (0.68 + 0.32 * room) * (
             1 - speed
         ) - 0.23 * speed
@@ -256,9 +266,9 @@ class FlowerLoad:
         pivot = np.array([0, 0, 5.5]) * scale
         center = np.array(
             [
-                -0.0015 - (5.49 - 2.05 * work) * scale,
+                -0.0015 - (5.49 - 2.05 * work - 0.94 * flex) * scale,
                 0,
-                0.00122 + (5.75 - 0.66 * work - 0.85 * brace) * scale,
+                0.00122 + (5.75 - 0.66 * work - 1.98 * flex + 6.5 * inspect) * scale,
             ]
         )
         origin = center - pivot @ posture
@@ -291,7 +301,8 @@ class FlowerLoad:
             * (1 - brace),
             feet=tuple(map(tuple, feet)),
             curl=curl,
-            nod=nod,
+            nod=nod + 0.19 * inspect,
+            flex=flex,
         )
         return pose, posture, origin
 
@@ -349,7 +360,7 @@ class ArchedVisit(FlowerLoad):
             t = i * dt
             if i == round(self.touch * RATE):
                 velocity += self.mass_kg * self.arrival_speed * lever / inertia
-            support = ramp(t, self.touch, self.touch + 0.29) * (
+            support = self.landed_weight(t - self.touch) * (
                 1 - ramp(t, self.lift, self.lift + 0.29)
             )
             torque = self.mass_kg * 9.81 * lever * support
@@ -488,7 +499,15 @@ class ArchedVisit(FlowerLoad):
         if not self.touch < t < self.lift:
             return 0.0
         level = np.interp(t * RATE, np.arange(len(self.history)), self.brace_history)
-        return float(level * (1 - ramp(t, self.lift - 0.3, self.lift)))
+        # Anticipate a large excursion while the wings still carry weight.
+        expected = self.mass_kg * 9.81 / (self.stiffness_n_m * 0.0153)
+        level *= ramp(expected, 0.15, 0.85)
+        anticipate = ramp(expected, 0.75, 1.8) * ramp(t, self.touch, self.touch + 0.10)
+        anticipate *= 1 - ramp(t, self.touch + 0.15, self.touch + 0.32)
+        return float(
+            (level + (1 - level) * anticipate)
+            * (1 - ramp(t, self.lift - 0.3, self.lift))
+        )
 
     def clock(self, t):
         return float(
@@ -497,7 +516,7 @@ class ArchedVisit(FlowerLoad):
                 [
                     0,
                     self.touch,
-                    self.touch + 0.34,
+                    self.touch + 0.23,
                     self.touch + 0.86,
                     self.lift - 0.48,
                     self.lift,

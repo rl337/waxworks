@@ -112,9 +112,9 @@ def landing(out, gpu, assets, proof=False):
                         gpu,
                         visitor + bloom + terrain,
                         (width, height),
-                        0.038,
+                        0.046,
                         0.40,
-                        (-0.003, 0.011),
+                        (-0.003, 0.014),
                         20 if count == 1 else 4,
                         aperture=0.00125,
                     )

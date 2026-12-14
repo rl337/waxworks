@@ -49,6 +49,12 @@ each shot. I also need to see whether a low flower can carry a large worker.
   anthers with the forelegs, retract before lift and ease out of the curl
   when the soil limits travel. Inspect each worker at touchdown and release.
 
+- Rise to inspect the flower before descent. Grip first and reduce wing
+  thrust as the flower takes the load. Compare a quiet landing with a
+  pronounced swing. Only the swinging visit needs a deep crouch.
+- Flex all six knees without moving the claws off their targets. Ease
+  away from the flower as it settles, then lean in to collect pollen.
+
 ### Tall flowering stem
 
 - Approach from the left, inspect the bloom and circle behind it to grip the

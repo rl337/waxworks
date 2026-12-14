@@ -13,7 +13,28 @@ from waxworks.environment.plant_patch import grass
 from waxworks.production.checkpoints import atomic_json
 
 FPS = 24
-KEYS = (22, 28, 46, 60, 65, 71, 78, 84, 87, 91, 94, 104, 128, 162, 171, 178, 192, 215)
+KEYS = (
+    22,
+    28,
+    40,
+    46,
+    60,
+    65,
+    71,
+    78,
+    81,
+    84,
+    87,
+    91,
+    94,
+    104,
+    128,
+    162,
+    171,
+    178,
+    192,
+    215,
+)
 
 
 def setting():
@@ -80,9 +101,9 @@ def run_arch(out, gpu, assets, proof):
                     gpu,
                     scene,
                     size,
-                    0.106,
+                    0.116,
                     0.17,
-                    (0.005, 0.046),
+                    (0.005, 0.050),
                     16 if samples == 1 else 4,
                     aperture=0.005,
                 )
@@ -109,6 +130,8 @@ def run_arch(out, gpu, assets, proof):
                     frame=i,
                     turn_deg=np.degrees(visit.bend(t)),
                     brace=visit.brace(t),
+                    flex=pose.flex,
+                    height_mm=float((thorax - stem[-1]) @ rotation[2] * 1000),
                     curl_rad=pose.curl,
                     bloom_mm=(stem[-1] * 1000).tolist(),
                     clearance_mm=float(low * 1000),

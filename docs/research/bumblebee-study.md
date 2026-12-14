@@ -131,11 +131,24 @@ upright independently of the returning stem.
 
 These are animation choices. The 260 mg load, 62 mm/s arrival, 15.3 mm
 effective lever, 0.069 N/m stiffness, 9.2 rad/s natural frequency and 0.64
-damping ratio tune one angular mode. A landing impulse precedes a 290 ms
+damping ratio tune one angular mode. A landing impulse precedes the shared
 weight transfer. This study models neither soil contact for the tall stem
 nor the insect's reasons for choosing a side.
 
-The worker braces in response to the absolute angular speed of the support.
+### Shared landing sequence
+
+Both camera studies use the same local pose sequence. The worker rises
+to inspect the bloom, pitches its head down, then reaches for the rim.
+After contact it grips for 45 ms before wing thrust eases to zero by
+230 ms. The same transfer curve drives the applied weight on approach.
+The low support gets a small leg flex on contact. A large expected swing
+also triggers an anticipatory crouch. A 16 mm worker pulls its thorax
+1.98 mm closer to the petal plane while rotating its six femora. The
+tibiae still adapt in length to reach the ankles. The feet stay planted
+through the swing, then the worker raises its body before leaning in
+and sweeping the anthers. The pimpernel visit targets pollen.
+
+The worker sustains its brace in response to the angular speed of the support.
 A smooth response from 0.65 to 5.5 rad/s engages over a 35 ms time constant
 and relaxes over 245 ms. The bee draws its thorax nearer the rim, folds
 the abdomen to 0.94 rad, tucks the head and quiets the antennae. The slower
