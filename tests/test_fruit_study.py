@@ -99,6 +99,26 @@ def test_folded_lobes_open_in_place_and_the_spent_corolla_falls():
         sample, (0, 1e-6, 6, 10.8, 10.800001, 11.8)
     )
     assert not any(name.endswith("-corolla") for name in folded)
+    # Verify each whole stamen travels with the corolla, even its hairs.
+    for part in ("filament", "hair", "anther"):
+        names = [n for n in spent if n.startswith("bud1-" + part)]
+        assert len(names) == (25 if part == "hair" else 5)
+        for n in names:
+            assert np.ptp(spent[n], axis=(0, 1)).max() > 0.05
+            np.testing.assert_allclose(spent[n], released[n], atol=0.00005)
+            assert fallen[n][:, :, 2].max() < spent[n][:, :, 2].min() - 8
+
+            def distance_to_ring(pose):
+                return np.linalg.norm(
+                    pose[n].mean((0, 1)) - pose["bud1-lobe0"].mean((0, 1))
+                )
+
+            assert distance_to_ring(fallen) == pytest.approx(distance_to_ring(spent))
+    for n in ("style", "stigma", "lid", "bowl", *(f"sepal{i}" for i in range(5))):
+        assert (
+            fallen["bud1-" + n][:, :, 2].min() > fallen["bud1-anther0"][:, :, 2].max()
+        )
+
     for j in range(5):
         name = f"bud1-lobe{j}"
         np.testing.assert_allclose(folded[name], early[name], atol=1e-8)
@@ -129,7 +149,12 @@ def test_ovary_swells_at_flower_base_then_dries_with_an_unbroken_skin():
         assert abs((points @ axis).min()) < 0.001
         return np.ptp(points @ axis), np.ptp(points @ x)
 
-    bloom, young, green, dry = map(profile, (6, 11.5, 15.25, 18.59))
+    bloom, young, green, dry = map(profile, (6, 12.2, 15.25, 18.59))
+    for t in (fruit.ABSCISSION, fruit.FRUIT_SET):
+        np.testing.assert_allclose(profile(t), bloom)
+        np.testing.assert_allclose(
+            fruit.flower_frame(1, t)[0], fruit.flower_frame(1, 6)[0]
+        )
     assert bloom[0] < young[0] < green[0]
     assert young[0] > 1.4 * young[1]
     assert abs(green[0] - green[1]) < 0.1

@@ -11,6 +11,8 @@ from waxworks.environment.pimpernel_growth import pose as juvenile
 from waxworks.environment.shell_contact import separate
 
 SECONDS = 24
+ABSCISSION = 10.8
+FRUIT_SET = ABSCISSION + 0.66
 RELEASE = 19.6
 GRAVITY = 9810 / 12**2
 
@@ -74,7 +76,7 @@ def flower_frame(i, t):
     base, tip = attachment(i)
     heading = unit((tip - base) * [1, 1, 0])
     opening = ramp(t, 0, 3.7)
-    bend = ramp(t, 9, 15)
+    bend = ramp(t, FRUIT_SET + 0.48, 15)
     u = np.linspace(0, 1, 13)[:, None]
     start = (
         base
@@ -138,14 +140,16 @@ def abscission_pose(i):
     """Cache the attached corolla's last pose for random-access free fall."""
     return {
         name: (triangles, color, normals, bump)
-        for name, triangles, color, normals, bump in reproductive(i, 10.8, np.zeros(12))
-        if "-lobe" in name
+        for name, triangles, color, normals, bump in reproductive(
+            i, ABSCISSION, np.zeros(12)
+        )
+        if any(part in name for part in ("-lobe", "-filament", "-hair", "-anther"))
     }
 
 
 def fallen_corolla(i, t):
-    path, x, y, axis = flower_frame(i, 10.8)
-    elapsed = min(t - 10.8, 1.48)
+    path, x, y, axis = flower_frame(i, ABSCISSION)
+    elapsed = min(t - ABSCISSION, 1.48)
     # Slide off the style before tumbling. Keep the plane of the whorl
     # perpendicular to the direction of withdrawal until clear of the calyx.
     flight = max(0, elapsed - 0.31)
@@ -153,12 +157,12 @@ def fallen_corolla(i, t):
     c, s = cos(spin), sin(spin)
     rotation = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
     # Carry contact with the moving receptacle through the slide.
-    tracked, tx, ty, ta = flower_frame(i, 10.8 + min(elapsed, 0.25))
+    tracked, tx, ty, ta = flower_frame(i, ABSCISSION + min(elapsed, 0.25))
     rotation = rotation @ np.column_stack([tx, ty, ta]) @ np.stack([x, y, axis])
     out = unit(axis * [1, 1, 0])
     centre = (
         tracked[-1]
-        + ta * 3.8 * ramp(elapsed, 0, 0.32)
+        + ta * 2.0 * ramp(elapsed, 0, 0.32)
         + out * (5.8 * ramp(elapsed, 0.18, 0.73) + 2 * flight)
     )
     centre[2] = max(0.64, centre[2] - 40 * flight**2)
@@ -188,8 +192,8 @@ def reproductive(i, t, heights):
     path, x, y, axis = flower_frame(i, t)
     tip = path[-1]
     opening = ramp(t, 0, 3.7)
-    fade = ramp(t, 7, 10.8)
-    fruit = ramp(t, 8.1, 14.5)
+    fade = ramp(t, 7, ABSCISSION)
+    fruit = ramp(t, FRUIT_SET, 14.5)
     dry = ramp(t, 14, 18.7)
     stalk = mix([0.143, 0.257, 0.029], [0.31, 0.161, 0.046], dry)
     yield tube(
@@ -305,39 +309,15 @@ def reproductive(i, t, heights):
             opening,
         )
         sepals.append(tip + r[:, :, None] * ray + h[:, :, None] * axis)
-        size = 0.005 + opening * (1 - 0.999 * fade)
-        filament = tip + size * (axis * 1.29 * s + radial * (0.16 + 0.83 * s**1.4))
-        yield tube(
-            name + "-filament" + str(j),
-            filament,
-            np.full(len(s), 0.064 * size),
-            [0.37, 0.028, 0.142],
-        )
-        # Short violet filament hairs catch light around the dark eye.
-        for k in range(5):
-            tuft = filament[3 + k] + size * s * (side * 0.21 * (-1) ** k + axis * 0.11)
-            yield tube(
-                name + f"-hair{j}/{k}",
-                tuft,
-                np.linspace(0.031, 0.008, len(s)) * size,
-                [0.32, 0.022, 0.19],
-            )
-        yield ellipsoid(
-            name + "-anther" + str(j),
-            filament[-1],
-            (radial, side, axis),
-            np.array([0.165, 0.249, 0.138]) * size,
-            [0.99, 0.53, 0.027],
-        )
-    radius = 0.245 + 2.025 * ramp(t, 9.6, 15.25) - 0.17 * dry
-    depth = 0.32 + 1.95 * ramp(t, 8.2, 14.4) - 0.17 * dry
-    if t >= 0.01 and t < 11.24:
+    radius = 0.245 + 2.025 * ramp(t, FRUIT_SET + 0.54, 15.25) - 0.17 * dry
+    depth = 0.32 + 1.95 * ramp(t, FRUIT_SET, 14.4) - 0.17 * dry
+    if t >= 0.01 and t < ABSCISSION + 0.44:
         # Support planes enclose the lobed ovary, including its shoulders.
         # Move each whole strip outward so edges cannot cut through the fruit.
         for j, strip in enumerate(lobes):
             phi = 2 * pi * j / 5 + 0.16 * i
             normal = x * cos(phi) + y * sin(phi)
-            throat = 1.41 * radius + 0.06 + 0.18 * ramp(t, 10, 10.8)
+            throat = 1.41 * radius + 0.06 + 0.18 * ramp(t, 10, ABSCISSION)
             clearance = throat - ((strip - tip) @ normal).min()
             strip += normal * max(0, clearance) * ramp(t, 0.01, 1.5)
 
@@ -347,7 +327,7 @@ def reproductive(i, t, heights):
             collar = tip + throat * rays + np.array([0.0, 0.17])[:, None, None] * axis
             strip[:2] = mix(strip[:2], collar, opening)
 
-    if 3.7 <= t < 11.24:
+    if 3.7 <= t < ABSCISSION + 0.44:
         # Work relative to the flower so the contact grid follows the stalk.
         frame = np.column_stack([x, y, axis])
         petals, calyx = separate(
@@ -358,10 +338,43 @@ def reproductive(i, t, heights):
         h = petals[:, :2] @ axis
         petals[:, :2] += (h.max(axis=(0, 2), keepdims=True) - h)[..., None] * axis
         lobes = petals + tip
-        sepals = mix(calyx + tip, sepals, ramp(t, 10.8, 11.24))
+        sepals = mix(calyx + tip, sepals, ramp(t, ABSCISSION, ABSCISSION + 0.44))
     for j in range(5):
-        if t <= 10.8:
+        if t <= ABSCISSION:
             yield surface(name + "-lobe" + str(j), lobes[j], pigments[j])
+            # Stamens are adnate to the corolla. Anchor each filament
+            # to the actual centre of its sector after shell contact.
+            phi = 2 * pi * j / 5 + 0.16 * i
+            radial = x * cos(phi) + y * sin(phi)
+            side = y * cos(phi) - x * sin(phi)
+            size = 0.005 + opening * (1 - 0.15 * fade)
+            filament = lobes[j][1, 9] + size * (
+                axis * (1.29 - 0.3 * fade) * s + radial * (0.58 + 0.28 * fade) * s**1.4
+            )
+            yield tube(
+                name + "-filament" + str(j),
+                filament,
+                np.full(len(s), 0.064 * size),
+                [0.37, 0.028, 0.142],
+            )
+            # Short violet filament hairs catch light around the dark eye.
+            for k in range(5):
+                tuft = filament[3 + k] + size * s * (
+                    side * 0.21 * (-1) ** k + axis * 0.11
+                )
+                yield tube(
+                    name + f"-hair{j}/{k}",
+                    tuft,
+                    np.linspace(0.031, 0.008, len(s)) * size,
+                    [0.32, 0.022, 0.19],
+                )
+            yield ellipsoid(
+                name + "-anther" + str(j),
+                filament[-1],
+                (radial, side, axis),
+                np.array([0.165, 0.249, 0.138]) * size,
+                [0.99, 0.53, 0.027],
+            )
         sep = old[6 + j]
         sepal = surface(
             sep[0],
@@ -370,9 +383,11 @@ def reproductive(i, t, heights):
             bump=0.04,
         )
         yield (sepal[0], mix(sep[1], sepal[1], ramp(t, 0, 0.75)), *sepal[2:])
-    if t > 10.8:
+    if t > ABSCISSION:
         yield from fallen_corolla(i, t)
-    style = tip + axis * s * (size * 1.67 + 0.02)
+    # The style stays on the ovary after the corolla drops.
+    size = 0.005 + opening * (1 - 0.999 * ramp(t, ABSCISSION, FRUIT_SET + 0.45))
+    style = tip + axis * (2 * depth + s * size * 1.05)
     yield tube(
         name + "-style",
         style,
