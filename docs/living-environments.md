@@ -1,9 +1,9 @@
 # Living Environments · path to a continuous take
 
 The working cut lasts 210 seconds at 24 fps (5,040 frames, numbered 0–5,039).
-One uninterrupted camera travels from a parched plain to one falling drop,
-through a mass bloom and a succession of pollinators, then back out to
-the same landscape covered in dry plants. Keep a distinctive fork in a
+Three storms cross last year’s stubble. One uninterrupted camera moves
+from the flooded plain to a germinating seed, through spring bloom and
+visiting bees, then back out across this year’s dry stand. Keep a distinctive fork in a
 crack and a worn stone visible on the way down and on the way back out.
 See [the timed treatment](#4--animation-and-delivery) and the
 [provisional Submediant cue sheet](reed-bed-cues.csv).
@@ -88,10 +88,10 @@ time allocation provisional until the continuous render has been reviewed.
    the horizon. Extend the four-species patch with seeded clusters, gaps
    and staggered ages. Count visible individuals and check silhouette,
    memory and detail transitions at the horizon and at ground level.
-2. Test a single continuous dive from the storm into a tracked drop.
-   Carry impact darkening, displaced grit and rain accumulation through
-   the night. Review the same crack at dawn. Keep the seeds in place
-   from the dry state, partly buried until emergence.
+2. Hold the wide frame through three storm passes. Track the wetting
+   front from first contact to connected pools. Keep the same water
+   level at the start of the zoom. Let the water drain around the worn
+   stone to reveal a partly buried seed already present in the dry shot.
 3. Compare the two time modes on one patch in a silent preview. Then
    test a handoff between two workers in the crowd and a final handoff
    to one identified pimpernel. Keep the selected plant and its neighbours
@@ -104,9 +104,7 @@ time allocation provisional until the continuous render has been reviewed.
 ### Two ways to read time
 
 **Real time.** Hold the daylight trend steady. Let gusts pass across the
-field at normal speed. The storm has individual lightning events with
-delayed thunder. Only the tracked impact stretches physical time briefly,
-including nearby drops, without switching to the growth lighting cue.
+field at normal speed. Reserve this pace for pollinator visits and the last gust.
 
 **Time-lapse.** Sweep sunlight and shadows across the terrain. Roll from
 warm low light to cool dim skylight and back over several screen seconds.
@@ -128,18 +126,19 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 
 | Screen time | Mode | Picture and camera |
 | --- | --- | --- |
-| 0:00–0:12 | Real | Start wide on bare, cracked earth stretching to the horizon. Heavy, towering clouds drift overhead. Lightning lights a bank of cloud. Hear the rising wind across the empty ground. |
-| 0:12–0:24 | Real | First isolated drops, then a strengthening shower. Pick up a single falling drop against the sky and descend with it, narrowing from the landscape to the crack beside the stone. |
-| 0:24–0:34 | Real, stretched impact | Slow just before contact. Hold macro focus through the splash and displaced grains. Watch several neighbouring drops strike and leave dark spots. |
-| 0:34–0:46 | Time-lapse | Accelerate the rest of the rain. Wet patches merge, evening falls and night passes. Dawn reveals wet soil in the same frame. |
-| 0:46–1:08 | Time-lapse | A split coat and root lead into shoots breaking the surface. Pull back to reveal successive waves of seedlings across the plain. |
-| 1:08–1:30 | Time-lapse | Low grasses fill gaps. Draba rosettes bolt and clusters open among branching pimpernel. Reveal a field of flowers before daylight settles. |
+| 0:00–0:10 | Time-lapse | Hold the wide view as sunlit towers build over the saddle. Beyond a clear apron of cracked clay, dense patches of broken grass, empty pimpernel cups and pale draba partitions flicker in the wind. A forked stem leans over the worn stone. |
+| 0:10–0:19 | Time-lapse | The first cell crosses the far ridge. Its shadow races ahead of a narrow rain curtain. Scattered dark spots join along the cracks. |
+| 0:19–0:29 | Time-lapse | A sliver of sunlight catches the wet seams. A broader second cell crosses the bench. Sheet flow carries loose chaff downhill and gathers in shallow pools on either side of the stone. |
+| 0:29–0:38 | Time-lapse | Lightning silhouettes the third cell. Its downpour joins the pools into one reflecting sheet. Rain bows the brittle stems. Hold wide as the last curtain clears and dusk gives way to night. |
+| 0:38–0:46 | Time-lapse | At dawn zoom into the reflected bright gap between clouds. Follow the reflection down to the stone. Rack focus to a seed lodged in the fork of the crack as the water recedes. |
+| 0:46–1:08 | Time-lapse | The coat splits and the root turns into wet soil. Ease back as seedlings emerge in waves through flattened litter. Short winter days pass over low grass and draba rosettes. |
+| 1:08–1:30 | Time-lapse | Lengthening spring light catches the first draba stalk shooting above the rosette. A wave of bolting crosses the field. White clusters open at staggered heights among branching scarlet pimpernels. Settle into steady daylight. |
 | 1:30–1:52 | Real | Bring in many visitors at different depths. Pick one out of the crowd and descend with it to a swinging flower. |
 | 1:52–2:26 | Real | Follow the worker from bloom to bloom. Trade focus with a crossing bee, contrasting a deep brace with a quiet landing. Vary flight paths, pollen loads and visit durations. |
 | 2:26–2:48 | Real | Follow a last worker to a scarlet pimpernel. Let the bee leave and stay on that exact flower as the stem recovers. |
 | 2:48–3:08 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
 | 3:08–3:18 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
-| 3:18–3:30 | Time-lapse easing to real | Pull back past dry capsules to a vast brown stand. Match the opening horizon and let the last gust pass through dry stems at normal speed. |
+| 3:18–3:30 | Time-lapse easing to real | Pull back past dry capsules to a vast brown stand. Return to the opening saddle and stone. A fresh stand of empty cups, silvery partitions and straw fills the old gaps. One stem bends into the familiar forked silhouette in a final real-time gust. |
 
 Review a full low-resolution silent cut before locking sound cues. Build sound
 from Submediant sources into the shared build tree. After F, verify the 210 s

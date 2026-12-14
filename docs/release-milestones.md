@@ -48,9 +48,9 @@ by the scene author. Consumers share the timeline rather than separate clocks.
 
 **Next build sequence:**
 
-1. Match the barren, blooming and dry landscapes at wide scale.
-2. Track a raindrop from storm to splash. Keep the wet soil through
-   accelerated night, dawn and emergence.
+1. Match the stubble-covered, blooming and dry landscapes at wide scale.
+2. Track three storms across the bench. Keep the accumulated water
+   through the dawn zoom and follow the receding edge into emergence.
 3. Test the time cues, mass growth and real-time pollinator handoffs.
 4. Follow one visited flower through capsule opening and seed contact
    in time-lapse. Verify the final pullback and inspect the silent cut.

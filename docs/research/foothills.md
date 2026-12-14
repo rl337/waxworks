@@ -4,7 +4,7 @@
 
 Look across a fictional open bench toward the foothills around Big Chico
 Creek. Frame the low saddle between two stepped ridges. Keep oak silhouettes
-at the sides, away from the descending drop. Use a worn stone just right
+at the sides, clear of the zoom into the hollow. Use a worn stone just right
 of centre to recognise the same ground across the three seasons.
 
 - [City of Chico, park overview](https://chicoca.gov/Our-Community/Parks-Recreation-and-Experience-the-Outdoors/Bidwell-Park/About-Bidwell-Park/)
@@ -19,8 +19,8 @@ of centre to recognise the same ground across the three seasons.
 - [UC ANR, Annual Range Forage Production](https://ucanr.edu/sites/default/files/2018-10/293487.pdf)
   informs the seasonal sequence. Autumn rain triggers emergence, cooler
   winter slows growth, spring warmth brings a surge, then soil dries.
-  Use several light cycles to span that gap. Keep the single storm as
-  the dramatic beginning of the rainy season.
+  Use several light cycles to span that gap. Open with three passing cells
+  at the beginning of the rainy season.
 
 The ridge profiles, field density, lightning and extent of exposed clay
 are artistic choices. Confine deep cracks to a fine-sediment foreground

@@ -4,7 +4,7 @@ These contracts describe the target. See [the staged plan](../living-environment
 
 - **LIVE-01:** Sample presentation seconds, biological age and physical seconds independently at shutter subframes. Hold one clock while another advances. Reject reversed or invalid keys. [Acceptance](stories/animator-retimes-growth.md)
 
-- **LIVE-02:** Track landscape, raindrop, plant, visitors, capsule and dry landscape in one move. Keep the drop and a released seed sharp through their respective impacts. [Acceptance](stories/artist-tracks-macro-focus.md)
+- **LIVE-02:** Track the storm sequence, flooded hollow, seedling, visitors, capsule and dry landscape in one move. Pull focus from the reflected sky to the seed as the water drains. Keep a released seed sharp through impact. [Acceptance](stories/artist-tracks-macro-focus.md)
 
 - **LIVE-03:** Keep root anchors and organ IDs stable through emergence, branching, flowering, fruit and drying. Distinguish species evidence from inferred transitions. [Acceptance](stories/modeller-grows-plants.md)
 
