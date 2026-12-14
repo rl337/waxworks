@@ -1,15 +1,19 @@
 """LIVE-08. Storm lighting and motion over the existing foothill colour key."""
 
+import argparse
 import ctypes as ct
 import subprocess
-import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
+from math import isfinite
 from pathlib import Path
 
 import imageio_ffmpeg as ff
 import numpy as np
 from foothill_study import OUT, H, draw_key, fissures, noise, ridge_profile
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
+
+from waxworks.environment.storm import StormCell, presets
 
 OUTPUT = OUT / "storm-volume"
 
@@ -24,9 +28,44 @@ def landscape(width):
     return land.resize((width, width * 9 // 16), Image.Resampling.LANCZOS)
 
 
-def run(movie, timelapse=False):
+def relight(frame, land, lighting, rays):
+    # The landscape is a fixed colour key. Project the cloud shadow onto
+    # it separately from the atmospheric light scattered by distant rain.
+    shadow, rain, light = lighting.split()
+    mask = shadow.filter(ImageFilter.GaussianBlur(2)).resize(frame.size)
+    shade = ImageChops.multiply(
+        land.convert("RGB"),
+        Image.merge("RGB", (mask, mask, mask)).crop(
+            (0, round(frame.height * 0.22), frame.width, round(frame.height * 1.22))
+        ),
+    )
+    shade = ImageChops.multiply(shade, Image.new("RGB", frame.size, (255, 223, 197)))
+    shade = ImageChops.add(shade, shade, 1, 8)
+    frame.paste(shade, (0, round(0.22 * frame.height)), land)
+    curtain = Image.composite(
+        Image.new("RGB", lighting.size, (255, 191, 94)),
+        Image.new("RGB", lighting.size, (52, 47, 52)),
+        light,
+    )
+    frame.paste(curtain.resize(frame.size), (0, 0), rain.resize(frame.size))
+    shafts = Image.new("RGB", lighting.size, (255, 192, 105))
+    shafts = Image.composite(
+        shafts,
+        Image.new("RGB", lighting.size),
+        rays.filter(ImageFilter.GaussianBlur(1.2)),
+    )
+    frame = ImageChops.screen(frame, shafts.resize(frame.size))
+    # Soft optical bloom from the visible highlights, after occultation.
+    small = frame.resize(lighting.size)
+    highlights = small.point(lambda n: max(0, n - 164))
+    glow = highlights.filter(ImageFilter.GaussianBlur(9))
+    return ImageChops.screen(frame, glow.resize(frame.size))
+
+
+def run(movie, timelapse=False, cell=None, name="sunlight", seconds=None):
+    backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    lib = OUTPUT / "volume.so"
+    lib = OUTPUT / "storm-parametric.so"
     subprocess.run(
         [
             "clang",
@@ -41,7 +80,8 @@ def run(movie, timelapse=False):
         ],
         check=True,
     )
-    sky = ct.CDLL(str(lib.resolve())).sky
+    native = ct.CDLL(str(lib.resolve()))
+    sky = native.sunset if backlit else native.sky
     sky.argtypes = [
         ct.c_void_p,
         ct.c_void_p,
@@ -51,9 +91,23 @@ def run(movie, timelapse=False):
         ct.c_float,
         ct.c_int,
     ]
+    params = ()
+    if backlit:
+        values = asdict(cell)
+        del values["seed"]
+        block = (ct.c_float * len(values))(*values.values())
+        params = (block,)
+        sky.argtypes = [ct.c_void_p, *sky.argtypes]
+        (OUTPUT / f"{name}.json").write_text(cell.to_json())
     sky.restype = None
-    lut = np.random.default_rng(19).uniform(-1, 1, 128**3).astype("f")
-    width = 1280 if movie else 1600
+    native.illuminate.argtypes = [ct.c_void_p, *sky.argtypes[:-1]]
+    native.illuminate.restype = None
+    lut = (
+        np.random.default_rng(cell.seed if backlit else 19)
+        .uniform(-1, 1, 128**3)
+        .astype("f")
+    )
+    width = (1024 if backlit else 1280) if movie else 1600
     land = landscape(width)
     height = land.height
     data = np.empty((height, width, 3), "uint8")
@@ -64,6 +118,7 @@ def run(movie, timelapse=False):
                 pool.submit(
                     sky,
                     lut.ctypes.data,
+                    *params,
                     data.ctypes.data,
                     width,
                     j,
@@ -76,9 +131,40 @@ def run(movie, timelapse=False):
             for job in jobs:
                 job.result()
             frame = Image.fromarray(data)
+            if backlit:
+                lighting = np.empty((height // 4, width // 4, 3), "uint8")
+                shafts = np.empty(lighting.shape[:2], "uint8")
+                jobs = [
+                    pool.submit(
+                        native.illuminate,
+                        lut.ctypes.data,
+                        *params,
+                        lighting.ctypes.data,
+                        shafts.ctypes.data,
+                        width // 4,
+                        j,
+                        min(j + 4, height // 4),
+                        t,
+                    )
+                    for j in range(0, height // 4, 4)
+                ]
+                for job in jobs:
+                    job.result()
+                return relight(
+                    frame, land, Image.fromarray(lighting), Image.fromarray(shafts)
+                )
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
 
+        if seconds is not None:
+            if not isfinite(seconds) or not 0 <= seconds <= 180:
+                raise ValueError("Expected 0 to 180 seconds")
+            render(seconds).save(OUTPUT / f"{name}-{seconds:g}.jpg", quality=96)
+            return
+        if backlit and not movie:
+            for t in (0, 30, 60, 90, 120, 150):
+                render(t).save(OUTPUT / f"{name}-{t:03}.jpg", quality=95)
+            return
         if not movie:
             first = render(0)
             last = render(10)
@@ -88,6 +174,8 @@ def run(movie, timelapse=False):
             last.save(OUTPUT / "later.jpg", quality=96)
             return
         path = OUTPUT / ("timelapse.mp4" if timelapse else "storm.mp4")
+        if backlit:
+            path = OUTPUT / (f"{name}.mp4" if timelapse else f"{name}-real.mp4")
         frames = 360 if timelapse else 240
         rate = 12 if timelapse else 1
         writer = ff.write_frames(
@@ -97,7 +185,7 @@ def run(movie, timelapse=False):
         try:
             for i in range(frames):
                 frame = render(rate * i / 24)
-                if timelapse and i in (0, 72, 144, 216, 288, 359):
+                if timelapse and not backlit and i in (0, 72, 144, 216, 288, 359):
                     frame.save(OUTPUT / f"timelapse-{i:03}.jpg", quality=95)
                 if i % 48 == 0:
                     print(i, flush=True)
@@ -108,5 +196,21 @@ def run(movie, timelapse=False):
 
 
 if __name__ == "__main__":
-    accelerated = "--timelapse" in sys.argv
-    run(accelerated or "--movie" in sys.argv, accelerated)
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--movie", action="store_true")
+    mode.add_argument("--timelapse", action="store_true")
+    mode.add_argument("--at", type=float)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--sun", action="store_true")
+    source.add_argument("--preset", choices=presets())
+    source.add_argument("--recipe", type=Path)
+    args = parser.parse_args()
+    name = args.preset or "sunlight"
+    cell = presets()[name] if args.preset or args.sun else None
+    if args.recipe:
+        cell = StormCell.from_json(args.recipe.read_text())
+        name = "custom-" + args.recipe.stem
+    if args.at is not None and cell is None:
+        parser.error("--at requires --sun, --preset or --recipe")
+    run(args.timelapse or args.movie, args.timelapse, cell, name, args.at)

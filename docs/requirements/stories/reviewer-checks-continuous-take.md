@@ -26,3 +26,9 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   Compare a repeated time sample after seeking. Reject sliding flat noise.
 - Compare accelerated growth, merger and erosion of towers against the
   fixed ridge. Retain the same opening frame as the real-time study.
+- Inspect backlighting through moving gaps. Compare the sunward rim,
+  shadowed base, rain curtains and changes in illumination below the bank.
+  Keep the sun fixed relative to the landscape throughout the study.
+- Save and reload named storm parameters. Repeat an identical seed and
+  physical time after another camera sample. Vary tower, bands, anvil,
+  lighting and rainfall independently without editing shader code.

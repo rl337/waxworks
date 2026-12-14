@@ -318,6 +318,8 @@
         "scripts/foothill_study.py",
         "scripts/storm_study.py",
         "scripts/storm_volume.c",
+        "src/waxworks/environment/storm.py",
+        "tests/test_storm_cell.py",
         "docs/research/foothills.md",
         "docs/living-environments.md"
       ],

@@ -88,3 +88,76 @@ staging, not a claim that a thunderstorm completes its life in three minutes.
 Bound the accumulated vertical shear of the noise coordinates while the
 bulk translation continues. Otherwise the vertical texture gradient can
 collapse and turn billows into streaks.
+
+### Backlit storm and supercell references
+
+Use `python scripts/storm_study.py --sun --timelapse` for the 15-second
+backlight test. Use `--sun` alone for stills, or `--sun --movie` for
+the ten-second real-time comparison. The three supplied photographs from
+[Scientific American](https://www.scientificamerican.com/article/see-ominous-supercell-storm-clouds-as-they-barrel-across-the-u-s1/)
+guide the dark shelf, curved bands and light through rain. They are not
+a record of weather at the Chico location.
+
+Physical interpretation and implications for further animation
+
+- [Purdue's moist lapse rate](https://web.ics.purdue.edu/~dchavas/teaching/interactive/moist-adiabatic.html)
+  and [NWS storm ingredients](https://www.weather.gov/spotterguide/ingredients)
+  explain why lifted saturated air can stay warmer than its surroundings.
+  Condensation offsets some expansion cooling. Depth depends on the
+  temperature and moisture profiles along the ascent. Treat the base as
+  a changing saturation boundary through which air moves.
+- [Airborne Doppler observations](https://journals.ametsoc.org/view/journals/atsc/63/5/jas3701.1.xml)
+  resolve individual rising thermals. Animate successive billows rising
+  through an enduring tower. Mix in dry ambient air at the margins and
+  let small wisps evaporate as the core continues to grow.
+- [UCLA's supercell notes](https://thalia.atmos.ucla.edu/research/weather/C227/Documents/Supercell_Structure.pdf)
+  and [Utah's review](https://www.inscc.utah.edu/~krueger/5230/Supercell_review.pdf)
+  describe shear, tilting and stretching of vorticity, and dynamic pressure
+  forces. Persistent deep rotation defines the supercell. A sheared anvil
+  alone cannot establish rotation. The [NWS advanced guide](https://www.weather.gov/media/oun/spottertraining/advancedspotterguide.pdf)
+  distinguishes spiral markings on the tower from bands around it.
+- [NWS storm structure](https://www.weather.gov/media/oun/spottertraining/basicspotterguide.pdf)
+  describes the spreading anvil and overshooting domes. Depict the high
+  outflow separately from the low edge over the rain. A setting sun
+  backlights thin margins while the thick core remains in shadow.
+  [Wisconsin cloud optics](https://wxguys.ssec.wisc.edu/2011/08/29/why-are-some-clouds-whiter-than-others/)
+  explains scattering through the droplet column.
+
+The test adds a tilted tower with rotating detail and a flattened outflow
+to the earlier cluster. The anvil height is compressed to about 4 km for
+composition. A projected rain layer follows the downwind cloud cover.
+The same solar direction drives attenuation in the cloud, light through
+haze, and shadows on a proxy ground plane. The landscape is still a plate.
+No atmospheric sounding, prognostic wind field, droplet transport, or
+multiple scattering is solved. A future physical study should evolve
+heat, moisture and rising parcels before deriving visible cloud density.
+
+### Reproducing a storm
+
+The four initial StormCell presets are sunlight, shelf, striated and anvil.
+From an installed checkout, render a preset at a physical second, then
+copy the generated JSON to an editable file and replay it.
+
+```sh
+python scripts/storm_study.py --preset striated --at 30
+cp build/productions/reed-bed/foothills/storm-volume/striated.json my-cloud.json
+python scripts/storm_study.py --recipe my-cloud.json --at 30
+python scripts/storm_study.py --recipe my-cloud.json --timelapse
+```
+
+Keep the seed and time fixed while matching a photograph. Start with
+distance_km, center_km, base_km, depth_km, radius_km and tilt (horizontal
+displacement per vertical kilometre). Set shelf_km for the lower lip,
+anvil_km for the upper half-span and flare_km for its downwind offset.
+Bands and band_spacing_km shape the twisting sidewall. Billows controls
+secondary turrets. Texture controls roughness. Background scales the
+surrounding cloud bank. Opacity scales the density of the whole volume.
+
+Drift and rise use m/s. Rotation uses rad/s. The latter two animate detail
+around the axis. Rain controls the curtain strength and rain_offset_km its
+lateral displacement. Sun_x and sun_z are projected direction slopes along
+the view, with positive X right and Z up. Sun_strength controls the direct
+glare and rim light. Haze controls the scattered shafts. Reproduce a frame
+with the same code version, recipe, time, resolution and sample settings.
+Still images and movies use different sample counts. These are visual
+controls, not measured winds or a reconstruction of a particular storm.
