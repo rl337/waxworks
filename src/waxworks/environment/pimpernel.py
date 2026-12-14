@@ -258,7 +258,22 @@ def blade(
         + rib[:, :, None] * [0.081, 0.114, 0.017]
         - pigment
     )
-    return surface(name, pts, pigment)
+    # Stable leaf-specific margin damage, revealed as older blades expand.
+    phase = sum((i + 1) * ord(c) for i, c in enumerate(name)) * 1.731
+    wear = max(0, sin(phase)) * maturity**2
+    margin = (
+        np.abs(v) * 0.65
+        + u**3 * 0.64
+        + 0.18 * np.sin(18 * u + phase + 3 * v)
+        + 0.08 * np.cos(33 * v + 19 * u)
+    )
+    for threshold, tint in (
+        (0.55, [0.31, 0.225, 0.029]),
+        (0.87, [0.126, 0.042, 0.009]),
+    ):
+        amount = (wear * np.clip((margin - threshold) * 4, 0, 1))[:, :, None]
+        pigment = pigment * (1 - amount) + amount * tint
+    return surface(name, pts, pigment, bump=0.054)
 
 
 def sample_guide_curve(t):

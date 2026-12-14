@@ -281,6 +281,8 @@ def render_frames(
                 )
             )
             packed[: len(rgb), 3] = bumps
+            if hasattr(shoot, "blade_coordinates"):
+                packed[:len(shoot.blade_coordinates),:3] = shoot.blade_coordinates
             debris = ((fragments + centres[owners, None, :]) * 0.001).astype("<f4")
             palette = np.vstack((rgb, colors, tints)).astype("<f4")
             pose = SimpleNamespace(

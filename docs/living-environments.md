@@ -471,7 +471,10 @@ The [species description by Prigge and Gibson](https://www.smmflowers.org/mobile
 describes five lobes joined at the base and circumscissile dehiscence.
 Each folded lobe retains its identity and material coordinates through
 opening, wrinkling, browning and abscission. The spent corolla tumbles as
-one whorl from its last attached pose. Its exact motion is inferred.
+one whorl after sliding clear of the moving ovary. A short shared tube
+connects the bases of the five lobes. The decision to keep the ring intact
+through shedding is an animation hypothesis. The reference establishes
+the attachment during bloom, without documenting how the dried flower falls.
 The ovary is present during bloom. Axial and radial growth run on separate
 curves to express swelling at the flower base, then the skin contracts as
 it dries. These proportions are exaggerated for legibility. The central
@@ -515,11 +518,29 @@ The study binds named organs at fixed reference poses, including the coat
 before swelling and each seed before release. The same rest positions must
 follow those corners after a seek or a change of draw order.
 
+Pimpernel blades carry cell coordinates in the three unused origin fields
+of bound surfaces. The signed row count encodes triangle orientation.
+The Metal shader reconstructs the midrib and lateral veins in blade space,
+modulates the specular lobe with fine relief and samples light through the
+opposite face. This thin-sheet approximation uses a 72 micrometre mean
+diffusion distance, truncated at triangle edges. Pale tissue transmits
+more light and raised veins attenuate it. This is an artistic approximation
+of subsurface scattering. Stable per-leaf patterns reveal yellow and brown
+margins during maturation.
+
 The fruit study renders a small texture test on Metal before starting the
 take. It moves a planar sample and its camera together. The pigment and
 grain tests also resize the sample. The report records mean absolute RGB
 differences in 8-bit levels, with a world-space control for each comparison.
 The bound cases must stay below 0.25 levels and each control must exceed 1.
+
+As petals senesce, integrated strip rotations produce lengthwise curl
+and transverse pleats. An area constraint corrects residual stretching
+before contact. Radial support planes around the ovary keep the lobes
+outside its shoulders. During release the ring follows the bending pedicel
+until it has slid clear, then follows an authored tumble. Regression tests
+measure triangle area against the open pose and test clearance against
+an enclosing fruit cylinder and the individual sepal faces during release.
 
 From full opening through petal withdrawal, each flower solves contact
 between two deformable layers in its local coordinate frame. Projected

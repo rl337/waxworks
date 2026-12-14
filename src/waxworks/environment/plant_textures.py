@@ -2,6 +2,8 @@
 
 from functools import lru_cache
 
+import numpy as np
+
 from waxworks.environment import (
     pimpernel,
     pimpernel_fruit,
@@ -53,3 +55,30 @@ def rest_positions(organs):
             raise ValueError(f"Inconsistent rest topology for {name}")
         positions.append(data[:size])
     return b"".join(positions)
+
+
+@lru_cache(maxsize=16)
+def blade_coordinates(topology):
+    """Pack blade cell origin and signed row count in unused bound material XYZ.
+
+    Positive rows indicate the first triangle of a quad, negative the second.
+    Other organs retain ordinary rest-space shading.
+    """
+    result = np.zeros((sum(n for _, n in topology), 3), dtype="<f4")
+    offset = 0
+    for name, n in topology:
+        if (
+            name.startswith(("true", "tip", "main", "lateral"))
+            and name.endswith(("1", "-1"))
+            and n in (1536, 6144)
+        ):
+            rows = 32 if n == 1536 else 64
+            cols = rows * 3 // 4
+            cells = np.arange(n) // 2
+            block = result[offset : offset + n]
+            block[:, 0] = (cells // cols) / rows
+            block[:, 1] = 2 * (cells % cols) / cols - 1
+            block[::2, 2] = rows
+            block[1::2, 2] = -rows
+        offset += n
+    return result

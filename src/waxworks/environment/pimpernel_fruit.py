@@ -146,21 +146,37 @@ def abscission_pose(i):
 def fallen_corolla(i, t):
     path, x, y, axis = flower_frame(i, 10.8)
     elapsed = min(t - 10.8, 1.48)
-    # The spent corolla leaves as a whorl. Drift and time compression
-    # are art directed. Its shape stays intact as the pedicel bends away.
-    spin = elapsed * 3.1
+    # Slide off the style before tumbling. Keep the plane of the whorl
+    # perpendicular to the direction of withdrawal until clear of the calyx.
+    flight = max(0, elapsed - 0.31)
+    spin = flight * 3.1
     c, s = cos(spin), sin(spin)
     rotation = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-    drift = (
-        axis * (4.7 * ramp(elapsed, 0, 0.48) + 0.51 * ramp(elapsed, 0, 0.12))
-        + x * (2.4 * sin(3 * elapsed))
-        + np.array([2.9 * elapsed, -6.1 * elapsed, 0])
+    # Carry contact with the moving receptacle through the slide.
+    tracked, tx, ty, ta = flower_frame(i, 10.8 + min(elapsed, 0.25))
+    rotation = rotation @ np.column_stack([tx, ty, ta]) @ np.stack([x, y, axis])
+    out = unit(axis * [1, 1, 0])
+    centre = (
+        tracked[-1]
+        + ta * 3.8 * ramp(elapsed, 0, 0.32)
+        + out * (5.8 * ramp(elapsed, 0.18, 0.73) + 2 * flight)
     )
-    centre = path[-1] + drift
-    centre[2] = max(0.64, centre[2] - 17 * elapsed**2)
+    centre[2] = max(0.64, centre[2] - 40 * flight**2)
     for name, (triangles, color, normals, bump) in abscission_pose(i).items():
         points = (triangles - path[-1]) @ rotation.T + centre
         yield name, points, color, np.rint(normals @ rotation.T).astype("i1"), bump
+
+
+def sheet_area(p):
+    """Area of the same two triangles per quad used by surface()."""
+    a, b, c, d = p[:-1, :-1], p[:-1, 1:], p[1:, 1:], p[1:, :-1]
+    return (
+        sum(
+            np.linalg.norm(np.cross(e - a, f - a), axis=-1).sum()
+            for e, f in ((b, c), (c, d))
+        )
+        / 2
+    )
 
 
 def reproductive(i, t, heights):
@@ -198,29 +214,62 @@ def reproductive(i, t, heights):
         u = np.linspace(0, 1, 29)[:, None]
         v = np.linspace(-1, 1, 19)[None, :]
         progress = ramp(t, 0.08 * j, 3.4 + 0.14 * j)
-        length = 4.835 * (1 - 0.47 * fade)
-        spread = length * (1 - 0.56 * fade)
-        width = 0.372 * spread * (0.026 + np.sin(pi * u**1.55) ** 0.53) * v
-        distance = length * (0.012 + 0.94 * u - 0.27 * fade * u**2)
+        length = 4.835
+        half_width = 0.372 * length * (0.026 + np.sin(pi * u**1.55) ** 0.53)
+        # Integrate rotations of strip segments. Their arc lengths survive
+        # the loss of projected width and the longitudinal curl.
+        pleat = (
+            fade
+            * 1.34
+            * np.sin(
+                (12 + 2 * sin(phi)) * (v[:, 1:] - 1 / 18)
+                + phi
+                + 1.8 * u
+                + 0.48 * np.sin(13 * u + phi)
+            )
+        )
+
+        def across(delta):
+            arc = np.pad(np.cumsum(delta, axis=1), ((0, 0), (1, 0)))
+            return half_width * (arc - arc[:, 9:10]) / 9
+
+        width = across(np.cos(pleat))
+        angle = fade * (0.94 - 1.94 * u[1:] + 0.35 * np.sin(11 * u[1:] + phi))
+
+        def along(delta):
+            return (
+                length * 0.94 * np.pad(np.cumsum(delta, axis=0), ((1, 0), (0, 0))) / 28
+            )
+
+        distance = 0.058 + along(np.cos(angle))
         height = length * (
-            u * (0.06 - 0.54 * fade)
+            u * 0.06
             + 0.158 * np.sin(pi * u)
             + 0.076 * v * v * np.sin(pi * u)
             + 0.032 * np.sin(9 * v + phi) * np.sin(pi * u**3)
             + 0.064 * sin(phi * 3) * u
         )
-        height += 0.045 + fade * (
-            0.126 * np.sin(13 * v + 6 * u + phi) * u
-            + 0.23 * np.sin(8 * u + phi) * u
-            + 0.49 * u**4
-        )
-        width += 0.11 * fade * u * np.sin(9 * u + phi)
+        if fade:
+            rest = np.stack(
+                np.broadcast_arrays(length * 0.94 * u, half_width * v, height), axis=-1
+            )
+        height = 0.045 + height * (1 - fade) + along(np.sin(angle))
+        tilt = np.vstack([angle[:1], angle])
+        folds = across(np.sin(pleat))
+        height += folds * np.cos(tilt)
+        distance = distance - folds * np.sin(tilt)
         points = (
             tip
             + distance[:, :, None] * radial
             + width[:, :, None] * side
             + height[:, :, None] * axis
         )
+        if fade:
+            # Project residual discretisation/stretch error onto rest area.
+            root = points[0, 9]
+            points = root + (points - root) * sqrt(
+                sheet_area(rest) / sheet_area(points)
+            )
         red = mix(
             [0.076, 0.002, 0.053],
             [0.91, 0.044, 0.009],
@@ -280,6 +329,24 @@ def reproductive(i, t, heights):
             np.array([0.165, 0.249, 0.138]) * size,
             [0.99, 0.53, 0.027],
         )
+    radius = 0.245 + 2.025 * ramp(t, 9.6, 15.25) - 0.17 * dry
+    depth = 0.32 + 1.95 * ramp(t, 8.2, 14.4) - 0.17 * dry
+    if t >= 0.01 and t < 11.24:
+        # Support planes enclose the lobed ovary, including its shoulders.
+        # Move each whole strip outward so edges cannot cut through the fruit.
+        for j, strip in enumerate(lobes):
+            phi = 2 * pi * j / 5 + 0.16 * i
+            normal = x * cos(phi) + y * sin(phi)
+            throat = 1.41 * radius + 0.06 + 0.18 * ramp(t, 10, 10.8)
+            clearance = throat - ((strip - tip) @ normal).min()
+            strip += normal * max(0, clearance) * ramp(t, 0.01, 1.5)
+
+            # Adjacent sectors share the edges of a short corolla tube.
+            angles = phi + pi / 5 * v.T
+            rays = np.cos(angles) * x + np.sin(angles) * y
+            collar = tip + throat * rays + np.array([0.0, 0.17])[:, None, None] * axis
+            strip[:2] = mix(strip[:2], collar, opening)
+
     if 3.7 <= t < 11.24:
         # Work relative to the flower so the contact grid follows the stalk.
         frame = np.column_stack([x, y, axis])
@@ -287,6 +354,9 @@ def reproductive(i, t, heights):
             np.asarray(lobes) - tip, np.asarray(sepals) - tip, frame
         )
         # Relax the calyx progressively as the corolla loses contact.
+        # Share the largest contact displacement at the fused base.
+        h = petals[:, :2] @ axis
+        petals[:, :2] += (h.max(axis=(0, 2), keepdims=True) - h)[..., None] * axis
         lobes = petals + tip
         sepals = mix(calyx + tip, sepals, ramp(t, 10.8, 11.24))
     for j in range(5):
@@ -318,8 +388,6 @@ def reproductive(i, t, heights):
     )
     # One continuous skin across the equator, including shared normals.
     # Grow axial length first, fill out the shoulders and finally dry down.
-    radius = 0.245 + 2.025 * ramp(t, 9.6, 15.25) - 0.17 * dry
-    depth = 0.32 + 1.95 * ramp(t, 8.2, 14.4) - 0.17 * dry
     centre = tip + axis * depth
     split = ramp(t, 18.6, 19.55) if i == 1 else 0
     a = np.linspace(0, 2 * pi, 64, endpoint=False)[None, :]

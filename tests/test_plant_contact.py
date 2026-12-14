@@ -32,7 +32,7 @@ def test_crossing_faces_with_no_vertex_inside_the_other_layer():
     assert moved[..., 2].min() >= 0.06 - 1e-12
 
 
-def test_shrinking_lobes_clear_sepals_at_the_reported_time(monkeypatch):
+def test_wrinkling_lobes_clear_sepals_at_the_reported_time(monkeypatch):
     reactions = []
 
     def inspect(upper, lower, frame):
@@ -79,7 +79,7 @@ def test_shrinking_lobes_clear_sepals_at_the_reported_time(monkeypatch):
     for frame in range(7 * 24, 259):
         list(fruit.reproductive(1, frame / 24, np.zeros(12)))
     assert len(reactions) == 91
-    assert max(reactions[24]) > 0.1
+    assert np.max(reactions) > 0.1
     assert np.max(np.abs(np.diff(reactions, axis=0))) < 0.15
 
 
@@ -129,3 +129,63 @@ def test_renderer_validates_rest_buffer_size(size):
             span=0.005,
             aperture=0,
         )
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_corolla_area_and_solid_clearance_through_release(index):
+    def areas(petals):
+        a, b, c = petals.transpose(2, 0, 1, 3)
+        return np.linalg.norm(np.cross(b - a, c - a), axis=-1).sum(1) * 0.5
+
+    for t in np.r_[7.0, np.arange(7.25, 10.8, 0.25), 10.8, np.arange(260, 286) / 24]:
+        path, x, y, axis = fruit.flower_frame(index, t)
+        frame = np.column_stack([x, y, axis])
+        parts = {
+            name: (tri - path[-1]) @ frame
+            for name, tri, *_ in fruit.reproductive(index, t, None)
+            if any(k in name for k in ("lobe", "sepal", "lid", "bowl"))
+        }
+        lobes = np.stack([p for n, p in parts.items() if "lobe" in n])
+        if t == 7:
+            rest = areas(lobes)
+        np.testing.assert_allclose(areas(lobes), rest, rtol=0.05)
+        # Test whole triangles against a cylinder enclosing the actual fruit.
+        p = lobes.reshape(-1, 3, 3)
+        cap = np.concatenate(
+            [p for n, p in parts.items() if n.endswith(("lid", "bowl"))]
+        )
+        radius = np.linalg.norm(cap[:, :, :2], axis=-1).max()
+        direction = p[:, :, :2].mean(1)
+        direction /= np.maximum(np.linalg.norm(direction, axis=1, keepdims=True), 1e-12)
+        radial = (p[:, :, :2] * direction[:, None]).sum(-1).min(1)
+        assert (
+            (radial > radius + 0.03)
+            | (p[:, :, 2].min(1) > cap[:, :, 2].max() + 0.03)
+            | (p[:, :, 2].max(1) < cap[:, :, 2].min() - 0.03)
+        ).all()
+        if t >= 10.8:
+            sepals = np.concatenate([p for n, p in parts.items() if "sepal" in n])
+            lo, hi = sepals.min(1) - 0.015, sepals.max(1) + 0.015
+            a, b = p.min(1), p.max(1)
+            near = ((a < hi.max(0)) & (b > lo.min(0))).all(1)
+            assert not ((a[near, None] < hi) & (b[near, None] > lo)).all(-1).any()
+
+
+def test_blade_material_coordinates_and_margin_variation():
+    organs = fruit.mature()[0]
+    topology = tuple((name, len(p)) for name, p, *_ in organs)
+    uv = textures.blade_coordinates(topology)
+    start = 0
+    damaged = []
+    for name, p, rgb, _, bump in organs:
+        coords = uv[start : start + len(p)]
+        start += len(p)
+        if name.startswith("main"):
+            assert bump > 0
+            assert np.all(coords[::2, 2] == -coords[1::2, 2])
+            assert abs(coords[0, 2]) in (32, 64)
+            np.testing.assert_allclose(coords[0, :2], [0, -1])
+            damaged.append((rgb[:, 0] > rgb[:, 1]).any())
+        elif name.startswith("bud"):
+            assert not coords.any()
+    assert any(damaged) and not all(damaged)
