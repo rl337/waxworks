@@ -65,3 +65,7 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Check local illumination inside the bank, a branched channel visible
   through rain, reflected light on wet ground and a stable channel on
   return strokes. Verify delayed thunder cues against the weather clock.
+- In the charged opening, inspect particle identities and opposite signs
+  at each internal discharge. Check that neutral particles still cast
+  shadows, channels grow between live endpoints, and seeking reproduces
+  the same discharge and thunder onset.

@@ -200,3 +200,93 @@ def test_lightning_envelopes_and_sound_handoff():
         assert -1 <= float(row["pan"]) <= 1
     for frame in range(912):
         assert sum(e.strength(frame) > 0 for e in OPENING_FLASHES) <= 1
+
+
+def test_particle_discharge_endpoints_and_replay(tmp_path, monkeypatch):
+    import ctypes as ct
+    import shutil
+    import subprocess
+    from dataclasses import asdict
+
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("imageio_ffmpeg")
+    clang = shutil.which("clang")
+    if not clang:
+        pytest.skip("Native storm study requires clang")
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    import storm_study
+
+    lib = tmp_path / "charges.so"
+    subprocess.run(
+        [
+            clang,
+            "-O2",
+            "-shared",
+            "-fPIC",
+            str(scripts / "storm_volume.c"),
+            "-o",
+            str(lib),
+            "-lm",
+        ],
+        check=True,
+    )
+    native = ct.CDLL(str(lib))
+    opening = StormOpening()
+    params = asdict(opening.initial)
+    seed = params.pop("seed")
+    block = (ct.c_float * len(params))(*params.values())
+    lut = np.random.default_rng(seed).uniform(-1, 1, 128**3).astype("f")
+    events, channels = storm_study.discharge_plan(native, lut, block, opening)
+    assert (events, channels) == storm_study.discharge_plan(native, lut, block, opening)
+    assert {c["cell"] for c in channels.values()} == {0, 1, 2}
+    cloud = np.empty((3, 2240, 5), "f")
+    for frame, c in channels.items():
+        cell, _ = opening.sample(frame / 24)
+        t = frame * opening.rate / 24
+        native.charged_particles(lut.ctypes.data, block, cloud.ctypes.data, t)
+        particles = cloud[c["cell"], c["slots"]]
+        assert particles[0, 3] < 0 < particles[1, 3]
+        assert list(particles[:, 4]) == c["cycles"]
+        offset = [
+            cell.center_km + 0.001 * cell.drift_m_s * t,
+            cell.distance_km,
+            cell.base_km,
+        ]
+        assert np.allclose(particles[:, :3] + offset, np.array(c["nodes"])[[0, -1]])
+    lut.fill(-0.5)
+    neutral_events, neutral_channels = storm_study.discharge_plan(
+        native, lut, block, opening
+    )
+    assert not neutral_channels and all(f.grounded for f in neutral_events)
+
+    # A neutral foreground slab should hide the same emitter at 10 km.
+    native.sunset.argtypes = (
+        [ct.c_void_p] * 4 + [ct.c_int] * 3 + [ct.c_float, ct.c_int, ct.c_void_p]
+    )
+    native.sunset.restype = None
+    params.update(distance_km=10, center_km=0, sun_strength=0, texture=0)
+    block = (ct.c_float * len(params))(*params.values())
+    grid = np.zeros((144, 128, 256), "f")
+    grid[32:41, 61:68, 116:125] = 0.8
+    source = (ct.c_float * 36)(0, 0, 0, -0.6, *([0, 10, 3, 0.33] * 8))
+
+    def patch(emitter):
+        rgb = np.zeros((90, 160, 3), "u1")
+        native.sunset(
+            grid.ctypes.data,
+            lut.ctypes.data,
+            block,
+            rgb.ctypes.data,
+            160,
+            0,
+            90,
+            0,
+            144,
+            emitter,
+        )
+        return rgb[34:37, 79:81].mean()
+
+    bright = patch(source) - patch(None)
+    grid[24:38, 35:47, 110:130] = 1
+    assert bright > 50 and patch(source) - patch(None) < bright * 0.2

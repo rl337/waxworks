@@ -1,6 +1,7 @@
 """LIVE-08. Storm lighting and motion over the existing foothill colour key."""
 
 import argparse
+import csv
 import ctypes as ct
 import json
 import subprocess
@@ -16,6 +17,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from waxworks.environment.storm import (
     OPENING_FLASHES,
+    LightningFlash,
     StormApproach,
     StormCell,
     StormOpening,
@@ -83,6 +85,94 @@ def relight(frame, land, lighting, rays, distant=False):
     highlights = small.point(lambda n: max(0, n - 164))
     glow = highlights.filter(ImageFilter.GaussianBlur(9))
     return ImageChops.screen(frame, glow.resize(frame.size))
+
+
+def discharge_plan(native, lut, block, opening):
+    """Accumulate signed parcel charge per cell in a deterministic prepass."""
+    native.charged_particles.argtypes = [ct.c_void_p] * 3 + [ct.c_float]
+    native.charged_particles.restype = None
+    cloud = np.zeros((3, 2240, 5), "f")
+    reserve = np.zeros(3)
+    events = [f for f in OPENING_FLASHES if f.grounded]
+    channels = {}
+    cooldown = {}
+    recovery = np.zeros(3)
+    next_frame = 0
+    for frame in range(0, opening.duration * 24, 2):
+        t = frame * opening.rate / 24
+        cell, _ = opening.sample(frame / 24)
+        native.charged_particles(lut.ctypes.data, block, cloud.ctypes.data, t)
+        charges = cloud[:, :, 3]
+        balance = np.minimum(
+            np.maximum(charges, 0).sum(1), np.maximum(-charges, 0).sum(1)
+        )
+        # A cell recovers only while both charge populations are present.
+        reserve = np.minimum(1.6, 0.97 * reserve + balance / 1320 * (frame >= recovery))
+        if frame < next_frame:
+            continue
+        if any(abs(frame - e.frame) < 12 for e in events):
+            continue
+        for lane in np.argsort(-reserve):
+            if reserve[lane] < 1:
+                break
+            particles = cloud[lane]
+            position = particles[:, :3] + np.array(
+                [
+                    cell.center_km + 0.001 * cell.drift_m_s * t,
+                    cell.distance_km,
+                    cell.base_km,
+                ]
+            )
+            x, y, z = position.T
+            visible = (y > 1) & (abs(x) < 0.8 * y) & (z < 0.68 * y) & (z > cell.base_km)
+            eligible = np.where(visible, particles[:, 3], 0)
+            for (source_lane, i, cycle), until in cooldown.items():
+                if source_lane == lane and frame < until and particles[i, 4] == cycle:
+                    eligible[i] = 0
+            neg = np.flatnonzero(eligible < -0.24)
+            pos = np.flatnonzero(eligible > 0.14)
+            if not len(neg) or not len(pos):
+                continue
+            delta = position[neg, None] - position[pos]
+            d2 = np.sum(delta**2, axis=2)
+            field = -eligible[neg, None] * eligible[pos] / (1 + 0.13 * d2)
+            field *= np.exp(-0.17 * (particles[neg, 1, None] + particles[pos, 1]))
+            field[(d2 < 0.95) | (d2 > 24)] = 0
+            a, b = np.unravel_index(field.argmax(), field.shape)
+            if field[a, b] * reserve[lane] < 0.09:
+                continue
+            ids = [neg[a], pos[b]]
+            start, end = position[ids]
+            for i in ids:
+                cooldown[(lane, i, particles[i, 4])] = frame + 96
+            reserve[lane] *= 0.16
+            rng = np.random.default_rng(cell.seed + frame)
+            recovery[lane] = frame + int(rng.integers(4, 23))
+            next_frame = frame + int(rng.integers(11, 18))
+            nodes = np.linspace(start, end, 8)
+            nodes[1:-1] += rng.normal(0, 0.14, (6, 3))
+            flash = LightningFlash(frame, *start, False, float(rng.uniform(0.46, 0.78)))
+            channels[frame] = dict(
+                cell=int(lane),
+                slots=[int(i) for i in ids],
+                cycles=particles[ids, 4].tolist(),
+                charges=eligible[ids].tolist(),
+                nodes=nodes.tolist(),
+            )
+            events.append(flash)
+            break
+    return sorted(events, key=lambda e: e.frame), channels
+
+
+def channel_source(flash, channel, index, energy):
+    nodes = np.asarray(channel["nodes"])
+    age = index - flash.frame
+    weights = np.clip(1 + age * 1.75 - np.arange(8), 0, 1) * np.exp(
+        -0.28 * np.maximum(0, age * 1.75 - np.arange(8))
+    )
+    weights /= max(0.01, weights.sum() / 3)
+    points = np.column_stack((nodes, weights))
+    return (ct.c_float * 36)(0, 0, 0, -energy, *points.ravel())
 
 
 def strike_light(frame, flash, energy):
@@ -180,11 +270,12 @@ def run(
     seconds=None,
     approach=None,
     cluster=False,
+    charged=False,
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
     if opening:
-        study = "opening-lightning"
+        study = "opening-charged" if charged else "opening-lightning"
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -238,6 +329,29 @@ def run(
         .uniform(-1, 1, 128**3)
         .astype("f")
     )
+    events = OPENING_FLASHES
+    channels = {}
+    if charged:
+        events, channels = discharge_plan(native, lut, block, opening)
+        with (OUTPUT / "charged-cues.csv").open("w") as stream:
+            writer = csv.writer(stream, lineterminator="\n")
+            writer.writerow(
+                ["start_frame", "peak_frame", "thunder_frame", "event", "pan", "mix"]
+            )
+            for e in events:
+                writer.writerow(
+                    [
+                        e.frame,
+                        e.frame + (1 if e.grounded else 2),
+                        e.thunder_frame(),
+                        "ground" if e.grounded else "in_cloud",
+                        round(e.x / e.y / 0.81, 3),
+                        "distinct crack into rumble"
+                        if e.grounded
+                        else "blend into rolling bed",
+                    ]
+                )
+        (OUTPUT / "discharges.json").write_text(json.dumps(channels, indent=2))
     width = (1024 if backlit else 1280) if movie else 1600
     if approach:
         width = 896 if movie else 1280
@@ -269,10 +383,14 @@ def run(
             source = None
             if opening:
                 index = round(t * 24 / opening.rate)
-                for flash in OPENING_FLASHES:
+                for flash in events:
                     energy = flash.strength(index)
                     if energy:
                         source = (ct.c_float * 4)(flash.x, flash.y, flash.z, energy)
+                        if index >= flash.frame and flash.frame in channels:
+                            source = channel_source(
+                                flash, channels[flash.frame], index, energy
+                            )
                         break
             if opening:
                 current, water = opening.sample(t / opening.rate)
@@ -332,7 +450,7 @@ def run(
                     Image.fromarray(shafts),
                     distant=bool(approach),
                 )
-                if source is not None:
+                if source is not None and (not charged or flash.grounded):
                     result = strike_light(result, flash, energy)
                 return wet_bench(result, elevation, water) if opening else result
             frame.paste(land, (0, round(0.22 * height)), land)
@@ -344,12 +462,14 @@ def run(
             render(seconds).save(OUTPUT / f"{name}-{seconds:g}.jpg", quality=96)
             return
         if opening and not movie:
-            for event in OPENING_FLASHES:
-                if not event.grounded and event.frame not in (337, 539):
+            for event in events:
+                if not charged and not event.grounded and event.frame not in (337, 539):
                     continue
                 render(
                     (event.frame + (1 if event.grounded else 2)) * opening.rate / 24
                 ).save(OUTPUT / f"flash-{event.frame}.jpg", quality=95)
+            if charged:
+                return
             for sec in (0, 6, 11, 16, 21, 25, 29, 32, 35, 38):
                 render(sec * opening.rate).save(
                     OUTPUT / f"opening-{sec}.jpg", quality=95
@@ -409,12 +529,15 @@ if __name__ == "__main__":
     source.add_argument(
         "--opening", dest="cluster", action="store_const", const="opening"
     )
+    source.add_argument("--charged", action="store_true")
     source.add_argument("--cluster", choices=("tight", "wide"))
     source.add_argument("--approach", action="store_true")
     source.add_argument("--sun", action="store_true")
     source.add_argument("--preset", choices=presets())
     source.add_argument("--recipe", type=Path)
     args = parser.parse_args()
+    if args.charged:
+        args.cluster = "opening"
     name = args.preset or "sunlight"
     cell = presets()[name] if args.preset or args.sun else None
     if args.recipe:
@@ -436,4 +559,5 @@ if __name__ == "__main__":
         args.at,
         approach,
         args.cluster,
+        args.charged,
     )

@@ -155,7 +155,7 @@ static void deposit(float *grid,float x,float y,float z,float r,float rz,float w
 }
 // Each particle occupies a seeded subinterval of a path. Absolute time
 // makes seeking independent of frame order, including rain already in flight.
-static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,int lane_id,int opening){
+static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,int lane_id,int opening,float *charges){
     float screen=t/40;
     float scale=cfg->radius_km/3.25f;
     int rain=slice<NZRAIN;
@@ -256,21 +256,39 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,
         if(lane_id)alpha*=ease(sat((16.8f-fabsf(ox+size*(x-.5f*z)))*.45f));
         if(lane_id<0)x-=.32f*z;
         if(lane_id>0)x-=.76f*z;
+        if(charges){
+            // Proxy for a lower positive pocket, negative middle and
+            // positive upper layer. Most parcels only transport density.
+            if(i>=64 && i<2070 && s[10]>.18f && alpha*w>0){
+                float *out=charges+5*i;
+                out[0]=ox+size*x; out[1]=oy+size*y; out[2]=size*z;
+                float sign=z>cfg->depth_km*.60f?1:z>1.6f?-1:.47f;
+                out[3]=sign*alpha*(.6f+.4f*q[11])*sat(w*3);
+                out[4]=cycle;
+            }
+            continue;
+        }
         deposit(grid,ox+size*x,oy+size*y,size*z,size*r,size*rz,alpha*w,0);
+    }
+}
+void charged_particles(const float *p,const Storm *cfg,float *charges,float t){
+    memset(charges,0,3*2240*5*sizeof(float));
+    for(int side=-1;side<=1;side++){
+        paths(p,cfg,NULL,t,NZRAIN,side<0?-2:side,1,charges+(side+1)*2240*5);
     }
 }
 void prepare_field(const float *p,const Storm *cfg,float *grid,float t){
     memset(grid,0,field_size()*sizeof(float));
-    paths(p,cfg,grid,t,NZRAIN,0,0);
-    for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,0,0);
+    paths(p,cfg,grid,t,NZRAIN,0,0,NULL);
+    for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,0,0,NULL);
 }
 void prepare_cluster(const float *p,const Storm *cfg,float *grid,float t,int wide){
     int opening=wide==2;
     memset(grid,0,field_size()*sizeof(float));
     for(int side=-1;side<=1;side++){
         int lane=(wide && side<0)?-2:side;
-        paths(p,cfg,grid,t,NZRAIN,lane,opening);
-        for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,lane,opening);
+        paths(p,cfg,grid,t,NZRAIN,lane,opening,NULL);
+        for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,lane,opening,NULL);
     }
 }
 static float bank(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){
@@ -402,7 +420,26 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
                 g+=alpha*(ambient+edge*.77f+glow*24+5);
                 b+=alpha*(ambient+edge*.53f+glow*8+17);
             }
-            if(flash){
+            if(flash && flash[3]<0){
+                // Lighting samples travel along the hidden channel. Integrate
+                // cloud extinction both towards it and back to the lens.
+                float sum=0;
+                for(int n=0;n<8;n++){
+                    const float *node=flash+4+4*n;
+                    if(node[3]<=0)continue;
+                    float dx=node[0]-x,dy=node[1]-y,dz=node[2]-z;
+                    float d2=dx*dx+dy*dy+dz*dz;
+                    if(d2>36)continue;
+                    float depth=0;
+                    for(int k=0;k<4;k++){
+                        float u=(k+.5f)*.25f;
+                        depth+=bank(grid,p,cfg,x+u*dx,y+u*dy,z+u*dz,t,0);
+                    }
+                    sum+=node[3]*expf(-.15f*sqrtf(d2)*depth)/(1+.68f*d2);
+                }
+                float light=alpha*(-flash[3])*sum*165;
+                r+=.72f*light;g+=.79f*light;b+=light;
+            }else if(flash){
                 float dx=x-flash[0],dy=y-flash[1],dz=z-flash[2];
                 // Embedded discharges spread laterally through the bank.
                 float scatter=alpha*flash[3]*(flash[2]>cfg->base_km+.3f

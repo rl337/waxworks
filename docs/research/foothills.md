@@ -368,3 +368,29 @@ ground flashes. Sound is a separate Submediant deliverable.
 
 Run `python scripts/storm_study.py --opening --timelapse` for the silent
 opening-lightning preview. It contains intermittent lightning flashes.
+
+### Charged particle study
+
+Run `python scripts/storm_study.py --charged --timelapse` for the
+38-second opening with procedural internal lightning. The silent preview
+contains flashes. Use the generated charged-cues.csv for this variant.
+The earlier cue sheet remains paired with the authored opening. The
+discharges.json report records cell, slot, life cycle, signed strengths
+and world-space channel nodes for each internal event.
+
+The native path sampler can emit charge records instead of density.
+Only a seeded subset participates. Relative height sets the polarity,
+with a weaker positive pocket near the base. Charge strength follows
+the particle's lifetime and cell development. Each cell accumulates a
+reserve limited by its weaker polarity. A deterministic prepass considers
+visible pairs every two frames and ranks them by opposite charge product,
+separation and camera depth. The selected pair enters a recovery period
+and the cell loses most of its reserve. The two ground flashes and minimum
+exposure spacing are editorial constraints. The model uses dimensionless
+weights, without solving an electric field or coupling adjacent cells.
+
+Freeze endpoints at ignition. Progressively illuminate eight points
+along the perturbed channel. At each cloud sample estimate attenuation
+toward each active point, then weight scattered light by remaining
+transmission toward the lens. Neutral cloud particles participate in
+both paths. No foreground glow is composited for internal lightning.
