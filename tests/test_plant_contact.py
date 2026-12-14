@@ -251,3 +251,35 @@ def test_scarlet_lobes_clear_the_calyx_during_opening(index):
             if "lobe" in name:
                 assert rgb[:, 0].mean() > 2 * rgb[:, 1].mean()
         assert not _triangles_cross(faces("lobe"), faces("sepal")), (index, t)
+
+
+def test_pimpernel_ages_from_older_tips_through_seed_set():
+    def colors(organs):
+        return {
+            name: rgb
+            for name, _, rgb, *_ in organs
+            if name.startswith(("main", "true", "lateral"))
+        }
+
+    first = colors(fruit.juvenile(24 - 1 / 24))
+    bloom = colors(fruit.pose(0))
+    ripe = colors(fruit.pose(21))
+    replay = colors(fruit.pose(0))
+    for name, green in first.items():
+        np.testing.assert_array_equal(green, bloom[name])
+        np.testing.assert_array_equal(green, replay[name])
+
+    def yellow(rgb):
+        return np.mean(rgb[:, 0] > rgb[:, 1])
+
+    for sign in ("1", "-1"):
+        new = "main6/" + sign
+        assert yellow(bloom[new]) == yellow(ripe[new]) == 0
+        old = "true" + sign
+        assert yellow(bloom[old]) < yellow(ripe[old])
+        assert yellow(bloom[old][-384:]) > yellow(bloom[old][:384])
+    # Brown tissue is localised at the edge of an older blade.
+    blade = ripe["main0/-1"].reshape(32, 24, 2, 3)
+    brown = blade[..., 0] > 1.65 * blade[..., 1]
+    assert 0 < brown.mean() < 0.15
+    assert not brown[:24, 4:-4].any()

@@ -6,7 +6,7 @@ from math import cos, pi, sin, sqrt
 import numpy as np
 
 from waxworks.environment.pimpernel import UP, ramp, surface
-from waxworks.environment.pimpernel_growth import folded_lobe, tube
+from waxworks.environment.pimpernel_growth import age_leaf, folded_lobe, tube
 from waxworks.environment.pimpernel_growth import pose as juvenile
 from waxworks.environment.shell_contact import separate
 
@@ -55,10 +55,14 @@ def ellipsoid(name, centre, axes, radii, color, seed=False):
 
 
 @lru_cache(maxsize=1)
+def _handoff():
+    attributes, leaves = [], {}
+    organs = juvenile(24 - 1 / 24, corner_attributes=attributes, leaf_states=leaves)
+    return organs, attributes[0], leaves
+
+
 def mature():
-    attributes = []
-    organs = juvenile(24 - 1 / 24, corner_attributes=attributes)
-    return organs, attributes[0]
+    return _handoff()[:2]
 
 
 @lru_cache(maxsize=4)
@@ -468,7 +472,16 @@ def pose(t, *, corner_attributes=None, heights=None):
     organs, attr = mature()
     if corner_attributes is not None:
         corner_attributes.append(attr)
-    result = [o for o in organs if not o[0].startswith("bud")]
+    leaves = _handoff()[2]
+    # Slow colour change at bloom, then accelerate during seed maturation.
+    elapsed = 0.28 * t + 10 * ramp(t, 12, 21)
+    result = []
+    for organ in organs:
+        if organ[0] in leaves:
+            original, age = leaves[organ[0]]
+            result.append(age_leaf(original, age + elapsed))
+        elif not organ[0].startswith("bud"):
+            result.append(organ)
     for i, delay in enumerate((1.65, 0, 0.81, 3.32)):
         result.extend(
             reproductive(i, t - delay, np.zeros(12) if heights is None else heights)

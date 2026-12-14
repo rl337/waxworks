@@ -1,5 +1,6 @@
 """Scarlet pimpernel from first leaves to closed buds, in millimetres and seconds."""
 
+from functools import lru_cache
 from math import cos, pi, sin
 
 import numpy as np
@@ -10,6 +11,7 @@ from waxworks.environment.pimpernel import (
     axis_and_coat,
     blade,
     cotyledon,
+    grid,
     growing_tip,
     ramp,
     root_shoot_deformer,
@@ -67,7 +69,53 @@ def tube(name, path, radii, color):
     return surface(name, pts, color, True, 0.045)
 
 
-def pair(name, node, theta, t, length, radius, first=False, tip=False):
+@lru_cache(maxsize=64)
+def _leaf_pattern(name, detail):
+    """Fixed pigment fronts in leaf coordinates, in presentation seconds."""
+    rows, cols = 32 * detail + 1, 24 * detail + 1
+    u, v = np.meshgrid(np.linspace(0, 1, rows), np.linspace(-1, 1, cols), indexing="ij")
+    phase = sum((j + 1) * ord(c) for j, c in enumerate(name)) * 1.731
+    # Advance from the distal tip, with unequal margins and smaller,
+    # irregular patches between the same lateral veins used for relief.
+    d = abs(v)
+    branch = (u - 0.36 * d + 0.055 * d * d - 0.025 * v + 0.1) % 0.21 - 0.105
+    vein = np.exp(-240 * v * v) + 0.59 * np.exp(-2800 * branch**2) * (1 - d**3)
+    mottling = (
+        1.5 * np.sin(9 * u + 3 * v + phase)
+        + 0.95 * np.cos(21 * u - 5 * v + 2 * phase)
+        + 0.5 * np.sin(33 * u + 13 * v + phase)
+        + 0.28 * np.cos(69 * u - 26 * v)
+    )
+    onset = 22.5 + 2.4 * sin(phase) + 14 * (1 - u) - 2.1 * d * d + 2.7 * vein + mottling
+    # Localised desiccation is a separate effect. Only a subset show it.
+    edge = np.clip((np.maximum(d, u**4) - 0.76) / 0.24, 0, 1)
+    scorch = edge**1.4 * np.clip(1.7 * sin(phase + 1.1) + 0.6 * mottling, 0, 1)
+    faces = grid(rows, cols, False)
+    return tuple(field.ravel()[faces].mean(1)[:, None] for field in (onset, scorch))
+
+
+def age_leaf(organ, age):
+    """Age a blade from its original pigment, never from the previous frame."""
+    if age < 14:
+        return organ
+    name, points, green, normals, bump = organ
+    onset, edge = _leaf_pattern(name, 2 if len(points) == 6144 else 1)
+
+    def smooth(x):
+        w = np.clip(x, 0, 1)
+        return w * w * (3 - 2 * w)
+
+    loss = smooth((age - onset) / 11)
+    dry = edge * smooth((age - onset - 3) / 7)
+    gold = np.array([0.28, 0.207, 0.027]) * (0.78 + 1.8 * green[:, 1:2])
+    pigment = green * (1 - loss) + gold * loss
+    pigment = pigment * (1 - dry) + np.array([0.109, 0.038, 0.009]) * dry
+    return name, points, pigment, normals, bump
+
+
+def pair(
+    name, node, theta, t, length, radius, first=False, tip=False, *, leaf_states=None
+):
     for sign in [-1, 1]:
         phase = theta + (pi if sign < 0 else 0)
         age = t - 0.21 * sign if not (first or tip) else t
@@ -83,7 +131,7 @@ def pair(name, node, theta, t, length, radius, first=False, tip=False):
         angle = incline * (1 - unfold) + unfold * (
             0.42 + 0.205 * sin(phase * 3.7) - 0.45 * load + 0.049 * sin(t * 1.8 + phase)
         )
-        yield blade(
+        organ = blade(
             name + str(sign),
             node + 0.91 * radius * direction(phase + 0.085 * sign * grow),
             phase + 0.085 * sign * grow,
@@ -95,6 +143,12 @@ def pair(name, node, theta, t, length, radius, first=False, tip=False):
             grow,
             detail=2 if name.startswith("main") and not tip else 1,
         )
+
+        # The first two pairs emerged during the seedling shot.
+        leaf_age = age + (5.7 if first else 2.8 if tip else 0)
+        if leaf_states is not None:
+            leaf_states[organ[0]] = (organ, leaf_age)
+        yield age_leaf(organ, leaf_age)
 
 
 def folded_lobe(index, j, tip, x, y, axis, size):
@@ -141,7 +195,7 @@ def bud(name, base, theta, age):
         yield surface(name + "-sepal" + str(j), calyx, [0.074, 0.205, 0.021], bump=0.04)
 
 
-def pose(t, *, corner_attributes=None):
+def pose(t, *, corner_attributes=None, leaf_states=None):
     if not 0 <= t <= SECONDS:
         raise ValueError("Time outside vegetative study")
     guide, radii, node, second, _ = sample_guide_curve(DURATION)
@@ -178,7 +232,16 @@ def pose(t, *, corner_attributes=None):
     for sign in (-1, 1):
         organs.append(cotyledon(t + DURATION, node, sign))
     organs.extend(
-        pair("true", second, 0.94 + pi / 2, t, 6.8, radius[junction], first=True)
+        pair(
+            "true",
+            second,
+            0.94 + pi / 2,
+            t,
+            6.8,
+            radius[junction],
+            first=True,
+            leaf_states=leaf_states,
+        )
     )
     for j in range(7):
         theta = 0.95 + j * (pi / 2 + 0.042)
@@ -191,6 +254,7 @@ def pose(t, *, corner_attributes=None):
                 [8.4, 9.3, 9.1, 8.6, 7.5, 5.6, 3.1][j],
                 radius[junction + (j + 1) * STEPS],
                 tip=j == 0,
+                leaf_states=leaf_states,
             )
         )
     for i, (parent, heading, start, reach) in enumerate(
@@ -230,6 +294,7 @@ def pose(t, *, corner_attributes=None):
                     t - start - 2.65 * j - 1.5,
                     [7.8, 7.4, 6.7, 4.5][j],
                     branch_radii[(j + 1) * STEPS],
+                    leaf_states=leaf_states,
                 )
             )
     for i, (j, theta, start) in enumerate(

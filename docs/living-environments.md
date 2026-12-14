@@ -471,7 +471,10 @@ inside a 4.2 mm capsule and checks pairwise clearance. The descent uses
 12× slow motion. The landing model samples the terrain under a 0.46 mm
 contact envelope at each endpoint. Lateral scatter, cap motion and bounce
 are choreographed. There is no coupled collision solver or bee visit in
-this take. The leaves hold their final vegetative pose.
+this take. The leaves hold their final vegetative pose while their pigment ages.
+The fixed-camera proof `leaf-age.png` compares the lower leaves at the
+start of the fruit study, at the green capsule (frame 371) and at seed
+release (frame 504).
 
 The [species description by Prigge and Gibson](https://www.smmflowers.org/mobile/ANF-descriptions/Anagallis_arvensis_UCLA_SantaMonicas.pdf)
 describes five lobes joined at the base and circumscissile dehiscence.
@@ -531,8 +534,20 @@ modulates the specular lobe with fine relief and samples light through the
 opposite face. This thin-sheet approximation uses a 72 micrometre mean
 diffusion distance, truncated at triangle edges. Pale tissue transmits
 more light and raised veins attenuate it. This is an artistic approximation
-of subsurface scattering. Stable per-leaf patterns reveal yellow and brown
-margins during maturation.
+of subsurface scattering. The colour clock for each blade starts at emergence, including the
+two pairs already present in the seedling shot. Young foliage stays green.
+Older blades lose green pigment in uneven fronts advancing from their
+tips, with local variation around the veins. Pigment changes continue
+while the geometry holds during flowering and speed up during ripening.
+Each seek evaluates the original green pigment at absolute age.
+
+The [pimpernel field guide](https://www.iewf.org/weedid/Anagallis_arvensis.htm)
+notes leaf dieback during seed maturation. The tip-to-base progression
+is a visual analogy from [Arabidopsis senescence](https://pmc.ncbi.nlm.nih.gov/articles/PMC3707545/).
+Localised brown margins are a separate, optional visual effect inspired by
+[UC IPM leaf scorch](https://ipm.ucanr.edu/home-and-landscape/leaf-scorch/).
+The timing and extent are artistic choices. The study does not model
+water transport or diagnose a nutrient deficiency.
 
 The fruit study renders a small texture test on Metal before starting the
 take. It moves a planar sample and its camera together. The pigment and

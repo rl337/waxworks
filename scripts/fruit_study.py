@@ -259,6 +259,36 @@ def run(out, proof=False, patch_only=False):
         movies = movies[:1]
         selected = WIDE
     total = sum(n for _, n in movies)
+    # The tracking camera leaves the oldest foliage behind during flowering.
+    # Keep the same framing and lens for the three leaf senescence proofs.
+    stages = (0, 371, 504)
+    width = 640
+    comparison = Image.new("RGB", (width * len(stages), width))
+
+    def leaf_view(i, scene, colors, buffers):
+        frame = i - MIXED
+        if frame not in stages:
+            return
+        rgba = gpu.render_macro(
+            scene,
+            colors,
+            width,
+            width,
+            samples=64,
+            rebuild=True,
+            **buffers,
+            target_x=0.003,
+            target_z=0.009,
+            span=0.021,
+            tilt=0.93,
+            distance=0.043,
+            aperture=0.00016,
+        )
+        view = Image.frombytes("RGBA", (width, width), rgba).convert("RGB")
+        comparison.paste(view, (stages.index(frame) * width, 0))
+        if frame == stages[-1]:
+            comparison.save(out / "leaf-age.png")
+
     with ExitStack() as stack:
         writers = []
         if not proof:
@@ -282,6 +312,7 @@ def run(out, proof=False, patch_only=False):
             camera,
             stats,
             plant_packet=render_packet,
+            additional_view=leaf_view if not patch_only else None,
             rebuild=True,
             initial_centres=track[0],
             indices=selected if proof else range(total),
