@@ -68,3 +68,23 @@ Lighting probes towards the sun approximate self-shadowing. The heights
 and velocities are artistic parameters. This is a procedural model, not
 a forecast or fluid simulation. Terrain shading remains fixed. Rain shafts,
 lightning and moving shadows on the ground are separate integration work.
+
+### Accelerated cloud development
+
+Run `python scripts/storm_study.py --timelapse` for a 15-second study
+at 24 fps. Each frame samples another half second of atmospheric time
+(12× playback, three simulated minutes). Use the same seed and camera
+as the normal-speed clip. The first ten simulated seconds share its
+motion. Later, the low shelf erodes as the wind carries it across the
+view. Two rising cells behind it join the main deck and then dissipate.
+The growth and dissipation envelopes are art-directed. Keep the terrain
+and sun fixed here to judge the motion of the volume in isolation.
+
+Use the multi-cell cluster in [NOAA JetStream, Types of Thunderstorms](https://www.noaa.gov/jetstream/tstrmtypes)
+as the motion reference. The older towers drift right while a younger
+one rises on the upwind left. The overlap lets the bank persist over the
+same ground as the individual towers move through. This is accelerated
+staging, not a claim that a thunderstorm completes its life in three minutes.
+Bound the accumulated vertical shear of the noise coordinates while the
+bulk translation continues. Otherwise the vertical texture gradient can
+collapse and turn billows into streaks.

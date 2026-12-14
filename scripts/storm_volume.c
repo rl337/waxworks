@@ -20,20 +20,46 @@ static inline float lobe(float x,float y,float z,float a,float b,float c,
 }
 static inline float density(const float *p,float x,float y,float z,float t,int fine){
     if(z<.97f||z>5.7f)return 0;
-    float h=z-1, drift=t*(.024f+.005f*h);
+    // Renew the small eddies instead of stretching their texture coordinates
+    // indefinitely. Keep the original short study through second ten.
+    float age=fmaxf(0,t-10);
+    float shear=t-age+22*age/(22+age);
+    float h=z-1, drift=t*.024f+.005f*h*shear;
     x-=drift; y+=.009f*t;
-    float q=z-t*(.008f+.009f*sat(h));
+    float q=z-t*.008f-.009f*shear*sat(h);
     float a=noise(p,x*1.3f,y*1.3f,q*1.3f);
     float b=noise(p,2.8f*x+4,2.8f*y,2.8f*q);
     float u=x+.21f*a,v=y+.18f*b,r=z+.14f*b;
+    // Extend the ten-second motion test without lifting a detached cap
+    // out of the volume. New updrafts grow behind the passing near shelf.
+    float build=ease(sat(age/95));
+    float clear=ease(sat((age-92)/76));
     float f=lobe(u,v,r,0,6.9f,1.12f,6.4f,2.2f,1.05f);
     f=fmaxf(f,lobe(u,v,r,1.8f,7.4f,2.05f,2.45f,1.74f,1.96f));
-    f=fmaxf(f,lobe(u,v,r,1.25f,7.5f,3.12f+.012f*t,1.14f,1.12f,1.27f));
+    f=fmaxf(f,lobe(u,v,r,1.25f,7.5f,3.12f+.012f*fminf(t,10)+.45f*build,1.14f,1.12f,1.27f));
     f=fmaxf(f,lobe(u,v,r,2.75f,7.2f,2.78f,1.23f,1.31f,1.05f));
     f=fmaxf(f,lobe(u,v,r,-.48f,6.8f,2.13f,1.08f,1.08f,1.22f));
     f=fmaxf(f,lobe(u,v,r,-3.85f,6.25f,1.51f,2.26f,1.55f,1.3f));
     f=fmaxf(f,lobe(u,v,r,-2.94f,3.85f,1.12f,2.72f,1.1f,1.06f));
     f=fmaxf(f,lobe(u,v,r,3.65f,4.4f,1.09f,2.1f,1.05f,.95f));
+    if(age>0){
+        f-=ease(sat(age/150))*(.35f+1.25f*sat(6-v));
+        float pulse=build*(1-.77f*clear);
+        float tower=lobe(u,v,r,-3.9f,8.6f,1.22f+1.32f*pulse,
+                         1.82f,1.42f,.78f+1.52f*pulse);
+        float side=lobe(u,v,r,-5.4f,8.35f,1.35f+1.08f*pulse,
+                        1.52f,1.25f,.61f+.94f*pulse);
+        float bank=lobe(u,v,r,-6.8f,8.6f,1.26f,3.4f,1.75f,1.22f);
+        f=fmaxf(f,fmaxf(tower,fmaxf(side,bank))-2.1f*(1-ease(sat(age/54)))-.64f*clear);
+        f-=clear*(.72f+.38f*sat(u+4));
+        // A younger, upwind cell takes over as the mature one dissolves.
+        float young=ease(sat((age-83)/84));
+        float cap=lobe(u,v,r,-7.72f,8.5f,1.2f+1.45f*young,
+                       1.25f,1.22f,.72f+1.03f*young);
+        float foot=lobe(u,v,r,-7.25f,8.25f,1.19f,2.86f,1.67f,1.08f);
+        float flank=lobe(u,v,r,-6.42f,8.17f,1.06f+young,1.16f,1.1f,1.26f);
+        f=fmaxf(f,fmaxf(foot,fmaxf(cap,flank))-2.3f*(1-ease(sat((age-70)/67))));
+    }
     f+=.44f*a+.29f*b;
     if(f<-.53f)return 0;
     float base=h+.019f*b+.022f*a;

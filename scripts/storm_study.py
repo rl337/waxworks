@@ -24,7 +24,7 @@ def landscape(width):
     return land.resize((width, width * 9 // 16), Image.Resampling.LANCZOS)
 
 
-def run(movie):
+def run(movie, timelapse=False):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "volume.so"
     subprocess.run(
@@ -87,21 +87,26 @@ def run(movie):
             first.save(OUTPUT / "sky.jpg", quality=96)
             last.save(OUTPUT / "later.jpg", quality=96)
             return
-        path = OUTPUT / "storm.mp4"
+        path = OUTPUT / ("timelapse.mp4" if timelapse else "storm.mp4")
+        frames = 360 if timelapse else 240
+        rate = 12 if timelapse else 1
         writer = ff.write_frames(
             str(path), (width, height), fps=24, quality=9, macro_block_size=1
         )
         writer.send(None)
         try:
-            for i in range(240):
-                frame = render(i / 24)
+            for i in range(frames):
+                frame = render(rate * i / 24)
+                if timelapse and i in (0, 72, 144, 216, 288, 359):
+                    frame.save(OUTPUT / f"timelapse-{i:03}.jpg", quality=95)
                 if i % 48 == 0:
                     print(i, flush=True)
                 writer.send(frame.tobytes())
         finally:
             writer.close()
-        assert ff.count_frames_and_secs(str(path))[0] == 240
+        assert ff.count_frames_and_secs(str(path))[0] == frames
 
 
 if __name__ == "__main__":
-    run("--movie" in sys.argv)
+    accelerated = "--timelapse" in sys.argv
+    run(accelerated or "--movie" in sys.argv, accelerated)

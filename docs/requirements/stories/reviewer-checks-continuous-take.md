@@ -24,3 +24,5 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Judge a shared level cloud base in perspective, dark undersides, lit
   rising lobes and distinct near and far motion above the same ridges.
   Compare a repeated time sample after seeking. Reject sliding flat noise.
+- Compare accelerated growth, merger and erosion of towers against the
+  fixed ridge. Retain the same opening frame as the real-time study.
