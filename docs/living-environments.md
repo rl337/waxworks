@@ -83,7 +83,7 @@ time allocation provisional until the continuous render has been reviewed.
 
 ### Next integration studies
 
-1. Render matched wide views of the cracked plain, peak bloom and dry
+1. Use the [Chico foothill study](research/foothills.md) for the composition. Render matched wide views of the cracked plain, peak bloom and dry
    stand. Choose terrain landmarks and camera height before populating
    the horizon. Extend the four-species patch with seeded clusters, gaps
    and staggered ages. Count visible individuals and check silhouette,

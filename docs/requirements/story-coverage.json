@@ -315,6 +315,8 @@
       "persona": "quinn_avery",
       "path": "docs/requirements/stories/reviewer-checks-continuous-take.md",
       "evidence": [
+        "scripts/foothill_study.py",
+        "docs/research/foothills.md",
         "docs/living-environments.md"
       ],
       "limits": "Planned. Component experiments do not satisfy production acceptance."

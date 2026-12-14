@@ -12,3 +12,9 @@ As Quinn, I want to review a complete uninterrupted season before committing to 
 - Verify duration, decoded frame count, silent gaps, soundtrack sync and resume equivalence. Require a Submediant rebuild for missing sound. Preserve visual review, edition and credits separately from caches.
 
 See [the exploration plan](../../living-environments.md) for evidence and open work.
+
+### Landscape blocking
+
+- Compare the same horizon, rocks and open foreground in dry, flowering
+  and senescent views. Keep the flight corridor legible and record which
+  features come from a location reference and which are invented.
