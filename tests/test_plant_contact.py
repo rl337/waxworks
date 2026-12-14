@@ -199,3 +199,55 @@ def test_blade_material_coordinates_and_margin_variation():
         elif name.startswith("bud"):
             assert not coords.any()
     assert any(damaged) and not all(damaged)
+
+
+def _triangles_cross(a, b):
+    # Both meshes are in the same flower-local frame. Only
+    # candidate pairs whose triangle bounds overlap need edge tests.
+    al, ah = a.min(1), a.max(1)
+    bl, bh = b.min(1), b.max(1)
+    ia = np.where(((al < bh.max(0)) & (ah > bl.min(0))).all(1))[0]
+    if not len(ia):
+        return False
+    mask = (al[ia, 2, None] < bh[:, 2]) & (ah[ia, 2, None] > bl[:, 2])
+    for k in (0, 1):
+        mask &= (al[ia, k, None] < bh[:, k]) & (ah[ia, k, None] > bl[:, k])
+    i, j = np.nonzero(mask)
+    if not len(i):
+        return False
+    aa, bb = a[ia[i]], b[j]
+    # In each direction test edges crossing the opposing face plane,
+    # then check whether the crossing lies inside all three sides.
+    for first, second in ((aa, bb), (bb, aa)):
+        normal = np.cross(second[:, 1] - second[:, 0], second[:, 2] - second[:, 0])
+        d = ((first - second[:, :1]) * normal[:, None]).sum(-1)
+        pairs, edges = np.where(d * np.roll(d, -1, axis=1) < 0)
+        if not len(pairs):
+            continue
+        start = first[pairs, edges]
+        end = first[pairs, (edges + 1) % 3]
+        w = d[pairs, edges] / (d[pairs, edges] - d[pairs, (edges + 1) % 3])
+        hit = start + w[:, None] * (end - start)
+        tri = second[pairs]
+        sides = np.cross(np.roll(tri, -1, axis=1) - tri, hit[:, None] - tri)
+        if ((sides * normal[pairs, None]).sum(-1) >= 0).all(1).any():
+            return True
+    return False
+
+
+@pytest.mark.parametrize("index", range(4))
+def test_scarlet_lobes_clear_the_calyx_during_opening(index):
+    delay = (1.65, 0, 0.81, 3.32)[index]
+    for frame in range(int(delay * 24), int((delay + 4) * 24) + 1):
+        t = max(0, frame / 24 - delay)
+        path, x, y, axis = fruit.flower_frame(index, t)
+        parts = list(fruit.reproductive(index, t, None))
+
+        def faces(part):
+            mesh = np.concatenate([p for name, p, *_ in parts if part in name])
+            return (mesh - path[-1]) @ np.column_stack([x, y, axis])
+
+        for name, _, rgb, *_ in parts:
+            if "lobe" in name:
+                assert rgb[:, 0].mean() > 2 * rgb[:, 1].mean()
+        assert not _triangles_cross(faces("lobe"), faces("sepal")), (index, t)

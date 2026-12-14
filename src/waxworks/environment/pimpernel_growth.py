@@ -123,8 +123,8 @@ def bud(name, base, theta, age):
     side = direction(theta + pi / 2)
     axis /= np.linalg.norm(axis)
     front = np.cross(side, axis)
-    blush = ramp(age, 3.6, 6.7)
-    color = np.array([0.24, 0.36, 0.045]) * (1 - blush) + blush * np.array(
+    blush = ramp(age, 0.5, 2.8)
+    color = np.array([0.37, 0.036, 0.021]) * (1 - blush) + blush * np.array(
         [0.89, 0.085, 0.022]
     )
     for j in range(5):

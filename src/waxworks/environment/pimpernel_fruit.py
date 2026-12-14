@@ -216,6 +216,9 @@ def reproductive(i, t, heights):
     )
     base, bud_tip = attachment(i)
     bud_scale = np.linalg.norm((bud_tip - base)[:2]) / 8.5
+    # Clear the folded corolla before it spreads past the calyx.
+    peel = ramp(t, 0, 1.65)
+    unfold = ramp(t, 0.65, 3.7)
     lobes, sepals, pigments = [], [], []
     for j in range(5):
         phi = 2 * pi * j / 5 + 0.16 * i
@@ -223,7 +226,7 @@ def reproductive(i, t, heights):
         side = y * cos(phi) - x * sin(phi)
         u = np.linspace(0, 1, 29)[:, None]
         v = np.linspace(-1, 1, 19)[None, :]
-        progress = ramp(t, 0.08 * j, 3.4 + 0.14 * j)
+        progress = ramp(t, 0.65 + 0.08 * j, 3.4 + 0.14 * j)
         length = 4.835
         half_width = 0.372 * length * (0.026 + np.sin(pi * u**1.55) ** 0.53)
         # Integrate rotations of strip segments. Their arc lengths survive
@@ -308,11 +311,11 @@ def reproductive(i, t, heights):
         a = 2 * pi * j / 5 + q * (0.61 - 0.596 * s**1.38)
         ray = np.cos(a)[:, :, None] * x + np.sin(a)[:, :, None] * y
         r = 0.12 + 0.81 * np.sin(0.88 * pi * s) ** 0.74 + 0.08 * q * q
-        r = mix(r, 3.09 * s**0.72, opening) + fruit * 0.46 * np.sin(pi * s)
+        r = mix(bud_scale * r, 3.09 * s**0.72, peel) + fruit * 0.46 * np.sin(pi * s)
         h = mix(
-            2.91 * s - 0.09,
+            bud_scale * (2.91 * s - 0.09),
             s * (0.27 + 0.98 * fruit) - 0.45 * np.sin(pi * s) - 0.09 * (1 - s),
-            opening,
+            peel,
         )
         sepals.append(tip + r[:, :, None] * ray + h[:, :, None] * axis)
     radius = 0.245 + 2.025 * ramp(t, FRUIT_SET + 0.54, 15.25) - 0.17 * dry
@@ -325,15 +328,15 @@ def reproductive(i, t, heights):
             normal = x * cos(phi) + y * sin(phi)
             throat = 1.41 * radius + 0.06 + 0.18 * ramp(t, 10, ABSCISSION)
             clearance = throat - ((strip - tip) @ normal).min()
-            strip += normal * max(0, clearance) * ramp(t, 0.01, 1.5)
+            strip += normal * max(0, clearance) * ramp(t, 0.65, 2.1)
 
             # Adjacent sectors share the edges of a short corolla tube.
             angles = phi + pi / 5 * v.T
             rays = np.cos(angles) * x + np.sin(angles) * y
             collar = tip + throat * rays + np.array([0.0, 0.17])[:, None, None] * axis
-            strip[:2] = mix(strip[:2], collar, opening)
+            strip[:2] = mix(strip[:2], collar, unfold)
 
-    if 3.7 <= t < ABSCISSION + 0.44:
+    if 1.65 <= t < ABSCISSION + 0.44:
         # Work relative to the flower so the contact grid follows the stalk.
         frame = np.column_stack([x, y, axis])
         petals, calyx = separate(
@@ -342,7 +345,11 @@ def reproductive(i, t, heights):
         # Relax the calyx progressively as the corolla loses contact.
         # Share the largest contact displacement at the fused base.
         h = petals[:, :2] @ axis
-        petals[:, :2] += (h.max(axis=(0, 2), keepdims=True) - h)[..., None] * axis
+        petals[:, :2] += (
+            ramp(t, 1.65, 2.25)
+            * (h.max(axis=(0, 2), keepdims=True) - h)[..., None]
+            * axis
+        )
         lobes = petals + tip
         sepals = mix(calyx + tip, sepals, ramp(t, ABSCISSION, ABSCISSION + 0.44))
     for j in range(5):
@@ -388,7 +395,7 @@ def reproductive(i, t, heights):
             mix([0.064, 0.174, 0.018], [0.41, 0.25, 0.085], dry),
             bump=0.04,
         )
-        yield (sepal[0], mix(sep[1], sepal[1], ramp(t, 0, 0.75)), *sepal[2:])
+        yield sepal
     if t > ABSCISSION:
         yield from fallen_corolla(i, t)
     # The style stays on the ovary after the corolla drops.

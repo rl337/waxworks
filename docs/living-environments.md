@@ -551,7 +551,14 @@ height outside the close-up. Wind and aerodynamic drag are omitted. Regression t
 measure triangle area against the open pose and test clearance against
 an enclosing fruit cylinder and the individual sepal faces during release.
 
-From full opening through petal withdrawal, each flower solves contact
+The petals acquire their scarlet pigment inside the closed bud. The
+sepals peel back over the first 1.65 seconds of local flower time.
+The first petal starts opening 0.65 seconds into that motion. Both layers
+use the same pedicel frame and inherit the bud scale at the handoff.
+A triangle intersection regression checks the opening at shot frame times
+for each of the four flowers, including their staggered start times.
+
+From calyx opening through petal withdrawal, each flower solves contact
 between two deformable layers in its local coordinate frame. Projected
 quad bounds cover both triangles of each cell. The contact envelope uses
 0.06 mm of clearance. The softer petal takes 80% of the separation and
