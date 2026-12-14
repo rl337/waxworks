@@ -197,3 +197,19 @@ Broad changes in density fall through a finer layer of wind-sheared streaks.
 A soft sun-facing light gradient replaces the single-depth shadow that
 formerly cut bright vertical slots in the rain. Check the last five seconds
 for visible banding as the cloud base spreads across the frame.
+
+### Layered approach
+
+The isolated study uses a tilt of 0.66 km per vertical km and an
+inflow flank of successively shorter turrets. At full band strength
+three shallow, overlapping rolls replace the single lower shelf. Their
+spacing follows band_spacing_km. Separate moving noise fields vary their
+depth and slope while local eddies perturb the radial rotation profile.
+The upper cloud texture follows only part of the tilt to avoid stretching
+every small billow along the same diagonal. The added light contrast uses
+a nearby density sample as an approximation of ambient occlusion.
+
+Rain streaks modulate integrated optical depth with two scales of falling
+noise. Their axes bend with the wind and share the cell's horizontal drift.
+The study keeps the prior tracking distance, camera and playback rate
+for direct comparison. This is an art-directed procedural model.

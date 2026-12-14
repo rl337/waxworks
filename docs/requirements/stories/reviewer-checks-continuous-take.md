@@ -38,3 +38,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Watch the approach for different rates of motion in the core and
   surrounding fragments. Check that rain fades across a broad curtain
   without repeated columns or sharp light bands.
+- Inspect the backlit storm for staggered, independently evolving lower
+  rolls, a leaning asymmetric crown and visible slanted precipitation
+  streaks with soft gaps throughout the approach.

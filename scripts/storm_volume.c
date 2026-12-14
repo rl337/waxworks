@@ -137,13 +137,18 @@ static float bank(const float *p,const Storm *cfg,float x,float y,float z,float 
         float r2=(dx*dx+dy*dy)/(cfg->radius_km*cfg->radius_km);
         turn=cfg->rotation_rad_s*t*(1-.79f*height)/(1+.85f*r2)+.07f*h;
     }
+    if(cfg->background==0){
+        float eddy=noise(p,dx*.38f,dy*.4f,h*.72f-.003f*t);
+        turn+=cfg->rotation_rad_s*155*eddy;
+    }
     float c=cosf(turn),s=sinf(turn);
-    float ax=c*dx+s*dy,ay=c*dy-s*dx;
+    float local=dx+(cfg->background==0?.78f*cfg->tilt*h:0);
+    float ax=c*local+s*dy,ay=c*dy-s*local;
     float swirl=noise(p,ax*1.8f,ay*1.8f,z*1.6f-.0016f*cfg->rise_m_s*t);
     float curl=noise(p,ax*4.1f,ay*4.1f,z*3.7f-.00325f*cfg->rise_m_s*t);
     float ripple=cfg->texture*(.28f*swirl+.12f*curl);
     float radius=cfg->radius_km;
-    if(cfg->bands>0){
+    if(cfg->bands>0 && cfg->background!=0){
         float phase=6.2831853f*h/cfg->band_spacing_km+atan2f(ay,ax);
         float rolls=sinf(phase)+.23f*sinf(2*phase);
         radius*=1+cfg->bands*.105f*rolls*sat(1-h/cfg->depth_km);
@@ -171,12 +176,38 @@ static float bank(const float *p,const Storm *cfg,float x,float y,float z,float 
     if(cfg->background==0 && cfg->billows>0){
         float lift=.001f*cfg->rise_m_s*t;
         float plume=noise(p,ax*.64f,ay*.7f,(h-lift)*.58f);
-        float shear=dx-(.003f+.006f*height)*t;
+        float shear=local-(.003f+.006f*height)*t;
         float wisps=noise(p,shear*1.16f,dy*1.32f+.002f*t,h*2.1f-.44f*lift);
         float detail=cfg->billows*(.68f*plume+.34f*wisps+.19f*curl);
         tower+=detail;
         lip+=.37f*detail;
         lid+=.33f*detail;
+        if(cfg->bands>0){
+            // Leaning convection and a train of progressively lower turrets
+            // on the inflow side. Their tops pulse out of phase.
+            float pulse=noise(p,dx*.36f,dy*.28f,t*.005f);
+            float flank=lobe(dx,dy,h,-1.35f*radius,.35f,scale,
+                             1.05f*radius,2.2f,scale*(1.15f+.28f*pulse));
+            float tail=lobe(dx,dy,h,-2.08f*radius,.1f,.52f*scale,
+                            .86f*radius,1.6f,scale*(.76f-.23f*pulse));
+            tower=fmaxf(tower,fmaxf(flank,tail)+detail+ripple);
+            // Overlapping shallow shelves wrap partway around the updraft.
+            // Different widths, slopes and advection rates break symmetry.
+            float bh=h/cfg->band_spacing_km;
+            float warp=.17f*plume+.085f*wisps+.08f*pulse;
+            float drift=noise(p,ax*.46f+.0014f*t,ay*.44f,.004f*t);
+            float curlback=noise(p,ax*.38f+9,ay*.51f-.0026f*t,.003f*t);
+            float a=lobe(dx,dy,bh+warp+.056f*dx,-.64f,-.75f+.76f*drift,.42f,
+                         cfg->shelf_km,4.46f,.55f);
+            float b=lobe(dx,dy,bh+warp-.042f*dx+.14f*pulse,-1.32f,-1+1.24f*curlback,1.19f,
+                         cfg->shelf_km*.85f,3.95f,.49f);
+            float capping=lobe(dx,dy,bh+warp+.08f*ax,.45f,-.92f-1.12f*drift,2.13f,
+                               cfg->shelf_km*.78f,3.37f,.66f);
+            float rolls=fmaxf(a,fmaxf(b,capping))+.115f*detail+.055f*swirl;
+            float strength=sat(cfg->bands)*ease(sat((3.4f-bh)*1.5f));
+            tower-=strength*(.56f+.58f*drift);
+            lip=blend(lip,rolls,strength);
+        }
         // Shallow patches advect across the inflow and evaporate independently.
         float layer=h-.82f-.42f*plume-1.4f*sat(2-fabsf(dx)/radius);
         float patches=noise(p,shear*.39f,dy*.53f+.003f*t,h*.58f+.001f*t);
@@ -228,6 +259,10 @@ void sunset(const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int sto
             float edge=cfg->sun_strength*sun*(100+315*glow);
             float ambient=22+34*sat((z-1)*.56f)+2*y+
                 9*noise(p,3*(x-.024f*t),3*(y+.009f*t),z);
+            if(cfg->background==0 && cfg->bands>0){
+                float above=bank(p,cfg,x-.12f,y-.24f,z+.34f,t,0);
+                ambient+=sat(cfg->bands)*(19-34*above);
+            }
             r+=alpha*(ambient+edge+glow*39);
             g+=alpha*(ambient+edge*.77f+glow*24+5);
             b+=alpha*(ambient+edge*.53f+glow*8+17);
@@ -273,7 +308,16 @@ void illuminate(const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,int
                 float weight=expf(-.38f*axis*axis-.46f*dy*dy);
                 tau+=weight*(1+.68f*broad+.23f*fine)*ease(sat((fall+.08f)*4));
             }
-            rain=1-expf(-cfg->rain*tau*.165f);
+            // Coherent shafts share the drift of the rain core. Vary
+            // their slant and let finer detail travel down each streak.
+            float fall=cfg->base_km-v*cfg->distance_km;
+            float cross=u*cfg->distance_km-cfg->center_km-.001f*cfg->drift_m_s*t
+                       -cfg->rain_offset_km;
+            float slant=cross-fall*(.26f+.09f*noise(p,cross,.002f*t,2));
+            float shaft=noise(p,slant*2.6f,.006f*t,fall*.43f-.003f*t);
+            float streak=noise(p,slant*9,.008f*t,fall*.85f-.006f*t);
+            float modulation=fmaxf(.09f,1+1.2f*shaft+.44f*streak);
+            rain=1-expf(-cfg->rain*tau*.165f*modulation);
             lit=.08f+.48f*cfg->sun_strength*expf(-6*(u-cfg->sun_x)*(u-cfg->sun_x))
                 *sat(1-v*3);
         }else{
