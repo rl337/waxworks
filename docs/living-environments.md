@@ -32,6 +32,8 @@ production benchmark. Review failed trials before promoting any geometry.
 
 ## 2 · First exploration results
 
+The [bumblebee study](research/bumblebee-study.md) covers the six worker patterns, pose controls and measured flower contact in the LIVE-05 trials.
+
 Run `python scripts/seed_drop_study.py` in the installed development environment.
 Review `build/productions/reed-bed/drop-study/report.json` and adjacent PNGs.
 The CPU inspection renderer receives independent static 320 × 180 meshes.

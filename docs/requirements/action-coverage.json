@@ -12,6 +12,26 @@
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
     },
     {
+      "action": "AssetActions.bumblebee",
+      "stories": [
+        "animator_directs_pollinator"
+      ],
+      "evidence": [
+        "tests/test_bumblebee.py"
+      ],
+      "limits": "Female bee model and static GLB verified by action tests. The spring and Metal study does not establish live landing behaviour, pollen transfer or film acceptance."
+    },
+    {
+      "action": "AssetActions.export_bee",
+      "stories": [
+        "animator_directs_pollinator"
+      ],
+      "evidence": [
+        "tests/test_bumblebee.py"
+      ],
+      "limits": "Female bee model and static GLB verified by action tests. The spring and Metal study does not establish live landing behaviour, pollen transfer or film acceptance."
+    },
+    {
       "action": "AssetActions.instantiate",
       "stories": [
         "foundry_operator_instantiates_asset",
@@ -535,10 +555,6 @@
     {
       "story": "modeller_displaces_soil",
       "reason": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
-    },
-    {
-      "story": "animator_directs_pollinator",
-      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
     },
     {
       "story": "animator_releases_seeds",

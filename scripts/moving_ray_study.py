@@ -268,6 +268,7 @@ def run(out, require_metal=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metal-job")
+    parser.add_argument("--bumblebee-study", choices=["proof","contact","landing"])
     parser.add_argument("--fruit-study", choices=["proof", "take", "patch"])
     parser.add_argument("--vegetative-growth", choices=["proof", "take"])
     parser.add_argument("--germination", choices=["proof", "take"])
@@ -283,7 +284,10 @@ if __name__ == "__main__":
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", job):
             parser.error("Invalid Metal job ID")
         out = out / "metal" / job
-    if args.fruit_study and job:
+    if args.bumblebee_study and job:
+        from bumblebee_study import run as bee
+        bee(job,args.bumblebee_study)
+    elif args.fruit_study and job:
         from fruit_study import run as fruit
 
         fruit(

@@ -274,9 +274,12 @@
       "persona": "peter_docteur",
       "path": "docs/requirements/stories/animator-directs-pollinator.md",
       "evidence": [
-        "docs/living-environments.md"
+        "docs/living-environments.md",
+        "tests/test_bumblebee.py",
+        "scripts/bumblebee_study.py",
+        "scripts/bee_landing.py"
       ],
-      "limits": "Planned. Component experiments do not satisfy production acceptance."
+      "limits": "Female bee model and static GLB verified by action tests. The spring and Metal study does not establish live landing behaviour, pollen transfer or film acceptance."
     },
     {
       "id": "animator_releases_seeds",

@@ -1,0 +1,88 @@
+# Bumblebees on a low flower · LIVE-05
+
+Start with the 16 mm buff-tailed worker for the close shot. The white end of its abdomen reads against dark soil even with the wings folded. Use the approach in profile so the audience can see the gap beneath the flower close. Hold plant development still during the visit and run the contact in presentation seconds. A small visitor can leave that gap open on the same stalk.
+
+## Field marks and example bodies
+
+The six worker portraits share a camera scale. Lengths here are art direction for individual examples. The links lead to the Bumblebee Conservation Trust species accounts and reference photographs. These British colour forms are a visual vocabulary for the scene. They do not establish a local species list or prove visits to either hero plant.
+
+| Recipe | Example | What to look for in the photographs |
+| --- | --- | --- |
+| [Buff-tailed](https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/buff-tailed-bumblebee/) · *Bombus terrestris* | 16 mm worker, 21 mm queen | Gold collar and abdominal band. Compare a worker’s white tail and the queen’s warmer buff pile. |
+| [Tree](https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/tree-bumblebee/) · *B. hypnorum* | 14 mm | Ginger mantle darkening at the sides, black abdomen and a sharply contrasting white tip. |
+| [Red-tailed](https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/red-tailed-bumblebee/) · *B. lapidarius* | 15 mm | A mostly black female with a bright red end. Check the outline against light ground. |
+| [Garden](https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/garden-bumblebee/) · *B. hortorum* | 17 mm | Longer face, yellow at both ends of the thorax and the front of the abdomen, white tail. |
+| [Common carder](https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/common-carder-bee/) · *B. pascuorum* | 14 mm | Tousled ginger, pale flanks, variable dark hairs through the abdomen, no crisp tail boundary. |
+| [Early](https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/early-bumblebee/) · *B. pratorum* | 12 mm | Small body, variable yellow bands, small orange-red tip. |
+
+Compare the [Big Eight plate](https://www.bumblebeeconservation.org/wp-content/uploads/2024/05/common-bumblebees-identification-guide.pdf) with [useful identification angles](https://www.bumblebeeconservation.org/using-photos-for-id/) and the [Animal Photos buff-tailed series](https://www.animal.photos/insect3/bom-ter2.htm). Review the face, hind tibia, collar and tail separately. A folded wing can hide the second band. Exact colour boundaries, proportions and hair lengths are interpretations. The model covers female social bees. Males and cuckoo bumblebees would need different anatomy.
+
+## Anatomy at macro scale
+
+- [Antennal micrographs](https://bumblebee.org/bodyAntenna.htm) inform the long scape, short pedicel and ten flagellomeres per female antenna. Move both elbows while keeping the bases on the head.
+- [Compound eyes and simple eyes](https://bumblebee.org/bodyEyehtm.htm) distinguish the large paired lateral eyes from the three small ocelli on the crown. The model uses smooth reflective surfaces, without individual facets. Check the mandibles and extendible proboscis in profile.
+- [Wing anatomy](https://bumblebee.org/bodyWing.htm) shows a smaller hindwing coupled to each forewing. Each pair sweeps together. Four translucent membranes and simplified veins stand in for the full vein network and microscopic hooks.
+- [Xerces identification guide](https://xerces.org/sites/default/files/publications/21-041_01_web-print.pdf#page=10) shows the pollen basket on a female hind tibia. Keep the load against the broad outer surface. Its size can change independently of the visitor mass.
+- [Pretarsal anatomy](https://documentserver.uhasselt.be/bitstream/1942/26391/1/Asperges.pdf#page=7) is a **honeybee proxy** for the paired claws. The model has six jointed legs with five tarsal units each. Claw attachment is posed, without a simulated adhesive pad.
+- [Bee hair measurements](https://pubmed.ncbi.nlm.nih.gov/32211170/) motivate separate hair length and density controls. Seeded, area-weighted samples fix strand roots to body triangles. Tapered ribbons, local lean, colour variation and shorter leg bristles break up the silhouette. These are geometric strands without microscopic branching or contact compression.
+
+## Make another bee
+
+Use a Waxworks development environment with NumPy installed for detailed geometry. The ordinary catalogue definition provides a blockout. Use the dedicated export for the coat and articulated parts.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m waxworks.cli assets export-bee \
+  --output build/bee.glb --param species=lapidarius --param length_m=0.017 \
+  --param seed=23 --param pollen=0.5 --param pile=1.15
+```
+
+| Input | Range and meaning |
+| --- | --- |
+| species | terrestris, hypnorum, lapidarius, hortorum, pascuorum or pratorum |
+| caste | worker or queen. Set size separately. The caste-specific colour change is the terrestris tail. |
+| length_m | 0.009–0.026 m excluding hair and appendages |
+| girth, face, wing_scale | Relative breadth 0.83–1.17, face elongation 0.9–1.16, wing scale 0.8–1.2 |
+| pile, density | Length multiplier 0.35–1.5, strand count multiplier 0–2. Zero density exposes the body. |
+| pollen, seed | Paired load 0–1, integer seed 0–2147483647. Keep seed fixed across poses. |
+
+For a new pose, rebuild from the same parameters. In the example pack each entry in `bees.json` contains the arguments for one GLB, including its initial pose. The GLBs contain named mesh nodes, vertex colours, materials and recipe metadata. Each is a static Y-up snapshot. Animate the Python model in metres, Z up, head towards positive X.
+
+```python
+from pathlib import Path
+from waxworks.actions.assets import AssetActions
+from waxworks.di import WaxworksConfig, build_injector
+from waxworks.environment.bumblebee import BeePose
+
+assets = build_injector(WaxworksConfig()).inject(AssetActions)
+params = dict(species="hortorum", length_m=0.017, seed=27, pollen=0.3)
+bee = assets.bumblebee(**params)
+pose = BeePose(spread=0.73, stroke=0.4, gather=0.2, probe=0.9)
+parts = list(bee.mesh(pose))
+assets.export_bee(Path("build/garden.glb"), params, pose=pose)
+```
+
+Spread, leg gathering and proboscis extension run from 0 to 1. Stroke is ±1.3 radians and antenna sweep is −1 to 1. To grip a moving surface, supply six local XYZ tarsal targets in `feet`, fore to hind on the negative Y side then fore to hind on the positive side. Check reach and intersections visually.
+
+## Can the flower touch the soil?
+
+The [radio-tracking study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3095635/) estimated live masses around 200–300 mg for its *B. terrestris* workers. We use 260 mg as a heavy case and 105 mg as a lighter comparison. The length and mass pairs are independent scenario inputs. The [flight study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10072941/) discusses a 160–180 Hz free-flight range. We use 169 Hz with up to eight shutter samples. The [moving-flower experiment](https://pubmed.ncbi.nlm.nih.gov/40019036/) and [video](https://movie.biologists.com/video/10.1242/jeb.249380/video-2) are useful for approach and grip timing on artificial flowers. They supply no stiffness calibration for scarlet pimpernel.
+
+The open scarlet pimpernel mesh rides a 14 mm constant-length bending arc. A damped spring integrates vertical deflection at 480 Hz. The assumed stiffness is 0.19 N/m, damping ratio 0.38 and effective flower mass 24 mg. The bee gradually transfers weight through its feet starting at 1.25 s and unloads before lift at 3.72 s. At full load the free equilibrium drop is weight divided by stiffness, about 5.4 or 13.4 mm. The lowest bloom vertex limits travel against a level patch of soil. The same stop applies to both visitors.
+
+| Worker | Peak dip | Frames touching soil at 24 fps | Minimum bee clearance |
+| --- | ---: | ---: | ---: |
+| 12 mm, 105 mg | 5.65 mm | 0 of 132 | 5.27 mm |
+| 16 mm, 260 mg | 9.39 mm | 52 of 132 | 1.39 mm |
+
+These values describe the rendered trial. A lower flower, a stiffer stalk or an off-centre grip would change the result. The stop tests the bloom against a plane, without resolving individual clods, petal flexure or the bee’s whole body against the terrain. Before using this in the continuous take, check contact with the actual patch, pollen transfer, grip slip and hair compression. Spring draba needs its own branching support test.
+
+## Repeat the Metal studies
+
+With the project's Metal watcher running, submit the following from the checkout. The proof produces the portraits, turntable, recipes and seven models. Replace `proof` with `contact` for selected comparison frames or `landing` for the complete clip and measurement log.
+
+```sh
+PYTHONPATH=src .venv/bin/python productions/rain_cave/operations/watcher.py \
+  --submit bumblebee-study --timeout-seconds 600 -- --mode proof
+```
+
+Original models by Richard Lee / [Waxworks](https://github.com/rl337/waxworks), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See LICENSE-ASSETS.md. Software and documentation use the MIT licence. Reference photographs remain with their respective owners and are excluded from the pack.

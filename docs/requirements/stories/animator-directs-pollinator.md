@@ -11,3 +11,17 @@ As Peter, I want to show a round fuzzy bumblebee land, adjust its footing and li
 - Inspect a backlit silhouette and close contact. Reject floating feet, sliding hair roots, duplicated pollen and unrecovered stem deflection. A smaller visitor is optional.
 
 See [the exploration plan](../../living-environments.md) for evidence and open work.
+
+## LIVE-05 · Model and load study
+
+I need to compare recognisable visitors without rebuilding the animal for
+each shot. I also need to see whether a low flower can carry a large worker.
+
+- Bind validated dimensions and a seeded coat. Compare at least six female
+  colour patterns at a common scale, including queen and worker tail variation.
+  Inspect eyes, antennae, paired wings, hind baskets and six articulated feet.
+- Vary fur density separately from length. Reposing wings and legs must leave
+  the groom attached. Inspect a portable coloured mesh and a Metal close-up.
+- Compare a light and heavy load on the same stalk. Show load, ground contact,
+  lift and recovery. Bound the lowest moving geometry by the support surface.
+  Record the assumed load, compliance and limits of the contact approximation.

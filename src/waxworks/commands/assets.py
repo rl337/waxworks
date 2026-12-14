@@ -209,6 +209,39 @@ class AssetsBuildPackCommand(CLICommand):
         self._exit_code = 0
 
 
+class ExportBeeCommand(CLICommand):
+    """Export a Bombus mesh with articulated parts in the requested pose."""
+
+    @classmethod
+    def get_name(cls):
+        """Return the stable asset subcommand."""
+        return "export-bee"
+
+    @classmethod
+    def get_description(cls):
+        """Summarise the exporter in CLI help."""
+        return "Export a coloured bumblebee GLB (requires NumPy)"
+
+    @classmethod
+    def add_args(cls, parser):
+        """Accept the same parameter syntax as instantiate."""
+        parser.add_argument("--output", type=Path, required=True)
+        parser.add_argument("--param", action="append", default=[], metavar="KEY=VALUE")
+
+    def run(self):
+        """Bind and export through the asset action."""
+        try:
+            path = self.injector.inject(AssetActions).export_bee(
+                self.args.output, _parse_params(self.args.param)
+            )
+        except (ValueError, OSError, ImportError) as exc:
+            print(f"export-bee: {exc}", file=sys.stderr)
+            self._exit_code = 1
+            return
+        print(path.resolve())
+        self._exit_code = 0
+
+
 class AssetsCommand(Command):
     """Parent: ``waxworks assets <list|show|instantiate>``."""
 
@@ -231,6 +264,7 @@ class AssetsCommand(Command):
             AssetsInstantiateCommand,
             AssetsPreviewCommand,
             AssetsBuildPackCommand,
+            ExportBeeCommand,
         ]
 
     def execute(self) -> int:
