@@ -319,7 +319,7 @@ class ArchedVisit(FlowerLoad):
     incline: float = 1.54
     damping_ratio: float = 0.64
     stiffness_n_m: float = 0.069
-    arrival_speed = 0.037
+    arrival_speed = 0.062
     touch = 3.25
     lift = 6.85
     duration = 9.0
@@ -360,15 +360,23 @@ class ArchedVisit(FlowerLoad):
             raise ValueError("Time outside arch study")
         return float(np.interp(t * RATE, np.arange(len(self.history)), self.history))
 
+    @cached_property
+    def bend_weights(self):
+        # The basal internodes yield much less than the slender pedicel.
+        return np.interp(
+            np.linspace(0, self.stalk_m, 97),
+            [0, self.basal_m, self.stalk_m],
+            [0, 0.065, 1],
+        )
+
     def frame(self, t):
-        # Integrate equal arc lengths. The last chord is exactly parallel to
-        # the flower's transported axis, including on the recovery backswing.
-        tangent = np.r_[
-            self.incline, np.linspace(self.incline, self.incline - self.bend(t), 96)
-        ]
-        steps = np.r_[self.basal_m, np.full(96, (self.stalk_m - self.basal_m) / 96)]
-        delta = steps[:, None] * np.column_stack(
-            (np.cos(tangent), np.zeros_like(tangent), np.sin(tangent))
+        tangent = self.incline - self.bend(t) * self.bend_weights
+        delta = (
+            self.stalk_m
+            / len(tangent)
+            * np.column_stack(
+                (np.cos(tangent), np.zeros_like(tangent), np.sin(tangent))
+            )
         )
         stem = np.vstack((np.zeros(3), delta.cumsum(0))) + [-0.0097, 0, 0.00022]
         return stem, pitch(pi / 2 - tangent[-1])
@@ -376,8 +384,88 @@ class ArchedVisit(FlowerLoad):
     def displacement(self, t):
         return self.rest_height - self.frame(t)[0][-1, 2]
 
+    @cached_property
+    def canopy(self):
+        """Bind the growth study's organs to their original shoot nodes."""
+        from waxworks.environment.pimpernel_fruit import pose
+        from waxworks.environment.pimpernel_growth import (
+            DURATION,
+            STEPS,
+            sample_guide_curve,
+            shoot_curve,
+        )
+
+        base = sample_guide_curve(DURATION)[3]
+        path = shoot_curve(
+            base, 24 - 1 / 24, 0, 0.18, [5.3, 7.3, 8.4, 7.6, 6.1, 4.8, 2.6], 0.84
+        )
+        nodes = path[::STEPS]
+        organs = []
+        for name, tri, rgb, normals, _ in pose(5):
+            if name.startswith("lateral"):
+                j = int(name[7]) // 2
+            elif name.startswith("main"):
+                j = int(name[4]) + 1
+            elif name.startswith("true"):
+                j = 0
+            elif name.startswith("bud"):
+                if name.startswith("bud1-"):
+                    continue
+                j = (3, 4, 4, 5)[int(name[3])]
+            elif name == "apex":
+                j = 7
+            else:
+                continue
+            scale = 1.0 if name.startswith(("bud", "apex")) else 1.36
+            organs.append(
+                (
+                    min(j, 4),
+                    Part(
+                        name,
+                        (tri - nodes[min(j, 4)]) * (scale if j <= 4 else 1.0) * 0.001,
+                        rgb,
+                        normals,
+                        "flower",
+                    ),
+                )
+            )
+        upper = path[4 * STEPS :] - nodes[4]
+        name, tri, rgb, n, _ = tube(
+            "shoot-tip",
+            upper,
+            np.linspace(0.34, 0.12, len(upper)),
+            [0.115, 0.27, 0.035],
+        )
+        organs.append((4, Part(name, tri * 0.001, rgb, n, "flower")))
+        return organs
+
     def flower(self, t):
-        yield from self.on_stem(*self.frame(t))
+        stem, rotation = self.frame(t)
+        yield from self.on_stem(stem, rotation)
+        # Space the internodes along the taller support. The upper shoot
+        # branches away from the loaded pedicel at node four.
+        frames = []
+        bend = self.bend(t)
+        for j, u in enumerate((0.10, 0.21, 0.36, 0.52, 0.70)):
+            index = round(u * (len(stem) - 1))
+            point = stem[index]
+            lag = self.bend(max(0, t - (0.12 - j * 0.01))) - bend
+            angle = (
+                pi / 2
+                - self.incline
+                + bend * self.bend_weights[index - 1]
+                + (0.07 + 0.018 * j) * lag
+            )
+            orient = yaw(0.35) @ pitch(angle)
+            if j == 4:
+                orient = pitch(0.68) @ yaw(1.8) @ pitch(angle)
+            frames.append((point, orient))
+        for j, part in self.canopy:
+            point, orient = frames[j]
+            yield part._replace(
+                triangles=part.triangles @ orient + point,
+                normals=np.rint(part.normals @ orient).clip(-127, 127).astype("i1"),
+            )
 
     def clock(self, t):
         return float(
@@ -416,6 +504,27 @@ class ArchedVisit(FlowerLoad):
             center[2] += 0.0013 * sin(5 * t) * approach
             remaining = self.touch - t
             center[2] += self.arrival_speed * remaining * (1 - ramp(remaining, 0, 0.27))
+
+            # Brake late, carry through the turn, then countersteer.
+            def pulse(at, width):
+                return np.exp(-(((t - at) / width) ** 2)) * ramp(remaining, 0, 0.21)
+
+            brake = pulse(1.03, 0.21) - 0.46 * pulse(1.39, 0.19)
+            skid = pulse(2.54, 0.25) - 0.48 * pulse(2.95, 0.15)
+            center += np.array(
+                [
+                    0.008 * brake + 0.010 * skid,
+                    0.005 * brake - 0.008 * skid,
+                    -0.003 * brake + 0.004 * skid + 0.004 * pulse(2.98, 0.14),
+                ]
+            )
+            bank = 0.41 * pulse(1.91, 0.48) - 0.32 * skid
+            roll = np.array(
+                [[1, 0, 0], [0, cos(bank), sin(bank)], [0, -sin(bank), cos(bank)]]
+            )
+            posture = (
+                posture @ roll @ pitch(-0.35 * brake + 0.29 * skid) @ yaw(0.34 * skid)
+            )
         if depart:
             # Clear the rim along its normal before rolling upright.
             rotation = heading @ pitch(
@@ -428,7 +537,7 @@ class ArchedVisit(FlowerLoad):
                 [
                     0.013 * ramp(depart, 0, 0.54) + 0.047 * depart**2,
                     -0.006 * depart,
-                    0.021 * ramp(depart, 0.18, 1.18),
+                    0.033 * ramp(depart, 0.14, 1.18) - 0.006 * ramp(depart, 0, 0.24),
                 ]
             )
         body = posture @ rotation

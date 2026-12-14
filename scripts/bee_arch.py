@@ -9,15 +9,14 @@ from PIL import Image
 from waxworks.environment.bumblebee import Part
 from waxworks.environment.flower_load import ArchedVisit
 from waxworks.environment.pimpernel import ramp
-from waxworks.environment.pimpernel_growth import pose as plant
 from waxworks.environment.plant_patch import grass
 from waxworks.production.checkpoints import atomic_json
 
 FPS = 24
-KEYS = (22, 46, 65, 78, 84, 87, 91, 94, 104, 128, 162, 171, 178, 192, 215)
+KEYS = (22, 28, 46, 60, 65, 71, 78, 84, 87, 91, 94, 104, 128, 162, 171, 178, 192, 215)
 
 
-def setting(visit):
+def setting():
     # Continue the bed over the full wide field and break the horizon
     # with distant grass. Keep the foreground clear for the flight.
     for part in bed():
@@ -32,17 +31,12 @@ def setting(visit):
             yield Part(
                 name, (tri * height + [x, y, 0]) * 0.001, rgb * 0.48, n, "flower"
             )
-    node = visit.frame(0)[0][1] * 1000
-    for name, points, rgb, n, _ in plant(23.9):
-        if name in ("true-1", "true1"):
-            xyz = (points - points[0, 0]) * [1.65, 1.65, 1.3] + node
-            yield Part(name, xyz * 0.001, rgb, n, "flower")
 
 
 def run_arch(out, gpu, assets, proof):
     visit = ArchedVisit()
     bee = assets.bumblebee(length_m=0.016, density=0.72, pollen=0.28, seed=41)
-    terrain = list(setting(visit))
+    terrain = list(setting())
     size = (784, 864)
     frames = round(FPS * visit.duration)
     path = out / "arch.partial.mp4"
@@ -70,7 +64,7 @@ def run_arch(out, gpu, assets, proof):
             target[2] += 0.21 * target[1]
             span = (
                 0.032
-                + 0.015 * (1 - ramp(t, 2.5, 3.25))
+                + 0.023 * (1 - ramp(t, 2.65, 3.25))
                 + 0.074 * ramp(t, 6.80, 7.52)
                 - 0.058 * ramp(t, 7.80, 8.94)
             )

@@ -345,3 +345,40 @@ def test_orbit_and_inverted_grip(assets):
         centres = np.array(claws).reshape(6, 2, 3).mean(axis=1)
         targets = visit.foot_sites(visit.clock(t)) @ rotation + stem[-1]
         assert np.linalg.norm(centres - targets, axis=1).max() < 0.000033
+
+
+def test_worker_brakes_and_corrects_before_gripping(assets):
+    visit = support.ArchedVisit()
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+
+    def offset(t):
+        _, body, origin = visit.placement(t, bee)
+        return origin + 0.0055 * body[2] - visit.frame(t)[0][-1]
+
+    assert offset(1.0)[0] > offset(1.4)[0] + 0.005
+    assert offset(2.55)[0] > offset(2.2)[0] + 0.008
+    assert offset(2.55)[1] < 0 < offset(2.95)[1]
+    assert offset(2.55)[0] > offset(visit.touch)[0] + 0.016
+
+
+def test_pimpernel_side_shoots_share_the_load_and_recover():
+    visit = support.ArchedVisit()
+
+    def centres(t):
+        return {p.name: p.triangles.mean(axis=(0, 1)) for p in visit.flower(t)}
+
+    rest, loaded, released = map(centres, (0, 5.3, visit.duration))
+    assert visit.frame(0)[0][0] == pytest.approx(visit.frame(5.3)[0][0])
+    for name in (
+        "lateral0/stem",
+        "lateral1/stem",
+        "lateral2/stem",
+        "lateral3/stem",
+        "bud0-lobe0",
+        "bud2-lobe0",
+        "bud3-lobe0",
+        "shoot-tip",
+    ):
+        assert np.linalg.norm(rest[name] - loaded[name]) > 0.0002
+        assert released[name] == pytest.approx(rest[name], abs=1e-6)
+    assert np.linalg.norm(loaded["shoot-tip"] - rest["shoot-tip"]) > 0.02

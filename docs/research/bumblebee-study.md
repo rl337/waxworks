@@ -117,12 +117,19 @@ Use the bumblebee-study watcher with `--mode arch-frames` for selected poses or
 flower remains the ground-contact comparison.
 
 The 16 mm worker circles behind the pimpernel from the left and grips the
-right rim at 3.25 s. The first 20 mm of the 81 mm stem stays upright and
-the remaining 61 mm bends at constant curvature. The last tangent carries
+right rim at 3.25 s. The worker brakes, banks through the far turn and
+overshoots the rim before correcting in depth and height. These flight
+corrections are prescribed around the thorax. The first 20 mm of the
+81 mm support takes 6.5% of the bend and the upper stem takes the rest.
+The growth study supplies the leaves, four lateral shoots, apex and other
+three flower heads at reproductive time 5 s. This taller variant resizes
+the leaves and laterals by 1.36 and spaces the nodes along the support.
+Each node rotates its organs with a small delayed response (80–120 ms).
+The last tangent carries
 the flower and all six grip sites. At 6.85 s the bee releases and rolls
 upright independently of the returning stem.
 
-These are animation choices. The 260 mg load, 37 mm/s arrival, 15.3 mm
+These are animation choices. The 260 mg load, 62 mm/s arrival, 15.3 mm
 effective lever, 0.069 N/m stiffness, 9.2 rad/s natural frequency and 0.64
 damping ratio tune one angular mode. A landing impulse precedes a 290 ms
 weight transfer. This study models neither soil contact for the tall stem
