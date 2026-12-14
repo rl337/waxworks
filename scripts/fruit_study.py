@@ -14,6 +14,7 @@ from vegetative_study import camera as growth_camera
 from vegetative_study import surroundings
 
 from waxworks.environment.pimpernel import contact_shapes, ramp, surface
+from waxworks.environment.pimpernel import pose as seedling
 from waxworks.environment.pimpernel_fruit import (
     GRAVITY,
     RELEASE,
@@ -21,12 +22,14 @@ from waxworks.environment.pimpernel_fruit import (
     flower_frame,
     pose,
 )
+from waxworks.environment.pimpernel_growth import pose as growing
 from waxworks.environment.plant_patch import neighbours
 from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.metal_motion import MetalMotionProbe
 
 COUNT = SECONDS * FPS
-MIXED = 10 * FPS
+PATCH_SECONDS = 24
+MIXED = PATCH_SECONDS * FPS
 KEYS = [
     0,
     21,
@@ -52,11 +55,32 @@ KEYS = [
     504,
     575,
 ]
-WIDE = [0, 90, 200]
+WIDE = [
+    0,
+    42,
+    83,
+    120,
+    165,
+    201,
+    228,
+    252,
+    288,
+    324,
+    365,
+    398,
+    421,
+    433,
+    442,
+    449,
+    457,
+    473,
+    511,
+    575,
+]
 
 
 @lru_cache(maxsize=1)
-def bed():
+def bed(patch=False):
     """Extend the distant soil and subdivide the landing patch."""
     vertices, colors, normals = surroundings()
     rng = np.random.default_rng(613)
@@ -66,6 +90,13 @@ def bed():
     count = (n - 2 * 159 * 185) // 20
     cages = base[: count * 20].reshape(-1, 20, 3, 3)
     centre = cages.mean((1, 2))
+    if patch:
+        # Nestle the opening grain in fine soil rather than a large clod.
+        radial = np.linalg.norm(centre[:, :2] - [-36, 5], axis=1)
+        cages = cages.copy()
+        cages[:, :, :, 2] -= np.clip((5 - radial) / 2, 0, 1)[:, None, None] * 2.6
+        base = base.copy()
+        base[: count * 20] = cages.reshape(-1, 3, 3)
     near = np.linalg.norm(centre[:, :2] - [30, -6], axis=1) < 13
     fine, fn = rounded(cages[near], 2)
     keep = np.r_[np.repeat(~near, 20), np.ones(n - count * 20, bool)]
@@ -83,6 +114,14 @@ def bed():
         offsets[ids, :20] * rng.uniform(0.44, 1.26, (len(ids), 1, 1, 1)), 1
     )
     grit += np.column_stack([xy, z])[:, None, None, :]
+    if patch:
+        local = np.random.default_rng(1523)
+        pos = local.uniform([-47, -4], [-25, 14], (len(ids), 2))
+        # Keep a shallow depression beneath the grain.
+        dist = np.linalg.norm(pos - [-36, 5], axis=1)
+        dz = local.normal(-0.25, 0.075, len(ids)) - 0.10 * np.exp(-(dist**2))
+        dz -= np.clip((0.8 - dist) / 0.4, 0, 1) * 0.23
+        grit += np.column_stack((pos - xy, dz - z))[:, None, None, :]
     x, y = np.meshgrid(np.linspace(-260, 260, 301), np.linspace(-120, 360, 301))
     height = rng.normal(-1.68, 0.52, x.shape) + 0.54 * np.sin(x * 0.29) * np.cos(
         y * 0.42
@@ -150,15 +189,20 @@ def landing_heights():
 
 def sample(t, *, corner_attributes):
     if t < 0:
-        return pose(t + 10, corner_attributes=corner_attributes) + list(
-            neighbours(t + 10)
-        )
+        age = t + PATCH_SECONDS
+        if age < 4:
+            main = seedling(age * 15 / 4, corner_attributes=corner_attributes)
+        elif age < 14:
+            main = growing((age - 4) * 2.4, corner_attributes=corner_attributes)
+        else:
+            main = pose(age - 14, corner_attributes=corner_attributes)
+        return main + list(neighbours(age))
     return pose(t, heights=landing_heights(), corner_attributes=corner_attributes)
 
 
 def render_packet(t):
-    scene, rgb, normals, bumps = packet(t - 10, sample)
-    vertices, colors, extra = bed()
+    scene, rgb, normals, bumps = packet(t - PATCH_SECONDS, sample)
+    vertices, colors, extra = bed(t < PATCH_SECONDS)
     scene.vertices += vertices
     scene.order = range(len(rgb) + len(colors))
     return (
@@ -170,16 +214,28 @@ def render_packet(t):
 
 
 def camera(t):
-    if t < 10:
+    if t < PATCH_SECONDS:
+        # Follow the first draba from ground level to the fruiting raceme.
+        rise = ramp(t, 4.12, 8.77)
+        wide = ramp(t, 1.8, 5.75) - ramp(t, 6.1, 9.8) + ramp(t, 19.7, 23.4)
+        close = ramp(t, 12, 16.65) - ramp(t, 19.25, 21.55)
+        span = 5.8 + 21 * ramp(t, 0.45, 3.8) + 6 * rise - 16 * close
+        tilt = 1.25 - 0.58 * rise
+
+        def blend(a, b):
+            return a * (1 - wide) + b * wide
+
         return dict(
-            target_x=0,
-            target_z=0.032,
-            span=0.169 - 0.012 * ramp(t, 0, 10),
-            tilt=0.78,
-            distance=0.228,
-            aperture=0.00168,
+            target_x=blend(-35 - 7.7 * close, 0) * 0.001,
+            target_z=blend(6.5 + 48 * rise + 3 * ramp(t, 9, 14) - 1.25 * close, 30)
+            * 0.001,
+            span=blend(span, 160) * 0.001,
+            tilt=blend(tilt, 0.78),
+            distance=blend(span * 1.95 + 6, 228) * 0.001,
+            aperture=blend(0.055 + 0.006 * span, 1.2) * 0.001,
+            focus_offset=blend(7.5 - 3 * rise - 5 * close, 0) * 0.001,
         )
-    t -= 10
+    t -= PATCH_SECONDS
     start = growth_camera(24 - 1 / FPS)
     path, _, _, axis = flower_frame(1, t)
     x, y, z = path[-1] + axis * (1.2 + 0.9 * ramp(t, 8, 15))
@@ -252,7 +308,8 @@ def verify_texture_attachment(gpu):
 def run(out, proof=False, patch_only=False):
     out.mkdir(parents=True, exist_ok=True)
     track, r = simulate(stats={}, frames=N, collider=contact_shapes)
-    frames = np.broadcast_to(track[-1], (MIXED + COUNT, *track.shape[1:]))
+    frames = np.broadcast_to(track[-1], (MIXED + COUNT, *track.shape[1:])).copy()
+    frames[: 4 * FPS] = track[np.linspace(0, len(track) - 1, 4 * FPS).astype(int)]
     gpu = MetalMotionProbe()
     stats = {"texture_error": verify_texture_attachment(gpu)}
     selected = WIDE + [MIXED + i for i in KEYS]

@@ -525,7 +525,7 @@ and corolla fall just before 50 seconds in the joined study.
 
 #### Mixed planting
 
-`patch.mp4` is a separate ten-second composition test, with one pimpernel,
+`patch.mp4` is a separate 24-second study at 24 fps, with one pimpernel,
 five spring drabas, seven early hair-grass tufts and three juvenile annual
 bluegrass clumps. Look for the difference between the fine rolled blades
 and the broader folded grass blades. Both stay below the flowering stems.
@@ -540,9 +540,22 @@ is a continuous surface from a split basal sheath to a free blade. Staggered
 elongation precedes opening above the collar. Hair-grass keeps a narrow
 [inrolled blade](https://www.nzflora.info/factsheet/Taxon/Aira-praecox.html)
 and bluegrass spreads into a broader fold. The timing is inferred.
-Draba still uses whole-plant scaling with fixed bases and starts in bloom.
-Its own germination, bolting, senescence and two-valved fruit still need
-animation. The two grasses remain vegetative in the intended composition.
+The two grasses remain vegetative. Older blades droop and lose green
+at their tips while younger blades continue to unfold.
+
+Follow the first draba from its seed through paired seed leaves and a
+basal rosette (0–4 s). The bare flower stalk rises and the lowest flowers
+open first (4–10 s). Watch the lower fruits expand while the upper flowers
+are still open (10–14 s). The camera follows one flattened fruit, a
+silicle, as it dries. Around 18–19 s its two valves peel back lengthwise
+and the seeds fall away from the persistent central partition. The final
+pullback shows the dry drabas among flowering pimpernel and green tufts.
+
+The [Burke Herbarium description](https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Draba+verna)
+and the spring draba photographs above inform the dimensions and flower
+arrangement. The cotyledon shape, 24 seeds per fruit, valve motion and
+compressed timing are modelling choices. Falling parts use a local soil
+height estimate. They can intersect individual clods or neighbouring plants.
 
 #### Rest-space shading and petal contact
 

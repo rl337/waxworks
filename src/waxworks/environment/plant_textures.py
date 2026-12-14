@@ -36,7 +36,7 @@ def _reference():
         pimpernel_fruit.pose(18.5),
         lambda name: name.startswith("seed-") or name.endswith(("-bowl", "-lid")),
     )
-    bind(plant_patch.neighbours(10), lambda name: True)
+    bind(plant_patch.neighbours(16), lambda name: True)
     # The original apical pair becomes the first new node.
     for sign in ("1", "-1"):
         reference["tip" + sign] = reference["main0/" + sign]
