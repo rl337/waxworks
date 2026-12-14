@@ -211,3 +211,29 @@ class StormApproach:
         """Nominal base at the tower axis, in fractions of frame height."""
         cell = self.sample(seconds)
         return 0.72 - cell.base_km / (0.91125 * cell.distance_km)
+
+
+@dataclass(frozen=True)
+class StormOpening:
+    """Wide shot in screen seconds, before the zoom into the wet hollow."""
+
+    initial: StormCell = StormApproach().initial
+    duration: int = 38
+    rate: int = 40
+
+    def sample(self, seconds):
+        if not 0 <= seconds <= self.duration:
+            raise ValueError("Outside opening shot")
+
+        def ramp(a, b):
+            u = min(1, max(0, (seconds - a) / (b - a)))
+            return u * u * (3 - 2 * u)
+
+        cover = ramp(1, 13) * (1 - ramp(29, 37))
+        wet = 0.18 * ramp(15, 22) + 0.44 * ramp(18, 27) + 0.38 * ramp(25, 33)
+        cell = replace(
+            self.initial,
+            distance_km=26 - 20 * ramp(0, 30),
+            haze=self.initial.haze * cover,
+        )
+        return cell, wet

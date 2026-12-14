@@ -155,7 +155,8 @@ static void deposit(float *grid,float x,float y,float z,float r,float rz,float w
 }
 // Each particle occupies a seeded subinterval of a path. Absolute time
 // makes seeking independent of frame order, including rain already in flight.
-static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,int lane_id){
+static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,int lane_id,int opening){
+    float screen=t/40;
     float scale=cfg->radius_km/3.25f;
     int rain=slice<NZRAIN;
     // The side cells share the main storm's translating coordinate frame.
@@ -164,6 +165,12 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,
     float size=wide?.74f:lane_id<0?.69f:lane_id>0?.82f:1;
     float ox=wide?-14.2f+.0035f*t:lane_id<0?-13.05f+.0056f*t:lane_id>0?10.6f-.0025f*t:0;
     float oy=wide?-.6f:lane_id<0?1.6f:lane_id>0?-1.2f:0;
+    if(opening){
+        // Converge before the main cell breaks up. Leave one flank in view.
+        if(lane_id<0)ox=-14.3f+.0058f*t;
+        if(lane_id>0)ox=11.8f-.0056f*t;
+        ox+=8*ease(sat((screen-26)/11));
+    }
     if(lane_id){
         p+=lane_id<0?370019:798023;
         t+=lane_id<0?190:-100;
@@ -178,6 +185,11 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,
         float age=(u-start)/(end-start);
         float alpha=ease(sat(age*4))*ease(sat((1-age)*3));
         float x,y,z,r,rz,w;
+        float onset=lane_id<0?8:lane_id>0?12:1;
+        float end_time=lane_id<0?32:lane_id>0?36.5f:34;
+        if(opening && i<64){
+            alpha*=ease(sat((screen-onset-5-q[7])/3))*ease(sat((end_time-5.4f-screen-q[8])/3));
+        }
         if(i<64){
             // Rain-bearing parcels move across the lower inflow.
             x=cfg->rain_offset_km+scale*(1.75f*q[2]+1.8f*(u-.5f));
@@ -231,6 +243,15 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,
             x=15*q[2]+3*u;y=4*q[3];z=.32f+1.8f*u+.52f*q[4];
             r=1.13f+.45f*q[5];rz=.68f;w=.32f*cfg->billows;
         }
+        if(opening && i>=64){
+            // Growing condensation front, then staggered parcel loss.
+            float birth=onset+.68f*fmaxf(0,z)+1.3f*s[7];
+            if(i>=2070)birth+=7;
+            float death=end_time-2.4f*(1+s[8])-.17f*fmaxf(0,z);
+            if(i>=2070)death=36.4f+s[8];
+            alpha*=ease(sat((screen-birth)/2.5f))*ease(sat((death-screen)/3.2f));
+            if(alpha==0)continue;
+        }
         if(lane_id && i>=2070)continue;
         if(lane_id)alpha*=ease(sat((16.8f-fabsf(ox+size*(x-.5f*z)))*.45f));
         if(lane_id<0)x-=.32f*z;
@@ -240,15 +261,16 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,
 }
 void prepare_field(const float *p,const Storm *cfg,float *grid,float t){
     memset(grid,0,field_size()*sizeof(float));
-    paths(p,cfg,grid,t,NZRAIN,0);
-    for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,0);
+    paths(p,cfg,grid,t,NZRAIN,0,0);
+    for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,0,0);
 }
 void prepare_cluster(const float *p,const Storm *cfg,float *grid,float t,int wide){
-    prepare_field(p,cfg,grid,t);
-    for(int side=-1;side<=1;side+=2){
+    int opening=wide==2;
+    memset(grid,0,field_size()*sizeof(float));
+    for(int side=-1;side<=1;side++){
         int lane=(wide && side<0)?-2:side;
-        paths(p,cfg,grid,t,NZRAIN,lane);
-        for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,lane);
+        paths(p,cfg,grid,t,NZRAIN,lane,opening);
+        for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,lane,opening);
     }
 }
 static float bank(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){

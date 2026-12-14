@@ -9,6 +9,7 @@ import pytest
 from waxworks.environment.storm import (
     StormApproach,
     StormCell,
+    StormOpening,
     condensation_height_km,
     presets,
 )
@@ -102,10 +103,21 @@ def test_particle_field_seeking_and_rain_transport(tmp_path):
         del params["seed"]
         block = (ct.c_float * len(params))(*params.values())
         prepare = native.prepare_cluster if cluster else native.prepare_field
-        extra = (int(cluster == "wide"),) if cluster else ()
+        extra = (
+            (2 if cluster == "opening" else int(cluster == "wide"),) if cluster else ()
+        )
         prepare(lut.ctypes.data, block, grid.ctypes.data, t, *extra)
         return grid.reshape(144, 128, 256).copy()
 
+    opening = StormOpening()
+
+    def stage(sec):
+        return sample(sec * opening.rate, opening.sample(sec)[0], cluster="opening")
+
+    assert stage(0).max() < 0.072
+    assert stage(21)[:24].any()
+    assert stage(21)[24:].sum() > stage(6)[24:].sum()
+    assert not stage(38).any()
     first = sample(300)
     grouped = sample(300, cluster=True)
     later = sample(450)
@@ -157,3 +169,14 @@ def test_particle_field_seeking_and_rain_transport(tmp_path):
     assert lighting(7, 255)[0].any()
     assert lighting(14, 0)[1].any()
     assert not lighting(14, 0, 0)[1].any()
+
+
+def test_opening_holds_water_after_clearance():
+    opening = StormOpening()
+    samples = [opening.sample(i) for i in range(39)]
+    water = [w for _, w in samples]
+    assert water == sorted(water)
+    assert water[0] == 0 and water[-1] == water[-4] == 1
+    assert samples[0][0].haze == samples[-1][0].haze == 0
+    with pytest.raises(ValueError):
+        opening.sample(-1)

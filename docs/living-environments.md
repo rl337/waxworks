@@ -1,7 +1,7 @@
 # Living Environments · path to a continuous take
 
 The working cut lasts 210 seconds at 24 fps (5,040 frames, numbered 0–5,039).
-Three storms cross last year’s stubble. One uninterrupted camera moves
+A cluster of storms crosses last year’s stubble. One uninterrupted camera moves
 from the flooded plain to a germinating seed, through spring bloom and
 visiting bees, then back out across this year’s dry stand. Keep a distinctive fork in a
 crack and a worn stone visible on the way down and on the way back out.
@@ -88,7 +88,7 @@ time allocation provisional until the continuous render has been reviewed.
    the horizon. Extend the four-species patch with seeded clusters, gaps
    and staggered ages. Count visible individuals and check silhouette,
    memory and detail transitions at the horizon and at ground level.
-2. Hold the wide frame through three storm passes. Track the wetting
+2. Hold the wide frame as three cells form, overlap and disperse. Track the wetting
    front from first contact to connected pools. Keep the same water
    level at the start of the zoom. Let the water drain around the worn
    stone to reveal a partly buried seed already present in the dry shot.
@@ -126,11 +126,11 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 
 | Screen time | Mode | Picture and camera |
 | --- | --- | --- |
-| 0:00–0:10 | Time-lapse | Hold the wide view as sunlit towers build over the saddle. Beyond a clear apron of cracked clay, dense patches of broken grass, empty pimpernel cups and pale draba partitions flicker in the wind. A forked stem leans over the worn stone. |
-| 0:10–0:19 | Time-lapse | The first cell crosses the far ridge. Its shadow races ahead of a narrow rain curtain. Scattered dark spots join along the cracks. |
-| 0:19–0:29 | Time-lapse | A sliver of sunlight catches the wet seams. A broader second cell crosses the bench. Sheet flow carries loose chaff downhill and gathers in shallow pools on either side of the stone. |
-| 0:29–0:38 | Time-lapse | Lightning silhouettes the third cell. Its downpour joins the pools into one reflecting sheet. Rain bows the brittle stems. Hold wide as the last curtain clears and dusk gives way to night. |
-| 0:38–0:46 | Time-lapse | At dawn zoom into the reflected bright gap between clouds. Follow the reflection down to the stone. Rack focus to a seed lodged in the fork of the crack as the water recedes. |
+| 0:00–0:10 | Time-lapse | Open on a mostly clear sky. Hold wide as one distant tower rises over the saddle. Beyond a clear apron of cracked clay, dense patches of broken grass, empty pimpernel cups and pale draba partitions flicker in the wind. A forked stem leans over the worn stone. |
+| 0:10–0:19 | Time-lapse | Two flanking cells build alongside the first as it crosses the far ridge. Its shadow races ahead of a narrow rain curtain. Scattered dark spots join along the cracks. |
+| 0:19–0:29 | Time-lapse | A sliver of sunlight catches the wet seams. Overlapping cells fill almost the entire sky. Lightning silhouettes the bank and rain sweeps across the bench. Sheet flow carries loose chaff downhill and gathers in shallow pools on either side of the stone. |
+| 0:29–0:38 | Time-lapse | The downpour joins the pools and bows the brittle stems. Sunlight returns through widening gaps. The last wisps drift away. Hold the clear sky and its reflection on the wet ground. |
+| 0:38–0:46 | Time-lapse | Zoom into the reflected sky as night passes and dawn breaks. Follow the reflection down to the stone. Rack focus to a seed lodged in the fork of the crack as the water recedes. |
 | 0:46–1:08 | Time-lapse | The coat splits and the root turns into wet soil. Ease back as seedlings emerge in waves through flattened litter. Short winter days pass over low grass and draba rosettes. |
 | 1:08–1:30 | Time-lapse | Lengthening spring light catches the first draba stalk shooting above the rosette. A wave of bolting crosses the field. White clusters open at staggered heights among branching scarlet pimpernels. Settle into steady daylight. |
 | 1:30–1:52 | Real | Bring in many visitors at different depths. Pick one out of the crowd and descend with it to a swinging flower. |

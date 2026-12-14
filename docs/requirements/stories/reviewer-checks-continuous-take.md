@@ -7,7 +7,7 @@ As Quinn, I want to review a complete uninterrupted season before committing to 
 
 ## Acceptance
 
-- Identify the two time modes with sound muted. Check three distinct storm passes, cumulative flooding, the dawn zoom, mass emergence and spring bolting, visitor handoffs and the same flower through seed release. Match the opening and closing horizons. Recognise the same shapes in last year’s broken stems and this year’s standing crop.
+- Identify the two time modes with sound muted. Check the formation and dispersal of three overlapping cells, cumulative flooding, the dawn zoom, mass emergence and spring bolting, visitor handoffs and the same flower through seed release. Match the opening and closing horizons. Recognise the same shapes in last year’s broken stems and this year’s standing crop.
 - LIVE-08 — Review the entire low-resolution take for focus, time continuity, scale, identity and endpoint composition. Record timestamped failures.
 - Verify duration, decoded frame count, silent gaps, soundtrack sync and resume equivalence. Require a Submediant rebuild for missing sound. Preserve visual review, edition and credits separately from caches.
 
@@ -59,3 +59,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Compare single and grouped cells at identical times, exposure and sun
   position. Check for moving gaps between independently evolving towers,
   overlapping shadows and distinct rain sources.
+- Check the 38-second wide opening from mostly clear sky through one
+  growing cell, a crowded sky and isolated remnants to a cell-free
+  horizon. Verify that wet seams and pools survive into the zoom.

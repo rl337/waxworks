@@ -14,7 +14,7 @@ import numpy as np
 from foothill_study import OUT, H, draw_key, fissures, noise, ridge_profile
 from PIL import Image, ImageChops, ImageFilter
 
-from waxworks.environment.storm import StormApproach, StormCell, presets
+from waxworks.environment.storm import StormApproach, StormCell, StormOpening, presets
 
 OUTPUT = OUT / "storm-volume"
 
@@ -79,6 +79,33 @@ def relight(frame, land, lighting, rays, distant=False):
     return ImageChops.screen(frame, glow.resize(frame.size))
 
 
+def wet_bench(frame, elevation, water):
+    """Preview water retained in shallow hollows of the painted foreground."""
+    if water <= 0:
+        return frame
+    width, height = frame.size
+    top = round(0.74 * height)
+    soil = np.asarray(frame, dtype="f")[top:]
+    y, x = np.indices(soil.shape[:2], dtype="f")
+    depth = np.clip((y / height) * 14, 0, 1)
+    relief = elevation[top:]
+    wet = np.clip(2.2 * water - 0.24 * relief, 0, 1) * depth * min(1, water * 6)
+    dark = soil * (1 - 0.48 * wet[:, :, None])
+    pool = (
+        np.clip((water - 0.94 - relief * 0.27) * 10, 0, 1)
+        * depth
+        * min(1, water**2 * 2)
+    )
+    # Mirror the current sky across the horizon, broken up by surface ripples.
+    row = np.clip((0.70 * height - y + 3 * relief).astype(int), 0, height - 1)
+    reflected = np.asarray(frame)[row, x.astype(int)]
+    mix = pool[:, :, None] * (0.78 - 0.35 * y[:, :, None] / len(y))
+    frame.paste(
+        Image.fromarray((dark * (1 - mix) + reflected * mix).astype("uint8")), (0, top)
+    )
+    return frame
+
+
 def run(
     movie,
     timelapse=False,
@@ -89,6 +116,9 @@ def run(
     cluster=False,
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
+    opening = StormOpening() if cluster == "opening" else None
+    if opening:
+        study = "opening"
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -143,7 +173,11 @@ def run(
     width = (1024 if backlit else 1280) if movie else 1600
     if approach:
         width = 896 if movie else 1280
-        (OUTPUT / f"{study}.json").write_text(json.dumps(asdict(approach), indent=2))
+        if opening:
+            width = 576 if movie else 960
+        (OUTPUT / f"{study}.json").write_text(
+            json.dumps(asdict(opening or approach), indent=2)
+        )
     land = landscape(width)
     if approach:
         # Keep the horizon fixed while lowering the apparent relief of
@@ -153,6 +187,8 @@ def run(
         land.paste((0, 0, 0, 0), (0, 0, width, half))
         land.paste(ridge, (0, half - ridge.height))
     height = land.height
+    if opening:
+        elevation = np.asarray(Image.fromarray(noise(246, 7, 3.6)).resize(land.size))
     terrain = Image.new("L", land.size)
     terrain.paste(land.getchannel("A"), (0, round(height * 0.22)))
     coverage = np.asarray(
@@ -162,12 +198,16 @@ def run(
     with ThreadPoolExecutor(12) as pool:
 
         def render(t):
-            if approach:
+            if opening:
+                current, water = opening.sample(t / opening.rate)
+                for key in ("distance_km", "haze"):
+                    block[list(values).index(key)] = getattr(current, key)
+            elif approach:
                 block[list(values).index("distance_km")] = approach.sample(
                     t
                 ).distance_km
             if backlit and cell.background == 0:
-                extra = (int(cluster == "wide"),) if cluster else ()
+                extra = (2 if opening else int(cluster == "wide"),) if cluster else ()
                 prepare(lut.ctypes.data, block, grid.ctypes.data, t, *extra)
             jobs = [
                 pool.submit(
@@ -208,13 +248,14 @@ def run(
                 ]
                 for job in jobs:
                     job.result()
-                return relight(
+                result = relight(
                     frame,
                     land,
                     Image.fromarray(lighting),
                     Image.fromarray(shafts),
                     distant=bool(approach),
                 )
+                return wet_bench(result, elevation, water) if opening else result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
 
@@ -222,6 +263,12 @@ def run(
             if not isfinite(seconds) or not 0 <= seconds <= 180:
                 raise ValueError("Expected 0 to 180 seconds")
             render(seconds).save(OUTPUT / f"{name}-{seconds:g}.jpg", quality=96)
+            return
+        if opening and not movie:
+            for sec in (0, 6, 11, 16, 21, 25, 29, 32, 35, 38):
+                render(sec * opening.rate).save(
+                    OUTPUT / f"opening-{sec}.jpg", quality=95
+                )
             return
         if approach and not movie:
             for t in (0, 300, 390, 450, 510, 570, 600, 900):
@@ -247,6 +294,9 @@ def run(
         if approach:
             rate = 60
             path = OUTPUT / f"{study}.mp4"
+        if opening:
+            frames = opening.duration * 24
+            rate = opening.rate
         writer = ff.write_frames(
             str(path), (width, height), fps=24, quality=9, macro_block_size=1
         )
@@ -271,6 +321,9 @@ if __name__ == "__main__":
     mode.add_argument("--timelapse", action="store_true")
     mode.add_argument("--at", type=float)
     source = parser.add_mutually_exclusive_group()
+    source.add_argument(
+        "--opening", dest="cluster", action="store_const", const="opening"
+    )
     source.add_argument("--cluster", choices=("tight", "wide"))
     source.add_argument("--approach", action="store_true")
     source.add_argument("--sun", action="store_true")

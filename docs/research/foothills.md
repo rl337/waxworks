@@ -228,7 +228,7 @@ shadow. The farther ridge can brighten again as the storm passes over it.
 Three groups of rising particles begin 215 weather seconds apart and
 overlap in time. They rise on either flank and converge on the main
 column as older particles fade. These are pulses within one cell.
-The film's three separate rain events still need their own staging.
+The opening study below stages the overlapping cells.
 
 Two nearby samples estimate sunlight scattered towards each visible puff.
 The estimate attenuates each contribution through the intervening density.
@@ -320,4 +320,20 @@ The tight arrangement closes the left gap early. The wide arrangement
 moves the left cell closer to camera, farther left and more slowly
 towards the centre. Its size increases slightly. Look for light reaching
 the left ridge between 7.5 and 8.5 seconds. This compares simultaneous
-cells, separate from the three successive passes in the treatment.
+cells at full development.
+
+### Clear sky to wet bench
+
+Run `python scripts/storm_study.py --opening --timelapse` for 912 frames
+at 24 fps. Omit the last flag for ten stills including the exact endpoint.
+The 38-second study holds the camera and sun fixed. Each second advances
+40 seconds of weather. The central tower builds from low particles first.
+Two flanks follow, with staggered onset and erosion. The last fragments
+drift right and clear before the camera moves. Rain samples earlier
+emission times so falling drops can outlive their sources.
+
+The foreground uses an authored wetting curve and a fixed relief mask.
+Shallow depressions reflect the current sky as the ground darkens. The
+reflection is a screen-space preview. This pass does not simulate runoff
+or include litter, lightning, night or the macro zoom. Preserve the final
+wet mask and clear sky when blocking the next stage.
