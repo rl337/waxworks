@@ -143,7 +143,8 @@ After contact it grips for 45 ms before wing thrust eases to zero by
 230 ms. The same transfer curve drives the applied weight on approach.
 The low support gets a small leg flex on contact. A large expected swing
 also triggers an anticipatory crouch. A 16 mm worker pulls its thorax
-1.98 mm closer to the petal plane while rotating its six femora. The
+from 8.12 mm above the petal plane at full reach to 4.13 mm in the
+crouch while rotating its six femora. The
 tibiae still adapt in length to reach the ankles. The feet stay planted
 through the swing, then the worker raises its body before leaning in
 and sweeping the anthers. The pimpernel visit targets pollen.
@@ -151,8 +152,16 @@ and sweeping the anthers. The pimpernel visit targets pollen.
 The worker sustains its brace in response to the angular speed of the support.
 A smooth response from 0.65 to 5.5 rad/s engages over a 35 ms time constant
 and relaxes over 245 ms. The bee draws its thorax nearer the rim, folds
-the abdomen to 0.94 rad, tucks the head and quiets the antennae. The slower
+the abdomen to 1.22 rad, tucks the head and quiets the antennae. The slower
 release carries the tuck through the reversal. As the stem settles the
 abdomen eases to about 0.5 rad and the forefeet sweep the anthers.
 These are pose controls for the study. The frame log records the response
 and abdominal curl alongside the bloom angle.
+
+
+For a large expected swing, exaggerate the pose contrast. Extend the
+abdomen and reach tall at contact, compress over 100 ms and hold the
+silhouette through peak speed. Open slightly past the working height
+before leaning in. The spring still drives the flower. Only the pose
+response is exaggerated. The log separates the physical brace signal
+from the displayed leg flexion and thorax height.

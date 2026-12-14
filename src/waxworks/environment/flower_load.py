@@ -237,7 +237,9 @@ class FlowerLoad:
         )
         return pose, posture @ rotation, offset
 
-    def local_pose(self, t, bee, phase, room, *, brace=0.0, working_curl=0.8):
+    def local_pose(
+        self, t, bee, phase, room, *, brace=0.0, stretch=0.0, working_curl=0.8
+    ):
         scale = bee.instance.parameters["length_m"] / 16
         # Slow flight retains a hanging abdomen. Fast transit extends it.
         before = max(0, TOUCH - t)
@@ -257,18 +259,28 @@ class FlowerLoad:
         # Pitch about the centre of the thorax, independently of the neck
         # and abdominal joints. The head advances only after contact.
         attitude = -0.30 * (1 - speed) + 0.36 * work + 0.07 * speed
-        posture = pitch(attitude + 0.14 * flex + 0.19 * inspect)
+        posture = pitch(attitude + 0.14 * flex - 0.16 * brace + 0.19 * inspect)
         curl = (0.35 + (working_curl - 0.35) * work) * (0.68 + 0.32 * room) * (
             1 - speed
         ) - 0.23 * speed
-        curl += (0.94 - curl) * brace
-        nod = 0.13 * (1 - speed) + 0.33 * work + 0.42 * brace
+        curl += (1.22 - curl) * brace - 0.23 * stretch
+        nod = 0.13 * (1 - speed) + 0.33 * work + 0.53 * brace
         pivot = np.array([0, 0, 5.5]) * scale
         center = np.array(
             [
-                -0.0015 - (5.49 - 2.05 * work - 0.94 * flex) * scale,
+                -0.0015
+                - (5.49 - 2.05 * work - 0.52 * brace - 0.94 * (flex - brace)) * scale,
                 0,
-                0.00122 + (5.75 - 0.66 * work - 1.98 * flex + 6.5 * inspect) * scale,
+                0.00122
+                + (
+                    5.75
+                    - 0.66 * work
+                    - 1.98 * flex
+                    - 0.86 * brace
+                    + 1.15 * stretch
+                    + 6.5 * inspect
+                )
+                * scale,
             ]
         )
         origin = center - pivot @ posture
@@ -495,12 +507,16 @@ class ArchedVisit(FlowerLoad):
             response[i] = response[i - 1] + (target - response[i - 1]) / (RATE * tau)
         return response
 
+    @property
+    def expected_bend(self):
+        return self.mass_kg * 9.81 / (self.stiffness_n_m * 0.0153)
+
     def brace(self, t):
         if not self.touch < t < self.lift:
             return 0.0
         level = np.interp(t * RATE, np.arange(len(self.history)), self.brace_history)
         # Anticipate a large excursion while the wings still carry weight.
-        expected = self.mass_kg * 9.81 / (self.stiffness_n_m * 0.0153)
+        expected = self.expected_bend
         level *= ramp(expected, 0.15, 0.85)
         anticipate = ramp(expected, 0.75, 1.8) * ramp(t, self.touch, self.touch + 0.10)
         anticipate *= 1 - ramp(t, self.touch + 0.15, self.touch + 0.32)
@@ -528,8 +544,21 @@ class ArchedVisit(FlowerLoad):
 
     def placement(self, t, bee, phase=0.0):
         local = self.clock(t)
+        # Contrast the extended catch with a held, compact silhouette.
+        # Shape the performance separately from the physical swing signal.
+        signal = self.brace(t)
+        tuck = ramp(signal, 0.08, 0.64) * ramp(t, self.touch, self.touch + 0.10)
+        anticipation = ramp(t, self.touch - 0.22, self.touch) * (
+            1 - ramp(t, self.touch, self.touch + 0.08)
+        )
+        recoil = (
+            0.64
+            * ramp(t, self.touch + 0.65, self.touch + 0.93)
+            * (1 - ramp(t, self.touch + 0.93, self.touch + 1.22))
+        )
+        stretch = (anticipation + recoil) * ramp(self.expected_bend, 0.75, 1.8)
         pose, posture, origin = self.local_pose(
-            local, bee, phase, 1.0, brace=self.brace(t), working_curl=0.52
+            local, bee, phase, 1.0, brace=tuck, stretch=stretch, working_curl=0.52
         )
         stem, grip_rotation = self.frame(min(t, self.lift))
         base = stem[-1]

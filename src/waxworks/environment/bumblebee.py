@@ -59,7 +59,7 @@ class BeePose:
             )
             or not -1.0 <= self.antenna_sweep <= 1.0
             or not -1.3 <= self.stroke <= 1.3
-            or not -0.38 <= self.curl <= 0.95
+            or not -0.38 <= self.curl <= 1.25
             or not -0.35 <= self.nod <= 0.85
         ):
             raise ValueError("Invalid bee pose")
@@ -504,6 +504,7 @@ def leg(pair, sign, pose, p):
         axis = knee - joint
         radial = axis - axis[2] * Z
         angle = (0.51, 0.64, 0.55)[pair] * pose.flex
+        angle += (0.25, 0.25, 0.23)[pair] * max(0.0, (pose.flex - 0.25) / 0.75)
         knee = (
             joint
             + axis * cos(angle)

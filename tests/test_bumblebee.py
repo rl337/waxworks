@@ -448,3 +448,26 @@ def test_six_knees_fold_at_fixed_femur_length(assets):
         assert np.linalg.norm(folded[name] - folded[joint]) == pytest.approx(
             np.linalg.norm(start[name] - start[joint]), abs=0.000005
         )
+
+
+def test_swing_pose_contrasts_reach_hold_and_follow_through(assets):
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+    visit = support.ArchedVisit()
+
+    def sample(t):
+        stem, rotation = visit.frame(t)
+        pose, body, origin = visit.placement(t, bee)
+        height = (origin + 0.0055 * body[2] - stem[-1]) @ rotation[2]
+        return pose.curl, height
+
+    reach, high = sample(visit.touch)
+    for t in (3.375, 3.625, 3.75):
+        curl, low = sample(t)
+        assert curl - reach > 1.0
+        assert high - low > 0.0038
+    recoil, open_height = sample(4.18)
+    feeding, working_height = sample(5.3)
+    assert recoil < feeding - 0.15
+    assert open_height > working_height + 0.0008
+    quiet = support.ArchedVisit(stiffness_n_m=1.0, mass_kg=0.00006)
+    assert quiet.placement(quiet.touch, bee)[0].curl == pytest.approx(0.35)
