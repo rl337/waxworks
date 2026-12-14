@@ -109,3 +109,21 @@ PYTHONPATH=src .venv/bin/python productions/rain_cave/operations/watcher.py \
 ```
 
 Original models by Richard Lee / [Waxworks](https://github.com/rl337/waxworks), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See LICENSE-ASSETS.md. Software and documentation use the MIT licence. Reference photographs remain with their respective owners and are excluded from the pack.
+
+### Tall stem and inverted pollen visit
+
+Use the bumblebee-study watcher with `--mode arch-frames` for selected poses or
+`--mode arch` for the nine-second wide and tracking views. The original low
+flower remains the ground-contact comparison.
+
+The 16 mm worker circles behind the pimpernel from the left and grips the
+right rim at 3.25 s. The first 20 mm of the 81 mm stem stays upright and
+the remaining 61 mm bends at constant curvature. The last tangent carries
+the flower and all six grip sites. At 6.85 s the bee releases and rolls
+upright independently of the returning stem.
+
+These are animation choices. The 260 mg load, 37 mm/s arrival, 15.3 mm
+effective lever, 0.069 N/m stiffness, 9.2 rad/s natural frequency and 0.64
+damping ratio tune one angular mode. A landing impulse precedes a 290 ms
+weight transfer. This study models neither soil contact for the tall stem
+nor the insect's reasons for choosing a side.

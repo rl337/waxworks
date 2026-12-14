@@ -268,7 +268,7 @@ def run(out, require_metal=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metal-job")
-    parser.add_argument("--bumblebee-study", choices=["proof","contact","landing"])
+    parser.add_argument("--bumblebee-study", choices=["proof","contact","landing","arch","arch-frames"])
     parser.add_argument("--fruit-study", choices=["proof", "take", "patch", "emergence"])
     parser.add_argument("--vegetative-growth", choices=["proof", "take"])
     parser.add_argument("--germination", choices=["proof", "take"])

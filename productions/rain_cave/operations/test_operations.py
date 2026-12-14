@@ -41,7 +41,7 @@ class OperationsTests(unittest.TestCase):
             self.assertEqual(args,['--vegetative-growth',mode,'--metal-job','seed'])
 
     def test_bumblebee_dispatch(self):
-        for mode in ('proof','contact','landing'):
+        for mode in ('proof','contact','landing','arch','arch-frames'):
             script,args=self.run_command(['bumblebee-study','--job-id','bee','--mode',mode])
             self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
             self.assertEqual(args,['--bumblebee-study',mode,'--metal-job','bee'])

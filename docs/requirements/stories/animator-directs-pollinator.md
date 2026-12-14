@@ -48,3 +48,11 @@ each shot. I also need to see whether a low flower can carry a large worker.
 - Keep the supporting feet planted as the stalk dips. Reach towards real
   anthers with the forelegs, retract before lift and ease out of the curl
   when the soil limits travel. Inspect each worker at touchdown and release.
+
+### Tall flowering stem
+
+- Approach from the left, inspect the bloom and circle behind it to grip the
+  right rim. Keep the abdomen on the outside of the swing.
+- Follow the tangent of an inextensible arch into a nearly inverted pollen
+  visit. Inspect impact overshoot, settling, foot attachment and recovery
+  in synchronised wide and tracking views.

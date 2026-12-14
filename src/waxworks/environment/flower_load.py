@@ -36,10 +36,14 @@ class FlowerLoad:
     stalk_m: float = 0.014
     incline: float = 0.80
 
+    max_incline = 1.1
+    stalk_range = (0.008, 0.03)
+    stem_scale = 1.0
+
     def __post_init__(self):
         if not all(isfinite(x) and x > 0 for x in vars(self).values()) or not (
-            0.4 <= self.incline <= 1.1
-            and 0.008 <= self.stalk_m <= 0.03
+            0.4 <= self.incline <= self.max_incline
+            and self.stalk_range[0] <= self.stalk_m <= self.stalk_range[1]
             and 0.00003 <= self.mass_kg <= 0.001
             and 0.025 <= self.stiffness_n_m <= 1.0
             and self.damping_ratio <= 1.0
@@ -63,6 +67,10 @@ class FlowerLoad:
             if not name.endswith("-pedicel")
         )
 
+    @property
+    def heading(self):
+        return HEADING
+
     @cached_property
     def landing_sites(self):
         # Target actual petal face centres, avoiding the filaments at the centre.
@@ -78,7 +86,7 @@ class FlowerLoad:
             )
             * 0.001
         )
-        aims = aims @ HEADING[:2, :2]
+        aims = aims @ self.heading[:2, :2]
         return centres[
             np.linalg.norm(centres[:, None, :2] - aims, axis=2).argmin(axis=0)
         ]
@@ -161,10 +169,13 @@ class FlowerLoad:
         drop = self.displacement(t)
         stem = self.stalk(drop)
         rotation = self.rotation(drop)
+        yield from self.on_stem(stem, rotation)
+
+    def on_stem(self, stem, rotation):
         _, tri, rgb, n, _ = tube(
             "stalk",
             stem,
-            np.linspace(0.000185, 0.000089, len(stem)),
+            np.linspace(0.000185, 0.000089, len(stem)) * self.stem_scale,
             [0.073, 0.205, 0.032],
         )
         yield Part("stalk", tri, rgb, n, "flower")
@@ -183,7 +194,7 @@ class FlowerLoad:
                 tips.append(vertices[vertices[:, 2].argmax()])
         tips = np.array(tips)
         # One distinct pollen-bearing surface on each side of the approach.
-        local = tips @ HEADING.T
+        local = tips @ self.heading.T
         return np.array(
             [tips[np.argmin(local[:, 0] - sign * local[:, 1])] for sign in (-1, 1)]
         )
@@ -203,6 +214,26 @@ class FlowerLoad:
         """Brake into the rim, then shift weight towards the anthers."""
         drop = self.displacement(min(t, LIFT))
         carried = self.stalk(drop)[-1]
+        room = ramp(self.rest_height - drop, 0.001, 0.005)
+        rotation = self.heading @ self.rotation(drop)
+        pose, posture, origin = self.local_pose(t, bee, phase, room)
+        before, after = max(0, TOUCH - t), max(0, t - LIFT)
+        air = before + after
+        # Lift vertically before crossing the recovering flower.
+        offset = (
+            carried
+            + origin @ rotation
+            + np.array(
+                [
+                    -0.036 * before**2 + 0.029 * after**2,
+                    -0.005 * air**2,
+                    0.0033 * ramp(air, 0, 0.40) + 0.005 * air**2,
+                ]
+            )
+        )
+        return pose, posture @ rotation, offset
+
+    def local_pose(self, t, bee, phase, room):
         scale = bee.instance.parameters["length_m"] / 16
         # Slow flight retains a hanging abdomen. Fast transit extends it.
         before = max(0, TOUCH - t)
@@ -213,8 +244,6 @@ class FlowerLoad:
         beat = 1 - self.transfer(t)
         lean = ramp(t, TOUCH + 0.14, 2.1) * (1 - ramp(t, 3.04, LIFT - 0.09))
         work = lean * (0.93 + 0.07 * sin(12 * t))
-        room = ramp(self.rest_height - drop, 0.001, 0.005)
-        rotation = HEADING @ self.rotation(drop)
         # Pitch about the centre of the thorax, independently of the neck
         # and abdominal joints. The head advances only after contact.
         attitude = -0.30 * (1 - speed) + 0.36 * work + 0.07 * speed
@@ -230,7 +259,7 @@ class FlowerLoad:
             ]
         )
         origin = center - pivot @ posture
-        sites = self.foot_sites(t) @ HEADING.T
+        sites = self.foot_sites(t) @ self.heading.T
         feet = (sites - origin) @ posture.T + np.array([-0.12, 0, 0.096]) * scale
         tucked = (
             np.array(
@@ -258,19 +287,7 @@ class FlowerLoad:
             curl=curl,
             nod=nod,
         )
-        # Lift vertically before crossing the recovering flower.
-        offset = (
-            carried
-            + origin @ rotation
-            + np.array(
-                [
-                    -0.036 * before**2 + 0.029 * after**2,
-                    -0.005 * air**2,
-                    0.0033 * ramp(air, 0, 0.40) + 0.005 * air**2,
-                ]
-            )
-        )
-        return pose, posture @ rotation, offset
+        return pose, posture, origin
 
     def visitor(self, t, bee, phase=0.0):
         pose, rotation, offset = self.placement(t, bee, phase)
@@ -279,3 +296,140 @@ class FlowerLoad:
                 triangles=p.triangles @ rotation + offset,
                 normals=np.rint(p.normals @ rotation).clip(-127, 127).astype("i1"),
             )
+
+
+def yaw(angle):
+    return np.array(
+        [[cos(angle), sin(angle), 0], [-sin(angle), cos(angle), 0], [0, 0, 1]]
+    )
+
+
+@dataclass(frozen=True)
+class ArchedVisit(FlowerLoad):
+    """Single angular bending mode for the taller, right-loaded stem.
+
+    Angles measure total tangent change along the arc. Time is in seconds.
+    """
+
+    stalk_m: float = 0.081
+    basal_m = 0.020
+    max_incline = 1.56
+    stalk_range = (0.06, 0.09)
+    stem_scale = 1.715
+    incline: float = 1.54
+    damping_ratio: float = 0.64
+    stiffness_n_m: float = 0.069
+    arrival_speed = 0.037
+    touch = 3.25
+    lift = 6.85
+    duration = 9.0
+
+    @property
+    def heading(self):
+        return yaw(pi - 0.16)
+
+    @cached_property
+    def history(self):
+        # Modal lever and inertia are effective study quantities. The landing
+        # velocity contributes a short impulse in addition to static weight.
+        dt = 1 / RATE
+        lever = 0.0153
+        stiffness = self.stiffness_n_m * lever**2
+        omega = 9.2
+        inertia = stiffness / omega**2
+        velocity = angle = 0.0
+        result = [angle]
+        for i in range(round(self.duration * RATE)):
+            t = i * dt
+            if i == round(self.touch * RATE):
+                velocity += self.mass_kg * self.arrival_speed * lever / inertia
+            support = ramp(t, self.touch, self.touch + 0.29) * (
+                1 - ramp(t, self.lift, self.lift + 0.29)
+            )
+            torque = self.mass_kg * 9.81 * lever * support
+            velocity += dt * (
+                (torque - stiffness * angle) / inertia
+                - 2 * self.damping_ratio * omega * velocity
+            )
+            angle += dt * velocity
+            result.append(angle)
+        return np.array(result)
+
+    def bend(self, t):
+        if not 0 <= t <= self.duration:
+            raise ValueError("Time outside arch study")
+        return float(np.interp(t * RATE, np.arange(len(self.history)), self.history))
+
+    def frame(self, t):
+        # Integrate equal arc lengths. The last chord is exactly parallel to
+        # the flower's transported axis, including on the recovery backswing.
+        tangent = np.r_[
+            self.incline, np.linspace(self.incline, self.incline - self.bend(t), 96)
+        ]
+        steps = np.r_[self.basal_m, np.full(96, (self.stalk_m - self.basal_m) / 96)]
+        delta = steps[:, None] * np.column_stack(
+            (np.cos(tangent), np.zeros_like(tangent), np.sin(tangent))
+        )
+        stem = np.vstack((np.zeros(3), delta.cumsum(0))) + [-0.0097, 0, 0.00022]
+        return stem, pitch(pi / 2 - tangent[-1])
+
+    def displacement(self, t):
+        return self.rest_height - self.frame(t)[0][-1, 2]
+
+    def flower(self, t):
+        yield from self.on_stem(*self.frame(t))
+
+    def clock(self, t):
+        return float(
+            np.interp(
+                t,
+                [
+                    0,
+                    self.touch,
+                    self.touch + 0.34,
+                    self.touch + 0.86,
+                    self.lift - 0.48,
+                    self.lift,
+                    self.duration,
+                ],
+                [0, TOUCH, TOUCH + 0.23, TOUCH + 0.35, LIFT - 0.5, LIFT, DURATION],
+            )
+        )
+
+    def placement(self, t, bee, phase=0.0):
+        local = self.clock(t)
+        pose, posture, origin = self.local_pose(local, bee, phase, 1.0)
+        stem, grip_rotation = self.frame(min(t, self.lift))
+        base = stem[-1]
+        # Orbit the far half of the corolla while keeping the head turned in.
+        orbit = ramp(t, 1.05, 2.76)
+        approach = 1 - ramp(t, 2.58, self.touch)
+        depart = max(0, t - self.lift)
+        unroll = ramp(depart, 0, 0.75)
+        heading = yaw(-0.16 * orbit - pi * orbit + pi * unroll)
+        rotation = heading @ grip_rotation
+        pivot = np.array([0.0, 0.0, 5.5]) * bee.instance.parameters["length_m"] / 16
+        center = base + (origin + pivot @ posture) @ rotation
+        if t < self.touch:
+            center += np.array([-0.062 * (1 - ramp(t, 0, 1.10)), 0, 0.0035 * approach])
+            center += np.array([-0.011 * approach, 0, 0]) @ heading
+            center[2] += 0.0013 * sin(5 * t) * approach
+            remaining = self.touch - t
+            center[2] += self.arrival_speed * remaining * (1 - ramp(remaining, 0, 0.27))
+        if depart:
+            # Clear the rim along its normal before rolling upright.
+            rotation = heading @ pitch(
+                (pi / 2 - self.incline + self.bend(self.lift)) * (1 - unroll)
+            )
+            grip_center = (
+                base + (origin + pivot @ posture) @ self.heading @ grip_rotation
+            )
+            center = grip_center + np.array(
+                [
+                    0.013 * ramp(depart, 0, 0.54) + 0.047 * depart**2,
+                    -0.006 * depart,
+                    0.021 * ramp(depart, 0.18, 1.18),
+                ]
+            )
+        body = posture @ rotation
+        return pose, body, center - pivot @ body

@@ -308,3 +308,40 @@ def test_body_joints_move_coat_and_mouthparts_rigidly(assets):
                 atol=1e-12,
             )
     np.testing.assert_array_equal(curled["thorax"], neutral["thorax"])
+
+
+def test_arch_transports_bloom_and_rebounds_after_impact():
+    visit = support.ArchedVisit()
+    for t in (0, visit.touch, 3.6, 3.85, 5.3, 7.5, visit.duration):
+        stem, rotation = visit.frame(t)
+        chords = np.diff(stem, axis=0)
+        lengths = np.linalg.norm(chords, axis=1)
+        assert lengths.sum() == pytest.approx(visit.stalk_m)
+        assert rotation[2] == pytest.approx(chords[-1] / lengths[-1])
+    assert visit.rest_height > 0.08
+    assert visit.bend(visit.touch) == 0
+    assert visit.history.max() > visit.bend(5.3) + 0.08
+    assert visit.bend(4.3) < visit.bend(5.3)
+    assert visit.history.min() < 0
+    assert abs(visit.bend(visit.duration)) < 0.0001
+
+
+def test_orbit_and_inverted_grip(assets):
+    visit = support.ArchedVisit()
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+
+    def centre(t):
+        _, body, origin = visit.placement(t, bee)
+        return origin + 0.0055 * body[2] - visit.frame(t)[0][-1]
+
+    assert centre(1)[0] < 0 < centre(3)[0]
+    assert centre(1.85)[1] > 0.008
+    assert visit.placement(5.3, bee)[1][2, 2] < -0.55
+    for t in (visit.touch, 3.55, 3.85, 5.3, visit.lift):
+        stem, rotation = visit.frame(t)
+        parts = list(visit.visitor(t, bee))
+        assert min(p.triangles[:, :, 2].min() for p in parts) > 0
+        claws = [p.triangles.reshape(-1, 3)[-1] for p in parts if "/claw" in p.name]
+        centres = np.array(claws).reshape(6, 2, 3).mean(axis=1)
+        targets = visit.foot_sites(visit.clock(t)) @ rotation + stem[-1]
+        assert np.linalg.norm(centres - targets, axis=1).max() < 0.000033

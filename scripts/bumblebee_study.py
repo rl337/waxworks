@@ -213,7 +213,11 @@ def run(job, mode):
     out.mkdir(parents=True, exist_ok=True)
     assets = build_injector(WaxworksConfig()).inject(AssetActions)
     gpu = MetalMotionProbe()
-    if mode == "proof":
+    if mode in ("arch", "arch-frames"):
+        from bee_arch import run_arch
+
+        run_arch(out, gpu, assets, mode == "arch-frames")
+    elif mode == "proof":
         proof(out, gpu, assets)
     else:
         from bee_landing import landing

@@ -171,7 +171,7 @@ class BumblebeeStudy(ProductionCommand):
     @classmethod
     def add_args(cls,parser):
         ProductionCommand.add_args(parser)
-        parser.add_argument('--mode',choices=('proof','contact','landing'),default='proof')
+        parser.add_argument('--mode',choices=('proof','contact','landing','arch','arch-frames'),default='proof')
     def invocation(self):
         return ROOT/'scripts/moving_ray_study.py',['--bumblebee-study',self.args.mode,'--metal-job',self.args.job_id]
 
