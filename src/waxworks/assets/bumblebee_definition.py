@@ -64,6 +64,14 @@ def bumblebee_definition():
                 1.0,
             ),
             ParameterSpec(
+                "pollen_scale",
+                "number",
+                "Linear size of the pollen loads.",
+                1.0,
+                0.0,
+                1.5,
+            ),
+            ParameterSpec(
                 "seed", "integer", "Stable individual variation.", 37, 0, 2147483647
             ),
         ),
@@ -79,7 +87,7 @@ def bumblebee_definition():
                 center_x=f"length_m*({x})/16",
             )
             for name, length, breadth, height, x, z in (
-                ("head", 3.7, 4.8, 4.45, 3.8, 4.6),
+                ("head", 3.35, 4.14, 4.1, 3.9, 4.6),
                 ("thorax", 6.35, 6.2, 6.25, 0, 5.25),
                 ("abdomen", 9.0, 6.36, 6.05, -5.85, 4.97),
             )

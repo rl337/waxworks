@@ -25,3 +25,11 @@ each shot. I also need to see whether a low flower can carry a large worker.
 - Compare a light and heavy load on the same stalk. Show load, ground contact,
   lift and recovery. Bound the lowest moving geometry by the support surface.
   Record the assumed load, compliance and limits of the contact approximation.
+
+### Macro groom and face
+
+- Inspect a front view and a profile. Narrow the head towards the mandibles,
+  frame the compound eyes with swept brow hairs and check the antennal elbows.
+- Compare fine, rearward dorsal hair with shorter, less ordered belly hair.
+  Check that femoral hairs follow the leg and tibial hairs shorten distally.
+- Vary pollen load dimensions independently of fill without resizing the legs.

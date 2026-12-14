@@ -105,14 +105,14 @@ def bristles(name, roots, normals, directions, lengths, widths, color, random):
     side = unit(np.cross(axis, random.normal(size=(count, 3))))
     widths = np.broadcast_to(widths, (count,))[:, None]
     lengths = np.broadcast_to(lengths, (count,))[:, None]
-    mid = roots + lengths * (axis * 0.34 + normals * 0.18)
+    mid = roots + lengths * (axis * 0.39 + normals * 0.21)
     end = roots + lengths * axis
     verts = np.stack(
         (
             roots - side * widths,
             roots + side * widths,
-            mid - side * widths * 0.59,
-            mid + side * widths * 0.59,
+            mid - side * widths * 0.36,
+            mid + side * widths * 0.36,
             end,
         ),
         axis=1,
@@ -120,9 +120,9 @@ def bristles(name, roots, normals, directions, lengths, widths, color, random):
     tri = verts[:, [[0, 1, 2], [1, 3, 2], [2, 3, 4]]].reshape(-1, 3, 3)
     rgb = (
         np.broadcast_to(color, (count, 3))[:, None]
-        * np.array([0.61, 0.85, 1.08])[None, :, None]
+        * np.array([0.74, 0.87, 1.0])[None, :, None]
     ).reshape(-1, 3)
-    n = unit(normals + 0.28 * side)
+    n = unit(normals + 0.13 * side)
     return Part(
         name,
         tri,
@@ -181,83 +181,154 @@ def groom(host, center, p, count):
     roots = np.einsum("ij,ijk->ik", weights, host.triangles[idx])
     normal = unit(np.einsum("ij,ijk->ik", weights, host.normals[idx]))
     normal *= np.where(((roots - center) * normal).sum(1, keepdims=True) > 0, 1, -1)
-    x, y, z = normal.T
     if host.name == "head":
-        keep = ~((abs(y) > 0.54) & (x > 0.04) & (z < 0.83) & (z > -0.65))
-        roots, normal = roots[keep], normal[keep]
+        # Clip the brow against each eye in its own tilted coordinate frame.
+        for sign, origin, axes, radii in eye_frames(p):
+            local = (roots - origin) @ np.linalg.inv(np.array(axes))
+            keep = np.linalg.norm(local / (np.array(radii) + 0.075), axis=1) > 1
+            roots, normal = roots[keep], normal[keep]
     count = len(roots)
     colors = pigment(p["species"], p["caste"] == "queen", host.name, normal, rng)
-    mean = {"head": 0.43, "thorax": 1.03, "abdomen": 0.78}[host.name]
-    lengths = mean * p["pile"] * rng.lognormal(-0.02, 0.21, count).clip(0.45, 1.6)
+    x, y, z = normal.T
+    # A continuous flow field combs the dorsal guard hairs back. The
+    # undercoat is shorter and less aligned. Vary lean locally in tufts.
+    back = np.clip(0.52 + 0.82 * z, 0, 1)
+    if host.name == "head":
+        brow = np.clip(0.58 + z, 0, 1)
+        flow = (2 * brow - 1)[:, None] * Z + 0.65 * y[:, None] * Y - 0.35 * X
+        mean = 0.21 + 0.40 * brow
+        colors *= rng.uniform(1.1, 2.3, (count, 1))
+        scatter = 0.20
+    else:
+        flow = -X - (0.28 * (1 - back))[:, None] * Z
+        mean = (0.97 if host.name == "thorax" else 0.76) * (0.61 + 0.58 * back)
+        scatter = (0.34 - 0.23 * back)[:, None]
+    comb = flow - (normal * flow).sum(1, keepdims=True) * normal
+    tuft = 0.10 * np.sin(5 * roots + np.roll(roots, 1, axis=1))
+    direction = (
+        normal
+        + (0.65 + 0.84 * back[:, None]) * comb
+        + tuft
+        + scatter * rng.normal(size=normal.shape)
+    )
+    lengths = mean * p["pile"] * rng.lognormal(-0.01, 0.145, count).clip(0.57, 1.48)
     if p["species"] == "pascuorum":
         lengths *= 1.18
-    flow = -X if host.name != "head" else -Z
-    comb = flow - (normal @ flow)[:, None] * normal
-    direction = normal + 0.81 * comb + 0.36 * rng.normal(size=normal.shape)
-    lengths *= np.clip(1.12 + normal[:, 2] * 0.58, 0.43, 1)
     return bristles(
         host.name + "/pile",
         roots,
         normal,
         direction,
         lengths,
-        rng.uniform(0.010, 0.023, count),
+        rng.uniform(0.0045, 0.0105, count),
         colors,
         rng,
     )
 
 
+HEAD = 3.9 * X + 4.6 * Z
+
+
+def face_length(p):
+    return p["face"] * (1.14 if p["species"] == "hortorum" else 1.0)
+
+
+def skull(p):
+    # Broad crown, narrow cheeks and a forward sloping lower face.
+    angle = np.arange(80) * pi / 40
+    polar = np.linspace(0.002, pi - 0.002, 41)[:, None]
+    z = np.cos(polar)
+    width = np.sin(polar) * (1 + 0.32 * z)
+    points = np.stack(
+        np.broadcast_arrays(
+            1.63 * width * np.cos(angle) - 0.53 * z,
+            1.97 * p["girth"] * width * np.sin(angle),
+            2.05 * face_length(p) * z,
+        ),
+        axis=2,
+    )
+    return sheet("head", HEAD + points, CUTICLE)
+
+
+def eye_frames(p):
+    for sign in (-1, 1):
+        normal = unit(0.60 * X + sign * 0.80 * Y)
+        side = np.cross(Z, normal)
+        up = unit(Z - 0.15 * X + 0.10 * sign * Y)
+        yield (
+            sign,
+            HEAD + 0.91 * X + sign * 1.51 * p["girth"] * Y + 0.08 * face_length(p) * Z,
+            (side, -normal, up),
+            (0.68, 0.56, 1.19 * face_length(p)),
+        )
+
+
 def face(center, p, sweep):
     g = p["girth"]
-    for sign in (-1, 1):
+    down = face_length(p) * Z
+    yield oval(
+        "head/clypeus",
+        center + 1.53 * X - 0.93 * down,
+        [0.36, 0.73 * g, 0.55],
+        CUTICLE,
+        detail=18,
+        taper=0.12,
+    )
+    yield oval(
+        "head/labrum",
+        center + 1.54 * X - 1.37 * down,
+        [0.24, 0.53 * g, 0.21],
+        LEG,
+        detail=14,
+    )
+    for sign, origin, axes, radii in eye_frames(p):
         name = f"head/{sign}/"
-        normal = unit(0.61 * X + sign * 0.82 * Y)
-        side = np.cross(Z, normal)
-        yield oval(
-            name + "eye",
-            center + 1.01 * X + sign * 1.63 * g * Y + 0.19 * Z,
-            [0.79, 0.62, 1.41],
-            [0.009, 0.006, 0.006],
-            (side, -normal, Z),
-            "eye",
-            23,
-        )
-        # Scape, pedicel and ten flagellomeres.
-        base = center + 1.62 * X + 0.61 * sign * Y + 0.52 * Z
-        a = sign * 0.57 + 0.4 * sweep
-        elbow = base + 1.143 * (cos(a) * X + sin(a) * Y) + 1.46 * Z
-        yield tube(name + "scape", [base, elbow], [0.128, 0.096])
-        hinge = elbow + 0.21 * X + 0.12 * sign * Y
-        yield tube(name + "pedicel", [elbow, hinge], 0.127)
+        yield oval(name + "eye", origin, radii, [0.009, 0.005, 0.005], axes, "eye", 32)
+        base = center + 1.57 * X + 0.39 * sign * Y + 0.17 * down
+        a = sign * 0.89 + 0.34 * sweep
+        elbow = base + 1.27 * (cos(a) * X + sin(a) * Y) + 1.16 * Z
+        bow = (base + elbow) / 2 + 0.15 * Z
+        yield tube(name + "scape", [base, bow, elbow], [0.10, 0.12, 0.09], sides=14)
+        hinge = elbow + 0.12 * X + 0.18 * sign * Y - 0.07 * Z
+        yield tube(name + "pedicel", [elbow, hinge], 0.126, sides=12)
         u = np.linspace(0, 1, 11)[:, None]
-        b = sign * 0.97 + 0.55 * sweep
+        b = sign * 1.17 + 0.45 * sweep
         arc = (
-            hinge + 2.266 * u * (cos(b) * X + sin(b) * Y) + (0.42 * u - 1.5 * u**2) * Z
+            hinge + 2.15 * u * (cos(b) * X + sin(b) * Y) - (1.45 * u + 0.54 * u**2) * Z
         )
         for j, (a, b) in enumerate(zip(arc, arc[1:])):
             yield tube(
                 name + f"flagellomere{j}",
                 [a, (a + b) / 2, b],
-                np.array([0.086, 0.11, 0.086]) * (1 - 0.023 * j),
+                np.array([0.098, 0.113, 0.101]) * (1 - 0.018 * j),
+                sides=12,
             )
-        jaw = center + 1.45 * X + 0.55 * sign * Y - 1.17 * Z
+        yield oval(name + "antennal-tip", arc[-1], [0.085] * 3, LEG, detail=9)
+        yield oval(name + "elbow", elbow, [0.134] * 3, CUTICLE, detail=9)
+        jaw = center + 1.13 * X + 0.72 * g * sign * Y - 1.34 * down
         yield tube(
             name + "mandible",
             [
                 jaw,
-                jaw + 0.32 * X - 0.42 * Z,
-                jaw + 0.39 * X - 0.48 * sign * Y - 0.7 * Z,
+                jaw + 0.29 * X - 0.29 * Z,
+                jaw + 0.44 * X - 0.39 * g * sign * Y - 0.55 * Z,
+                jaw + 0.49 * X - 0.79 * g * sign * Y - (0.75 + 0.055 * sign) * Z,
             ],
-            [0.16, 0.25, 0.062],
+            [0.16, 0.22, 0.155, 0.033],
+            CUTICLE,
+            sides=16,
         )
     for j in (-1, 0, 1):
         yield oval(
             f"head/ocellus{j}",
-            center + (0.69 if not j else 0.35) * X + j * 0.52 * Y + 1.99 * Z,
-            [0.176] * 3,
+            center
+            + (0.56 if not j else 0.19) * X
+            + j * 0.47 * Y
+            + (1.79 if not j else 1.89) * down,
+            [0.126] * 3,
             BLACK,
             material="eye",
-            detail=7,
+            detail=9,
         )
 
 
@@ -343,10 +414,19 @@ def leg(pair, sign, pose, p):
     joint = hip + 0.53 * out - 0.37 * Z
     yield tube(name + "coxa", [hip, joint], [0.36, 0.28])
     yield oval(name + "trochanter", joint, [0.31] * 3, LEG, detail=6)
-    yield tube(name + "femur", [joint, (joint + knee) / 2, knee], [0.27, 0.39, 0.22])
+    femur = tube(
+        name + "femur", [joint, (joint + knee) / 2, knee], [0.32, 0.51, 0.26], sides=16
+    )
+    yield femur
     yield oval(name + "knee", knee, [0.242] * 3, CUTICLE, detail=6)
     if pair < 2:
-        yield tube(name + "tibia", [knee, ankle], [0.148, 0.226])
+        tibia = tube(
+            name + "tibia",
+            [knee, (knee + ankle) / 2, ankle],
+            [0.195, 0.277, 0.21],
+            sides=16,
+        )
+        yield tibia
     else:
         # Flattened, flared hind tibia with a polished outer face and bristle fringe.
         tangent = unit(ankle - knee)
@@ -361,12 +441,13 @@ def leg(pair, sign, pose, p):
             + (breadth * np.cos(a))[:, :, None] * cross
             + 0.18 * np.sin(a)[:, :, None] * lateral
         )
-        yield sheet(name + "tibia", contour, CUTICLE)
+        tibia = sheet(name + "tibia", contour, CUTICLE)
+        yield tibia
         for k in (-1, 1):
             if not p["density"]:
                 continue
             rng = np.random.default_rng([p["seed"], sign + 1, k + 1])
-            t = rng.uniform(0.24, 0.9, (53, 1))
+            t = rng.uniform(0.16, 0.96, (max(1, round(165 * p["density"])), 1))
             roots = (
                 knee
                 + t * (ankle - knee)
@@ -377,14 +458,14 @@ def leg(pair, sign, pose, p):
                 name + f"fringe{k}",
                 roots,
                 n,
-                n + 0.54 * tangent - 0.26 * k * cross,
-                rng.uniform(0.39, 0.79, len(t)),
-                0.015,
+                0.58 * n + 1.39 * tangent - 0.26 * k * cross,
+                p["pile"] * rng.uniform(0.38, 0.64, len(t)) * (1 - 0.72 * t[:, 0]),
+                0.008,
                 [0.19, 0.083, 0.022],
                 rng,
             )
-        if p["pollen"] > 0:
-            fill = p["pollen"] ** 0.42
+        if p["pollen"] * p["pollen_scale"] > 0:
+            fill = p["pollen_scale"] * p["pollen"] ** 0.42
             yield oval(
                 name + "pollen",
                 knee + 0.595 * (ankle - knee) + (0.145 + 0.25 * fill) * lateral,
@@ -395,26 +476,41 @@ def leg(pair, sign, pose, p):
                 16,
                 0.18,
             )
-    # Sparse tibial and femoral setae break the silhouette of the cuticle.
-    for index, (start, end, radius) in enumerate(
-        ((joint, knee, 0.32), (knee, ankle, 0.18))
+    # Sample the actual posed facets, leaving the pollen basket exposed.
+    for index, (host, start, end) in enumerate(
+        ((femur, joint, knee), (tibia, knee, ankle))
     ):
-        if not p["density"] or (index and pair == 2):
+        if not p["density"]:
             continue
         rng = np.random.default_rng([p["seed"], pair, sign + 1, index])
-        direction = unit(end - start)
-        across = unit(np.cross(direction, Z if abs(direction[2]) < 0.9 else X))
-        a = rng.uniform(0, 2 * pi, (160, 1))
-        n = np.cos(a) * across + np.sin(a) * np.cross(across, direction)
-        roots = start + rng.uniform(0.05, 0.95, (160, 1)) * (end - start) + radius * n
+        count = max(1, round((940 if not index else 690) * p["density"]))
+        # Fix face IDs across poses. A changing tibial length must not
+        # resample the coat or change which hairs border the basket.
+        idx = rng.integers(len(host.triangles), size=count)
+        if index and pair == 2:
+            idx = idx[
+                (idx // 2 % 16 >= 8) | (idx // 2 % 16 == 0) | (idx // 2 % 16 == 7)
+            ]
+        count = len(idx)
+        roots = np.einsum(
+            "ij,ijk->ik", rng.dirichlet((1, 1, 1), count), host.triangles[idx]
+        )
+        axis = unit(end - start)
+        u = ((roots - start) @ axis) / np.linalg.norm(end - start)
+        n = unit(roots - start - u[:, None] * (end - start))
+        back = np.clip(0.75 - 0.28 * n[:, 0] + 0.20 * abs(n[:, 1]), 0.4, 1)
+        length = 0.39 - 0.31 * u if index else 0.56 * back
+        lean = n * 0.54 + 1.22 * axis - 0.38 * Z + 0.085 * rng.normal(size=n.shape)
+        if not len(u):
+            continue
         yield bristles(
             name + "setae" + str(index),
             roots,
             n,
-            n + direction,
-            rng.uniform(0.12, 0.39, len(n)),
-            0.012,
-            [0.12, 0.064, 0.027],
+            lean,
+            length * p["pile"] * rng.uniform(0.72, 1.19, len(u)),
+            rng.uniform(0.004, 0.009, len(u)),
+            [0.128, 0.091, 0.054],
             rng,
         )
     # One large basitarsus and four smaller tarsomeres.
@@ -454,18 +550,17 @@ class Bumblebee:
     def body(self):
         p = self.instance.parameters
         g = p["girth"]
-        head = np.array([3.8, 0, 4.6])
-        long = p["face"] * (1.14 if p["species"] == "hortorum" else 1.0)
+        head = HEAD
         regions = [
             (
-                oval("head", head, [1.85, 2.4 * g, 2.225 * long], CUTICLE, detail=32),
+                skull(p),
                 head,
-                6500,
+                14000,
             ),
             (
                 oval("thorax", 5.25 * Z, [3.175, 3.1 * g, 3.125], CUTICLE, detail=36),
                 5.25 * Z,
-                19000,
+                42000,
             ),
             (
                 oval(
@@ -478,7 +573,7 @@ class Bumblebee:
                     taper=0.13,
                 ),
                 -5.85 * X + 4.97 * Z,
-                21000,
+                47000,
             ),
         ]
         parts = []
@@ -497,8 +592,8 @@ class Bumblebee:
 
         def parts():
             yield from self.body
-            yield from face(np.array([3.8, 0, 4.6]), p, pose.antenna_sweep)
-            jaw = 5.26 * X + 2.97 * Z
+            yield from face(HEAD, p, pose.antenna_sweep)
+            jaw = HEAD + 1.21 * X - 1.68 * face_length(p) * Z
             reach = (1.38 if p["species"] == "hortorum" else 1.0) * pose.probe
             yield tube(
                 "proboscis",

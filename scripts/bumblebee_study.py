@@ -42,7 +42,7 @@ def floor():
 
 
 def render(gpu, parts, size, span, tilt, target, samples=24, aperture=0.00009):
-    tags = {"wing": 2, "eye": 3, "pile": 4}
+    tags = {"wing": 2, "eye": 3, "pile": 4, "cuticle": 5}
     bumps = {"cuticle": 0.04, "pollen": 0.29, "ground": 0.02}
     xyz = np.concatenate([p.triangles for p in parts]).astype("<f4").tobytes()
     rgb = np.concatenate([p.colors for p in parts]).astype("<f4").tobytes()
@@ -55,6 +55,17 @@ def render(gpu, parts, size, span, tilt, target, samples=24, aperture=0.00009):
         [len(p.triangles) for p in parts],
         axis=0,
     )
+    # Eye surface grid coordinates stay attached through the turntable.
+    offset = 0
+    for part in parts:
+        n = len(part.triangles)
+        if part.name.endswith("/eye"):
+            columns = int(np.sqrt(n))
+            faces = np.arange(n)
+            records[offset : offset + n, 0] = faces // 2 % columns
+            records[offset : offset + n, 1] = faces // (2 * columns)
+            records[offset + 1 : offset + n : 2, 2] = -3
+        offset += n
     n = len(records)
     scene = SimpleNamespace(
         vertices=xyz, order=range(n), topology=("bee", n), rest_positions=xyz
@@ -114,8 +125,31 @@ def proof(out, gpu, assets):
 
         if not i:
             view(-0.71, 0.53, 0.025, (1440, 960), 56).save(out / "worker.png")
-            view(-1.4, 0.28, 0.022, (850, 630)).save(out / "front.png")
+            straight = yaw(-np.arctan2(1, 0.22))
+            centered = list(move(mesh, straight, np.array([-0.005, 0, 0]) @ straight))
+            render(
+                gpu, centered + [floor()], (1200, 800), 0.0098, 0.015, (0, 0.00465), 64
+            ).save(out / "front.png")
             view(0.24, 0.18, 0.026, (980, 600)).save(out / "profile.png")
+            loads = Image.new("RGB", (1800, 455), "#eff2e9")
+            labels = ImageDraw.Draw(loads)
+            for column, scale in enumerate((0.0, 0.55, 1.15)):
+                params = dict(bee.instance.parameters, pollen_scale=scale)
+                version = assets.bumblebee(**params)
+                oriented = list(
+                    move(version.mesh(pose), yaw(0.22), np.array([0.0017, 0, 0]))
+                )
+                panel = render(
+                    gpu, oriented + [floor()], (588, 402), 0.022, 0.14, (0, 0.0047), 48
+                )
+                loads.paste(panel, (6 + 600 * column, 6))
+                labels.text(
+                    (16 + 600 * column, 416),
+                    f"Pollen scale  {scale:g}x",
+                    fill="#203b36",
+                    font=title,
+                )
+            loads.save(out / "pollen.jpg", quality=96)
             path = out / "turntable.partial.mp4"
             writer = ff.write_frames(str(path), (960, 640), fps=24, quality=9)
             writer.send(None)

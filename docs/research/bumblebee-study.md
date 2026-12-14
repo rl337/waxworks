@@ -19,8 +19,13 @@ Compare the [Big Eight plate](https://www.bumblebeeconservation.org/wp-content/u
 
 ## Anatomy at macro scale
 
+Two supplied close-ups guide the most recent pass. The [Interstate Pest side view](https://www.interstatepest.com/pest-library/hymenoptera/bees/bumble-bees/) shows a rearward sweep across the back, a shorter irregular underside and long hairs following the thicker femora. The [Forest Preserve District of Will County face view](https://www.reconnectwithnature.org/headlines/news/the-plight-of-the-bumble-bee) shows the eyes flanking a hairy brow, antennae rising from near the centre and the cheeks converging on the mandibles. Use these as visual guides only. Both images remain outside the pack.
+
+The groom uses a local direction field on each body surface. Each ribbon narrows to 36% of its base width at the intermediate section and ends at a single vertex. The tibial hairs shorten towards the feet. Compare the front and profile renders with the rotating worker for coverage around the eyes and legs.
+
+
 - [Antennal micrographs](https://bumblebee.org/bodyAntenna.htm) inform the long scape, short pedicel and ten flagellomeres per female antenna. Move both elbows while keeping the bases on the head.
-- [Compound eyes and simple eyes](https://bumblebee.org/bodyEyehtm.htm) distinguish the large paired lateral eyes from the three small ocelli on the crown. The model uses smooth reflective surfaces, without individual facets. Check the mandibles and extendible proboscis in profile.
+- [Compound eyes and simple eyes](https://bumblebee.org/bodyEyehtm.htm) distinguish the large paired lateral eyes from the three small ocelli on the crown. The Metal preview staggers tiny lens highlights in surface coordinates on the compound eyes. The static GLBs retain smooth reflective eye geometry. Check the mandibles and extendible proboscis in profile.
 - [Wing anatomy](https://bumblebee.org/bodyWing.htm) shows a smaller hindwing coupled to each forewing. Each pair sweeps together. Four translucent membranes and simplified veins stand in for the full vein network and microscopic hooks.
 - [Xerces identification guide](https://xerces.org/sites/default/files/publications/21-041_01_web-print.pdf#page=10) shows the pollen basket on a female hind tibia. Keep the load against the broad outer surface. Its size can change independently of the visitor mass.
 - [Pretarsal anatomy](https://documentserver.uhasselt.be/bitstream/1942/26391/1/Asperges.pdf#page=7) is a **honeybee proxy** for the paired claws. The model has six jointed legs with five tarsal units each. Claw attachment is posed, without a simulated adhesive pad.
@@ -33,7 +38,7 @@ Use a Waxworks development environment with NumPy installed for detailed geometr
 ```sh
 PYTHONPATH=src .venv/bin/python -m waxworks.cli assets export-bee \
   --output build/bee.glb --param species=lapidarius --param length_m=0.017 \
-  --param seed=23 --param pollen=0.5 --param pile=1.15
+  --param seed=23 --param pollen=0.5 --param pollen_scale=0.65 --param pile=1.15
 ```
 
 | Input | Range and meaning |
@@ -43,7 +48,9 @@ PYTHONPATH=src .venv/bin/python -m waxworks.cli assets export-bee \
 | length_m | 0.009–0.026 m excluding hair and appendages |
 | girth, face, wing_scale | Relative breadth 0.83–1.17, face elongation 0.9–1.16, wing scale 0.8–1.2 |
 | pile, density | Length multiplier 0.35–1.5, strand count multiplier 0–2. Zero density exposes the body. |
-| pollen, seed | Paired load 0–1, integer seed 0–2147483647. Keep seed fixed across poses. |
+| pollen | Basket fill from 0 to 1. At zero both loads are absent. |
+| pollen_scale | Multiplier from 0 to 1.5 on all three load dimensions at fixed fill. Default 1. Set 0 for bare baskets. The pollen plate shows 0, 0.55 and 1.15 at 0.68 fill. |
+| seed | Integer from 0 to 2147483647. Keep seed fixed across poses. |
 
 For a new pose, rebuild from the same parameters. In the example pack each entry in `bees.json` contains the arguments for one GLB, including its initial pose. The GLBs contain named mesh nodes, vertex colours, materials and recipe metadata. Each is a static Y-up snapshot. Animate the Python model in metres, Z up, head towards positive X.
 

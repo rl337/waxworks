@@ -147,3 +147,68 @@ def test_claws_follow_six_petal_sites_during_load_transfer(assets):
         drop = load.displacement(t)
         targets = load.landing_sites @ load.rotation(drop) + load.stalk(drop)[-1]
         assert np.linalg.norm(centres - targets, axis=1).max() < 0.000033
+
+
+def strands(part):
+    triangles = part.triangles.reshape(-1, 3, 3, 3)
+    roots = triangles[:, 0, :2].mean(1)
+    tips = triangles[:, 2, 2]
+    return roots, tips - roots
+
+
+def test_dorsal_comb_and_fine_taper(assets):
+    parts = {p.name: p for p in assets.bumblebee(density=0.25).mesh()}
+    fur = parts["thorax/pile"]
+    roots, hairs = strands(fur)
+    upper = roots[:, 2] > 0.0076
+    lower = roots[:, 2] < 0.0029
+    assert (hairs[upper, 0] < 0).mean() > 0.90
+    assert (
+        np.linalg.norm(hairs[upper], axis=1).mean()
+        > 1.5 * np.linalg.norm(hairs[lower], axis=1).mean()
+    )
+    tri = fur.triangles.reshape(-1, 3, 3, 3)
+    width = np.linalg.norm(tri[:, :, 1] - tri[:, :, 0], axis=2)
+    assert (width[:, 2] < 0.4 * width[:, 0]).all()
+    assert width[:, 0].max() < 0.000022
+    head = parts["head"].triangles.reshape(-1, 3)
+    assert np.ptp(head[head[:, 2] < 0.0034, 1]) < 0.7 * np.ptp(
+        head[head[:, 2] > 0.005, 1]
+    )
+
+
+def test_tibial_setae_shorten_toward_ankle(assets):
+    bee = assets.bumblebee(density=0.45)
+    for pose in (model.BeePose(), model.BeePose(gather=0.8)):
+        parts = {p.name: p for p in bee.mesh(pose)}
+        for name in ("fore1/", "middle-1/", "hind1/"):
+            roots, hairs = strands(parts[name + "setae1"])
+            lengths = np.linalg.norm(hairs, axis=1)
+            assert (
+                lengths[roots[:, 2] > np.quantile(roots[:, 2], 0.75)].mean()
+                > 1.7 * lengths[roots[:, 2] < np.quantile(roots[:, 2], 0.25)].mean()
+            )
+            assert (hairs[:, 2] < 0).mean() > 0.95
+            assert (
+                np.linalg.norm(strands(parts[name + "setae0"])[1], axis=1).mean()
+                > lengths.mean()
+            )
+
+
+def test_pollen_scale_preserves_leg_and_fill(assets):
+    def mesh(scale):
+        return {
+            p.name: p.triangles
+            for p in assets.bumblebee(density=0, pollen=0.45, pollen_scale=scale).mesh()
+        }
+
+    empty, small, large = map(mesh, [0, 0.5, 1])
+    for side in ("hind1/", "hind-1/"):
+        name = side + "pollen"
+        assert name not in empty
+        np.testing.assert_allclose(
+            np.ptp(large[name], axis=(0, 1)), 2 * np.ptp(small[name], axis=(0, 1))
+        )
+        np.testing.assert_array_equal(large[side + "tibia"], empty[side + "tibia"])
+    with pytest.raises(ValueError):
+        mesh(1.51)
