@@ -423,7 +423,7 @@ reference photographs again when adding open flowers.
 ### Flower to seed and four-species composition studies
 
 Run the worker as for germination. The proof renders three patch views and
-twelve reproductive poses. Omit the trailing `-- --proof` to encode both clips.
+fourteen reproductive poses. Omit the trailing `-- --proof` to encode both clips.
 
 ```sh
 .venv/bin/python productions/rain_cave/operations/watcher.py --submit fruit-study --timeout-seconds 480 -- --proof
@@ -469,3 +469,35 @@ This small planting tests silhouette, colour and sightlines. The neighbours
 use staggered whole-plant scaling with fixed bases. Draba starts in bloom.
 Its own germination, bolting, senescence and two-valved fruit still need
 animation. The two grasses remain vegetative in the intended composition.
+
+#### Rest-space shading and petal contact
+
+In the macro renderer a deforming triangle can supply three rest positions
+in metres. The ray hit's barycentric coordinates interpolate that position
+for pigment noise, fine grain and relief. The shader transforms the height
+gradient into the deformed tangent plane and limits the slope on folds.
+Soil beyond this triangle prefix keeps its original per-clod texture origin.
+The study binds named organs at fixed reference poses, including the coat
+before swelling and each seed before release. The same rest positions must
+follow those corners after a seek or a change of draw order.
+
+The fruit study renders a small texture test on Metal before starting the
+take. It moves a planar sample and its camera together. The pigment and
+grain tests also resize the sample. The report records mean absolute RGB
+differences in 8-bit levels, with a world-space control for each comparison.
+The bound cases must stay below 0.25 levels and each control must exceed 1.
+
+From full opening through petal withdrawal, each flower solves contact
+between two deformable layers in its local coordinate frame. Projected
+quad bounds cover both triangles of each cell. The contact envelope uses
+0.06 mm of clearance. The softer petal takes 80% of the separation and
+the sepal takes 20%. A cantilever approximation distributes deflection
+towards the free edge. These are artistic settings. Each pose starts from
+the authored motion, so evaluation order cannot change the outcome.
+This is a one-sided, quasi-static shell constraint. It assumes the petals
+remain outside the calyx and does not solve petal self-contact, friction,
+inertia or collisions with the rest of the plant.
+
+For the 63-second review cut inspect 0:47 and 0:47.5, corresponding to
+`fruit-192.png` and `fruit-204.png`. Look for green sepal tips crossing
+the scarlet surface and for abrupt motion as the edges separate.

@@ -2,6 +2,7 @@
 
 from contextlib import ExitStack
 from functools import lru_cache
+from types import SimpleNamespace
 
 import imageio_ffmpeg
 import numpy as np
@@ -26,7 +27,7 @@ from waxworks.rendering.metal_motion import MetalMotionProbe
 
 COUNT = SECONDS * FPS
 MIXED = 10 * FPS
-KEYS = [0, 63, 140, 223, 299, 371, 445, 467, 484, 490, 504, 575]
+KEYS = [0, 63, 140, 192, 204, 223, 299, 371, 445, 467, 484, 490, 504, 575]
 WIDE = [0, 90, 200]
 
 
@@ -175,11 +176,61 @@ def camera(t):
     return {k: start[k] * (1 - w) + target[k] * w for k in target}
 
 
+def verify_texture_attachment(gpu):
+    """Track a front-facing textured triangle while matching camera motion."""
+    rest = np.array(
+        [[-0.004, 0, -0.003], [0.004, 0, -0.003], [0, 0, 0.005]], dtype="<f4"
+    )
+
+    def render(dx, scale, bump, bind):
+        vertices = (rest * scale + [dx, 0, 0]).astype("<f4")
+        scene = SimpleNamespace(
+            vertices=vertices.tobytes(),
+            order=range(1),
+            topology=("texture-test", 1),
+            rest_positions=rest.tobytes() if bind else b"",
+        )
+        pixels = gpu.render_macro(
+            scene,
+            np.array([0.18, 0.062, 0.024], "<f4").tobytes(),
+            96,
+            64,
+            samples=4,
+            target_x=dx,
+            target_z=0,
+            tilt=0,
+            aperture=0,
+            distance=0.006 * scale,
+            span=0.0015 * scale,
+            surfaces=np.array([0, 0, 0, bump], "<f4").tobytes(),
+            rebuild=True,
+        )
+        return np.frombuffer(pixels, np.uint8).reshape(-1, 4)[:, :3].astype(float)
+
+    errors = {}
+    # A tiny nonzero bump isolates the matte colour field during resizing.
+    # The slope magnitude itself changes under nonuniform deformation.
+    for name, scale, bump in [
+        ("relief", 1.0, 0.32),
+        ("pigment", 1.8, 0.000001),
+        ("grain", 1.8, 0.0),
+    ]:
+        reference = render(0, 1.0, bump, True)
+        for bind in (False, True):
+            moved = render(0.0031, scale, bump, bind)
+            error = float(np.abs(moved - reference).mean())
+            errors[name + ("_rest" if bind else "_world")] = error
+            if (bind and error > 0.25) or (not bind and error < 1):
+                raise RuntimeError(f"Texture attachment check failed: {errors}")
+    return errors
+
+
 def run(out, proof=False):
     out.mkdir(parents=True, exist_ok=True)
     track, r = simulate(stats={}, frames=N, collider=contact_shapes)
     frames = np.broadcast_to(track[-1], (MIXED + COUNT, *track.shape[1:]))
-    stats = {}
+    gpu = MetalMotionProbe()
+    stats = {"texture_error": verify_texture_attachment(gpu)}
     selected = WIDE + [MIXED + i for i in KEYS]
     movies = [("patch", MIXED), ("fruit", COUNT)]
     with ExitStack() as stack:
@@ -198,7 +249,7 @@ def run(out, proof=False):
                 stack.callback(writer.close)
                 writers.append(writer)
         for i, pixels in render_frames(
-            MetalMotionProbe(),
+            gpu,
             [frames],
             r,
             SIZE,

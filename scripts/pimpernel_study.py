@@ -11,6 +11,7 @@ from PIL import Image
 from soil_macro import FPS, render_frames, simulate
 
 from waxworks.environment.pimpernel import DURATION, contact_shapes, pose, ramp
+from waxworks.environment.plant_textures import rest_positions
 from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.metal_motion import MetalMotionProbe
 
@@ -31,6 +32,7 @@ def packet(t, sample_pose=pose):
     return (
         SimpleNamespace(
             topology=topology,
+            rest_positions=rest_positions(organs),
             corner_attributes=corner_attributes[0].tobytes(),
             order=range(len(points)),
             vertices=(points * 0.001).astype("<f4").tobytes(),
@@ -139,6 +141,7 @@ def run(out, proof=False):
                     order=range(int(keep.sum())),
                     topology=("section", scene.topology),
                     corner_attributes=scene.corner_attributes,
+                    rest_positions=scene.rest_positions,
                 )
                 data = section_gpu.render_macro(
                     cut,

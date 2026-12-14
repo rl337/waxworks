@@ -8,6 +8,7 @@ import numpy as np
 from waxworks.environment.pimpernel import UP, ramp, surface
 from waxworks.environment.pimpernel_growth import pose as juvenile
 from waxworks.environment.pimpernel_growth import tube
+from waxworks.environment.shell_contact import separate
 
 SECONDS = 24
 RELEASE = 19.6
@@ -160,6 +161,7 @@ def reproductive(i, t, heights):
         tip + (shell[1] - bud_tip) * (1 - 0.998 * ramp(t, 0.72, 2.37)),
         *shell[2:],
     )
+    lobes, sepals, pigments = [], [], []
     for j in range(5):
         phi = 2 * pi * j / 5 + 0.16 * i
         radial = x * cos(phi) + y * sin(phi)
@@ -178,6 +180,7 @@ def reproductive(i, t, heights):
             + 0.032 * np.sin(9 * v + phi) * np.sin(pi * u**3)
             + 0.064 * sin(phi * 3) * u
         )
+        height += 0.045 * opening
         points = (
             tip
             + distance[:, :, None] * radial
@@ -196,11 +199,9 @@ def reproductive(i, t, heights):
             + 0.08 * np.sin(5 * v + phi)
             + 0.14 * u
         )[:, :, None]
-        yield surface(
-            name + "-lobe" + str(j), points, mix(red * tint, [0.29, 0.094, 0.022], fade)
-        )
+        lobes.append(points)
+        pigments.append(mix(red * tint, [0.29, 0.094, 0.022], fade))
         # Sepals remain attached outside the maturing fruit.
-        sep = old[2 + j]
         s = np.linspace(0, 1, 13)[:, None]
         q = np.linspace(-1, 1, 7)[None, :]
         a = 2 * pi * j / 5 + q * (0.61 - 0.596 * s**1.38)
@@ -208,15 +209,11 @@ def reproductive(i, t, heights):
         r = 0.12 + 0.81 * np.sin(0.88 * pi * s) ** 0.74 + 0.08 * q * q
         r = mix(r, 3.09 * s**0.72, opening) + fruit * 0.46 * np.sin(pi * s)
         h = mix(
-            2.91 * s - 0.09, s * (0.27 + 0.98 * fruit) - 0.45 * np.sin(pi * s), opening
+            2.91 * s - 0.09,
+            s * (0.27 + 0.98 * fruit) - 0.45 * np.sin(pi * s) - 0.09 * (1 - s),
+            opening,
         )
-        sepal = surface(
-            sep[0],
-            tip + r[:, :, None] * ray + h[:, :, None] * axis,
-            mix([0.064, 0.174, 0.018], [0.41, 0.25, 0.085], dry),
-            bump=0.04,
-        )
-        yield (sepal[0], mix(sep[1], sepal[1], ramp(t, 0, 0.75)), *sepal[2:])
+        sepals.append(tip + r[:, :, None] * ray + h[:, :, None] * axis)
         size = 0.005 + opening * (1 - 0.999 * fade)
         filament = tip + size * (axis * 1.29 * s + radial * (0.16 + 0.83 * s**1.4))
         yield tube(
@@ -241,6 +238,23 @@ def reproductive(i, t, heights):
             np.array([0.165, 0.249, 0.138]) * size,
             [0.99, 0.53, 0.027],
         )
+    if 3.7 <= t <= 10.8:
+        # Work relative to the flower so the contact grid follows the stalk.
+        frame = np.column_stack([x, y, axis])
+        petals, calyx = separate(
+            np.asarray(lobes) - tip, np.asarray(sepals) - tip, frame
+        )
+        lobes, sepals = petals + tip, calyx + tip
+    for j in range(5):
+        yield surface(name + "-lobe" + str(j), lobes[j], pigments[j])
+        sep = old[2 + j]
+        sepal = surface(
+            sep[0],
+            sepals[j],
+            mix([0.064, 0.174, 0.018], [0.41, 0.25, 0.085], dry),
+            bump=0.04,
+        )
+        yield (sepal[0], mix(sep[1], sepal[1], ramp(t, 0, 0.75)), *sepal[2:])
     style = tip + axis * s * (size * 1.67 + 0.02)
     yield tube(
         name + "-style",

@@ -287,6 +287,7 @@ def render_frames(
                 vertices=shoot.vertices + triangles.tobytes() + debris.tobytes(),
                 order=range(len(palette)),
                 topology=(shoot.topology, len(palette)),
+                rest_positions=getattr(shoot,"rest_positions",b""),
                 corner_attributes=getattr(shoot,"corner_attributes",b""),
             )
             buffers = dict(
