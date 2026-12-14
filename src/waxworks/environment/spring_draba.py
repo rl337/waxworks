@@ -195,9 +195,15 @@ def scape(height, reach, t, crown):
     return path, bolt, stretch
 
 
-def attachment(j, t, path, bolt, stretch):
+def bloom_time(j, height):
+    # Uneven intervals within each raceme. Keep the filmed lower fruit on cue.
+    pauses = (0.0, 0.43, 1.32, 1.71, 2.67, 3.12, 4.15)
+    return 7.72 + pauses[j] + 0.14 * sin((height - 53) * 1.31) * sin(1.9 * j)
+
+
+def attachment(j, t, path, bolt, stretch, height):
     fraction = 1 - j / (FLOWERS - 1)
-    age = t - 7.72 - 0.66 * j
+    age = t - bloom_time(j, height)
     spacing = 1 - 0.82 * (1 - ramp(age, -0.5, 1.6)) * (1 - stretch)
     base = path[-1] - fraction * bolt * (1.8 + 19.2 * stretch) * spacing * UP
     base[:2] = [np.interp(base[2], path[:, 2], path[:, k]) for k in (0, 1)]
@@ -207,9 +213,9 @@ def attachment(j, t, path, bolt, stretch):
 @lru_cache(maxsize=512)
 def release_tip(j, height, bend, age):
     """Freeze the detachment point even while the raceme continues elongating."""
-    t = 7.72 + 0.66 * j + age
+    t = bloom_time(j, height) + age
     path, bolt, stretch = scape(height, bend, t, 1.4 * UP)
-    base, _ = attachment(j, t, path, bolt, stretch)
+    base, _ = attachment(j, t, path, bolt, stretch, height)
     return pedicel(j, base, age, stretch)[0][-1]
 
 
@@ -235,6 +241,72 @@ def pedicel(j, base, age, stretch):
     return stalk, grow, x, y, axis
 
 
+def pistil(name, tip, x, y, axis, size):
+    """Fluted ovary narrowing into a short style and a papillose stigma."""
+    z = np.linspace(0, 1, 25)[:, None]
+    a = np.arange(32)[None, :] * pi / 16
+    spoke = np.cos(a)[:, :, None] * x + np.sin(a)[:, :, None] * y
+    radius = (0.108 + 0.246 * np.sin(pi * z**0.8) ** 0.85) * (1 + 0.065 * np.cos(4 * a))
+    body = tip + size * (radius[:, :, None] * spoke + 0.87 * z[:, :, None] * axis)
+    yield surface(
+        name + "ovary",
+        body,
+        np.array([0.14, 0.276, 0.014])
+        * (0.85 + 0.17 * np.cos(4 * a) + 0.18 * z)[:, :, None],
+        True,
+        0.045,
+    )
+    b = pi * z
+    relief = np.sin(11 * a + 17 * b) * np.cos(7 * a - 9 * b)
+    crown = 0.174 * np.sin(b) * (1 + 0.09 * np.cos(6 * a) + 0.1 * relief)
+    h = 0.89 + 0.105 * np.cos(b) + 0.017 * relief * np.sin(b)
+    yield surface(
+        name + "stigma",
+        tip + size * (crown[:, :, None] * spoke + h[:, :, None] * axis),
+        np.array([0.59, 0.64, 0.095]) * (1 + 0.38 * relief)[:, :, None],
+        True,
+        0.16,
+    )
+
+
+def stamens(name, tip, x, y, axis, size, opening):
+    """Four long and two short stamens with paired pollen sacs."""
+    for k in range(6):
+        a = 0.33 + pi / 4 + k * pi / 3
+        ray = cos(a) * x + sin(a) * y
+        side = cos(a) * y - sin(a) * x
+        height = (0.72 if k % 3 == 0 else 0.93) + 0.036 * sin(3.9 * k)
+        # Rise around the ovary from the receptacle, bending inward near the tip.
+        radius = 0.216 + 0.24 * np.sin(pi * U * 0.83) + (0.11 + 0.105 * opening) * U
+        path = tip + size * (radius * ray + (0.015 + height * U) * axis)
+        yield tube(
+            name + "filament" + str(k),
+            path,
+            size * (0.041 - 0.016 * U[:, 0]),
+            [0.55, 0.61, 0.118],
+        )
+        tilt = 0.32 + 0.23 * sin(2.4 * k) + 0.32 * opening
+        long = axis * cos(tilt) - ray * sin(tilt)
+        outward = ray * cos(tilt) + axis * sin(tilt)
+        b = np.arange(24)[None, :] * pi / 12
+        grain = np.sin(13 * b + 23 * U + k) * np.cos(37 * U - 7 * b)
+        span = np.sin(pi * U) ** 0.55
+        profile = span * (1 + 0.07 * grain)
+        width = 0.143 * profile * np.cos(b)
+        depth = 0.092 * profile * np.sin(b) * (1 - 0.65 * np.exp(-19 * np.cos(b) ** 2))
+        length = 0.31 * (U - 0.37) + 0.018 * np.cos(2 * b) * span
+        sacs = path[-1] + size * (
+            width[:, :, None] * side
+            + depth[:, :, None] * outward
+            + length[:, :, None] * long
+        )
+        colour = (
+            np.array([0.96, 0.57, 0.014])
+            * (0.96 + 0.22 * grain - 0.33 * np.exp(-19 * np.cos(b) ** 2))[:, :, None]
+        )
+        yield surface(name + "anther" + str(k), sacs, colour, True, 0.105)
+
+
 def flower(j, base, age, stretch, height, bend, *, sparse=False):
     name = f"raceme{j}/"
     stalk, grow, x, y, axis = pedicel(j, base, age, stretch)
@@ -250,17 +322,15 @@ def flower(j, base, age, stretch, height, bend, *, sparse=False):
     fade = ramp(age, 2, 2.86)
     # Green pistil surrounded by two short and four long stamens.
     size = grow * (1 - 0.97 * fade)
-    for part, level, radii, colour in (
-        ("ovary", 0.41, [0.34, 0.30, 0.44], [0.16, 0.35, 0.018]),
-        ("stigma", 0.88, [0.16, 0.16, 0.095], [0.49, 0.59, 0.08]),
-    ):
-        yield ellipsoid(
-            name + part,
-            tip + size * level * axis,
-            (x, y, axis),
-            np.array(radii) * size,
-            colour,
-        )
+    yield ellipsoid(
+        name + "receptacle",
+        tip - 0.025 * grow * axis,
+        (x, y, axis),
+        grow * np.array([0.327, 0.327, 0.095]) * (1 - 0.65 * ramp(age, 2.8, 3.9)),
+        GREEN,
+    )
+    yield from pistil(name, tip, x, y, axis, size)
+    yield from stamens(name, tip, x, y, axis, size, opening)
     for k in range(4):
         b = k * pi / 2 + 0.33
         radial, side = x * cos(b) + y * sin(b), y * cos(b) - x * sin(b)
@@ -268,11 +338,33 @@ def flower(j, base, age, stretch, height, bend, *, sparse=False):
         arc = np.sqrt(np.maximum(0, 1 - (2 * np.abs(v) - 1) ** 2))
         length = (1.98 + 0.34 * arc - 0.99 * np.exp(-v * v * 50)) * u
         width = 0.81 * v * (0.08 + 0.92 * np.sin(1.88 * u) ** 0.75)
-        angle = 0.47 + 0.09 * sin(j + 3 * k) + 0.90 * (1 - opening) + 0.22 * fade
-        r = 0.18 + length * cos(angle)
-        h = length * sin(angle) + 0.14 * v * v * u + 0.085 * fade * np.sin(10 * v) * u
-        folded = 0.52 + 0.48 * opening
-        points = tip + grow * folded * (
+        # Integrate the tangent of a bent blade. The distal end rolls back
+        # during emergence and relaxes as the petal spreads.
+        curvature = 1.24 * sin(pi * opening) + 0.11 * opening
+        angle = 1.47 - 1.06 * opening + 0.07 * sin(j + 3 * k) + 0.22 * fade
+        mid = angle + curvature * (0.44 - 0.5 * u)
+        travel = length * (0.69 + 0.31 * opening) * np.sinc(0.5 * curvature * u / pi)
+        r = 0.32 + travel * np.cos(mid) + 0.19 * (1 - opening) * np.sin(pi * u)
+        h = travel * np.sin(mid) + 0.12 * v * v * u + 0.085 * fade * np.sin(10 * v) * u
+        # Fold the two lobes inward while the calyx still surrounds them.
+        tucked = 1 - ramp(age, -0.23, 0.48)
+        folded = 0.30 + 0.30 * np.sin(pi * u) + 0.11 * u - 0.15 * u**5
+        r = r * (1 - tucked) + folded * tucked
+        h *= 1 - 0.105 * tucked
+        width *= (0.47 + 0.53 * opening) * (1 - 0.27 * tucked)
+        # The folded corolla wraps around the stamens before unfurling.
+        clearance = 0.295 + (0.355 + 0.10 * opening) * np.sin(
+            np.minimum(1, h / 0.82) * pi / 2
+        )
+        clearance *= 1 - 0.55 * np.clip((h - 1.08) / 0.39, 0, 1) ** 2
+        r = 0.5 * (r + clearance + np.sqrt((r - clearance) ** 2 + 0.001))
+        # Longitudinal ribs fan along each lobe in its own material coordinates.
+        phase = 26 * v + 0.44 * np.sin(5 * u + k) + 0.8 * u * v
+        ribs = np.sin(phase) + 0.47 * np.sin(1.66 * phase + j)
+        ridge = 0.011 * ribs * np.sin(2.6 * u)
+        r -= ridge * np.sin(mid)
+        h += ridge * np.cos(mid)
+        points = tip + grow * (
             r[:, :, None] * radial + width[:, :, None] * side + h[:, :, None] * axis
         )
         drop = min(1.4, max(0, age - 2.71 - 0.085 * k))
@@ -281,31 +373,41 @@ def flower(j, base, age, stretch, height, bend, *, sparse=False):
         )
         tint = mix(
             [0.14, 0.31, 0.016],
-            [0.96, 0.95, 0.91],
+            [0.91, 0.935, 0.96],
             np.clip((u - 0.06) / 0.37, 0, 1)[:, :, None],
         )
         yield surface(
-            name + "petal" + str(k), points, mix(tint, [0.61, 0.395, 0.17], fade)
+            name + "petal" + str(k),
+            points,
+            mix(
+                tint
+                * (0.98 + 0.041 * ribs + 0.018 * np.sin(53 * u + 37 * v))[:, :, None],
+                [0.61, 0.395, 0.17],
+                fade,
+            ),
+            bump=0.06,
         )
         peel = ramp(age, -0.46, 0.88)
         # Sepals alternate with petals. Curved margins enclose the folded corolla.
         radial, side = (radial + side) / np.sqrt(2), (side - radial) / np.sqrt(2)
         dome = np.sin(pi * u) ** 0.63
-        reach = (0.26 * (1 - u) + 0.69 * dome) * (1 - peel) + (0.2 + 1.34 * u) * peel
-        radius = reach * (1 - 0.34 * v * v * (1 - peel))
+        # Rotate a cupped sepal around its base. Its rolled margins and
+        # bowed midline stay in the local frame throughout anthesis.
+        bowl = 0.74 * dome - 0.235 * u - 0.29 * v * v * dome
+        pitch = 1.405 * peel
         shed = 3.10 + 0.091 * ((k + 2 * j) % 4)
         curl = ramp(age, 2.28, shed)
         flight = max(0, age - shed)
         anchor = release_tip(j, height, bend, shed) if flight else tip
         hood_size = grow
-        radius *= 1 - 0.25 * curl * u
+        pitch += 0.58 * curl
+        outward = cos(pitch) * radial - sin(pitch) * axis
+        along = sin(pitch) * radial + cos(pitch) * axis
         hood = anchor + hood_size * (
-            radius[:, :, None] * radial
-            + (0.68 * v * dome)[:, :, None] * side
-            + (u * (1.66 - 1.71 * peel) + 0.07 * dome * peel - 0.76 * curl * u**2)[
-                :, :, None
-            ]
-            * axis
+            0.235 * radial
+            + (bowl - 0.32 * curl * u**2)[:, :, None] * outward
+            + ((0.64 - 0.13 * peel) * v * dome)[:, :, None] * side
+            + 1.76 * u[:, :, None] * along
         )
         if flight:
             clearance = max(0, hood[:, :, 2].min() - 0.41)
@@ -325,7 +427,7 @@ def flower(j, base, age, stretch, height, bend, *, sparse=False):
         i = np.arange(12)
         col = 2 * ((i * 7 + 3 * k) % 15 + 1)
         roots = hood[2 + (5 * i + k) % 11, col]
-        rays = radial + 0.045 * (col[:, None] - 16) * side + (0.32 + 0.44 * peel) * axis
+        rays = outward + 0.045 * (col[:, None] - 16) * side + 0.32 * along
         ends = roots + hood_size * (0.19 + 0.09 * np.sin(i * 4 + j + k))[:, None] * rays
         delta = 0.017 * hood_size * side
         hairs = np.stack([roots - delta, roots + delta, ends], axis=1)
@@ -337,24 +439,6 @@ def flower(j, base, age, stretch, height, bend, *, sparse=False):
             np.tile([0.54, 0.59, 0.39], (len(i), 1)),
             np.repeat(np.rint(normal * 127).astype("i1")[:, None, :], 3, axis=1),
             0.0,
-        )
-    for k in range(6):
-        ray = cos(k * pi / 3) * x + sin(k * pi / 3) * y
-        centre = tip + size * (
-            (0.70 if k % 3 == 0 else 0.95) * axis + (0.39 + 0.21 * opening) * ray
-        )
-        yield tube(
-            name + "filament" + str(k),
-            tip + U[::2] * (centre - tip),
-            np.full(len(U[::2]), 0.026 * size),
-            [0.85, 0.69, 0.31],
-        )
-        yield ellipsoid(
-            name + "anther" + str(k),
-            centre,
-            (x, y, axis),
-            np.array([0.142, 0.13, 0.18]) * size,
-            [0.95, 0.54, 0.014],
         )
     # A few upper fruits stay green as the lower ones shed their valves.
     delay = max(0, j - 3) * 0.21 * max(0, age - 5.75)
@@ -466,5 +550,5 @@ def draba(rng, height, t, *, sparse=False):
         mix(mix(GREEN, WINE, 0.66), [0.54, 0.33, 0.09], ramp(t, 14, 21)),
     )
     for j in range(FLOWERS):
-        base, age = attachment(j, t, path, bolt, stretch)
+        base, age = attachment(j, t, path, bolt, stretch, height)
         yield from flower(j, base, age, stretch, height, reach, sparse=sparse)

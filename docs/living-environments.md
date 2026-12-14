@@ -551,6 +551,15 @@ silicle, as it dries. Around 18–19 s its two valves peel back lengthwise
 and the seeds fall away from the persistent central partition. The final
 pullback shows the dry drabas among flowering pimpernel and green tufts.
 
+For a closer look at anthesis, the fruit study's `--proof` mode writes
+`draba-opening.mp4`. It tracks one flower in profile and from above for
+four seconds, with its local axis held upright. Each curved sepal pivots
+outwards between a pair of petals. The petal tips bend back, then straighten.
+The longitudinal relief and colour variations follow the petal surface.
+In the patch, compare two open flowers on the first raceme with its
+partly open flowers and smaller buds at 9.5 seconds. Intervals between
+openings and offsets between plants are artistic timing choices.
+
 The [Burke Herbarium description](https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Draba+verna)
 and the spring draba photographs above inform the dimensions and flower
 arrangement. Additional photographic comparisons for this study include
@@ -559,6 +568,10 @@ arrangement. Additional photographic comparisons for this study include
   [Go Botany](https://gobotany.nativeplanttrust.org/species/draba/verna/)
   for the compact cluster of hairy green buds, rounded pairs of white
   lobes, green pistil and six yellow anthers. Look at 9 seconds.
+- [Wildflowers of the National Capital Region](https://www.wotncr.org/wildflowers/draba_verna.html)
+  for the fine ridges on the white lobes, the pale textured stigma and
+  the grooved yellow anthers. Six curved filaments rise around the ovary
+  from the receptacle. The ridge heights and pollen detail are inferred.
 - [Michigan State University MISIN](https://www.misin.msu.edu/facts/514)
   for the hairy leaf margins at 4 seconds and a fruit with a broad gap
   between the seed rows.

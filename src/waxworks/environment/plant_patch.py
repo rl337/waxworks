@@ -82,7 +82,9 @@ def combined(organs):
 def neighbours(t):
     rng = np.random.default_rng(97)
     for i, (x, y, h) in enumerate(DRABA):
-        parts = list(draba(rng, h, t - 0.28 * i, sparse=i % 2 == 1))
+        parts = list(
+            draba(rng, h, t - (0.0, 0.64, 0.19, 1.06, 0.91)[i], sparse=i % 2 == 1)
+        )
         # Material ranges match plant_textures.blade_coordinates.
         parts.sort(
             key=lambda part: (

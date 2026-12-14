@@ -321,6 +321,75 @@ def verify_texture_attachment(gpu):
     return errors
 
 
+def draba_opening(gpu, out):
+    """Locked profile and overhead views of one opening flower."""
+    from waxworks.environment.spring_draba import flower, pedicel
+
+    def pose(age):
+        base = np.array([0, 0, 44.0])
+        stalk, _, x, y, axis = pedicel(0, base, age, 0.0)
+        basis = np.stack([x, y, axis], axis=1)
+        organs = list(flower(0, base, age, 0.0, 53.0, 0.0))
+        points = (np.concatenate([o[1] for o in organs]) - stalk[-1]) @ basis
+        normals = np.concatenate([o[3] for o in organs]) @ basis
+        rgb = np.concatenate([o[2] for o in organs])
+        surfaces = np.zeros((len(rgb), 4), dtype="<f4")
+        surfaces[:, 3] = np.repeat([o[4] for o in organs], [len(o[1]) for o in organs])
+        return (
+            (points * 0.001).astype("<f4").tobytes(),
+            np.rint(normals).astype("i1").tobytes(),
+            rgb.astype("<f4").tobytes(),
+            surfaces.tobytes(),
+        )
+
+    rest = pose(1.6)[0]
+    n = len(rest) // 36
+    width = 512
+    path = out / "draba-opening.partial.mp4"
+    writer = imageio_ffmpeg.write_frames(
+        str(path), (2 * width, width), fps=24, quality=9, macro_block_size=1
+    )
+    writer.send(None)
+    try:
+        for i, age in enumerate(np.linspace(-0.64, 1.64, 96)):
+            vertices, normals, rgb, surfaces = pose(age)
+            scene = SimpleNamespace(
+                vertices=vertices,
+                order=range(n),
+                topology=("draba-opening", n),
+                rest_positions=rest,
+            )
+            pair = Image.new("RGB", (2 * width, width))
+            for j, tilt in enumerate((0.12, 5.0)):
+                pixels = gpu.render_macro(
+                    scene,
+                    rgb,
+                    width,
+                    width,
+                    samples=16,
+                    rebuild=True,
+                    target_x=0,
+                    target_z=0.00066,
+                    tilt=tilt,
+                    aperture=0,
+                    distance=0.014,
+                    span=0.0058,
+                    surfaces=surfaces,
+                    normals=normals,
+                )
+                pair.paste(
+                    Image.frombytes("RGBA", (width, width), pixels), (j * width, 0)
+                )
+            if i in (0, 18, 32, 48, 64, 80, 95):
+                pair.save(out / f"open-{i:02}.png")
+            writer.send(pair.tobytes())
+    finally:
+        writer.close()
+    if imageio_ffmpeg.count_frames_and_secs(str(path))[0] != 96:
+        raise RuntimeError("Incomplete draba opening study")
+    path.replace(out / "draba-opening.mp4")
+
+
 def run(out, proof=False, patch_only=False):
     out.mkdir(parents=True, exist_ok=True)
     track, r = simulate(stats={}, frames=N, collider=contact_shapes)
@@ -328,6 +397,8 @@ def run(out, proof=False, patch_only=False):
     frames[: 4 * FPS] = track[np.linspace(0, len(track) - 1, 4 * FPS).astype(int)]
     gpu = MetalMotionProbe()
     stats = {"texture_error": verify_texture_attachment(gpu)}
+    if proof:
+        draba_opening(gpu, out)
     selected = WIDE + [MIXED + i for i in KEYS]
     movies = [("patch", MIXED), ("fruit", COUNT)]
     if patch_only:

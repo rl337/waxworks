@@ -135,3 +135,68 @@ def test_only_septa_transmit_and_only_rosettes_use_the_blade_shader():
     np.testing.assert_allclose(p[uv[:, 2] == 1], membranes + origin)
     np.testing.assert_allclose(p[np.abs(uv[:, 2]) == 32], blades + origin)
     assert np.count_nonzero(uv[:, 2]) == len(membranes) + len(blades)
+
+
+def flower_frame(age):
+    """Return geometry in the flower's own frame, independent of stem motion."""
+    base = np.array([0.0, 0.0, 44.0])
+    path, _, x, y, axis = d.pedicel(0, base, age, 0.0)
+    return {
+        name.split("/")[-1]: (triangles - path[-1]) @ np.stack([x, y, axis], axis=1)
+        for name, triangles, *_ in d.flower(0, base, age, 0.0, 53.0, 0.0)
+    }
+
+
+def sheet_vertices(triangles):
+    sheet = np.empty((len(d.U) * 33, 3))
+    sheet[d.grid(len(d.U), 33, False)] = triangles
+    return sheet.reshape(-1, 33, 3)
+
+
+def test_sepal_cups_rotate_between_petals_without_flattening():
+    closed = flower_frame(-0.5)
+    opened = flower_frame(1.55)
+    for k in range(4):
+        bud = sheet_vertices(closed[f"sepal{k}"])
+        cup = sheet_vertices(opened[f"sepal{k}"])
+        assert bud[-1, 16, 2] > 1.7
+        assert cup[-1, 16, 2] < 0.6
+        assert np.linalg.norm(cup[-1, 16, :2]) > 1.8
+        for sheet in (bud, cup):
+            row = sheet[len(sheet) // 2]
+            assert np.linalg.norm(row[16] - (row[0] + row[-1]) / 2) > 0.25
+        petals = [
+            sheet_vertices(opened[f"petal{n % 4}"])[-1, :, :2].mean(axis=0)
+            for n in (k, k + 1)
+        ]
+        bisector = sum(v / np.linalg.norm(v) for v in petals)
+        tip = cup[-1, 16, :2]
+        assert np.dot(tip, bisector) > 0.999 * np.linalg.norm(tip) * np.linalg.norm(
+            bisector
+        )
+
+
+def test_six_stamens_have_basal_insertions_and_grooved_anthers():
+    opened = flower_frame(1.55)
+    heights = []
+    for k in range(6):
+        stem = opened[f"filament{k}"]
+        ring = stem[:32:2, 0].mean(axis=0)
+        assert abs(ring[2]) < 0.03
+        assert 0.19 < np.linalg.norm(ring[:2]) < 0.25
+        sacs = opened[f"anther{k}"]
+        heights.append(sacs[:, :, 2].mean())
+        cross_section = sacs[6 * 48 : 7 * 48 : 2, 0]
+        radii = np.linalg.norm(cross_section - cross_section.mean(axis=0), axis=1)
+        assert radii.min() < 0.46 * radii.max()
+    assert sum(z < 0.85 for z in heights) == 2
+
+
+def test_raceme_has_concurrent_stages_and_irregular_opening_intervals():
+    times = np.array([d.bloom_time(j, 53) for j in range(d.FLOWERS)])
+    assert np.diff(times).min() > 0
+    assert np.ptp(np.diff(times)) > 0.25
+    ages = 9.5 - times
+    assert np.count_nonzero(ages >= 1.25) == 2
+    assert np.any((ages > -0.4) & (ages < 1.25))
+    assert np.any(ages < -0.4)
