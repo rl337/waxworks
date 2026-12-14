@@ -188,6 +188,22 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice)
             x=radius*cosf(a)-.64f+cfg->tilt*z;
             y=.86f*radius*sinf(a);
             r=1.04f+.31f*q[5];rz=.55f+.14f*q[6];w=.34f*cfg->bands;
+        }else if(i<1330){
+            // Three overlapping generations. Each rising head entrains
+            // its neighbours as it approaches the main column.
+            int lane=i%3;
+            float age=(t+200-215*lane)/670;
+            float mature=ease(sat(age*1.6f));
+            float life=ease(sat(5*age))*ease(sat(4*(1-age)));
+            float top=cfg->depth_km*(.26f+.69f*mature);
+            z=(1.24f*u-.12f)*top;
+            float offset=lane==1?5.3f:-6.5f+lane*.64f;
+            float angle=q[2]*3.14f+period*u*cfg->rotation_rad_s;
+            float radius=cfg->radius_km*(.43f+.31f*q[3]);
+            x=cfg->tilt*z+offset*(1-.72f*mature)+radius*cosf(angle)
+                +.6f*sinf(z*.92f+lane);
+            y=radius*sinf(angle)-1.6f+.58f*lane;
+            r=1.48f+.55f*q[5];rz=r;w=.62f*life*cfg->billows;
         }else if(i<1840){
             // Rising, twisting columns with shorter paths on the inflow side.
             float flank=i%4==0?.5f*(1+q[2]):0;
@@ -317,6 +333,19 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
                 float sky=expf(-1.38f*cover)*sat(.42f+(z-cfg->base_km)*.45f);
                 float rim=cfg->sun_strength*(sun*(76+405*phase)+
                     sqrtf(sun)*(29+89*phase));
+                // Two quadrature directions for a second scattering event.
+                // Incoming sunlight scatters at a neighbour, then travels
+                // through the intervening cloud to this view sample.
+                float bounce=0;
+                for(int k=0;k<2;k++){
+                    float sx=x+(k?.38f:-.58f),sy=y+.19f,sz=z+(k?.51f:.25f);
+                    float neighbour=bank(grid,p,cfg,sx,sy,sz,t,0);
+                    if(neighbour>.01f){
+                        float mid=bank(grid,p,cfg,(x+sx)*.5f,(y+sy)*.5f,(z+sz)*.5f,t,0);
+                        bounce+=beam(grid,p,cfg,sx,sy,sz,t)*expf(-2.4f*mid)*(1-expf(-3*neighbour));
+                    }
+                }
+                rim+=cfg->sun_strength*(124+165*phase)*bounce;
                 float air=1-expf(-.014f*y);
                 r+=alpha*blend(30+80*sky+rim,R,.75f*air);
                 g+=alpha*blend(32+86*sky+.76f*rim,G,.75f*air);
@@ -349,7 +378,20 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
         range=fmaxf(.2f,range);
         float x=u*range,z=v*range;
         float h=sat((.08f-v)*5);
-        float shadow=beam(grid,p,cfg,u*(2.8f-2.5f*h),2.8f-2.5f*h,0,t);
+        float ground=2.8f-2.5f*h;
+        float shadow;
+        if(cfg->background==0){
+            // Approximate depth of the painted foothills. Integrate the
+            // solar ray in short segments so thin passing gaps stay legible.
+            ground=.12f+6.4f*expf(-19*fmaxf(0,-v));
+            float depth=0;
+            float begin=fmaxf(ground,cfg->distance_km-cfg->shelf_km-1);
+            for(float y=begin+.12f;y<extent(cfg)&&depth<2;y+=.24f){
+                float d=y-ground;
+                depth+=.24f*bank(grid,p,cfg,u*ground+d*cfg->sun_x,y,d*cfg->sun_z,t,0);
+            }
+            shadow=expf(-3.65f*depth);
+        }else shadow=beam(grid,p,cfg,u*ground,ground,0,t);
         float m=x-.001f*cfg->drift_m_s*t+.22f*z;
         float rain,lit;
         if(cfg->background==0){
@@ -396,7 +438,7 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
         float shaft=rays*glow*9*ease(sat((v+.06f)*5));
         int idx=3*(j*w+i);
         shafts[j*w+i]=fminf(255,shaft*cfg->haze*cfg->sun_strength);
-        rgb[idx]=255*sat((.58f+.75f*shadow)/2);
+        rgb[idx]=255*sat(cfg->background==0?shadow:(.58f+.75f*shadow)/2);
         rgb[idx+1]=255*sat(rain);
         rgb[idx+2]=255*sat(lit);
     }

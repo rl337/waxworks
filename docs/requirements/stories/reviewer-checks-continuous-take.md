@@ -47,3 +47,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Compare identical particle frames under revised lighting. Look for warm
   rims on thin edges, cool shaded interiors and dark undersides without
   a uniform glow around the silhouette.
+- Compare successive rising turrets against the steady tower. Check
+  for a closing gap, fading older growth and warm light scattered into
+  thin flanks. Follow the last sunlit patch across the bench into shade.

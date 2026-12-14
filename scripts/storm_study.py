@@ -34,14 +34,23 @@ def relight(frame, land, lighting, rays, distant=False):
     # it separately from the atmospheric light scattered by distant rain.
     shadow, rain, light = lighting.split()
     mask = shadow.filter(ImageFilter.GaussianBlur(2)).resize(frame.size)
-    shade = ImageChops.multiply(
-        land.convert("RGB"),
-        Image.merge("RGB", (mask, mask, mask)).crop(
-            (0, round(frame.height * 0.22), frame.width, round(frame.height * 1.22))
-        ),
+    mask = mask.crop(
+        (0, round(frame.height * 0.22), frame.width, round(frame.height * 1.22))
     )
-    shade = ImageChops.multiply(shade, Image.new("RGB", frame.size, (255, 223, 197)))
-    shade = ImageChops.add(shade, shade, 1, 8)
+    soil = land.convert("RGB")
+    if distant:
+        sunlit = ImageChops.multiply(
+            soil, Image.new("RGB", frame.size, (255, 217, 152))
+        )
+        cool = ImageChops.multiply(soil, Image.new("RGB", frame.size, (67, 86, 119)))
+        cool = ImageChops.add(cool, Image.new("RGB", frame.size, (6, 9, 15)))
+        shade = Image.composite(sunlit, cool, mask)
+    else:
+        shade = ImageChops.multiply(soil, Image.merge("RGB", (mask, mask, mask)))
+        shade = ImageChops.multiply(
+            shade, Image.new("RGB", frame.size, (255, 223, 197))
+        )
+        shade = ImageChops.add(shade, shade, 1, 8)
     curtain = Image.composite(
         Image.new("RGB", lighting.size, (255, 191, 94)),
         Image.new("RGB", lighting.size, (52, 47, 52)),

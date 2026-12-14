@@ -216,3 +216,25 @@ angle between view and sun, with a softer term for indirect light.
 Distance blends the cloud colour towards the sky. These are lighting
 approximations in the preview renderer, without a full multiple scattering
 solve. No extra moving noise is added to particle brightness.
+
+### Developing updrafts and landscape light
+
+Run `python scripts/storm_study.py --approach --timelapse` for this
+combined study. Compare against commit 8418d71 for the earlier lighting.
+The camera and closing speed stay fixed. Moving the sun to the upper left
+and letting the storm drift left brings the bench from sunlight into
+shadow. The farther ridge can brighten again as the storm passes over it.
+
+Three groups of rising particles begin 215 weather seconds apart and
+overlap in time. They rise on either flank and converge on the main
+column as older particles fade. These are pulses within one cell.
+The film's three separate rain events still need their own staging.
+
+Two nearby samples estimate sunlight scattered towards each visible puff.
+The estimate attenuates each contribution through the intervening density.
+This is a limited second bounce with two fixed directions. The existing
+skylight and soft rim remain. For the ground, march from an estimated
+point on the landscape towards the sun through the same particle field.
+Blend warm direct light and cool shade by transmitted sunlight. Depth
+comes from the screen row of the painted landscape, so the moving shadow
+is a blocking test pending the 3D terrain.
