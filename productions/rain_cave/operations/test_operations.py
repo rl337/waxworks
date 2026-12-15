@@ -27,6 +27,24 @@ class OperationsTests(unittest.TestCase):
     def test_default_normal(self):
         _,args=self.run_command(['render-film'])
         self.assertEqual(args[args.index('--samples')+1],'128')
+    def test_timeline_selection(self):
+        for project,flag in [('snowdrift','--frames'),('riverbed-resonance','--benchmark-frames')]:
+            prefix=['timeline-benchmark','--project',project,'--frames']
+            script,args=self.run_command([*prefix,'103','0','96'])
+            self.assertEqual(args[args.index(flag)+1:],['103','0','96'])
+            before=len(RecordingProcess.calls)
+            self.assertEqual(cli.main([*prefix,'0','0'],TestConfig()),1)
+            self.assertEqual(len(RecordingProcess.calls),before)
+
+    def test_injected_project(self):
+        class Projects(cli.TimelineProjects):
+            projects={'another-film':(300,lambda job,frames:('example.py',frames))}
+        class Config(TestConfig):
+            def get_timeline_projects_class(self):return Projects
+        self.assertEqual(cli.main(['timeline-benchmark','--project','another-film',
+                                   '--frames','299,0','12'],Config()),0)
+        self.assertEqual(RecordingProcess.calls[-1][1],[299,0,12])
+
     def test_snow_benchmark_dispatch(self):
         script,args=self.run_command(["snow-benchmark","--job-id","trial-1"])
         self.assertEqual(script,cli.ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py")

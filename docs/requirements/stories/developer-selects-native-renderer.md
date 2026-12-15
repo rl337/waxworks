@@ -130,3 +130,27 @@ Unknown hardware and unsupported workloads retain a conservative plan.
 Compare the selected path to the original control by exact hashes and to the
 OptiX receipt by residuals. Keep failed experiments opt-in. Record timing
 scope, provenance, negative results and counter limitations in Python help.
+
+## Benchmark selected production frames
+
+As Fangore I can select distinct absolute frames, including backward cuts, in a
+registered production. Preserve their order, warm each renderer once, then
+measure four passes with verified PNG writes. Reject invalid selections before
+rendering. Include seek costs in render time and separate output time from it.
+Do not infer temporal quality across gaps or authorise delivery from a sample.
+
+Run from the checkout with a Metal watcher available.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit timeline-benchmark --timeout-seconds 360 -- --project riverbed-resonance --frames 24 0
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit timeline-benchmark --timeout-seconds 360 -- --project snowdrift --frames 103 0 96 215
+```
+
+Read `timeline/frames.jsonl` and `timeline/benchmark.json` under the project's
+benchmark job directory. Riverbed Resonance uses the combined Normal candidate
+at 128 samples, before overnight parity checks and fallback selection. Snowdrift
+requires the local private take and uses its Metal port. Only frames 96–103 have
+pinned OptiX references. Other vortex frames check repeatability and control parity.
+The public metadata format alone does not specify how to evaluate a scene.
+To add a project, bind its real absolute-frame callable through the injected
+`FrameActions.benchmark` API and register its trusted launcher with the watcher.

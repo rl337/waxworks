@@ -2,18 +2,57 @@
 from waxworks.paths import repo_root
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
-import io,json,signal,time
+import json,signal,time
 from pathlib import Path
 import numpy as np
 from PIL import Image
 from convergence import image_error
 from delivery import audio_identity,deliver
-from waxworks.production.checkpoints import FrameCheckpoints,atomic_bytes,atomic_json,file_digest
+from waxworks.actions.frames import FrameActions
+from waxworks.di import build_injector
+from waxworks.production.checkpoints import atomic_json,file_digest
 from waxworks.production.measurements import summarize
 
 
 def gate(error):
     return error['p99']<=2/255 and error['p999']<=8/255 and error['maximum']<=32/255
+
+
+def _production_frame(backend, args, frame, progress):
+    """Keep the film clock and optical sampling identical for delivery and trials."""
+    return backend.render(frame / 24, args.samples, progress)
+
+
+def _validator(backend):
+    def validate(path):
+        with Image.open(path) as im:
+            im.load()
+            if im.size != (backend.width, backend.height):
+                raise ValueError('Frame dimensions differ')
+    return validate
+
+
+def benchmark_frames(backend, args, hashes):
+    """Sample the production backend without authorising delivery or resuming a film.
+
+    No historic timing files, audio, or prefix frames are needed. These samples
+    describe performance only. The full sequence still requires its parity gate.
+    """
+    def render(frame):
+        def progress(done, total, elapsed):
+            atomic_json(args.output/'status.json',dict(phase='benchmark',frame=frame,
+                sample=done,samples=total,elapsed_seconds=elapsed,updated=time.time()))
+        return _production_frame(backend,args,frame,progress)
+
+    identity = dict(project='riverbed-resonance',fps=24,source_hashes=hashes,
+                    width=backend.width,height=backend.height,
+                    options={k:str(v) for k,v in vars(args).items() if k!='output'})
+    rows = build_injector().inject(FrameActions).benchmark(
+        args.output/'timeline',identity,_validator(backend),{'normal':render},
+        args.benchmark_frames,frame_count=5184,
+        observe=lambda name:dict(stages=backend.frame_metrics))
+    atomic_json(args.output/'status.json',dict(phase='benchmarked',samples=len(rows),
+                visual_acceptance='pending'))
 
 
 def render_sequence(backend,args,hashes):
@@ -47,11 +86,9 @@ def render_sequence(backend,args,hashes):
                   'source_hashes':hashes,'scene_sha256':references['source_sha256'],
                   'options':{k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items() if k not in excluded},
                   'references':{str(p):file_digest(p) for _,p in tests},'audio':audio_record}
-        def validate(path):
-            with Image.open(path) as im:
-                im.load()
-                if im.size!=(backend.width,backend.height):raise ValueError('Frame dimensions differ')
-        store=FrameCheckpoints(output/'checkpoint',identity,validate,resume=getattr(args,'resume',False))
+        session=build_injector().inject(FrameActions).open(
+            output/'checkpoint',identity,_validator(backend),resume=getattr(args,'resume',False))
+        store=session.checkpoints
         atomic_json(output/'manifest.json',dict(identity,visual_acceptance='pending'))
         rendered=0
         def render(frame,phase):
@@ -62,10 +99,13 @@ def render_sequence(backend,args,hashes):
                 status(phase=phase,frame=frame,total_frames=count,sample=done,samples=total,elapsed_seconds=elapsed)
                 check_stop()
                 if getattr(args,'stop_after_samples',None) is not None and done>=args.stop_after_samples:raise InterruptedError('Requested in-flight cancellation test')
-            started=time.monotonic();image=backend.render(frame/24,args.samples,progress)
-            check_stop();payload=io.BytesIO();image.save(payload,format='PNG')
-            atomic_bytes(store.path(frame),payload.getvalue());store.record(frame);rendered+=1
-            elapsed=time.monotonic()-started
+            def draw(index):
+                image=_production_frame(backend,args,index,progress)
+                check_stop()
+                return image
+            image,timing=session.render(frame,draw)
+            rendered+=1
+            elapsed=timing['frame_seconds']
             with (output/'timings.jsonl').open('a') as log:log.write(json.dumps({'frame':frame,'seconds':elapsed,'stages':backend.frame_metrics})+'\n')
             print(f'Saved {frame:06d}.png: {elapsed:.2f}s',flush=True)
             return image

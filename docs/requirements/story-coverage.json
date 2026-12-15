@@ -58,6 +58,7 @@
       "persona": "fangore",
       "path": "docs/requirements/stories/developer-selects-native-renderer.md",
       "evidence": [
+        "tests/test_timeline_benchmark.py",
         "scripts/render_study.py",
         "tests/test_render_residuals.py",
         "tests/test_ray_battery.py",

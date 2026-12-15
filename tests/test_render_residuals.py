@@ -59,3 +59,17 @@ def test_invalid(takes, fault):
             (folder / "settings.txt").write_text(str(dict(spp=i + 1)))
     with pytest.raises((ValueError, OSError)):
         compare(*takes, 0, 3)
+
+
+def test_sparse_frames_do_not_imply_temporal_adjacency(takes):
+    original, candidate = takes
+    for f in (0, 2):
+        path = candidate / f"{f:04}.png"
+        with Image.open(path) as im:
+            im.putpixel((0, 0), (105, 100, 100))
+            im.save(candidate / f"{f:06}.png")
+        path.unlink()
+    report = compare(original, candidate, 0, 3, frames=[2, 0])
+    assert report["passed"]
+    assert report["maxima"]["consecutive"] == 1
+    assert len(compare(original, candidate, 0, 3, frames=[2])["frames"]) == 1

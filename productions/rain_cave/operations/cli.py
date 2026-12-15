@@ -32,11 +32,45 @@ class LocalProcess:
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
+def _snowdrift(job, frames):
+    return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', [
+        job, '--optimized', '--frames', *map(str,frames)]
+
+
+def _riverbed(job, frames):
+    output = ROOT/'build/productions/riverbed-resonance/benchmarks'/job
+    return 'native_pipeline/study.py', [
+        '--output', str(output), '--samples', '128', '--no-adaptive',
+        '--fast-rays','--draw-lists','--surface-cache','--gpu-debris','--inflight','1',
+        '--benchmark-frames', *map(str,frames)]
+
+
+class TimelineProjects:
+    """Bind stable project IDs to frame counts and trusted production launchers.
+
+    Override get_timeline_projects_class on ProductionConfig to supply another
+    catalogue. Each launcher receives a validated job ID and ordered absolute
+    frames and returns the fixed entry point and argument vector. LocalProcess
+    still checks the executable. Never accept executable paths from queue data.
+    """
+    projects = {'snowdrift': (216, _snowdrift), 'riverbed-resonance': (5184, _riverbed)}
+
+    def invocation(self, project, job, frames):
+        if project not in self.projects:
+            raise ValueError(f'No registered timeline renderer for {project}')
+        limit, launch = self.projects[project]
+        if not frames or len(set(frames)) != len(frames) or not all(0 <= f < limit for f in frames):
+            raise ValueError(f'Expected distinct frames in 0..{limit-1}')
+        return launch(job, frames)
+
+
 class ProductionConfig(WaxworksConfig):
+    def get_timeline_projects_class(self):return TimelineProjects
     def get_local_process_class(self):return LocalProcess
     def configure(self):
         super().configure()
         self.register(LocalProcess,self.get_local_process_class())
+        self.register(TimelineProjects,self.get_timeline_projects_class())
 
 class ProductionCommand(CLICommand):
     @classmethod
@@ -44,6 +78,26 @@ class ProductionCommand(CLICommand):
     def run(self):
         script,arguments=self.invocation()
         self.injector.inject(LocalProcess).execute(PRODUCTION/script,arguments)
+
+class TimelineBenchmark(ProductionCommand):
+    """Resolve project IDs to trusted production entry points, never user scripts."""
+
+    @classmethod
+    def get_name(cls):return 'timeline-benchmark'
+    @classmethod
+    def get_description(cls):return 'Measure absolute production frames in the supplied order'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--project',required=True,help='Registered production ID')
+        parser.add_argument('--frames',required=True,nargs='+',
+                            help='Absolute frame indices separated by spaces or commas')
+
+    def invocation(self):
+        frames = [int(f) for group in self.args.frames for f in group.split(',')]
+        return self.injector.inject(TimelineProjects).invocation(
+            self.args.project, self.args.job_id, frames)
+
 
 class SnowBenchmark(ProductionCommand):
     @classmethod
@@ -54,6 +108,7 @@ class SnowBenchmark(ProductionCommand):
     def add_args(cls,parser):
         super().add_args(parser)
         group = parser.add_mutually_exclusive_group()
+        parser.add_argument("--frames", nargs="+", type=int, help="Absolute Snowdrift frames in render order (0..215)")
         for option, description in (
             ("--optimized", "Check the injected renderer against the original expanded reference"),
             ("--wide", "Test 8, 16 and 32 sample lanes"),
@@ -85,6 +140,8 @@ class SnowBenchmark(ProductionCommand):
         args = [self.args.job_id]
         if self.args.suite:
             args.append(self.args.suite)
+        if self.args.frames:
+            args.extend(["--frames", *map(str, self.args.frames)])
         return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
 
 class Preflight(ProductionCommand):
@@ -312,7 +369,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,SnowBenchmark]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineBenchmark,SnowBenchmark]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

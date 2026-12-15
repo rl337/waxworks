@@ -274,6 +274,26 @@
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
     },
     {
+      "action": "FrameActions.benchmark",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_timeline_benchmark.py"
+      ],
+      "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
+    },
+    {
+      "action": "FrameSessionActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_timeline_benchmark.py"
+      ],
+      "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
+    },
+    {
       "action": "FrameActions.open",
       "stories": [
         "producer_recovers_film_render"

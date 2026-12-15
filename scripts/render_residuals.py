@@ -72,7 +72,7 @@ def _peak(array):
     return int(array[y, x]), [int(x), int(y)]
 
 
-def compare(reference, candidate, start, stop):
+def compare(reference, candidate, start, stop, *, frames=None):
     """Return JSON-ready metrics over [start, stop). Raise on unreadable pairs."""
     if start < 0 or stop - start < 2 or reference.samefile(candidate):
         raise ValueError("require distinct takes and at least two consecutive frames")
@@ -87,7 +87,15 @@ def compare(reference, candidate, start, stop):
     rows = []
     previous = None
     total = 0
-    for frame in range(start, stop):
+    selection = range(start, stop) if frames is None else sorted(frames)
+    if not selection or len(set(selection)) != len(selection) or any(
+        f < start or f >= stop for f in selection
+    ):
+        raise ValueError("Invalid reference selection")
+    for frame in selection:
+        # A jump is not an adjacent-frame flicker or persistence observation.
+        if rows and frame != rows[-1]["frame"] + 1:
+            previous = None
         a, b = (_read(folder, frame) for folder in (reference, candidate))
         if a.shape != b.shape or (previous is not None and previous.shape != a.shape):
             raise ValueError(f"size mismatch at {frame}")
