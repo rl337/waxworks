@@ -310,6 +310,29 @@ class RainHistory:
         return self.water
 
 
+def moonlight(rgb, terrain, opening, elapsed):
+    """Integrate a half-frame shutter across the clear west-facing sky."""
+    h, w = rgb.shape[:2]
+    scale = w / 1.62
+    for dt in (-30, -15, 0, 15, 30):
+        (x, y, z), _ = opening.solar.full_moon(opening.initial, elapsed + dt)
+        if y < 0.5 or z < 0:
+            continue
+        cx, cy = w / 2 + scale * x / y, 0.72 * h - scale * z / y
+        left, right = max(0, int(cx) - 64), min(w, int(cx) + 65)
+        top, bottom = max(0, int(cy) - 64), min(h, int(cy) + 65)
+        if left >= right or top >= bottom:
+            continue
+        j, i = np.ogrid[top:bottom, left:right]
+        r = np.hypot(i + 0.5 - cx, j + 0.5 - cy)
+        # Enlarge the lunar disc for legibility in the wide study.
+        disc = np.clip(0.010 * scale / y + 0.5 - r, 0, 1)
+        glow = 0.32 * np.exp(-r / 10) + 0.12 * np.exp(-r / 22)
+        alpha = np.minimum(1, disc + glow) * (1 - terrain[top:bottom, left:right] / 255)
+        patch = rgb[top:bottom, left:right]
+        patch += alpha[:, :, None] * np.maximum(0, [247, 249, 255] - patch) / 5
+
+
 def wet_bench(frame, elevation, water):
     """Preview water retained in shallow hollows of the painted foreground."""
     if not water.any():
@@ -535,11 +558,11 @@ def run(
                 )
                 if source is not None and (not charged or flash.grounded):
                     result = strike_light(result, flash, energy)
-                if opening:
-                    result = wet_bench(result, elevation, water)
                 if solar_time is not None:
-                    # Fixed exposure floor preserves detail through blue hour.
+                    _, lunar = opening.solar.full_moon(opening.initial, solar_time)
+                    # Keep a small skylight floor at moonrise and moonset.
                     night = np.array([0.22, 0.39, 0.74], dtype="f")
+                    night *= 0.62 + 0.53 * np.sqrt(lunar)
                     rgb = np.asarray(result) * (night + (1 - night) * daylight)
                     altitude = opening.solar.direction(opening.initial, solar_time)[2]
                     noon = np.clip((altitude - 0.14) / 0.47, 0, 1)
@@ -549,7 +572,10 @@ def run(
                     rgb += mix * (
                         rgb[:, :, 0:1] * np.array([0.69, 0.91, 1.05], dtype="f") - rgb
                     )
+                    moonlight(rgb, np.asarray(terrain), opening, solar_time)
                     result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
+                if opening:
+                    result = wet_bench(result, elevation, water)
                 return result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
@@ -600,7 +626,7 @@ def run(
             rate = opening.rate
         if cycle:
             frames = 24 * 24
-            path = OUTPUT / "solar-cycle.mp4"
+            path = OUTPUT / "full-moon-cycle.mp4"
         writer = ff.write_frames(
             str(path), (width, height), fps=24, quality=9, macro_block_size=1
         )

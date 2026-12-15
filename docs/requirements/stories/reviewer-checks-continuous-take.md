@@ -79,3 +79,5 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Verify the sun follows elapsed weather time and seeking preserves its
   direction. Review a lightning-free cycle with gradual twilight, readable
   night shadows and no exposure jump at the loop boundary.
+- Check full moon opposition, continuous night fill, ridge occlusion and
+  moonlight in retained pools during the west-facing pre-dawn passage.

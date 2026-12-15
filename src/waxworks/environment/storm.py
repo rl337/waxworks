@@ -234,6 +234,11 @@ class SolarCycle:
             (z * c - a * s + b * axial * (1 - c)) / length,
         )
 
+    def full_moon(self, cell, elapsed):
+        """Idealised opposition over one day, with horizontal irradiance weight."""
+        x, y, z = self.direction(cell, elapsed)
+        return (-x, -y, -z), max(0.0, -z)
+
     def lighting(self, cell, elapsed):
         """Return projected evening light and a separate diffuse daylight weight."""
         x, y, z = self.direction(cell, elapsed)

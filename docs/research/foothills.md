@@ -419,3 +419,10 @@ clock. Show a few representative sunsets and use changing shadow direction
 between them. Ease into real time for pollinators without resetting solar
 phase. Check the decoded loop seam and local highlights as well as frame
 averages before choosing the final cadence.
+
+The cycle now writes `full-moon-cycle.mp4`. Assume full phase for this
+single day and reverse the solar direction. Elevation weights the cool
+night fill with a residual sky contribution. The clear-sky disc is about
+twice apparent size for readability. Five shutter samples soften motion
+before the ridge mask and wet-ground reflection. This approximation omits
+orbital drift, lunar phases and directional moon shadows.

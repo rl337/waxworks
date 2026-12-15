@@ -319,3 +319,16 @@ def test_solar_motion_and_loop():
     assert min(d for _, d in samples) == 0
     assert max(abs(a[1] - b[1]) for a, b in zip(samples, samples[1:])) < 0.04
     assert all(c.sun_strength == 0 for c, d in samples if d == 0)
+
+
+def test_full_moon_opposes_sun_and_sets_in_west():
+    opening = StormOpening()
+    solar, cell = opening.solar, opening.initial
+    for t in range(0, 86400, 600):
+        sun = solar.direction(cell, t)
+        moon, fill = solar.full_moon(cell, t)
+        assert moon == tuple(-v for v in sun)
+        assert fill == max(0, moon[2])
+    moon, fill = solar.full_moon(cell, 43200)
+    assert moon[1] > 0 and fill > 0
+    assert solar.full_moon(cell, 86400) == solar.full_moon(cell, 0)
