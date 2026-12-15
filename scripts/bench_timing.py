@@ -51,7 +51,12 @@ def spring(t):
     return np.interp(t, [90, 100, 108, 118], [1, 4.55, 6.9, 9.15])
 
 
-def camera(t, flower=None):
+def scarlet_stage(t):
+    # The same seedling continues through branching, bud formation and anthesis.
+    return np.interp(t, [90, 99, 104, 108, 117], [0, 12, 22, 24, 29])
+
+
+def camera(t, flower=None, visitor_target=None):
     # Hold the optical centre until even the last foreground row clears.
     # Ease in and out of a constant log-distance speed.
     u = np.clip(t - 40.4, 0, 6.2)
@@ -81,4 +86,12 @@ def camera(t, flower=None):
         pitch += 0.32 * dip + 0.56 * close
         yaw -= 0.86 * ramp(t, 93, 117)
         target = target * (1 - dip) + flower * dip
+    if t > 120:
+        depart = ramp(t, 120, 123.7)
+        travel = ramp(t, 121, 126)
+        approach = ramp(t, 123.7, 127.5)
+        target = target * (1 - travel) + visitor_target * travel
+        dist += 76 * depart - 65 * approach
+        pitch += 0.36 * depart - 0.42 * approach
+        yaw -= 0.4 * travel
     return target, dist, pitch, yaw, 0.87

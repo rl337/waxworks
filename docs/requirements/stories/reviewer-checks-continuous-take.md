@@ -158,3 +158,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   quartile should emerge earlier and grow larger on average. Inspect
   local variation in colour as plants mature and verify the same
   stem is reachable at the camera's final mark.
+- Follow both species into bloom. See scattered five-lobed scarlet flowers
+  among the white draba. Leave the draba close-up for flower 1 on the
+  opening pimpernel, retaining the original root location and coat contacts.

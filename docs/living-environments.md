@@ -158,7 +158,8 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 | 1:20–1:30 | Time-lapse | Pan across the plain through two complete days. Let long shadows travel along the slopes and young grass bend in waves. Begin descending at the second morning. |
 | 1:30–1:48 | Time-lapse | Slip between grass blades. Follow successive rosettes and rising flower stalks through the intervening weeks. Use the canopy to frame moving patches of light. Find a single draba cluster. |
 | 1:48–2:00 | Time-lapse | Stay with one developing bud as its cupped sepals part and the folded white petals straighten. Other buds remain closed. Ease into real time in morning light before the first visit. |
-| 2:00–2:10 | Real | Let a big furry worker pass close enough to hear before we see her. Swing alongside at wing height. Slip through a gap in the grass together as other workers cross farther away. |
+| 2:00–2:08 | Real | Pull back from the white draba, cross the mixed canopy and settle on the scarlet pimpernel grown from our opening seed. |
+| 2:08–2:10 | Real | Hear a worker approach the scarlet bloom before she enters the frame. |
 | 2:10–2:22 | Real | She rises to inspect a bloom, circles a little too far and brakes back to its rim. As her wings stop, the stem bows. She tucks tight, rides the bounce and relaxes to gather pollen. |
 | 2:22–2:40 | Real | She lifts off and the flower springs back. Race her over the flower tops, lose her briefly behind a blade and catch up as she dips under a crossing worker. Keep the horizon steady through her little course corrections. |
 | 2:40–2:56 | Real | Pick up the crossing worker with full pollen baskets. Glide in beside her for a quiet landing on a stiffer stem. Stay close as she combs pollen from her fur, then lift with her. |
@@ -853,13 +854,13 @@ Run from the checkout with the study dependencies (NumPy, Pillow,
 imageio-ffmpeg, OpenCV Python and clang) and the project on PYTHONPATH.
 
 ```sh
-PYTHONPATH=src python scripts/bench_take.py --start 29 --end 120 --name living
+PYTHONPATH=src python scripts/bench_take.py --start 29 --end 128 --name living
 python scripts/bench_light_review.py build/productions/reed-bed/take/living.mp4
 ```
 
 The silent 576 × 324 preview starts at production second 29. Subtract 29
 from the working cut for player times. Use --step 24 for one sample per
-second during layout. The review reads all 2,184 decoded frames at 24 fps.
+second during layout. The review reads all 2,376 decoded frames at 24 fps.
 It compares mean luma and the largest change in any of 16 × 9 regions.
 Inspect outliers visually as moving leaves also change those numbers.
 These checks do not measure viewer comfort directly.

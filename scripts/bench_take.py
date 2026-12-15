@@ -12,12 +12,20 @@ import cv2
 import imageio_ffmpeg as ff
 import numpy as np
 from bench_contact import Bed, Shell, weather
-from bench_timing import camera, clock, exposure, normalize, spring, stage
+from bench_timing import (
+    camera,
+    clock,
+    exposure,
+    normalize,
+    scarlet_stage,
+    spring,
+    stage,
+)
 from soil_bonds import Bonds
 from soil_macro import resolve_contacts
 from soil_rounding import rounded
 
-from waxworks.environment import pimpernel
+from waxworks.environment import pimpernel, pimpernel_fruit, pimpernel_growth
 from waxworks.environment import spring_draba as dr
 from waxworks.environment.airflow import Airflow
 from waxworks.environment.dry_soil import dust
@@ -248,6 +256,8 @@ class Take:
                 len(shell.states),
                 flush=True,
             )
+        path, _, _, normal = pimpernel_fruit.flower_frame(1, 5)
+        self.landing = self.rooted(path[-1] + normal * 0.65)
         sites = []
         for i in range(-5, 5):
             for j in range(-2, 6):
@@ -257,6 +267,12 @@ class Take:
                     xyz = np.array(plant.xyz) * 1000 + [0, 0, 13]
                     if plant.identity == "-1/0/1137":
                         self.draba = xyz
+                        continue
+                    # Leave the approach to the featured bloom clear of other runners.
+                    if (
+                        plant.species == self.g.species[0]
+                        and np.linalg.norm(xyz[:2] - self.landing[:2]) < 31
+                    ):
                         continue
                     sites.append(
                         (
@@ -300,8 +316,14 @@ class Take:
         )
 
     def planting(self, t, grid):
-        if self.distance < 300:
-            organs = pimpernel.pose(stage(t))
+        if self.distance < 300 or t > 90:
+            age = scarlet_stage(t)
+            if age >= 24:
+                organs = pimpernel_fruit.pose(age - 24)
+            elif age > 0:
+                organs = pimpernel_growth.pose(age)
+            else:
+                organs = pimpernel.pose(stage(t))
             tri = self.rooted(np.concatenate([o[1] for o in organs]))
             start = len(organs[0][1])
             for detach, shell in self.shells:
@@ -336,7 +358,7 @@ class Take:
         )
         base, bud = dr.attachment(0, age, stem, bolt, stretch, 53)
         flower = self.draba + dr.pedicel(0, base, bud, stretch)[0][-1]
-        target, d, tilt, yaw, focal = camera(t, flower)
+        target, d, tilt, yaw, focal = camera(t, flower, self.landing)
         self.distance = d
         f = W * focal
         c, s = np.cos(tilt), np.sin(tilt)
@@ -532,8 +554,8 @@ def main():
         help="Freeze the shot at this second while wind advances",
     )
     args = parser.parse_args()
-    if not 29 <= args.start < args.end <= 120 or args.step < 1:
-        parser.error("Choose an increasing interval within 29–120 and a positive step")
+    if not 29 <= args.start < args.end <= 128 or args.step < 1:
+        parser.error("Choose an increasing interval within 29–128 and a positive step")
     start = time.monotonic()
     take = Take()
     writer = ff.write_frames(

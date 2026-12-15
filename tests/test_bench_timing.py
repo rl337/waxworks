@@ -55,3 +55,21 @@ def test_sun_waits_until_the_camera_clears_the_pools():
     assert np.allclose(rays, rays[0])
     assert rays[0, 2] > 0
     assert o.solar.direction(o.initial, clock(45) * 86400)[2] < 0
+
+
+def test_camera_returns_to_open_pimpernel_for_first_visit():
+    from scripts.bench_timing import scarlet_stage
+    from waxworks.environment.pimpernel_fruit import flower_frame
+
+    assert np.allclose([scarlet_stage(t) for t in (90, 108, 117, 128)], [0, 24, 29, 29])
+    path, _, _, normal = flower_frame(1, scarlet_stage(128) - 24)
+    landing = path[-1] + normal * 0.65
+    draba = np.array([-12, 0, 50])
+    poses = [camera(t, draba, landing) for t in np.arange(120 * 24, 128 * 24 + 1) / 24]
+    assert np.allclose(poses[0][0], draba)
+    assert np.allclose(poses[-1][0], landing)
+    assert np.max(np.linalg.norm(np.diff([p[0] for p in poses], axis=0), axis=1)) < 1
+    assert max(p[1] for p in poses) > poses[-1][1] > poses[0][1]
+    assert np.allclose(
+        [np.r_[p[0], p[1:]] for p in poses[-13:]], np.r_[landing, poses[-1][1:]]
+    )

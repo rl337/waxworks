@@ -244,6 +244,81 @@ typedef struct {
   Vec base;
   float kind, angle, start, size, fertility;
 } Site;
+// A low-detail corolla for neighbouring plants. Each notched draba petal
+// shares its base, whereas pimpernel has five broad, overlapping lobes.
+static void bloom(View *v, Vec center, float angle, float radius, int scarlet) {
+  if (radius < .04f)
+    return;
+  Vec normal = unit((Vec){.37f * cosf(angle), .37f * sinf(angle) - .26f, 1});
+  Vec x = unit(cross((Vec){0, 1, 0}, normal)), y = cross(normal, x);
+  Vec pigment = scarlet ? (Vec){.92f, .074f, .016f} : (Vec){.84f, .86f, .78f};
+  Vec heart = scarlet ? (Vec){.14f, .014f, .047f} : (Vec){.24f, .33f, .024f};
+  int count = scarlet ? 5 : 8;
+  for (int i = 0; i < count; i++) {
+    float a =
+        angle + i * 6.2831853f / count + (scarlet ? 0 : (i % 2 ? -.18f : .18f));
+    Vec dir = add(mul(x, cosf(a)), mul(y, sinf(a)));
+    Vec axis = cross(normal, dir);
+    Vec inner = add(center, mul(dir, radius * .22f));
+    Vec outer = add(center, mul(add(dir, mul(normal, .22f)), radius));
+    Vec mid = add(center, mul(add(dir, mul(normal, .1f)), radius * .68f));
+    Vec width = mul(axis, radius * (scarlet ? .45f : .19f));
+    Vec a1 = add(mid, width), a2 = sub(mid, width);
+    Vec b1 = add(outer, mul(width, .48f)), b2 = sub(outer, mul(width, .48f));
+    Vec c1 = add(inner, mul(width, .31f)), c2 = sub(inner, mul(width, .31f));
+    face(v, center, c1, c2, heart, .25f);
+    face(v, c1, c2, a1, pigment, .36f);
+    face(v, c2, a1, a2, pigment, .36f);
+    face(v, a1, a2, b1, pigment, .36f);
+    face(v, b1, b2, a2, pigment, .36f);
+    Vec stamen = add(inner, mul(normal, radius * .24f));
+    face(v, stamen, add(stamen, mul(axis, radius * .09f)),
+         add(center, mul(normal, radius * .17f)), (Vec){1, .61f, .038f}, .2f);
+  }
+}
+
+static void runner(View *v, Site s, float pixels, Vec green) {
+  float growth = smooth((v->age - 16 - s.start) / 85);
+  if (growth <= 0 || pixels < 1.4f)
+    return;
+  float size = growth * s.size;
+  Vec air = airflow(v, s.base, 22);
+  Vec along = {cosf(s.angle), sinf(s.angle), 0};
+  Vec across = {-along.y, along.x, 0};
+  Vec m = s.base, side = mul(v->right, .24f * size);
+  float delay = 108 + 5 * s.start + 18 * sinf(s.angle * 13) - 11 * s.fertility;
+  for (int k = 1; k <= 4; k++) {
+    float u = k * .25f;
+    Vec node = add(s.base, mul(along, 14 * size * u));
+    node.z += size * (7 * u + 11 * u * u);
+    node = add(node, mul(air, 2.5f * u * u));
+    face(v, sub(m, side), add(m, side), sub(node, side), green, .3f);
+    face(v, add(m, side), add(node, side), sub(node, side), green, .3f);
+    m = node;
+    Vec axis = k % 2 ? across : along;
+    for (int sign = -1; sign <= 1; sign += 2) {
+      Vec leaf = mul(axis, sign * size * (8 - .6f * k));
+      Vec tip = add(add(node, leaf), (Vec){0, 0, 2 * size});
+      Vec mid = add(add(node, mul(leaf, .45f)), (Vec){0, 0, 2.6f * size});
+      Vec w = mul(k % 2 ? along : across, 2.1f * size);
+      face(v, node, add(mid, w), tip, green, .38f);
+      face(v, node, sub(mid, w), tip, mul(green, .83f), .38f);
+    }
+    if (k == 3 || (k == 4 && cosf(7 * s.angle) > .52f)) {
+      float grow = smooth((v->age - delay - 8 * (k - 3) + 12) / 15);
+      if (grow <= 0)
+        continue;
+      Vec tip = add(node, mul(axis, (k == 3 ? -1 : 1) * 8 * size * grow));
+      tip.z += size * grow * 8;
+      tip = add(tip, mul(air, grow * 1.2f));
+      face(v, sub(node, side), add(node, side), sub(tip, side), green, .3f);
+      face(v, add(node, side), sub(tip, side), add(tip, side), green, .3f);
+      float opened = smooth((v->age - delay - 8 * (k - 3)) / 8);
+      bloom(v, tip, s.angle + k, 3.65f * size * opened, 1);
+    }
+  }
+}
+
 // Leafless scapes with compact bud clusters above neighbouring rosettes.
 static void bolt(View *v, Site s, float pixels) {
   float start = 86 + 19 * sinf(s.angle * 4) + s.start * 2.5f;
@@ -268,6 +343,9 @@ static void bolt(View *v, Site s, float pixels) {
     float a = b * 2.4f + s.angle;
     Vec bud = add(m, (Vec){t * cosf(a), t * sinf(a), t * (b * .38f - .6f)});
     face(v, sub(m, side), add(m, side), bud, green, .3f);
+    float open = smooth((v->age - start - 44 - 4 * b) / 7);
+    if (open > 0)
+      bloom(v, bud, a, 1.8f * open, 0);
     Vec up = mul(v->up, t * .83f), r = mul(v->right, t * .59f);
     face(v, sub(bud, up), add(bud, r), sub(bud, r), green, .3f);
     face(v, add(bud, up), add(bud, r), sub(bud, r), mul(green, 1.6f), .3f);
@@ -289,7 +367,8 @@ void meadow(View *v, int n, Site *sites) {
     if (p.z <= 0)
       continue;
     float pixels = v->f * length / p.z;
-    if (p.x < -pixels || p.y < -pixels || p.x > v->w + pixels ||
+    float margin = s.kind == 0 ? 2.8f * pixels : pixels;
+    if (p.x < -margin || p.y < -margin || p.x > v->w + margin ||
         p.y > v->h + 5 * pixels || pixels < .48)
       continue;
     if (s.kind == 1)
@@ -300,6 +379,8 @@ void meadow(View *v, int n, Site *sites) {
         mul(grass ? (Vec){.134, .263, .028} : (Vec){.061, .215, .026}, shade);
     float pale = (1 - smooth(s.fertility * 1.65f)) * smooth(age / 8);
     green = mix(green, mul((Vec){.36f, .28f, .041f}, shade), .82f * pale);
+    if (s.kind == 0)
+      runner(v, s, pixels, green);
     int steps = pixels > 35 ? 7 : pixels > 5 ? 4 : 2;
     int blades = pixels < 2 ? 4 : (grass ? (pixels > 4 ? 19 : 9) : 9);
     for (int b = 0; b < blades; b++) {

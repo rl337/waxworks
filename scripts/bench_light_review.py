@@ -18,8 +18,8 @@ def measure(path):
     for data in stream:
         y = np.frombuffer(data, np.uint8).reshape(height, width)
         tiles.append(cv2.resize(y, (16, 9), interpolation=cv2.INTER_AREA))
-    if len(tiles) != 91 * 24:
-        raise ValueError(f"Expected 2184 frames, saw {len(tiles)}")
+    if len(tiles) not in (91 * 24, 99 * 24):
+        raise ValueError(f"Expected 2184 or 2376 frames, saw {len(tiles)}")
     return np.array(tiles, dtype=float)
 
 
@@ -33,8 +33,11 @@ def report(tiles):
         (80, 90),
         (90, 108),
         (108, 120),
+        (120, 128),
     ]:
         lo, hi = (start - 29) * 24, (end - 29) * 24
+        if lo >= len(mean):
+            break
         section = mean[lo:hi]
         delta = abs(np.diff(mean[lo - 1 if lo else 0 : hi]))
         local = abs(np.diff(tiles[lo - 1 if lo else 0 : hi], axis=0)).max(axis=(1, 2))
