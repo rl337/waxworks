@@ -34,6 +34,9 @@ class OperationsTests(unittest.TestCase):
     def test_snow_instance_dispatch(self):
         _,args=self.run_command(["snow-benchmark","--job-id","trial-2","--instances"])
         self.assertEqual(args,["trial-2","--instances"])
+    def test_snow_tlas_dispatch(self):
+        _,args=self.run_command(["snow-benchmark","--job-id","trial-3","--tlas"])
+        self.assertEqual(args,["trial-3","--tlas"])
     def test_benchmark_dispatch(self):
         script,args=self.run_command(['benchmark','--variant','hardware-rays','--frames','1'])
         self.assertEqual(script,cli.PRODUCTION/'native_experiments/run_suite.py')

@@ -53,8 +53,17 @@ class SnowBenchmark(ProductionCommand):
     @classmethod
     def add_args(cls,parser):
         super().add_args(parser)
-        parser.add_argument('--instances',action='store_true')
-    def invocation(self):return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py',[self.args.job_id]+(['--instances'] if self.args.instances else [])
+        group = parser.add_mutually_exclusive_group()
+        group.add_argument('--instances', action='store_true', help='Compare crystal geometry strategies')
+        group.add_argument('--tlas', action='store_true', help='Compare periodic and per-frame instance tree builds')
+
+    def invocation(self):
+        args = [self.args.job_id]
+        if self.args.instances:
+            args.append('--instances')
+        elif self.args.tlas:
+            args.append('--tlas')
+        return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
 
 class Preflight(ProductionCommand):
     @classmethod
