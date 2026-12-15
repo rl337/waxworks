@@ -15,6 +15,18 @@ class MineralSurface:
     albedo: np.ndarray
     roughness: np.ndarray
 
+    def with_clay(self, weight):
+        """Blend compact exposed earth into loose mineral dust via vertex paint."""
+        w = np.clip(weight, 0, 1)
+        packed = np.array([0.245, 0.127, 0.061]) + 0.22 * (
+            self.albedo - [0.42, 0.273, 0.158]
+        )
+        return MineralSurface(
+            self.height * (1 - 0.94 * w),
+            self.albedo + (packed - self.albedo) * w[..., None],
+            self.roughness + (0.79 - self.roughness) * w,
+        )
+
     def normals(self, ground, pitch):
         """Sample a grid whose rows run south and columns run east."""
         south, east = np.gradient(ground + self.height, pitch)

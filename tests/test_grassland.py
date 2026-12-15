@@ -38,3 +38,20 @@ def test_landmarks():
     x, y, z = stone.reshape(-1, 3).T
     gap = z - g.height(x, y)
     assert gap.min() < 0 < gap.max()
+
+
+def test_crease_contact_and_paint():
+    g = Grassland()
+    patch = g.crevice()
+    assert len(patch.vertices) == len(patch.clay)
+    assert np.all((patch.clay >= 0) & (patch.clay <= 1))
+    z, w = patch.sample(np.array([0, 0.00075, 0.009]), np.zeros(3))
+    assert z[1] - z[0] > 0.0015 and w[1] > 0.9 and w[2] == 0
+    tri = patch.faces[::7347]
+    points = patch.vertices[tri].mean(1)
+    heights, weights = patch.sample(*points[:, :2].T)
+    assert np.allclose(heights, points[:, 2])
+    assert np.allclose(weights, patch.clay[tri].mean(1))
+    _, seed = g.landmarks(patch)
+    x, y, z = seed.reshape(-1, 3).T
+    assert abs(np.min(z - patch.sample(x, y)[0])) < 1e-10

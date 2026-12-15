@@ -28,6 +28,45 @@ def field(x, y, spacing, seed):
 
 
 @dataclass(frozen=True)
+class CreviceMesh:
+    """Rectilinear Z-up triangle patch with a paintable hard-clay channel."""
+
+    vertices: np.ndarray
+    faces: np.ndarray
+    clay: np.ndarray
+    shape: tuple[int, int]
+
+    def sample(self, x, y):
+        """Interpolate height and vertex paint on the same triangle diagonal."""
+        rows, cols = self.shape
+
+        def coordinate(axis, value):
+            i = np.clip(np.searchsorted(axis, value) - 1, 0, len(axis) - 2)
+            return i + (value - axis[i]) / (axis[i + 1] - axis[i])
+
+        u = coordinate(self.vertices[:cols, 0], x)
+        v = coordinate(self.vertices[::cols, 1], y)
+        if np.any(
+            (u < -1e-8) | (v < -1e-8) | (u > cols - 1 + 1e-8) | (v > rows - 1 + 1e-8)
+        ):
+            raise ValueError("Outside crevice mesh")
+        i = np.clip(np.floor(u).astype(int), 0, cols - 2)
+        j = np.clip(np.floor(v).astype(int), 0, rows - 2)
+        a, b = np.clip(u - i, 0, 1), np.clip(v - j, 0, 1)
+        k = j * cols + i
+
+        def interpolate(values):
+            return (
+                values[k] * np.maximum(0, 1 - a - b)
+                + values[k + 1] * np.minimum(a, 1 - b)
+                + values[k + cols] * np.minimum(b, 1 - a)
+                + values[k + cols + 1] * np.maximum(0, a + b - 1)
+            )
+
+        return interpolate(self.vertices[:, 2]), interpolate(self.clay)
+
+
+@dataclass(frozen=True)
 class PlantSite:
     identity: str
     species: str
@@ -69,12 +108,71 @@ class Grassland:
         saddle = 1 - 0.57 * np.exp(-(((x - 0.07 * y) / 550) ** 2))
         h += saddle * (75 * _smooth((y - 650) / 630) + 245 * _smooth((y - 1550) / 1000))
         h -= 0.013 * np.exp(-((r / 0.29) ** 2))
-        # Continuous distance to the main fissure and a branching half-line.
-        offset = 0.0018 * np.sin(128 * y) + 0.00042 * np.sin(610 * y)
-        u = x - offset
-        branch = np.maximum(0, (0.66 * u + y) / (1 + 0.66**2))
-        crack = np.minimum(abs(u + 0.24 * y), np.hypot(u - 0.66 * branch, y - branch))
-        return h - 0.0014 * np.exp(-((crack / 0.0012) ** 2) - (r / 0.09) ** 2)
+        depth, _ = self.fracture(x, y)
+        return h - depth
+
+    def fracture(self, x, y):
+        """Depth and clay exposure at a weathered Y-shaped fracture."""
+        # Millimetres in the local hollow. Anchor both branches to the seed.
+        x, y = x * 1000, y * 1000
+
+        def jag(t):
+            return 2 / np.pi * np.arcsin(np.sin(t))
+
+        u = (
+            x
+            - 1.25 * jag(0.27 * y)
+            - 0.46 * jag(0.93 * y)
+            - 0.13 * jag(3.37 * y)
+            - 0.034 * jag(11 * y)
+        )
+        t = np.maximum(0, (0.66 * u + y) / (1 + 0.66**2))
+        gap = np.minimum(abs(u + 0.24 * y), np.hypot(u - 0.66 * t, y - t))
+        rim = (
+            0.68
+            + 0.17 * np.sin(0.42 * y)
+            + 0.09 * np.sin(1.9 * y)
+            + 0.045 * np.sin(5 * x + 4 * y)
+        )
+        wall = _smooth((rim - gap) / 0.235)
+        reach = np.exp(-((np.hypot(x, y) / 90) ** 2))
+        depth = reach * (
+            (1.72 + 0.21 * np.sin(0.6 * y)) * wall
+            - 0.09 * np.exp(-(((gap - rim - 0.21) / 0.45) ** 2))
+        )
+        width = (
+            3.5 + 1.3 * np.sin(0.47 * x + 0.38 * y) + 0.66 * np.sin(1.3 * y - 0.8 * x)
+        )
+        clay = (
+            reach
+            * (1 - _smooth((gap - rim) / width))
+            * (0.32 + 0.68 * _smooth((gap - rim + 0.32) / 0.24))
+        )
+        return depth * 0.001, clay
+
+    def crevice(self):
+        """Refine the same connected grid down to five micrometres at the seed."""
+
+        def axis(inner, middle, outer):
+            positive = (
+                np.r_[0:inner:5, inner:middle:20, middle : outer + 1 : 100] * 1e-6
+            )
+            return np.r_[-positive[:0:-1], positive]
+
+        xs = axis(2000, 8000, 45000)
+        ys = axis(1200, 5200, 25500)
+        shape = len(ys), len(xs)
+        vertices = np.empty((*shape, 3))
+        clay = np.empty(shape, dtype=np.float32)
+        for start in range(0, len(ys), 64):
+            rows = slice(start, start + 64)
+            x, y = np.meshgrid(xs, ys[rows])
+            vertices[rows] = np.stack((x, y, self.height(x, y)), axis=-1)
+            clay[rows] = self.fracture(x, y)[1]
+        n = len(xs)
+        k = np.arange(clay.size, dtype=np.int32).reshape(shape)[:-1, :-1].reshape(-1, 1)
+        faces = (k + np.array([0, 1, n, n, 1, n + 1], dtype=np.int32)).reshape(-1, 3)
+        return CreviceMesh(vertices.reshape(-1, 3), faces, clay.ravel(), shape)
 
     def habitat(self, x, y):
         """Relative retention and establishment probability, independent of light."""
@@ -129,7 +227,7 @@ class Grassland:
                 float(0.68 + 0.59 * scale[k]),
             )
 
-    def landmarks(self):
+    def landmarks(self, patch=None):
         """Return worn stone and intact hero coat triangles, in world metres."""
         from waxworks.environment.pimpernel import coat
         from waxworks.environment.river_stones import pebble
@@ -145,5 +243,6 @@ class Grassland:
         c, s = np.cos(hero.heading), np.sin(hero.heading)
         shell = shell @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
         x, y, z = shell.reshape(-1, 3).T
-        shell[:, :, 2] += np.max(self.height(x, y) - z)
+        ground = self.height(x, y) if patch is None else patch.sample(x, y)[0]
+        shell[:, :, 2] += np.max(ground - z)
         return v[np.asarray(mesh.triangles)], shell

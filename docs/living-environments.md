@@ -781,3 +781,15 @@ the soil contact study for displacement by roots and rain.
 Compare each overhead view with its `-reverse.jpg` companion under opposing
 side light. These CPU checks approximate occlusion from heights within the
 crop. They omit organic litter and do not alter collision geometry.
+
+### Fracture and clay paint
+
+The inspection script exports a connected 90 by 51 mm patch in
+`crevice.npz` with vertices in metres, indexed faces and one editable
+`clay` value per vertex. Zero keeps loose dust. One exposes packed clay
+with 94 percent less bump relief. The fork follows the same height field
+as the wide terrain, with five micrometre sampling near the seed. The
+scalar paint blends albedo, roughness and bump independently of light.
+The 18 mm `clay.png` shows the interpolated weights. The seed uses the
+triangle surface for contact. The overhead shadow sweep includes terrain
+outside the two smaller crops. Bump relief remains shading detail.

@@ -146,8 +146,8 @@ def raster(height, triangles, pitch):
     return mask
 
 
-def shade(height, albedo, roughness, pitch, side):
-    # Low sun from upper left. Height samples outside the crop have no occluder.
+def shade(height, albedo, roughness, pitch, side, margin):
+    # Sweep the sunward horizon along sheared scanlines including off-frame relief.
     south, east = np.gradient(height, pitch)
     cosine = np.clip(
         (0.78 - 0.84 * side * east - 0.48 * south)
@@ -155,19 +155,22 @@ def shade(height, albedo, roughness, pitch, side):
         0,
         1,
     )
-    shadow = np.zeros_like(height)
+    rows, cols = margin.shape
+    j, i = np.ogrid[:rows, :cols]
+    shift = np.rint(i * 0.57 * side).astype(int)
+    axis = (j - shift) % rows
+    ray = margin[axis, i] - side * i * pitch * 0.91
+    peak = np.maximum.accumulate(ray[:, ::-side], axis=1)[:, ::-side]
+    obstruction = (peak - ray)[(j + shift) % rows, i]
+    pad = (cols - W) // 2
+    shadow = np.clip(obstruction[pad : pad + H, pad : pad + W] / (pitch * 2), 0, 1)
     cavity = np.zeros_like(height)
     for step in (1, 2, 3, 5, 8, 12, 18, 27, 40, 60, 90, 135, 202, 303):
         for sign in (-1, 1):
             dx = sign * side * step
             dy = -sign * round(0.57 * step)
-            sl = np.s_[max(0, -dy) : min(H, H - dy), max(0, -dx) : min(W, W - dx)]
-            rise = (np.roll(height, (-dy, -dx), (0, 1))[sl] - height[sl]) / (
-                step * pitch
-            )
-            if sign == 1:
-                shadow[sl] = np.maximum(shadow[sl], np.clip((rise - 0.74) * 4, 0, 1))
-            cavity[sl] += np.clip(rise, 0, 1) / 28
+            shifted = margin[pad + dy : pad + dy + H, pad + dx : pad + dx + W]
+            cavity += np.clip((shifted - height) / (step * pitch), 0, 1) / 28
     irradiance = 0.32 * np.exp(-3 * cavity) + 1.14 * cosine * (1 - shadow) * (
         1 - 0.15 * roughness
     )
@@ -177,23 +180,38 @@ def shade(height, albedo, roughness, pitch, side):
 
 
 def macro(g):
-    stone, seed = g.landmarks()
+    patch = g.crevice()
+    stone, seed = g.landmarks(patch)
+    np.savez_compressed(
+        OUT / "crevice.npz", vertices=patch.vertices, faces=patch.faces, clay=patch.clay
+    )
     np.savez_compressed(OUT / "landmarks.npz", stone=stone, seed=seed)
     for span, name in [(0.09, "hollow"), (0.018, "grit"), (0.004, "seed")]:
         pitch = span / W
         x, y = np.meshgrid(
             (np.arange(W) - W / 2) * pitch, (H / 2 - np.arange(H)) * pitch
         )
-        surface = dust(x, y, pitch, g.seed)
-        height = g.height(x, y)
+        height, clay = patch.sample(x, y)
+        surface = dust(x, y, pitch, g.seed).with_clay(clay)
+        if name == "grit":
+            Image.fromarray(np.uint8(255 * clay)).save(OUT / "clay.png")
         rock = raster(height, stone, pitch)
         shell = raster(height, seed, pitch)
         pigment = surface.albedo.copy()
         pigment[rock] = [0.31, 0.268, 0.211] * (0.55 + 1.15 * surface.albedo[rock, :1])
         pigment[shell] = [0.071, 0.026, 0.012]
         height += surface.height * np.where(rock, 0.14, np.where(shell, 0.014, 1))
+        pad = 560
+        margin = np.pad(height, pad, mode="edge")
+        if span < 0.09:
+            for start in range(0, len(margin), 80):
+                j, i = np.ogrid[start : min(start + 80, len(margin)), : margin.shape[1]]
+                margin[start : start + 80] = patch.sample(
+                    (i - pad - W / 2) * pitch, (pad + H / 2 - j) * pitch
+                )[0]
+            margin[pad : pad + H, pad : pad + W] = height
         for side in (-1, 1):
-            image = shade(height, pigment, surface.roughness, pitch, side)
+            image = shade(height, pigment, surface.roughness, pitch, side, margin)
             image.save(
                 OUT / (name + ("" if side < 0 else "-reverse") + ".jpg"), quality=96
             )
