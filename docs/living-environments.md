@@ -746,8 +746,8 @@ the scarlet surface and for abrupt motion as the edges separate.
 Run `python scripts/grassland_layout.py` to regenerate the four matched
 views, overhead landmark checks, landform counts and landmark triangles
 under `build/productions/reed-bed/world/`. The season sheet reads dry,
-first week, bloom and straw in row order. The two overhead views span
-90 mm and 4 mm. All lighting and colour in these views belong to the
+first week, bloom and straw in row order. The overhead views span
+90 mm, 18 mm and 4 mm. All lighting and colour in these views belong to the
 inspection script.
 
 The origin is the fork under the hero pimpernel. Terrain and geometry
@@ -767,3 +767,17 @@ The inspection view blends simple marks into distant statistical cover.
 It does not instantiate full plants across the plain. Dry stems stand in
 for litter. The camera move, plant meshes, wind and bee flights still
 need integration.
+
+### Dry mineral surface
+
+The layout script samples the same unlit soil material at each scale.
+Rotated noise layers describe compact dust and friable aggregates. Bounded
+irregular grain profiles add scattered sand and flecks of darker minerals.
+The pixel footprint fades fine detail before it aliases. The material
+returns linear reflectance, roughness and relief in metres. Derive normals
+from the combined terrain and relief. Keep individual moving grains from
+the soil contact study for displacement by roots and rain.
+
+Compare each overhead view with its `-reverse.jpg` companion under opposing
+side light. These CPU checks approximate occlusion from heights within the
+crop. They omit organic litter and do not alter collision geometry.

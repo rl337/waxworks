@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from waxworks.environment.dry_soil import dust
 from waxworks.environment.grassland import Grassland, field
 
 OUT = Path("build/productions/reed-bed/world")
@@ -54,7 +55,11 @@ def inspect(g, samples, sites, stage):
     sky = mix(
         np.array([95, 144, 180]), [255, 226, 183], np.linspace(0.05, 1.22, H)[:, None]
     )
-    ground = tint([190, 142, 93], 1 + detail * 0.12 - 0.34 * water)
+    ground = (
+        dust(x, y, np.maximum(0.001, d / F), g.seed).albedo ** (1 / 2.2)
+        * 255
+        * (1 + 0.06 * detail - 0.27 * water)[..., None]
+    )
     density = cover * (0.81 + 0.22 * field(x, y, 0.55, 32) + 0.11 * detail)
     grass = tint(
         [[189, 147, 89], [124, 160, 59], [117, 141, 47], [209, 167, 85]][stage],
@@ -115,32 +120,83 @@ def inspect(g, samples, sites, stage):
     return image
 
 
+def raster(height, triangles, pitch):
+    """Top-down depth test against the actual worn stone and coat."""
+    mask = np.zeros(height.shape, bool)
+    for tri in triangles:
+        u, v, z = tri.T
+        u, v = u / pitch + W / 2, H / 2 - v / pitch
+        x0, x1 = max(0, int(u.min())), min(W, int(u.max()) + 1)
+        y0, y1 = max(0, int(v.min())), min(H, int(v.max()) + 1)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        a, b = u[:2] - u[2]
+        c, d = v[:2] - v[2]
+        det = a * d - b * c
+        if abs(det) < 1e-10:
+            continue
+        j, i = np.ogrid[y0:y1, x0:x1]
+        r = (d * (i - u[2]) - b * (j - v[2])) / det
+        s = (a * (j - v[2]) - c * (i - u[2])) / det
+        depth = r * z[0] + s * z[1] + (1 - r - s) * z[2]
+        patch = height[y0:y1, x0:x1]
+        visible = (r >= 0) & (s >= 0) & (r + s <= 1) & (depth > patch)
+        patch[visible] = depth[visible]
+        mask[y0:y1, x0:x1] |= visible
+    return mask
+
+
+def shade(height, albedo, roughness, pitch, side):
+    # Low sun from upper left. Height samples outside the crop have no occluder.
+    south, east = np.gradient(height, pitch)
+    cosine = np.clip(
+        (0.78 - 0.84 * side * east - 0.48 * south)
+        / np.sqrt((1 + east**2 + south**2) * 1.5444),
+        0,
+        1,
+    )
+    shadow = np.zeros_like(height)
+    cavity = np.zeros_like(height)
+    for step in (1, 2, 3, 5, 8, 12, 18, 27, 40, 60, 90, 135, 202, 303):
+        for sign in (-1, 1):
+            dx = sign * side * step
+            dy = -sign * round(0.57 * step)
+            sl = np.s_[max(0, -dy) : min(H, H - dy), max(0, -dx) : min(W, W - dx)]
+            rise = (np.roll(height, (-dy, -dx), (0, 1))[sl] - height[sl]) / (
+                step * pitch
+            )
+            if sign == 1:
+                shadow[sl] = np.maximum(shadow[sl], np.clip((rise - 0.74) * 4, 0, 1))
+            cavity[sl] += np.clip(rise, 0, 1) / 28
+    irradiance = 0.32 * np.exp(-3 * cavity) + 1.14 * cosine * (1 - shadow) * (
+        1 - 0.15 * roughness
+    )
+    return Image.fromarray(
+        np.uint8(255 * np.clip(albedo * irradiance[..., None], 0, 1) ** (1 / 2.2))
+    )
+
+
 def macro(g):
     stone, seed = g.landmarks()
     np.savez_compressed(OUT / "landmarks.npz", stone=stone, seed=seed)
-    for span, name in [(0.09, "hollow"), (0.004, "seed")]:
-        unit = span / W
-        x, y = np.meshgrid((np.arange(W) - W / 2) * unit, (H / 2 - np.arange(H)) * unit)
-        h = g.height(x, y)
-        grain = field(x, y, 0.0003, 42) * 0.00009 + field(x, y, 0.00007, 95) * 0.00003
-        dy, dx = np.gradient(h + grain, unit)
-        light = np.clip(
-            (1 + 0.8 * dx - 0.66 * dy) / np.sqrt(1 + dx * dx + dy * dy), 0.25, 1.45
+    for span, name in [(0.09, "hollow"), (0.018, "grit"), (0.004, "seed")]:
+        pitch = span / W
+        x, y = np.meshgrid(
+            (np.arange(W) - W / 2) * pitch, (H / 2 - np.arange(H)) * pitch
         )
-        color = np.array([133, 92, 61]) * (light * (1 + grain * 2300))[..., None]
-        image = Image.fromarray(np.uint8(np.clip(color, 0, 255)))
-        pen = ImageDraw.Draw(image)
-        for obj, pigment in [(stone, [164, 151, 133]), (seed, [66, 36, 25])]:
-            normal = np.cross(obj[:, 1] - obj[:, 0], obj[:, 2] - obj[:, 0])
-            normal /= np.maximum(np.linalg.norm(normal, axis=1)[:, None], 1e-20)
-            shade = 0.33 + 0.66 * np.abs(normal @ [-0.52, 0.48, 0.7])
-            points = obj[:, :, :2] * [1 / unit, -1 / unit] + [W / 2, H / 2]
-            for k in obj[:, :, 2].mean(1).argsort():
-                pen.polygon(
-                    points[k].flatten().tolist(),
-                    fill=tuple(np.uint8(shade[k] * np.array(pigment))),
-                )
-        image.save(OUT / (name + ".jpg"), quality=96)
+        surface = dust(x, y, pitch, g.seed)
+        height = g.height(x, y)
+        rock = raster(height, stone, pitch)
+        shell = raster(height, seed, pitch)
+        pigment = surface.albedo.copy()
+        pigment[rock] = [0.31, 0.268, 0.211] * (0.55 + 1.15 * surface.albedo[rock, :1])
+        pigment[shell] = [0.071, 0.026, 0.012]
+        height += surface.height * np.where(rock, 0.14, np.where(shell, 0.014, 1))
+        for side in (-1, 1):
+            image = shade(height, pigment, surface.roughness, pitch, side)
+            image.save(
+                OUT / (name + ("" if side < 0 else "-reverse") + ".jpg"), quality=96
+            )
 
 
 def main():

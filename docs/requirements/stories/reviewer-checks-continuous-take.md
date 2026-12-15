@@ -113,3 +113,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   and plant identities after a seek. Inspect the same fork, worn stone and
   seed from the wide view through the first growing patch. Count plants
   by species and retain bare stony patches across the seasonal views.
+- Inspect the dry hollow at 90, 18 and 4 mm. Check that grit stays fixed
+  during magnification, dust is finer than the seed coat, and the relief
+  responds to reversed light without a repeated grid or baked shadows.
