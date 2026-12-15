@@ -122,3 +122,7 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Compare the dormant coat with the clean reference under both light directions.
   Keep dark exposed scales amid patchy mineral deposits. Verify stronger dust
   near contact and bind deposits to the resting coat through deformation.
+- In the rain-to-seed descent, compare the textured patch and its resolved
+  grains at the same coordinates. Check the edge fade, coat wash and damp
+  ground against the foreground rain history. Keep the dry frame unchanged
+  until the first contact, including after seeking.

@@ -804,3 +804,27 @@ uses two oblique projections in resting coordinates. The underlying
 pigment estimates recesses and clearance biases deposition toward the
 ground. This is an authored dry deposit. Rain washing and transfer of
 loose grains during germination remain separate work.
+
+### Macro ground handoff
+
+Run `python scripts/seed_bench.py` for a 14-second overhead inspection of
+opening seconds 24–38. The diagnostic moves from 18 to 5 mm during the
+shower so the wetting is visible. Keep the production descent at 38 s.
+Outputs are regenerated in `build/productions/reed-bed/bench/`.
+
+Across the broad terrain use the filtered mineral material. At the fork,
+taper the extra grains towards the edge of an 18 by 10 mm ellipse.
+`grains.npz` contains individually indexed cages, centres and reflectance.
+Use the soil study's rounding pass for the final triangles. Project these
+once onto the resting crevice and retain unlit elevation and material
+channels. The overhead inspection blends a filtered map with the full
+resolution projection between 24 and 8 micrometres per pixel. This checks
+registration with a fixed viewing direction. The moving production camera
+will need actual mesh visibility for parallax and root-driven displacement.
+
+The nearest centre sample of the opening's rain history supplies one
+dimensionless dose for the whole patch. This is a proxy for local rain
+because the painted storm foreground has no surveyed world correspondence.
+Wetting darkens grit and clay at different rates and reveals the coat's
+underlying pigment. The shallow water level, ring normals and drainage
+are illustrative. No sediment transport or germination runs in this pass.

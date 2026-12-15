@@ -126,9 +126,9 @@ def raster(height, triangles, pitch, attributes=None, target=None):
     mask = np.zeros(height.shape, bool)
     for index, tri in enumerate(triangles):
         u, v, z = tri.T
-        u, v = u / pitch + W / 2, H / 2 - v / pitch
-        x0, x1 = max(0, int(u.min())), min(W, int(u.max()) + 1)
-        y0, y1 = max(0, int(v.min())), min(H, int(v.max()) + 1)
+        u, v = u / pitch + height.shape[1] / 2, height.shape[0] / 2 - v / pitch
+        x0, x1 = max(0, int(u.min())), min(height.shape[1], int(u.max()) + 1)
+        y0, y1 = max(0, int(v.min())), min(height.shape[0], int(v.max()) + 1)
         if x0 >= x1 or y0 >= y1:
             continue
         a, b = u[:2] - u[2]
@@ -185,12 +185,7 @@ def shade(height, albedo, roughness, pitch, side, margin):
     )
 
 
-def macro(g):
-    patch = g.crevice()
-    stone, seed = g.landmarks(patch)
-    np.savez_compressed(
-        OUT / "crevice.npz", vertices=patch.vertices, faces=patch.faces, clay=patch.clay
-    )
+def coat_attributes(seed, patch):
     attrs = []
     for sign in (-1, 1):
         rest = coat(0, sign)[1] * 0.001
@@ -200,6 +195,16 @@ def macro(g):
     x0, y0, z0 = seed.transpose(2, 0, 1)
     gap = z0 - patch.sample(x0, y0)[0]
     attrs = np.concatenate((np.concatenate(attrs), gap[..., None]), axis=-1)
+    return attrs
+
+
+def macro(g):
+    patch = g.crevice()
+    stone, seed = g.landmarks(patch)
+    np.savez_compressed(
+        OUT / "crevice.npz", vertices=patch.vertices, faces=patch.faces, clay=patch.clay
+    )
+    attrs = coat_attributes(seed, patch)
     np.savez_compressed(
         OUT / "landmarks.npz", stone=stone, seed=seed, coat_attributes=attrs
     )
