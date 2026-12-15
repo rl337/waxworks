@@ -398,8 +398,71 @@ typedef struct {
 static const GrassTiming silver = {6, 3.4f, 6, 2.5f, 100},
                          blue = {4, 2.3f, 4, 1.65f, 63};
 
-static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
-                 float edge, float pale) {
+// A local grid of swept blade sections for macro views. Store complete
+// blades only, so a growing tip never collides with its own preceding row.
+typedef struct {
+  Vec p, d;
+  float inv, r;
+  int next;
+} BladeSegment;
+typedef struct {
+  int heads[65536];
+  BladeSegment *items;
+  int count, capacity;
+} Canopy;
+static unsigned cell(int x, int y, int z) {
+  return ((unsigned)x * 73856093u ^ (unsigned)y * 19349663u ^
+          (unsigned)z * 83492791u) &
+         65535u;
+}
+static void remember(Canopy *c, Vec *path, float *radius, int n) {
+  if (c->count + n >= c->capacity) {
+    int size = c->capacity ? 2 * c->capacity : 4096;
+    BladeSegment *more = realloc(c->items, size * sizeof(*more));
+    if (!more)
+      return;
+    c->items = more;
+    c->capacity = size;
+  }
+  for (int j = 1; j <= n; j++) {
+    Vec a = path[j - 1], d = sub(path[j], a), p = add(a, mul(d, .5f));
+    unsigned h = cell(floorf(p.x / 4), floorf(p.y / 4), floorf(p.z / 4));
+    c->items[++c->count] =
+        (BladeSegment){a, d, 1 / (dot(d, d) + 1e-12f),
+                       .5f * (radius[j] + radius[j - 1]), c->heads[h]};
+    c->heads[h] = c->count;
+  }
+}
+static Vec deflect(Canopy *c, Vec p, float radius, Vec previous, float step) {
+  Vec push = {0};
+  float weight = 0;
+  int x = floorf(p.x / 4), y = floorf(p.y / 4), z = floorf(p.z / 4);
+  for (int a = x - 1; a <= x + 1; a++)
+    for (int b = y - 1; b <= y + 1; b++)
+      for (int d = z - 1; d <= z + 1; d++) {
+        for (int i = c->heads[cell(a, b, d)]; i; i = c->items[i].next) {
+          BladeSegment s = c->items[i];
+          Vec u = sub(p, s.p);
+          float t = sat(dot(u, s.d) * s.inv);
+          Vec delta = sub(u, mul(s.d, t));
+          float r = radius + s.r + .045f, dist2 = dot(delta, delta);
+          if (dist2 >= r * r)
+            continue;
+          float dist = sqrtf(dist2 + 1e-8f);
+          Vec prior = sub(previous, s.p);
+          prior = sub(prior, mul(s.d, sat(dot(prior, s.d) * s.inv)));
+          Vec dir = unit(add(delta, mul(prior, 2.4f)));
+          float w = (r - dist) / r;
+          push = add(push, mul(dir, w * (r - dot(dir, delta))));
+          weight += w;
+        }
+      }
+  return mul(push, 1.f / fmaxf(.16f, fmaxf(weight, sqrtf(dot(push, push)) /
+                                                       (step + .0001f))));
+}
+
+static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
+                 float pixels, float age, float edge, float pale) {
   int fine = s.kind == 2;
   GrassTiming timing = fine ? silver : blue;
   float speed = (.83f + .26f * s.fertility + .09f * cosf(3 * s.angle));
@@ -431,7 +494,7 @@ static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
       root = add(root, mul(axis, span * growth * .026f));
     if (s.count)
       root = drape(root, s, rocks, 64);
-    float lean = b ? (fine ? .31f : 1.35f) * growth : .07f;
+    float lean = b ? (fine ? .40f : 1.55f) * growth : .07f;
     Vec shoot = add(up, add(mul(axis, lean), mul(air, .07f)));
     Vec base =
         mix((fine ? (Vec){.38, .29, .15} : (Vec){.25, .35, .066}),
@@ -446,8 +509,13 @@ static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
       Vec collar = add(last, mul(shoot, height));
       if (s.count)
         collar = drape(collar, s, rocks, 64);
-      float a = phase + k * 3.141593f + .32f * sinf(phase + k);
+      float a = phase + k * 3.141593f + .18f * sinf(phase + k) + (b ? .78f : 0);
       Vec out = {cosf(a), sinf(a), 0}, side = {-out.y, out.x, 0};
+      // The two ranks twist outward as a lateral shoot fans away from the
+      // crown.
+      if (b)
+        out = unit(add(out, mul(axis, (k % 2 ? 1.52f : .1f))));
+      side = (Vec){-out.y, out.x, 0};
       float width =
           span * (fine ? .013f : .064f) * (.55f + .45f * leaf) * (1 - .07f * k);
       float len = span * leaf * (.84f + .14f * sinf(phase + 1.7f * k));
@@ -491,6 +559,9 @@ static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
         }
       }
       last = collar;
+      Vec path[25], offset = {0};
+      float radii[25];
+      float contact = canopy ? smooth((pixels - 38) / 26) : 0;
       Vertex prev[17], cur[17];
       float opening =
           leaf * (1 - .225f * k) * (.92f + .17f * sinf(phase + 2 * k));
@@ -519,6 +590,29 @@ static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
         m.z += boat * .018f * len;
         float half = width * (.53f + .47f * smooth(u * 8)) *
                      (fine ? 1 - .94f * u * u : 1 - .08f * u - .88f * boat);
+        if (contact > 0) {
+          float segment = 1.5f * len / rows + .1f;
+          if (s.count)
+            m = drape(m, s, rocks, segment);
+          radii[j] = half * (fine ? 1.17f : 1.03f);
+          if (j) {
+            offset = mul(offset, .95f);
+            float force = contact * smooth(u * 9);
+            for (int iter = 0; iter < 4; iter++) {
+              Vec pushed = add(m, offset);
+              Vec correction = deflect(canopy, pushed, radii[j], path[j - 1],
+                                       len / rows * .62f);
+              offset =
+                  add(offset, mul(correction, force * (iter ? .61f : .94f)));
+            }
+            float pressure = sat(sqrtf(dot(offset, offset)) / (half + .01f));
+            half *= 1 - .38f * pressure;
+            m = add(m, offset);
+            if (s.count)
+              m = drape(m, s, rocks, segment);
+          }
+          path[j] = m;
+        }
         Vec col = mix(neck, pigment, smooth(u * 5));
         col = mul(col, .82f + .28f * u);
         col = mix(col, (Vec){.44, .25, .073}, dry * smooth((u - .68f) * 3.2f));
@@ -547,11 +641,14 @@ static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
         for (int h = 0; h <= strips; h++)
           prev[h] = cur[h];
       }
+      if (contact > 0)
+        remember(canopy, path, radii, rows);
     }
   }
 }
 
 void meadow(View *v, int n, Site *sites, Rock *rocks) {
+  Canopy *canopy = calloc(1, sizeof(Canopy));
   for (int i = 0; i < n; i++) {
     Site s = sites[i];
     float age = v->age - s.start;
@@ -590,7 +687,7 @@ void meadow(View *v, int n, Site *sites, Rock *rocks) {
       for (int k = 0; k < (int)s.count; k++)
         edge = fmaxf(edge, smooth((14 - nearby[k].gap) / 10));
     if (grass) {
-      tuft(v, s, nearby, air, pixels, age, edge, pale);
+      tuft(canopy, v, s, nearby, air, pixels, age, edge, pale);
       continue;
     }
     int blades = pixels < 2 ? 4 : 9;
@@ -625,6 +722,10 @@ void meadow(View *v, int n, Site *sites, Rock *rocks) {
         c = y;
       }
     }
+  }
+  if (canopy) {
+    free(canopy->items);
+    free(canopy);
   }
 }
 

@@ -77,3 +77,17 @@ at distance. Colours and dimensions are artistic fits to the low canopy.
 - [UC IPM](https://ipm.ucanr.edu/home-and-landscape/annual-bluegrass/) — Fast reproductive cycle
 - [Cornell](https://cals.cornell.edu/weed-science/annual-bluegrass-v3) — Tiller rooting and life history
 - [Oregon State](https://horticulture.oregonstate.edu/beaverturf/annual-bluegrass-poa-annua-l) — Early flowering under favourable conditions
+
+## Blade contact review
+
+In macro views, side shoots twist their blades outwards. Each completed
+blade contributes tapered centreline segments to a spatial hash. Subsequent
+blades bend away from neighbouring segments and fold slightly under load.
+The response fades in from 38 to 64 projected pixels per plant. The collar
+stays anchored. Stone clearance still applies to the final blade edges.
+
+Check the paired study at several wind positions, then inspect the dense
+patch over the landmark stone. Distinguish actual surface crossings from
+screen overlap. The solver is approximate and order dependent. Blade
+segments do not model sheaths, flowers or roots, and crowded contacts can
+still intersect. Check for flicker as new blades enter the close-up.
