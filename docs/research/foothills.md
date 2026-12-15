@@ -332,7 +332,9 @@ Two flanks follow, with staggered onset and erosion. The last fragments
 drift right and clear before the camera moves. Rain samples earlier
 emission times so falling drops can outlive their sources.
 
-The foreground uses an authored wetting curve and a fixed relief mask.
+The foreground accumulates local precipitation at ground height from the
+same falling rain field as the visible curtains. A central band advances
+over the bench. Terrain depth and the relief mask are approximations.
 Shallow depressions reflect the current sky as the ground darkens. The
 reflection is a screen-space preview. This pass does not simulate runoff
 or include litter, night or the macro zoom. Preserve the final
@@ -385,8 +387,10 @@ the particle's lifetime and cell development. Each cell accumulates a
 reserve limited by its weaker polarity. A deterministic prepass considers
 visible pairs every two frames and ranks them by opposite charge product,
 separation and camera depth. The selected pair enters a recovery period
-and the cell loses most of its reserve. The two ground flashes and minimum
-exposure spacing are editorial constraints. The model uses dimensionless
+and the cell loses most of its reserve. In charged mode, low negative particles
+compete for ground strikes using a local induced positive surface response.
+Threshold and recovery control the timing. The baseline keeps authored cues.
+Minimum exposure spacing is an editorial constraint. The model uses dimensionless
 weights, without solving an electric field or coupling adjacent cells.
 
 Freeze endpoints at ignition. Progressively illuminate eight points

@@ -112,7 +112,7 @@ def test_particle_field_seeking_and_rain_transport(tmp_path):
     opening = StormOpening()
 
     def stage(sec):
-        return sample(sec * opening.rate, opening.sample(sec)[0], cluster="opening")
+        return sample(sec * opening.rate, opening.sample(sec), cluster="opening")
 
     assert stage(0).max() < 0.072
     assert stage(21)[:24].any()
@@ -171,13 +171,11 @@ def test_particle_field_seeking_and_rain_transport(tmp_path):
     assert not lighting(14, 0, 0)[1].any()
 
 
-def test_opening_holds_water_after_clearance():
+def test_opening_clears_haze():
     opening = StormOpening()
     samples = [opening.sample(i) for i in range(39)]
-    water = [w for _, w in samples]
-    assert water == sorted(water)
-    assert water[0] == 0 and water[-1] == water[-4] == 1
-    assert samples[0][0].haze == samples[-1][0].haze == 0
+    assert samples[0].haze == samples[-1].haze == 0
+    assert samples[20].haze > 0
     with pytest.raises(ValueError):
         opening.sample(-1)
 
@@ -242,7 +240,7 @@ def test_particle_discharge_endpoints_and_replay(tmp_path, monkeypatch):
     assert {c["cell"] for c in channels.values()} == {0, 1, 2}
     cloud = np.empty((3, 2240, 5), "f")
     for frame, c in channels.items():
-        cell, _ = opening.sample(frame / 24)
+        cell = opening.sample(frame / 24)
         t = frame * opening.rate / 24
         native.charged_particles(lut.ctypes.data, block, cloud.ctypes.data, t)
         particles = cloud[c["cell"], c["slots"]]
@@ -254,11 +252,27 @@ def test_particle_discharge_endpoints_and_replay(tmp_path, monkeypatch):
             cell.base_km,
         ]
         assert np.allclose(particles[:, :3] + offset, np.array(c["nodes"])[[0, -1]])
+    assert any(f.grounded for f in events)
+    native.field_size.restype = ct.c_size_t
+    grid = np.empty(native.field_size(), "f")
+    history = storm_study.RainHistory(native, lut, block, opening, 160, 90)
+    assert not history.sample(240, grid).any()
+    mid = history.sample(504, grid).copy()
+    arrivals = history.arrivals.copy()
+    assert arrivals.any() and np.all(arrivals <= mid)
+    assert mid.any() and not mid[-1].any()
+    late = history.sample(850, grid).copy()
+    assert np.mean(late > 0) > 0.9
+    assert not history.arrivals.any()
+    assert late[-1].any() and np.all(late >= mid)
+    assert np.array_equal(late, history.sample(911, grid))
+    assert np.array_equal(mid, history.sample(504, grid))
+    assert np.array_equal(arrivals, history.arrivals)
     lut.fill(-0.5)
     neutral_events, neutral_channels = storm_study.discharge_plan(
         native, lut, block, opening
     )
-    assert not neutral_channels and all(f.grounded for f in neutral_events)
+    assert not neutral_channels and not neutral_events
 
     # A neutral foreground slab should hide the same emitter at 10 km.
     native.sunset.argtypes = (

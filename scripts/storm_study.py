@@ -93,14 +93,15 @@ def discharge_plan(native, lut, block, opening):
     native.charged_particles.restype = None
     cloud = np.zeros((3, 2240, 5), "f")
     reserve = np.zeros(3)
-    events = [f for f in OPENING_FLASHES if f.grounded]
+    events = []
+    ground_ready = 0
     channels = {}
     cooldown = {}
     recovery = np.zeros(3)
     next_frame = 0
     for frame in range(0, opening.duration * 24, 2):
         t = frame * opening.rate / 24
-        cell, _ = opening.sample(frame / 24)
+        cell = opening.sample(frame / 24)
         native.charged_particles(lut.ctypes.data, block, cloud.ctypes.data, t)
         charges = cloud[:, :, 3]
         balance = np.minimum(
@@ -130,6 +131,39 @@ def discharge_plan(native, lut, block, opening):
                 if source_lane == lane and frame < until and particles[i, 4] == cycle:
                     eligible[i] = 0
             neg = np.flatnonzero(eligible < -0.24)
+            # Estimate normal field under candidate leaders. A conducting
+            # surface responds with opposite polarity to the nearby net charge.
+            if frame >= ground_ready and len(neg):
+                candidates = neg[(y[neg] < 12.9) & (z[neg] < 4.8)]
+                if len(candidates):
+                    active = particles[:, 3] != 0
+                    horizontal = position[candidates, None, :2] - position[active, :2]
+                    height = position[active, 2]
+                    induced = -(
+                        particles[active, 3]
+                        * height
+                        / (np.sum(horizontal**2, axis=2) + height**2) ** 1.5
+                    ).sum(1)
+                    score = (
+                        -eligible[candidates] * np.maximum(induced, 0) * reserve[lane]
+                    )
+                    best = int(score.argmax())
+                    if score[best] > 0.38:
+                        i = candidates[best]
+                        events.append(
+                            LightningFlash(
+                                frame,
+                                float(x[i]),
+                                float(y[i]),
+                                cell.base_km + 0.015,
+                                True,
+                            )
+                        )
+                        reserve[lane] = 0
+                        cooldown[(lane, i, particles[i, 4])] = frame + 96
+                        ground_ready = frame + 144
+                        next_frame = frame + 16
+                        break
             pos = np.flatnonzero(eligible > 0.14)
             if not len(neg) or not len(pos):
                 continue
@@ -235,22 +269,64 @@ def strike_light(frame, flash, energy):
     return ImageChops.screen(frame, light)
 
 
+class RainHistory:
+    """Accumulate actual rain contacts at 24 fps, replaying skipped samples."""
+
+    def __init__(self, native, lut, block, opening, width, height):
+        self.contact = native.rain_contact
+        self.contact.argtypes = (
+            [ct.c_void_p] * 4 + [ct.c_int] * 3 + [ct.c_float, ct.c_int]
+        )
+        self.contact.restype = None
+        self.block = type(block).from_buffer_copy(block)
+        self.distance = list(asdict(opening.initial)).index("distance_km") - 1
+        self.lut = lut
+        self.opening = opening
+        self.height = height
+        self.top = round(0.72 * height)
+        self.water = np.zeros((height - self.top, width), "f")
+        self.arrivals = np.zeros_like(self.water)
+        self.last = -1
+
+    def sample(self, index, grid):
+        if index < self.last:
+            self.water.fill(0)
+            self.last = -1
+        for f in range(self.last + 1, index + 1):
+            self.block[self.distance] = self.opening.sample(f / 24).distance_km
+            self.contact(
+                self.lut.ctypes.data,
+                self.block,
+                grid.ctypes.data,
+                self.arrivals.ctypes.data,
+                self.water.shape[1],
+                self.height,
+                self.top,
+                f * self.opening.rate / 24,
+                1,
+            )
+            self.water += self.arrivals
+        self.last = index
+        return self.water
+
+
 def wet_bench(frame, elevation, water):
     """Preview water retained in shallow hollows of the painted foreground."""
-    if water <= 0:
+    if not water.any():
         return frame
     width, height = frame.size
-    top = round(0.74 * height)
+    top = round(0.72 * height)
+    water = 1 - np.exp(-water)
     soil = np.asarray(frame, dtype="f")[top:]
     y, x = np.indices(soil.shape[:2], dtype="f")
     depth = np.clip((y / height) * 14, 0, 1)
     relief = elevation[top:]
-    wet = np.clip(2.2 * water - 0.24 * relief, 0, 1) * depth * min(1, water * 6)
+    wet = np.clip(2.2 * water - 0.24 * relief, 0, 1) * depth * np.minimum(1, water * 6)
     dark = soil * (1 - 0.48 * wet[:, :, None])
     pool = (
         np.clip((water - 0.94 - relief * 0.27) * 10, 0, 1)
         * depth
-        * min(1, water**2 * 2)
+        * np.minimum(1, water**2 * 2)
     )
     # Mirror the current sky across the horizon, broken up by surface ripples.
     row = np.clip((0.70 * height - y + 3 * relief).astype(int), 0, height - 1)
@@ -370,6 +446,7 @@ def run(
         land.paste(ridge, (0, half - ridge.height))
     height = land.height
     if opening:
+        history = RainHistory(native, lut, block, opening, width, height)
         elevation = np.asarray(Image.fromarray(noise(246, 7, 3.6)).resize(land.size))
     terrain = Image.new("L", land.size)
     terrain.paste(land.getchannel("A"), (0, round(height * 0.22)))
@@ -393,7 +470,8 @@ def run(
                             )
                         break
             if opening:
-                current, water = opening.sample(t / opening.rate)
+                current = opening.sample(t / opening.rate)
+                water = history.sample(index, grid)
                 for key in ("distance_km", "haze"):
                     block[list(values).index(key)] = getattr(current, key)
             elif approach:
@@ -468,8 +546,6 @@ def run(
                 render(
                     (event.frame + (1 if event.grounded else 2)) * opening.rate / 24
                 ).save(OUTPUT / f"flash-{event.frame}.jpg", quality=95)
-            if charged:
-                return
             for sec in (0, 6, 11, 16, 21, 25, 29, 32, 35, 38):
                 render(sec * opening.rate).save(
                     OUTPUT / f"opening-{sec}.jpg", quality=95

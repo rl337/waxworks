@@ -69,3 +69,10 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   at each internal discharge. Check that neutral particles still cast
   shadows, channels grow between live endpoints, and seeking reproduces
   the same discharge and thunder onset.
+- In the charged opening, verify induced ground strikes disappear when
+  charge is disabled. Check local wetting against the first rain contact
+  at each patch. Dry areas stay dry until hit and pools survive clearing.
+- For the final take, keep cells crossing until every exposed ground
+  patch receives rain. Resolve nearby falling drops from the local rain
+  volume. Only actual contacts may start splashes or ripples. Existing
+  waves may decay after the rain stops. Wet soil alone cannot emit impacts.

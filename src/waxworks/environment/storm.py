@@ -230,13 +230,12 @@ class StormOpening:
             return u * u * (3 - 2 * u)
 
         cover = ramp(1, 13) * (1 - ramp(29, 37))
-        wet = 0.18 * ramp(15, 22) + 0.44 * ramp(18, 27) + 0.38 * ramp(25, 33)
         cell = replace(
             self.initial,
             distance_km=26 - 20 * ramp(0, 30),
             haze=self.initial.haze * cover,
         )
-        return cell, wet
+        return cell
 
 
 @dataclass(frozen=True)
@@ -303,7 +302,7 @@ def opening_flashes():
         LightningFlash(626, 0.92, 5.9, 1.64, True),
     ]
     for frame, slope, height, gain in cues:
-        cell, _ = StormOpening().sample(frame / 24)
+        cell = StormOpening().sample(frame / 24)
         distance = cell.distance_km - min(2.8, cell.distance_km * 0.31)
         flashes.append(
             LightningFlash(frame, slope * distance, distance, height, False, gain)

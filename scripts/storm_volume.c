@@ -195,6 +195,13 @@ static void paths(const float *p,const Storm *cfg,float *grid,float t,int slice,
             x=cfg->rain_offset_km+scale*(1.75f*q[2]+1.8f*(u-.5f));
             y=scale*(1.46f*q[3]+.6f*sinf(4*u+q[4]));
             z=.22f;r=.54f+.19f*q[5];rz=.48f;w=.65f;
+            if(opening && lane_id==0 && i%3!=0){
+                // Leading precipitation sweeps the bench as the cell arrives.
+                float advance=ease(sat((screen-13)/10));
+                y-=6.65f*advance;
+                x-=1.43f*advance;
+                r*=1+.4f*advance;
+            }
             if(rain){
                 float fall=(NZRAIN-slice)/7.f;
                 if(fall<=cfg->base_km+.3f)
@@ -289,6 +296,28 @@ void prepare_cluster(const float *p,const Storm *cfg,float *grid,float t,int wid
         int lane=(wide && side<0)?-2:side;
         paths(p,cfg,grid,t,NZRAIN,lane,opening,NULL);
         for(int k=0;k<NZRAIN;k++)paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,lane,opening,NULL);
+    }
+}
+// Rebuild just the two precipitation slices bracketing ground level
+// for skipped frames. Use the same delayed parcel paths as the curtain.
+void rain_contact(const float *p,const Storm *cfg,float *grid,float *water,
+                  int w,int h,int top,float t,int rebuild){
+    if(rebuild){
+        int first=(int)(NZRAIN-7*cfg->base_km);
+        for(int k=first;k<=first+1;k++){
+            memset(grid+k*PLANE,0,PLANE*sizeof(float));
+            for(int side=-1;side<=1;side++)
+                paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,side<0?-2:side,1,NULL);
+        }
+    }
+    for(int j=top;j<h;j++){
+        float v=(.72f-(j+.5f)/h)*.91125f;
+        float y=.12f+12.88f*expf(-35*fmaxf(0,-v));
+        for(int i=0;i<w;i++){
+            float x=((i+.5f)/w-.5f)*1.62f*y-cfg->center_km-.001f*cfg->drift_m_s*t;
+            float mass=sample_field(grid,x,y-cfg->distance_km,-cfg->base_km,1);
+            water[(j-top)*w+i]=cfg->rain*mass/58;
+        }
     }
 }
 static float bank(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){
@@ -530,18 +559,19 @@ void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,u
             // Average illumination over the shaft rather than tracing a hard
             // shadow from a single depth through every visible drop.
             float tau=0;
-            for(int k=0;k<16;k++){
-                float dy=cfg->radius_km*((k+.5f)/8-1);
+            for(int k=0;k<36;k++){
+                float dy=-8.9f+.36f*k;
                 float depth=cfg->distance_km+dy;
-                float altitude=v*depth;
+                if(depth<=0)continue;
+                float altitude=fmaxf(0,v*depth);
                 float fall=cfg->base_km-altitude;
                 if(fall<-.08f)continue;
                 float local=u*depth-cfg->center_km-.001f*cfg->drift_m_s*t;
                 float mass=sample_field(grid,local,dy,-fmaxf(.15f,fall),1);
                 float streak=noise(p,(local-.26f*fall)*9,dy,fall-.008f*t);
-                tau+=visible(depth,ground,land)*mass*(1+.65f*streak)*ease(sat((fall+.08f)*4));
+                tau+=visible(depth,ground,land)*mass*sat(depth*.45f)*(1+.65f*streak)*ease(sat((fall+.08f)*4));
             }
-            rain=1-expf(-cfg->rain*tau*.48f);
+            rain=1-expf(-cfg->rain*tau*.38f);
             lit=.08f+.48f*cfg->sun_strength*expf(-6*(u-cfg->sun_x)*(u-cfg->sun_x))
                 *sat(1-v*3);
         }else{
