@@ -94,12 +94,15 @@ class ReedVolume(TimelineRender):
     def add_args(cls,parser):
         ProductionCommand.add_args(parser)
         parser.add_argument('--frames',required=True,nargs='+',type=int)
+        parser.add_argument('--air-study',action='store_true')
+        parser.add_argument('--mist',action='store_true')
+        parser.add_argument('--morning',action='store_true')
         parser.add_argument('--samples',type=int,choices=(144,432,864),default=144)
     def invocation(self):
         frames=self.args.frames
-        if len(frames)>8 or any(f<0 or f>=696 for f in frames):raise ValueError('Choose up to eight opening frames')
+        if len(frames)>12 or any(f<0 or f>=(912 if self.args.mist or self.args.morning else 696) for f in frames):raise ValueError('Choose up to twelve opening frames')
         script,args=self.injector.inject(TimelineProjects).invocation('reed-bed',self.args.job_id,frames)
-        return script,['--cuda','--samples',str(self.args.samples),*args]
+        return script,['--cuda','--samples',str(self.args.samples),*(['--air-study'] if self.args.air_study else []),*(['--mist'] if self.args.mist else []),*(['--morning'] if self.args.morning else []),*args]
 
 class TimelineBenchmark(TimelineRender):
     """Compatibility spelling for existing watcher jobs."""

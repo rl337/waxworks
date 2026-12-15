@@ -1,8 +1,40 @@
-// Bounded single-lattice probe. Keep CUDA setup outside the kernel timer.
+// Reuse the noise lattice and terrain coverage across the batch. Keep CUDA setup outside the kernel timer.
 #include <cuda_runtime.h>
 #include <cstdio>
 #include <cstdlib>
 #include "storm_volume.c"
+#ifdef MIST
+#include "storm_air.cuh"
+#endif
+
+#ifdef MORNING
+__global__ void rainbow(const float *grid,const float *p,const Storm *cfg,uint8_t *out,
+                       const float *table,const uint8_t *mask,float t){
+    int i=blockIdx.x*blockDim.x+threadIdx.x,j=blockIdx.y*blockDim.y+threadIdx.y;
+    if(i>=576||j>=324)return;
+    float u=((i+.5f)/576-.5f)*1.62f,v=(.72f-(j+.5f)/324)*.91125f;
+    float cosine=(1-u*cfg->sun_x-v*cfg->sun_z)/
+        sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
+    int bin=(int)(acosf(sat(cosine))*2291.83118f);
+    float tr=1,light=0;
+    if(bin<1800 && cfg->sun_z>0){
+        float ground=.12f+12.88f*expf(-35*fmaxf(0,-v));
+        float land=mask[(j/4)*144+i/4]/255.f;
+        for(float y=.05f;y<cfg->distance_km+9 && tr>.005f;y+=.1f){
+            float z=fmaxf(0,v*y);
+            if(z>cfg->base_km)break;
+            float mass=sample_field(grid,u*y-cfg->center_km-.001f*cfg->drift_m_s*t,
+                y-cfg->distance_km,-fmaxf(.15f,cfg->base_km-z),1);
+            if(mass<=0)continue;
+            float alpha=1-expf(-.106f*mass*cfg->rain);
+            light+=tr*alpha*visible(y,ground,land)*incident(grid,p,cfg,u*y,y,z,t,.85f,-1);
+            tr*=1-alpha;
+        }
+    }
+    for(int c=0;c<3;c++)out[(j*576+i)*3+c]=bin<1800?
+        255*sat(1.42f*cfg->sun_strength*light*table[3*bin+c]):0;
+}
+#endif
 
 static void check(cudaError_t e){
     if(e!=cudaSuccess){fprintf(stderr,"%s\n",cudaGetErrorString(e));exit(2);}
@@ -21,34 +53,67 @@ template<class T> T *buffer(size_t n,bool upload=true){
 int main(){
     static_assert(sizeof(Storm)==24*sizeof(float));
     constexpr int w=576,h=324,low=w*h/16,bytes=w*h*3+low*4;
-    float t;
-    int samples,flash;
-    if(fread(&t,4,1,stdin)!=1||fread(&samples,4,1,stdin)!=1||fread(&flash,4,1,stdin)!=1||
-       (samples!=144&&samples!=432&&samples!=864))return 4;
-    Storm *cfg=buffer<Storm>(1);
-    auto *node=flash?buffer<float>(36):nullptr;
+    int count;
+    if(fread(&count,4,1,stdin)!=1||count<1||count>12)return 4;
     auto *lut=buffer<float>(128*128*128);
-    auto *grid=buffer<float>(NX*NY*NZ);
     auto *coverage=buffer<uint8_t>(low);
-    auto *rgb=buffer<uint8_t>(bytes,false);
+#ifdef MORNING
+    auto *table=buffer<float>(6000);
+    constexpr int base=bytes+w*h*3;
+#else
+    constexpr int base=bytes;
+#endif
+#ifdef MIST
+    constexpr int size=base+288*162*4;
+#else
+    constexpr int size=base;
+#endif
+    auto *rgb=buffer<uint8_t>(size,false);
     cudaDeviceProp prop;
     check(cudaGetDeviceProperties(&prop,0));
     printf("%s\n",prop.name);
     cudaEvent_t a,b;
     check(cudaEventCreate(&a));check(cudaEventCreate(&b));
-    for(int pass=0;pass<5;pass++){
-        dim3 block(32,WW_BLOCK_SIZE/32);
-        check(cudaEventRecord(a));
-        sunset<<<dim3((w+31)/32,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb,w,0,h,t,samples,node);
-        check(cudaGetLastError());
-        illuminate<<<dim3((w/4+31)/32,(h/4+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+w*h*3,rgb+w*h*3+low*3,coverage,w/4,0,h/4,t);
-        check(cudaGetLastError());
-        check(cudaEventRecord(b));check(cudaEventSynchronize(b));
-        float ms;
-        check(cudaEventElapsedTime(&ms,a,b));
-        printf("%.6f\n",ms);
+    auto *out=new uint8_t[size];
+    for(int frame=0;frame<count;frame++){
+        float t;
+        int samples,flash;
+        if(fread(&t,4,1,stdin)!=1||fread(&samples,4,1,stdin)!=1||fread(&flash,4,1,stdin)!=1||
+           (samples!=144&&samples!=432&&samples!=864))return 4;
+        int stage=-1;
+#ifdef AIR_STUDY
+        stage=(int)roundf(t*24/40);
+        t=0;
+#endif
+        Storm *cfg=buffer<Storm>(1);
+        auto *node=flash?buffer<float>(36):nullptr;
+        auto *grid=buffer<float>(NX*NY*NZ);
+        for(int pass=0;pass<5;pass++){
+            dim3 block(32,WW_BLOCK_SIZE/32);
+            check(cudaEventRecord(a));
+            sunset<<<dim3((w+31)/32,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb,w,0,h,t,samples,node);
+            check(cudaGetLastError());
+            illuminate<<<dim3((w/4+31)/32,(h/4+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+w*h*3,rgb+w*h*3+low*3,coverage,w/4,0,h/4,t);
+            check(cudaGetLastError());
+#ifdef MORNING
+            rainbow<<<dim3(18,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+bytes,table,coverage,t);
+            check(cudaGetLastError());
+#endif
+#ifdef MIST
+            air<<<dim3(9,(162+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+base,coverage,t,stage);
+            check(cudaGetLastError());
+#endif
+            check(cudaEventRecord(b));check(cudaEventSynchronize(b));
+            float ms;
+            check(cudaEventElapsedTime(&ms,a,b));
+            printf("%.6f\n",ms);
+        }
+
+        check(cudaMemcpy(out,rgb,size,cudaMemcpyDeviceToHost));
+        if(fwrite(out,1,size,stdout)!=size)return 5;
+        check(cudaFree(grid));
+        if(node)check(cudaFree(node));
+        check(cudaFree(cfg));
     }
-    auto *out=new uint8_t[bytes];
-    check(cudaMemcpy(out,rgb,bytes,cudaMemcpyDeviceToHost));
-    return fwrite(out,1,bytes,stdout)==bytes?0:5;
+    return 0;
 }

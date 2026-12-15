@@ -1009,14 +1009,51 @@ python -m waxworks.cli production watch -- --timeout-seconds 240 --submit reed-v
 The CPU benchmark compares rain accumulation from two-second checkpoints
 against independent replay. Compare decoded RGB hashes for the same frame.
 The watcher requires an active host worker and a configured private SparkStation
-target. It accepts up to eight storm frames (0 through 695) at 144, 432 or 864
+target. It accepts up to twelve storm frames (0 through 695) at 144, 432 or 864
 integration samples. It runs the shared cloud and lighting code on CUDA and
 composites locally. Other shots retain their local board renderers.
 
 Inspect the job's timeline/frames.jsonl under the production render directory.
-The first CUDA timing warms the device. The next four time only the two kernels.
-Each frame currently pays compilation and transfer costs. Use render_seconds
-for comparisons including that overhead. Compare CPU and CUDA at equal samples
-using absolute RGB error and consecutive-frame differences. Increasing samples
-refines integration along the ray while keeping the density grid and board
-resolution fixed.
+One CUDA process shares compilation, noise and terrain across the batch.
+Each frame supplies its own changing density lattice. The first timing warms
+the device and the next four measure the active kernels. The same job_seconds
+is recorded on every row. Count it once per batch, then add local preparation
+and composition or use the watcher start and finish times. render_seconds
+covers only local work after the batch returns. Compare CPU and CUDA at
+equal samples using absolute RGB error and consecutive-frame differences.
+
+### Atmosphere studies
+
+Append one of these options to the watcher command above. These studies use
+a fixed wide camera and do not alter the production handoff.
+
+- `--mist` keeps the sunset view through frame 911. The low layer drifts in
+  world space. A second ray estimates direct sunlight at each view sample.
+  The half-resolution pass outputs scattered RGB and transmittance. Streaks
+  use the integrated light as a proxy for illumination at the drop.
+- `--morning` replays the weather with the Chico solar model advanced by
+  16.25 hours. It suppresses lightning. A table integrates refraction, one
+  internal reflection and Fresnel losses over a spherical drop for three
+  refractive indices. Sunlit rain determines the primary bow's strength.
+  This is a directional scattering approximation with artistic exposure.
+- `--air-study` takes `--frames 0 1 2 3`. It freezes the opening landscape
+  and sun for mist, clear air, early dust and stronger dust. The ground stays
+  identical even in the mist panel so that changes in visibility are isolated.
+
+### Seasonal lighting direction
+
+Keep water vapour, suspended droplets and airborne mineral grains distinct.
+[Humidity can increase aerosol scattering](https://www.sciencedirect.com/science/article/pii/S1352231016305404)
+before fog forms. [Rain scavenging](https://acp.copernicus.org/articles/22/11381/2022/)
+depends on particle size. As the rain retreats, let isolated low banks of mist
+evaporate and reveal the hills. Hold the sharp horizon while the surface is
+still damp. When wind returns, lift dust first from exposed bare patches.
+[Soil moisture and cover](https://www.nrcs.usda.gov/sites/default/files/2024-06/Wind_Erosion-FS-24.pdf)
+affect entrainment. [Dust absorption](https://acp.copernicus.org/articles/19/15503/2019/)
+varies with composition, so keep the warm bias adjustable.
+
+The study uses authored moisture and wind weights, a grey extinction term,
+RGB scattering and a painted terrain depth approximation. It does not solve
+humidity, condensation or erosion. For the seasonal shot drive those weights
+from retained soil water, local plant cover and wind before matching the
+opening silhouette.

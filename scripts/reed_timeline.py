@@ -34,20 +34,33 @@ def render(args):
     samples = args.samples or int(os.environ.get("WAXWORKS_REED_SAMPLES", "144"))
     if samples not in (144, 432, 864):
         raise ValueError("Expected 144, 432 or 864 storm samples")
+    if (args.air_study or args.mist or args.morning) and not args.cuda:
+        raise ValueError("Atmosphere studies require CUDA")
+    if args.air_study and (args.morning or any(f not in range(4) for f in frames)):
+        raise ValueError("Air comparison uses stages 0 through 3")
+    if args.cuda and args.benchmark:
+        raise ValueError("Use per-batch device timings for CUDA")
+    limit = 912 if args.morning or args.mist else STORM
     cuda = None
     if args.cuda:
         from storm_cuda import StormCuda
 
-        cuda = StormCuda(graph, timeline.spark_host)
+        cuda = StormCuda(
+            graph, timeline.spark_host, args.morning, args.mist, args.air_study
+        )
     root = timeline.manager.workspace.root
     paths = [
         *root.glob("scripts/*.py"),
         *root.glob("scripts/*.c"),
         *root.glob("scripts/*.cu"),
+        *root.glob("scripts/*.cuh"),
         *root.glob("src/waxworks/environment/*.py"),
         timeline.manager.source("reed-bed", "project_config.py"),
     ]
     identity = dict(
+        morning=args.morning,
+        mist=args.mist or args.morning or args.air_study,
+        air_study=args.air_study,
         project=timeline.project_id,
         fps=FPS,
         samples=samples,
@@ -65,7 +78,7 @@ def render(args):
         patch = Patch()
 
     def schedule(storm=None, rate=None):
-        if any(STORM <= f < VISITS for f in frames):
+        if any(limit <= f < VISITS for f in frames):
             from bench_take import Take
 
             # Only the last sky image is needed for the ground handoff.
@@ -76,7 +89,7 @@ def render(args):
             take = Take(plate_factory=last_plate if storm else None)
 
         def picture(f, seek=True):
-            if f < STORM:
+            if f < limit:
                 return storm(
                     f * rate / FPS,
                     samples=samples,
@@ -95,6 +108,16 @@ def render(args):
                 (576, 324), Image.Resampling.LANCZOS
             )
 
+        if cuda:
+            if (
+                not storm
+                or any(f < 0 or f >= limit for f in frames)
+                or len(frames) > 12
+            ):
+                raise ValueError("Choose up to twelve opening frames")
+            for f in frames:
+                storm(f * rate / FPS, samples=samples, seek=True, capture=cuda.capture)
+            cuda.submit()
         methods = {"selected": picture}
         if storm is not None:
             methods["replay"] = lambda f: picture(f, False)
@@ -136,6 +159,9 @@ def render(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--air-study", action="store_true")
+    parser.add_argument("--mist", action="store_true")
+    parser.add_argument("--morning", action="store_true")
     parser.add_argument("--cuda", action="store_true")
     parser.add_argument("--samples", type=int)
     parser.add_argument("--output", type=Path, required=True)

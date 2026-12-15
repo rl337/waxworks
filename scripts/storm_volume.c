@@ -389,6 +389,12 @@ static WW_DEVICE float bank(const float *grid,const float *p,const Storm *cfg,fl
 }
 
 static WW_DEVICE float beam(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t){
+#ifdef MORNING
+    float depth=0;
+    for(float d=.09f;d<18 && depth<2;d+=.18f)
+        depth+=.18f*bank(grid,p,cfg,x+d*cfg->sun_x,y-d,z+d*cfg->sun_z,t,0);
+    return expf(-3.65f*depth);
+#else
     float depth=0,ds=.075f;
     if(cfg->background==0){
         float skip=fmaxf(0,cfg->distance_km-fmaxf(cfg->shelf_km,cfg->radius_km)-1-y);
@@ -401,6 +407,7 @@ static WW_DEVICE float beam(const float *grid,const float *p,const Storm *cfg,fl
         ds*=1.55f;
     }
     return expf(-3.65f*depth);
+#endif
 }
 
 WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples,const float *flash){
@@ -414,6 +421,11 @@ WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t 
         // Approximate forward scattering from the actual view/sun angle.
         float mu=(1+u*cfg->sun_x+v*cfg->sun_z)/
             sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
+#ifdef MORNING
+        mu=(-1+u*cfg->sun_x+v*cfg->sun_z)/sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
+        glow=disc=0;
+        R=67+93*haze;G=110+77*haze;B=155+63*haze;
+#endif
         float phase=1/(1+34*(1-sat(mu)));
         float tr=1,r=0,g=0,b=0;
         float near=cfg->background==0?fmaxf(.1f,2*cfg->distance_km-extent(cfg)):2.2f;
@@ -571,7 +583,7 @@ WW_KERNEL void illuminate(const float *grid,const float *p,const Storm *cfg,uint
             // Integrate wind-sheared precipitation along the line of sight.
             // Average illumination over the shaft rather than tracing a hard
             // shadow from a single depth through every visible drop.
-            float tau=0;
+            float tau=0,litMass=0;
             for(int k=0;k<36;k++){
                 float dy=-8.9f+.36f*k;
                 float depth=cfg->distance_km+dy;
@@ -582,11 +594,18 @@ WW_KERNEL void illuminate(const float *grid,const float *p,const Storm *cfg,uint
                 float local=u*depth-cfg->center_km-.001f*cfg->drift_m_s*t;
                 float mass=sample_field(grid,local,dy,-fmaxf(.15f,fall),1);
                 float streak=noise(p,(local-.26f*fall)*9,dy,fall-.008f*t);
-                tau+=visible(depth,ground,land)*mass*sat(depth*.45f)*(1+.65f*streak)*ease(sat((fall+.08f)*4));
+                float parcel=visible(depth,ground,land)*mass*sat(depth*.45f)*(1+.65f*streak)*ease(sat((fall+.08f)*4));
+                tau+=parcel;
+#ifdef MORNING
+                if(parcel>0)litMass+=parcel*beam(grid,p,cfg,u*depth,depth,altitude,t);
+#endif
             }
             rain=1-expf(-cfg->rain*tau*.38f);
             lit=.08f+.48f*cfg->sun_strength*expf(-6*(u-cfg->sun_x)*(u-cfg->sun_x))
                 *sat(1-v*3);
+#ifdef MORNING
+            lit=.08f+.55f*cfg->sun_strength*litMass/fmaxf(tau,1e-6f);
+#endif
         }else{
             float streak=noise(p,m*11,z*.8f+t*.024f,m*.6f);
             float rag=noise(p,m*2.4f,t*.036f+z*.55f,z*.44f);
@@ -613,6 +632,10 @@ WW_KERNEL void illuminate(const float *grid,const float *p,const Storm *cfg,uint
         float shaft=cfg->background==0?255*(1-expf(-rays*sqrtf(glow)*.62f*cfg->haze*cfg->sun_strength))
             :rays*glow*9*ease(sat((v+.06f)*5))*cfg->haze*cfg->sun_strength;
         int idx=3*(j*w+i);
+#ifdef MORNING
+        shaft=0;
+        shadow=beam(grid,p,cfg,u*ground,ground,0,t);
+#endif
         shafts[j*w+i]=fminf(255,shaft);
         rgb[idx]=255*sat(cfg->background==0?shadow:(.58f+.75f*shadow)/2);
         rgb[idx+1]=255*sat(rain);

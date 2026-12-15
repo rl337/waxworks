@@ -388,7 +388,7 @@ def plan_drops(history, grid, elevation, *, checkpoint=False):
     return plan
 
 
-def foreground_rain(frame, plan, index, pool):
+def foreground_rain(frame, plan, index, pool, air=None):
     """Resolve a short shutter and ballistic ejecta in presentation time."""
     w, h = frame.size
     top = h - len(pool)
@@ -407,9 +407,33 @@ def foreground_rain(frame, plan, index, pool):
                 for k in range(3):
                     a = distance + k * 0.14 * speed
                     b = a + 0.14 * speed
+                    color = (212, 225, 232)
+                    gain = 1.0
+                    if air is not None:
+                        row = min(161, max(0, int((y - a) * 162 / h)))
+                        col = min(287, max(0, int((x - a * drift) * 288 / w)))
+                        # Scattered light along this line of sight is a proxy
+                        # for the local illumination of a foreground streak.
+                        warm = min(
+                            1.0,
+                            max(
+                                0.0,
+                                (
+                                    float(air[row, col, 0])
+                                    - 0.26 * (255 - int(air[row, col, 3]))
+                                )
+                                / 56,
+                            ),
+                        )
+                        color = (
+                            int(164 + 91 * warm),
+                            int(183 + 52 * warm),
+                            int(210 - 40 * warm),
+                        )
+                        gain = 0.66 + 1.25 * warm
                     pen.line(
                         (x - a * drift, y - a, x - b * drift, y - b),
-                        (212, 225, 232, int((0.24 + 0.76 * size) * (36, 78, 48)[k])),
+                        (*color, int(gain * (0.24 + 0.76 * size) * (36, 78, 48)[k])),
                         max(1, round(s)),
                     )
                 continue
@@ -458,7 +482,7 @@ def foreground_rain(frame, plan, index, pool):
     return result
 
 
-def wet_bench(frame, elevation, water, plan=None, index=0):
+def wet_bench(frame, elevation, water, plan=None, index=0, air=None):
     """Preview water retained in shallow hollows of the painted foreground."""
     if not water.any() and not plan:
         return frame
@@ -479,8 +503,12 @@ def wet_bench(frame, elevation, water, plan=None, index=0):
     frame.paste(
         Image.fromarray((dark * (1 - mix) + reflected * mix).astype("uint8")), (0, top)
     )
+    if air is not None:
+        scatter = Image.fromarray(air[:, :, :3]).resize(frame.size)
+        trans = Image.fromarray(air[:, :, 3]).resize(frame.size).convert("RGB")
+        frame = ImageChops.add(ImageChops.multiply(frame, trans), scatter)
     if plan and any(plan.get(f) for f in range(index - 17, index + 13)):
-        return foreground_rain(frame, plan, index, pool)
+        return foreground_rain(frame, plan, index, pool, air)
     return frame
 
 
@@ -613,7 +641,9 @@ def run(
     data = np.empty((height, width, 3), "uint8")
     with ThreadPoolExecutor(12) as pool:
 
-        def render(t, solar_time=None, *, samples=None, seek=False, device=None):
+        def render(
+            t, solar_time=None, *, samples=None, seek=False, device=None, capture=None
+        ):
             source = None
             if opening:
                 index = round(t * 24 / opening.rate)
@@ -628,6 +658,21 @@ def run(
                         break
             if opening:
                 current = opening.sample(t / opening.rate)
+                target = device or getattr(capture, "__self__", None)
+                morning = getattr(target, "morning", False)
+                if getattr(target, "air_study", False):
+                    current = opening.sample(0)
+                if morning:
+                    from dataclasses import replace
+
+                    # Re-stage a shower with the sun east of the camera.
+                    sx, sy, sz = opening.solar.direction(
+                        opening.initial, 16.25 * 3600 + t
+                    )
+                    current = replace(
+                        current, sun_x=sx / -sy, sun_z=sz / -sy, sun_strength=0.9
+                    )
+                    source = None
                 if solar_time is not None:
                     current, daylight = opening.solar.lighting(
                         opening.initial, solar_time
@@ -645,11 +690,24 @@ def run(
                 ).distance_km
             if backlit and cell.background == 0:
                 extra = (2 if opening else int(cluster == "wide"),) if cluster else ()
-                prepare(lut.ctypes.data, block, grid.ctypes.data, t, *extra)
+                prepare(
+                    lut.ctypes.data,
+                    block,
+                    grid.ctypes.data,
+                    0 if opening and getattr(target, "air_study", False) else t,
+                    *extra,
+                )
             if backlit:
                 lighting = np.empty((height // 4, width // 4, 3), "uint8")
                 shafts = np.empty(lighting.shape[:2], "uint8")
+            if capture:
+                capture(grid, lut, block, source, t, samples, coverage)
+                return
             if device:
+                if morning:
+                    bow = np.empty_like(data)
+                if device.mist:
+                    air = np.empty((162, 288, 4), "uint8")
                 device(
                     grid,
                     lut,
@@ -661,6 +719,8 @@ def run(
                     data,
                     lighting,
                     shafts,
+                    *([bow] if morning else []),
+                    *([air] if device.mist else []),
                 )
             else:
                 jobs = [
@@ -709,6 +769,8 @@ def run(
                     Image.fromarray(shafts),
                     distant=bool(approach),
                 )
+                if opening and morning:
+                    result = ImageChops.screen(result, Image.fromarray(bow))
                 if source is not None and (not charged or flash.grounded):
                     result = strike_light(result, flash, energy)
                 if solar_time is not None:
@@ -728,7 +790,14 @@ def run(
                     moonlight(rgb, np.asarray(terrain), opening, solar_time)
                     result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
                 if opening:
-                    result = wet_bench(result, elevation, water, drops, index)
+                    result = wet_bench(
+                        result,
+                        elevation,
+                        water,
+                        drops,
+                        index,
+                        air if device and device.mist else None,
+                    )
                 return result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame

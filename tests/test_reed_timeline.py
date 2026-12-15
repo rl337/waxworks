@@ -45,3 +45,30 @@ def test_weather_checkpoints_preserve_contacts(monkeypatch):
             history.snapshots[index] = water.copy()
     for index in (48, 47, 96, 101, 0, 95, 49, 49):
         np.testing.assert_array_equal(history.seek(index, history.lut), expected[index])
+
+
+def test_water_dispersion_orders_the_primary_caustic():
+    from scripts.storm_cuda import bow_table
+
+    table = bow_table()
+    assert table.shape == (2000, 3)
+    assert np.isfinite(table).all() and table.min() >= 0
+    red, green, blue = (table.argmax(axis=0) + 0.5) * 0.025
+    assert 40 < blue < green < red < 43
+    assert abs(red - 42) < 0.5
+    assert table[round(45 / 0.025)].max() == 0
+
+
+@pytest.mark.parametrize("morning,mist", [(False, False), (False, True), (True, True)])
+def test_storm_batch_preserves_binary_boundaries(morning, mist):
+    from scripts.storm_cuda import FRAME_BYTES, decode
+
+    size = FRAME_BYTES + int(mist) * 288 * 162 * 4 + int(morning) * 576 * 324 * 3
+    header = b"1.2\n" * 5
+    body = header + b"\n" * size + header + b"x" * size
+    result = decode(body, [19, 4], {}, morning, mist)
+    assert result[19][1] == b"\n" * size
+    assert result[4][1] == b"x" * size
+    for invalid in (body[:-1], body + b"x", body.replace(b"1.2", b"nan", 1)):
+        with pytest.raises(ValueError):
+            decode(invalid, [19, 4], {}, morning, mist)
