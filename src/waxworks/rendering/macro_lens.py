@@ -60,3 +60,44 @@ def exposure(seconds: float, fps: float, angle: float, radius_m: float, count: i
         time = seconds + ((i + 0.5) / count - 0.5) * angle / (360 * fps)
         samples.append((time, radius * cos(theta), radius * sin(theta)))
     return tuple(samples)
+
+
+@dataclass(frozen=True)
+class MotionBlur:
+    """Subdivide a centred exposure in time. Level zero freezes the pose.
+
+    Use times() for batched backends. For moving occluders, evaluate all
+    interacting objects and the camera together at each instant. A local
+    effect can instead pass an isolated layer with premultiplied alpha.
+
+    >>> MotionBlur(2, 180).times(1, 1)
+    (0.8125, 0.9375, 1.0625, 1.1875)
+    """
+
+    subdivisions: int = 3
+    angle: float = 180.0
+
+    def __post_init__(self):
+        if type(self.subdivisions) is not int or not 0 <= self.subdivisions <= 10:
+            raise ValueError("Expected 0 to 10 temporal subdivisions")
+        if not isfinite(self.angle) or not 0 <= self.angle <= 360:
+            raise ValueError("Expected a shutter angle in [0, 360]")
+
+    def times(self, seconds, fps):
+        """Return absolute scene times in seconds, including any preroll."""
+        count = 1 << self.subdivisions if self.angle else 1
+        return tuple(t for t, _, _ in exposure(seconds, fps, self.angle, 0, count))
+
+    def apply(self, sample, seconds, fps):
+        """Average linear radiance or premultiplied RGBA with bounded memory."""
+        import numpy as np
+
+        times = self.times(seconds, fps)
+        total = np.array(sample(times[0]), dtype=np.float32, copy=True)
+        for t in times[1:]:
+            frame = np.asarray(sample(t))
+            if frame.shape != total.shape:
+                raise ValueError("Inconsistent shutter sample dimensions")
+            total += frame
+        total /= len(times)
+        return total
