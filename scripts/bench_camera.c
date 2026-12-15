@@ -108,14 +108,19 @@ void terrain(View *v, int nx, int ny, Ground *g) {
       float sheen = powf(sat(dot(unit(add(ray, v->sun)), g->n)), 24);
       base = add(base, mul((Vec){.12, .136, .15}, v->wet * sheen));
       float puddle = water * smooth(v->pool);
+      float evening = smooth((42 - v->time) / 1.6f);
+      float grazing = smooth((-ray.y - .55f) * 3) * evening;
+      base = mul(base, 1 - .38f * grazing);
       if (puddle > 0) {
-        float gold = smooth(ray.y * 1.4f) * v->day;
+        float gold = grazing * v->day;
+        puddle *= 1 - .33f * grazing;
         Vec reflection =
             mix((Vec){.103, .145, .194}, (Vec){.76, .49, .225}, gold);
         base = mix(base, reflection, puddle * .83f);
       }
       if (d > 500) {
-        float drift = v->time * .94f;
+        float drift =
+            (38 + (v->time - 38) * smooth((v->time - 40.4f) / 1.6f)) * .94f;
         float patch = sinf(.0012f * p.x + .00086f * p.y + drift) +
                       .64f * cosf(.0032f * p.x - .0013f * p.y + drift);
         base = mul(base, 1 + smooth((d - 500) / 3500) * .115f * patch);

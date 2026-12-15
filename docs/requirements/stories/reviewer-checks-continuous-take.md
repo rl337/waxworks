@@ -143,3 +143,7 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Follow connected cracks to a drained, sediment-filled fork. Check support
   under the seed, separate shell releases, gravity, rotation on impact and
   rest against the uneven bed. Seeking back must reproduce each landing.
+- During the clearing tilt, compare the projected wide foreground and
+  live terrain at matching angles. Track one horizon and the same pools
+  until the wide texture clears the frame. Check for a stationary double
+  image and a brightness step before starting the descent.

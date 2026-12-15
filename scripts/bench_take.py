@@ -99,6 +99,10 @@ def ground(g):
         + 0.48 * field(x, y, 0.137, 64)
         + 0.17 * field(x, y, 0.023, 19)
     )
+    # Blend into broader depressions before fine pools fall below pixel size.
+    far = np.clip((np.hypot(x, y) - 1.8) / 6, 0, 1)
+    broad = field(x, y, 3.7, 31) + 0.45 * field(x, y, 1.35, 47)
+    hollow += far * (broad - hollow)
     pool = np.clip(3.5 * (hollow + 0.55 * water - 0.6), 0, 1)
     return np.dstack(
         (
@@ -180,6 +184,23 @@ class Take:
         self.rng = np.random.default_rng(981)
         self.noise = self.rng.normal(0, 0.004, (H, W)).astype("f")
         self.setup()
+        # Render the actual foreground once from the storm camera. Both
+        # passes share its perspective, soil, puddles and initial solar time.
+        self.foreground = self.frame(38, ground_only=True)
+        self.wide_mask = np.clip((self.j - 230) / 49, 0, 1)
+        self.wide_mask = (self.wide_mask**2 * (3 - 2 * self.wide_mask))[..., None]
+        self.wide = self.wide_frame(-1)
+
+    def wide_frame(self, index):
+        storm = self.plate[index]
+        final = self.plate[-1]
+        # Preserve the storm's ambient exposure and transient rain detail
+        # without importing its painted puddle boundaries into the terrain.
+        light = storm[255:].mean((0, 1)) / final[255:].mean((0, 1))
+        difference = storm.astype("f") - final
+        transient = difference - cv2.GaussianBlur(difference, (7, 7), 1.35)
+        ground = self.foreground * light + 0.64 * transient
+        return np.uint8(np.clip(storm + (ground - storm) * self.wide_mask, 0, 255))
 
     def rooted(self, points):
         return points @ self.rot + self.shift
@@ -312,9 +333,9 @@ class Take:
             return tri, np.concatenate([o[2] for o in organs])
         return None
 
-    def frame(self, t):
+    def frame(self, t, *, layers=None, ground_only=False):
         if t < 38:
-            return self.plate[round((t - 29) * FPS)]
+            return self.wide_frame(round((t - 29) * FPS))
         age = spring(t)
         stem, bolt, stretch = dr.scape(
             53, np.random.default_rng(22).uniform(-6, 6), age, 1.4 * dr.UP
@@ -329,13 +350,11 @@ class Take:
         right = normalize(np.cross(front, [0, 0, 1]))
         up = np.cross(right, front)
         eye = target - d * front
-        # Pivot down from a fixed eye before descending.
-        eye += np.array([0, 0, max(0, 1200 - eye[2])]) * (1 - ramp(t, 39, 40.6))
-        days = clock(t)
+        days = clock(38 + (t - 38) * ramp(t, 40.4, 42))
         raw = np.array(self.opening.solar.direction(self.opening.initial, days * 86400))
         day, sun = exposure(t, raw)
         wet = 1 - 0.30 * ramp(t, 43, 74)
-        pool = 1 - ramp(t, 40, 47)
+        pool = 1 - ramp(t, 40.4, 47)
         rgb = np.zeros((H, W, 3), "f")
         depth = np.full((H, W), 1e8, "f")
         self.view = View(
@@ -448,23 +467,41 @@ class Take:
         if blur.max() > 0:
             out = cv2.GaussianBlur(frame, (13, 13), 2.6)
             frame = np.uint8(frame * (1 - blur[..., None]) + out * blur[..., None])
-        if t < 40.65:
+        if t < 42:
+            # Keep the sunset reflection warm until the pool is behind us.
+            warmth = 1 - ramp(t, 40.4, 42)
+            oblique = np.clip((0.48 + height) / 0.38, 0, 1)
+            gain = 1 - 0.22 * warmth * oblique
+            frame = np.uint8(
+                np.clip(
+                    frame
+                    * gain[..., None]
+                    * [1 + 0.09 * warmth, 1 - 0.055 * warmth, 1 - 0.25 * warmth],
+                    0,
+                    255,
+                )
+            )
+        if ground_only:
+            return frame
+        if t < 40.4:
             angle = tilt - np.deg2rad(-11)
             v = (H / 2 - self.j) / f
             denom = np.cos(angle) + v * np.sin(angle)
-            u0 = W / 2 + (self.i - W / 2) / denom
-            v0 = H / 2 - f * (v * np.cos(angle) - np.sin(angle)) / denom
+            u0 = (W / 2 + (self.i - W / 2) / denom).astype("f")
+            v0 = (H / 2 - f * (v * np.cos(angle) - np.sin(angle)) / denom).astype("f")
             prior = cv2.remap(
-                self.plate[-1],
-                u0.astype("f"),
-                v0.astype("f"),
-                cv2.INTER_LINEAR,
-                borderMode=cv2.BORDER_REFLECT,
+                self.wide, u0, v0, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
             )
-            a = np.maximum(
-                ramp(t, 38, 40.65), np.clip((v0 - H + 30) / 50, 0, 1) * ramp(t, 38, 39)
-            )
-            frame = np.uint8(prior * (1 - a[..., None]) + frame * a[..., None])
+            if layers is not None:
+                layers(t, self.wide, frame, u0, v0)
+            # Only crossfade where both images already see the same geometry.
+            a = np.clip((v0 - 281) / 40, 0, 1) * ramp(t, 38, 38.5)
+            a = np.maximum(a, np.clip((v0 - 321) / 2, 0, 1))
+            # At the sides, leave the texture before reaching its last texel.
+            side = np.clip((14 - np.minimum(u0, W - 1 - u0)) / 14, 0, 1)
+            a = np.maximum(a, side * np.clip((v0 - 256) / 25, 0, 1) * ramp(t, 38, 38.5))
+            a = (a * a * (3 - 2 * a))[..., None]
+            frame = np.uint8(np.rint(prior * (1 - a) + frame * a))
         return frame
 
 

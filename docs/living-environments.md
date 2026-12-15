@@ -892,3 +892,17 @@ Individual solar phases resume as the bud takes focus. The final second
 holds daylight for the first bee. Local shadows use screen-space depth.
 The sky, water, grass, shadows and seasonal exposure are layout treatments.
 Rebuild the opening plate and seed bench after upstream recipe changes.
+
+### Checking the storm camera tilt
+
+The storm uses the terrain rendered from the starting camera as a foreground
+texture. The sky and distant hills stay on the storm plate. An exposure
+ratio and high-frequency residual approximate the rain over the reprojected
+soil. Hold the optical centre fixed from 38 to 40.4 seconds. Match rays
+through the bottom of the wide texture before moving towards the seed.
+
+Run `PYTHONPATH=src python scripts/bench_join_review.py` to inspect the
+two passes side by side at quarter speed. Black areas in the left pass are
+outside the source image. The mean absolute RGB difference covers only
+shared foreground rays in source rows 281–321. It excludes the sky, the
+distant horizon and any pixels beyond the image bounds.

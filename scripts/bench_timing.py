@@ -44,14 +44,23 @@ def spring(t):
 
 
 def camera(t, flower=None):
-    zoom = ramp(t, 38.35, 46.6)
+    # Hold the optical centre until even the last foreground row clears.
+    # Ease in and out of a constant log-distance speed.
+    u = np.clip(t - 40.4, 0, 6.2)
+    zoom = (min(u, 1) ** 2 / 2 + max(0, u - 1) - max(0, u - 5.2) ** 2 / 2) / 5.2
     rise = 0.64 * ramp(t, 54, 60) + 0.36 * ramp(t, 63, 71)
     dist = 3250 * np.exp(np.log(3.85 / 3250) * zoom + np.log(12.5 / 3.85) * rise)
     pitch = np.deg2rad(
-        -11 + 35 * ramp(t, 38, 40.65) + 35 * ramp(t, 40.1, 45.4) - 37 * ramp(t, 49, 64)
+        -11 + 39 * ramp(t, 38, 40.4) + 31 * ramp(t, 40.4, 45.4) - 37 * ramp(t, 49, 64)
     )
-    yaw = -0.32 * ramp(t, 40, 46) + 0.64 * ramp(t, 50, 74)
+    yaw = -0.32 * ramp(t, 40.4, 46) + 0.64 * ramp(t, 50, 74)
     target = np.array([-0.26 + 0.32 * rise, -0.08, 0.4 + 2.46 * rise])
+    if t < 40.4:
+        # The seed lies on the centre ray at the end of the tilt.
+        finish = np.deg2rad(28)
+        target += dist * np.array(
+            [0, np.cos(pitch) - np.cos(finish), np.sin(finish) - np.sin(pitch)]
+        )
     lift = ramp(t, 74, 80)
     dist *= np.exp(np.log(3400 / 12.5) * lift)
     pitch -= np.deg2rad(20) * lift

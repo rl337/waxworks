@@ -34,3 +34,15 @@ def test_camera_and_growth_cues():
     assert np.max(np.abs(np.diff(np.log(distances)))) < 0.06
     assert np.allclose(views[-1][0], focus)
     assert np.allclose(views[-1][1:], views[-24][1:])
+
+
+def test_storm_tilt_is_a_single_pivot():
+    eyes = []
+    for t in np.linspace(38, 40.4, 59):
+        target, d, tilt, yaw, f = camera(t)
+        assert yaw == 0
+        eyes.append(target - d * np.array([0, np.cos(tilt), -np.sin(tilt)]))
+    assert np.allclose(eyes, eyes[0])
+    # Top ray clears the source image and its ground feather before translation.
+    angle = tilt - camera(38)[2]
+    assert f * np.tan(angle - np.arctan(9 / 32 / f)) > 9 / 32 + 23 / 576
