@@ -6,10 +6,12 @@ from math import cos, pi, sin
 import cv2
 import imageio_ffmpeg as ff
 import numpy as np
-from bee_route import CUP, DURATION, FPS, UP, Route, clock, cup, mix
+from bee_route import CUP, DURATION, FPS, UP, Route, clock
 from bench_take import OUT, Take, V, View, native, normalize
+from poppy_stand import batches, stand
 
-from waxworks.environment.bumblebee import oval, pitch, sheet, tube
+from waxworks.environment.bumblebee import oval, tube
+from waxworks.environment.california_poppy import Poppy
 from waxworks.environment.flower_load import yaw
 from waxworks.environment.pimpernel import ramp
 
@@ -23,56 +25,6 @@ def pack(parts, scale=1):
         xyz.append(p.triangles)
         rgb.append(p.colors)
     return np.concatenate(xyz).astype("f") * scale, np.concatenate(rgb).astype("f")
-
-
-def poppy(detail=True):
-    """Four overlapping fluted fans with an open central pollen platform."""
-    rng = np.random.default_rng(47)
-    for i in range(4):
-        u = np.linspace(0.01, 1, 22 if detail else 5)[:, None]
-        w = np.linspace(-1, 1, 45 if detail else 9)[None, :]
-        a = i * pi / 2 + 0.34 + w * (0.85 + 0.17 * u)
-        r = 2 + u * (22 - 6 * w * w + 1.1 * sin(i * 3) + 0.42 * np.sin(11 * w + i))
-        z = (
-            (5 + i * 0.68) * u**1.45
-            + 3 * w * w * u
-            + u * u * (0.48 * np.sin(13 * w + i) + 0.23 * np.sin(28 * w + 2 * i))
-        )
-        points = np.stack((r * np.cos(a), r * np.sin(a), z), axis=-1)
-        color = np.stack(
-            (
-                1.06 + 0.11 * u + 0 * w,
-                0.115 + 0.33 * u + 0.042 * np.sin(26 * w + i),
-                0.007 + 0.011 * u + 0 * w,
-            ),
-            axis=-1,
-        )
-        yield sheet("silk", points, color, "flower", False)
-    yield oval("ovary", UP * 0.4, [2.4, 2.4, 1.7], [0.48, 0.29, 0.015], detail=6)
-    for i in range(44 if detail else 12):
-        a = i * 2.4
-        r = rng.uniform(1.4, 4.8)
-        end = np.array([r * cos(a), r * sin(a), rng.uniform(1.35, 2.7)])
-        if detail:
-            yield tube(
-                "filament", [end * [0.55, 0.55, 0], end], 0.085, [0.98, 0.47, 0.025], 5
-            )
-        yield oval(
-            "anther",
-            end,
-            [0.35, 0.28, 0.66],
-            [1.18, 0.79, 0.057],
-            detail=4 if detail else 3,
-        )
-    for i in range(4):
-        a = i * pi / 2
-        yield tube(
-            "style",
-            [[0, 0, 0], [1.2 * cos(a), 1.2 * sin(a), 3.6]],
-            0.16,
-            [0.75, 0.52, 0.04],
-            5,
-        )
 
 
 def small_bee(stroke):
@@ -153,33 +105,8 @@ def field():
             (b[:, None, None, :] + np.stack([ring(-0.4), ring(0.4), ring(0) * 0], 1)),
             [0.92, 0.054, 0.013] if scarlet else [0.86, 0.84, 0.75],
         )
-    # Cluster the poppies around stands separated by low grass.
-    centers = rng.uniform([-900, 230], [2900, 3100], (61, 2))
-    xy = np.vstack(
-        [rng.normal(c, [128, 95], (23, 2)) for c in centers]
-        + [rng.uniform([-280, 90], [850, 370], (39, 2))]
-    )
-    x, y = xy.T
-    mask = (y > 85) & (np.linalg.norm(xy - CUP[:2], axis=1) > 85)
-    x, y = x[mask], y[mask]
-    base = np.c_[x, y, floor(x, y)]
-    tips = base + rng.uniform([-26, -16, 90], [26, 22, 194], base.shape)
-    ribbon(base, tips, [1.1, 0, 0], np.tile([0.072, 0.19, 0.083], (len(x), 1)))
-    for i in range(6):
-        a = mix(base, tips, 0.1 + 0.084 * i)
-        b = a + rng.uniform([-46, -46, 7], [46, 46, 36], a.shape)
-        ribbon(a, b, [3, 0, -1], np.tile([0.06, 0.19, 0.078], (len(a), 1)))
-    tri, col = pack(poppy(False))
-    for tip in tips:
-        if tip[1] < 60:
-            continue
-        add(
-            tri
-            @ (pitch(rng.uniform(-0.6, 0.6)) @ yaw(rng.uniform(0, 6.28)))
-            * rng.uniform(0.68, 1.28)
-            + tip,
-            col * [1, rng.uniform(0.72, 1.38), 1],
-        )
+    for points, color in batches(stand(floor), 141.87, 1):
+        add(points, color)
     return tuple(np.concatenate(x) for x in zip(*chunks))
 
 
@@ -190,7 +117,7 @@ class Board(Route):
         super().__init__()
         self.n = native()
         self.field = field()
-        self.gold = pack(poppy())
+        self.gold = pack(Poppy.sample(1).flower())
         self.extras = [pack(small_bee(i)) for i in [-2, 1, 3]]
         self.rng = np.random.default_rng(90)
         self.visits = self.rng.uniform([510, 210, 115], [1450, 1320, 236], (57, 3))
@@ -235,13 +162,11 @@ class Board(Route):
         self.draw(*self.field, 0.38)
         if t < 13:
             self.draw(*pack(self.first.flower(clock(t)), 1000), 0.42)
-        pos2 = cup(t)
-        stem = np.linspace(0, 1, 16)[:, None]
-        path = (
-            CUP * [1, 1, 0] + UP * stem * pos2[2] + stem**2 * (pos2 - CUP) * [1, 1, 0]
+        path, tilt = self.stem.frame(t, CUP)
+        self.draw(
+            *pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])])
         )
-        self.draw(*pack([tube("stem", path, 1.04, [0.069, 0.206, 0.079])]))
-        self.draw(self.gold[0] + pos2, self.gold[1], 0.59)
+        self.draw(self.gold[0] @ tilt + path[-1], self.gold[1], 0.59)
         if t < 26:
             body, col = pack(self.bee.mesh(pose), 1000)
             self.draw(body @ rot.astype("f") + pos.astype("f"), col, 0.14)

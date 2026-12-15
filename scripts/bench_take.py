@@ -22,6 +22,7 @@ from bench_timing import (
     spring,
     stage,
 )
+from poppy_stand import batches, stand
 from soil_bonds import Bonds
 from soil_macro import resolve_contacts
 from soil_rounding import rounded
@@ -313,6 +314,7 @@ class Take:
             np.vstack([sites, margin_grass(self.g, rocks)]), rocks
         )
         self.sites = sites[np.argsort(np.linalg.norm(sites[:, :2], axis=1))]
+        self.poppies = stand(lambda x, y: self.g.height(x / 1000, y / 1000) * 1000 + 13)
         self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
 
     def draw(self, points, colors, trans=0):
@@ -466,6 +468,8 @@ class Take:
                 0.44,
             )
         if t > 48:
+            for points, color in batches(self.poppies, days, day):
+                self.draw(points, color, 0.38)
             count = np.searchsorted(self.ranges, 300 + 30 * d)
             self.n.meadow(
                 ct.byref(self.view),

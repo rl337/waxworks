@@ -959,3 +959,6 @@ provisional foot placement and damped stem response. Its dip is an artistic
 estimate. Flight paths, clustered poppies, low foliage and background
 workers are blocking geometry. The flower and bee clocks here are local to
 the study. No grass contact or final optical shading is evaluated here.
+
+The [California poppy study](research/california-poppy.md) covers growth,
+variation, reference photographs and the stem comparison.

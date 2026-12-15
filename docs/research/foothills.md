@@ -459,6 +459,4 @@ Stage late March to early April provisionally. Compare
 and [spring draba phenology](https://weedid.cals.vt.edu/profile/641/).
 These are regional or broader windows. No simultaneous census at the
 fictional bench or measured poppy stiffness is implied. Keep the bee's
-weight over the central stamens. The board uses a roughly 46 mm open cup
-with 4.6 mm settled displacement, compared with about 49 mm on the first
-visit. Check foot placement against the detailed anthers in the next pass.
+weight over the central stamens. See the [poppy study](california-poppy.md) for flower geometry and stem mechanics.

@@ -1,15 +1,17 @@
 """Single-worker blocking in millimetres and screen seconds for Reed Bed."""
 
-from math import cos, exp, pi, sin
+from math import cos, pi, sin
 
 import numpy as np
 
 from waxworks.actions.assets import AssetActions
 from waxworks.di import WaxworksConfig, build_injector
 from waxworks.environment.bumblebee import unit as normalize
+from waxworks.environment.california_poppy import Peduncle
 from waxworks.environment.flower_load import LIFT, TOUCH, ArchedVisit, FlowerLoad, yaw
 from waxworks.environment.pimpernel import ramp
 
+STEM = Peduncle()
 CUP = np.array([465.0, 53.0, 128.0])
 UP = np.array([0.0, 0.0, 1.0])
 DURATION = 30
@@ -20,15 +22,8 @@ def mix(a, b, u):
     return a + (b - a) * u
 
 
-def load(t):
-    def settle(u):
-        return 0 if u <= 0 else 1 - exp(-4 * u) * (cos(9 * u) + 4 / 9 * sin(9 * u))
-
-    return settle(t - 16.1) - settle(t - 21.1)
-
-
 def cup(t):
-    return CUP + np.array([-2.6, 0, -4.6]) * load(t)
+    return STEM.frame(t, CUP)[0][-1]
 
 
 def clock(t):
@@ -52,7 +47,8 @@ def second(t):
 
 
 class Route:
-    def __init__(self):
+    def __init__(self, stem=STEM):
+        self.stem = stem
         self.first = ArchedVisit()
         self.next = FlowerLoad()
         assets = build_injector(WaxworksConfig()).inject(AssetActions)
@@ -67,7 +63,9 @@ class Route:
         pose, rotation, origin = self.next.local_pose(
             u, self.bee, phase, 1, working_curl=0.53
         )
-        point = cup(min(t, 21.2)) + origin * 1000 + UP * 1.45
+        path, tilt = self.stem.frame(min(t, 21.2), CUP)
+        rotation = rotation @ tilt
+        point = path[-1] + (origin * 1000 + UP * 4.55) @ tilt
         if t < 16:
             q = 16 - t
             point += np.array(
@@ -113,12 +111,16 @@ class Route:
         swing = ramp(t, 3.75, 5.02) * (1 - ramp(t, 5.95, 7.6))
         target = mix(target, np.array([15.0, 0, 50.0]), swing)
         target = mix(target, bee, ramp(t, 9.4, 10.52))
-        target = mix(target, (bee + cup(t)) * 0.5, ramp(t, 14.55, 16))
+        target = mix(
+            target, (bee + self.stem.frame(t, CUP)[0][-1]) * 0.5, ramp(t, 14.55, 16)
+        )
         target = mix(
             target, CUP + [0, 0, 4], ramp(t, 15.65, 16) * (1 - ramp(t, 16.6, 17.6))
         )
         reveal = ramp(t, 22, 29.7)
-        target = mix(target, cup(21.2) + [0, 0, 9], ramp(t, 20.5, 21.2))
+        target = mix(
+            target, self.stem.frame(21.2, CUP)[0][-1] + [0, 0, 9], ramp(t, 20.5, 21.2)
+        )
         span = 33 + 47 * ramp(t, 0, 1) - 42 * ramp(t, 6, 7.6) + 89 * swing
         span += (
             14 * ramp(t, 9, 10.5)
