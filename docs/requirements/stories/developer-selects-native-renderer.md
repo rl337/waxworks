@@ -71,6 +71,9 @@ and device can actually perform a job and when a ray needs a second opinion.
 3. Sample shutter time, build or refit the pose, and recover a wrong edge
    hit or false miss before shading using a bounded exact reference. Preserve
    primitive identity. Report verification reasons and stop on budget exhaustion.
+   For unchanged topology and identical packed positions, reuse the last successful
+   Metal structure for new rays within the cache budget. Motion must still refit,
+   topology changes must rebuild and failed submissions must preserve prior hits.
 4. Exercise selection and tracing offline. Native device parity, GPU replay
    and remote film execution require separate evidence.
 

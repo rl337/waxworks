@@ -61,6 +61,7 @@
         "scripts/render_study.py",
         "tests/test_render_residuals.py",
         "tests/test_ray_battery.py",
+        "tests/test_moving_geometry.py",
         "tests/test_render_actions.py",
         "tests/test_nvidia_execution.py",
         "tests/test_optical_batch.py",

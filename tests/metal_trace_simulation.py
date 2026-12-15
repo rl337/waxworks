@@ -56,23 +56,27 @@ def _command(api):
     compute = cmd.computeCommandEncoder.return_value
 
     def commit():
-        encoder.endEncoding.assert_called_once()
-        compute.endEncoding.assert_called_once()
-        build = encoder.buildAccelerationStructure_descriptor_scratchBuffer_scratchBufferOffset_
-        refit = encoder.refitAccelerationStructure_descriptor_destination_scratchBuffer_scratchBufferOffset_
-        assert build.call_count + refit.call_count == 1
-        if refit.called:
-            old, desc, dest, scratch, offset = refit.call_args.args
-            assert old is api.previous and old is not dest and len(scratch) == 16
+        if not cmd.accelerationStructureCommandEncoder.called:
+            dest = api.previous
+            assert dest is not None
         else:
-            dest, desc, scratch, offset = build.call_args.args
-            assert len(scratch) == 32
-        assert offset == 0
-        (geo,) = desc.setGeometryDescriptors_.call_args.args[0]
-        geo.setVertexStride_.assert_called_once_with(12)
-        vertices = geo.setVertexBuffer_.call_args.args[0]
-        dest.faces = list(iter_unpack("<9f", vertices))
-        geo.setTriangleCount_.assert_called_once_with(len(dest.faces))
+            encoder.endEncoding.assert_called_once()
+            compute.endEncoding.assert_called_once()
+            build = encoder.buildAccelerationStructure_descriptor_scratchBuffer_scratchBufferOffset_
+            refit = encoder.refitAccelerationStructure_descriptor_destination_scratchBuffer_scratchBufferOffset_
+            assert build.call_count + refit.call_count == 1
+            if refit.called:
+                old, desc, dest, scratch, offset = refit.call_args.args
+                assert old is api.previous and old is not dest and len(scratch) == 16
+            else:
+                dest, desc, scratch, offset = build.call_args.args
+                assert len(scratch) == 32
+            assert offset == 0
+            (geo,) = desc.setGeometryDescriptors_.call_args.args[0]
+            geo.setVertexStride_.assert_called_once_with(12)
+            vertices = geo.setVertexBuffer_.call_args.args[0]
+            dest.faces = list(iter_unpack("<9f", vertices))
+            geo.setTriangleCount_.assert_called_once_with(len(dest.faces))
         compute.setAccelerationStructure_atBufferIndex_.assert_called_once_with(dest, 2)
         compute.setComputePipelineState_.assert_called_once_with(api.trace_pipeline)
         buffers = {

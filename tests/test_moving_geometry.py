@@ -84,6 +84,12 @@ def _check_motion(probe):
         assert unpack("<4f", probe.trace(pose, paths)) == pytest.approx(expected)
         assert probe.last_update == ("build" if index == 0 else "refit")
 
+    previous = probe.structure
+    same = RayGeometry.sample([grain(0, 0)])
+    assert unpack("<2f", probe.trace(same, paths[24:])) == (-1, 1)
+    assert probe.last_update == "reuse"
+    assert probe.structure is previous
+
     pose = RayGeometry.sample([grain(1, 2), grain(0, 0)])
     assert unpack("<4f", probe.trace(pose, paths)) == pytest.approx((1, 0.25, 0, 0.25))
     assert probe.last_update == "build"
@@ -99,5 +105,7 @@ def test_simulated_failed_refit_preserves_previous_structure():
     with pytest.raises(RuntimeError, match="submission failed"):
         probe.trace(moved, path)
     assert probe.structure is old
+    assert unpack("<2f", probe.trace(RayGeometry.sample([grain(0, 0)]), path)) == (0, 0.25)
+    assert probe.last_update == "reuse"
     assert unpack("<2f", probe.trace(moved, path)) == (-1, 1)
     assert probe.last_update == "refit"
