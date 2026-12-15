@@ -15,6 +15,7 @@ from time import perf_counter
 
 from waxworks.rendering.devices import Backend, Delivery, NvidiaAdapter, Selection
 from waxworks.rendering.inspection_scene import _prepare
+from waxworks.rendering.nvidia_optimization import NvidiaPolicies
 from waxworks.rendering.render_contract import (
     RenderCapabilities,
     RenderResult,
@@ -69,7 +70,7 @@ timeout 60 cat output
 """
 
 
-def _payload(request, policy, start):
+def _payload(request, policy, start, policies):
     triangles, ambient, exposure = _prepare(request, start)
     scene = struct.pack(
         "<IIIff", request.width, request.height, len(triangles), ambient, exposure
@@ -79,10 +80,13 @@ def _payload(request, policy, start):
     entries = {"scene": scene}
     for name in ("inspection_host.cu", "inspection.cuh"):
         entries[name] = root.joinpath(name).read_bytes()
-    return _archive(entries, policy, "inspection_optix.cu")
+    return _archive(entries, policy, "inspection_optix.cu", policies)
 
 
-def _archive(entries, policy, ray):
+def _archive(entries, policy, ray, policies):
+    optical = "optical_host.cu" in entries
+    host = "optical_host.cu" if optical else "inspection_host.cu"
+    entries[host] = policies.defines(policy.backend, optical) + entries[host]
     root = files("waxworks.rendering")
     if policy.backend == Backend.OPTIX:
         entries["optix_setup.cuh"] = root.joinpath("optix_setup.cuh").read_bytes()
@@ -217,7 +221,8 @@ def _decode(output, width, height):
 class NvidiaExecution(NvidiaAdapter):
     """Run a selected adapter with a shared input format and verified result."""
 
-    def __init__(self, transport: JobTransport):
+    def __init__(self, transport: JobTransport, policies: NvidiaPolicies):
+        self.policies = policies
         self.transport = transport
 
     def execute(self, request, policy: Selection) -> Delivery:
@@ -232,7 +237,7 @@ class NvidiaExecution(NvidiaAdapter):
         )
         if set(policy.requires).difference(caps.supported):
             raise RenderUnavailable("Unsupported inspection capabilities")
-        payload = _payload(request, policy, start)
+        payload = _payload(request, policy, start, self.policies)
         prepared = perf_counter()
         host = policy.target.host
         output = self.transport.run(host, payload, request, start)

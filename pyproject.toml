@@ -24,6 +24,7 @@ Documentation = "https://rl337.org/waxworks/"
 Issues = "https://github.com/rl337/waxworks/issues"
 
 [project.optional-dependencies]
+opengl = ["moderngl>=5.10,<6"]
 metal = ["pyobjc-framework-Metal==13.1; sys_platform == 'darwin'"]
 docs = ["sphinx==8.2.3"]
 dev = [

@@ -9,6 +9,8 @@ policy. Keep the reference and the experiments independent of that selection.
 
 from dataclasses import dataclass
 
+from waxworks.rendering.hardware import profile
+
 
 @dataclass(frozen=True)
 class MetalPlan:
@@ -83,6 +85,28 @@ class MetalPlan:
                 raise ValueError("Cooperative sampling requires a full SIMD group")
             return cap
         return cap - cap % simd_width
+
+
+class M5Tuning:
+    """Measured Metal specialisation. Keep the Max-only gate inside the family."""
+
+    def snowdrift(self, device, width, height, samples, plants):
+        """Apply the proven shader only to the exact M5 Max workload."""
+        if (" ".join(device.split()).casefold(), width, height, samples) != (
+            "apple m5 max",
+            1280,
+            720,
+            64,
+        ) or plants is not False:
+            return MetalPlan()
+        return MetalPlan(
+            lanes=32,
+            threads=1024,
+            tile=True,
+            any_hit_ao=True,
+            snow_only=True,
+            pose_once=True,
+        )
 
 
 class MetalOptimizationPolicy:
@@ -200,6 +224,9 @@ class MetalOptimizationPolicy:
     scene features and growth frames before transferring these choices.
     """
 
+    def __init__(self, m5: M5Tuning = None):
+        self.m5 = m5 if m5 is not None else M5Tuning()
+
     def inspection(self) -> MetalPlan:
         """Preserve one thread per inspection pixel and the 32-thread cap.
 
@@ -234,18 +261,6 @@ class MetalOptimizationPolicy:
         """
         if min(width, height, samples) < 1:
             raise ValueError("Positive dimensions and sample count required")
-        if (device, width, height, samples) != (
-            "Apple M5 Max",
-            1280,
-            720,
-            64,
-        ) or plants is not False:
+        if profile("metal", device) != "m5":
             return MetalPlan()
-        return MetalPlan(
-            lanes=32,
-            threads=1024,
-            tile=True,
-            any_hit_ao=True,
-            snow_only=True,
-            pose_once=True,
-        )
+        return self.m5.snowdrift(device, width, height, samples, plants)

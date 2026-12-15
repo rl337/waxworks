@@ -57,15 +57,28 @@ from waxworks.production.handoffs import ProductionHandoffs
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
+from waxworks.rendering.backends import (
+    BackendChain,
+    BackendFactory,
+    InspectionDefaults,
+    LocalExecution,
+)
 from waxworks.rendering.devices import (
+    Backend,
     Discovery,
     Execution,
-    LocalExecution,
     NvidiaAdapter,
 )
+from waxworks.rendering.hardware import OpenGLPolicy, WebGLPolicy
 from waxworks.rendering.metal_optimization import MetalOptimizationPolicy
 from waxworks.rendering.metal_renderer import MetalRenderer
 from waxworks.rendering.nvidia import JobTransport, NvidiaExecution
+from waxworks.rendering.nvidia_optimization import (
+    CudaPolicy,
+    NvidiaPolicies,
+    OptixPolicy,
+)
+from waxworks.rendering.opengl_renderer import OpenGLRenderer
 from waxworks.rendering.optical_batch import OpticalExecution
 from waxworks.rendering.python_renderer import PythonRenderer
 from waxworks.rendering.ray_query import (
@@ -77,6 +90,14 @@ from waxworks.rendering.ray_query import (
 )
 from waxworks.rendering.render_contract import Renderer, RenderService
 from waxworks.repository_tasks import RepositoryTasks
+
+
+class _InjectedBackends(BackendFactory):
+    def __init__(self, injector: Injector):
+        self.injector = injector
+
+    def create(self, handler):
+        return self.injector.inject(handler)
 
 
 class WaxworksConfig(SettingsConfig):
@@ -140,6 +161,26 @@ class WaxworksConfig(SettingsConfig):
     def get_asset_pack_builder_class(self) -> type[AssetPackBuilder]:
         """Select the curated asset-pack builder implementation for injection."""
         return AssetPackBuilder
+
+    def get_backend_chain_class(self) -> type[BackendChain]:
+        """Provide ordered hardware handlers independently of runtime discovery."""
+        return BackendChain
+
+    def get_cuda_policy_class(self) -> type[CudaPolicy]:
+        """Select the portable kernel launch policy."""
+        return CudaPolicy
+
+    def get_optix_policy_class(self) -> type[OptixPolicy]:
+        """Select acceleration structure preferences."""
+        return OptixPolicy
+
+    def get_opengl_policy_class(self) -> type[OpenGLPolicy]:
+        """Select desktop GL strip scheduling."""
+        return OpenGLPolicy
+
+    def get_webgl_policy_class(self) -> type[WebGLPolicy]:
+        """Select the browser mesh upload strategy."""
+        return WebGLPolicy
 
     def get_discovery_class(self) -> type[Discovery]:
         """Select the discovery implementation for this host."""
@@ -254,10 +295,29 @@ class WaxworksConfig(SettingsConfig):
         self.register_instance(AssetCatalog, self.get_asset_catalog())
         self.register(AssetPackBuilder, self.get_asset_pack_builder_class())
         self.register(MetalOptimizationPolicy, self.get_metal_optimization_class())
-        self.register(Renderer, self.get_renderer_class())
+        renderer = self.get_renderer_class()
+        self.register(Renderer, renderer)
+        # Bind project subclasses at their family boundary without creating a GPU.
+        defaults = InspectionDefaults()
+        for base, apis in (
+            (MetalRenderer, defaults.apis),
+            (PythonRenderer, (Backend.CPU,)),
+            (OpenGLRenderer, (Backend.OPENGL,)),
+        ):
+            selected = issubclass(renderer, base)
+            self.register(base, renderer if selected else base)
+            if selected:
+                defaults = InspectionDefaults(apis)
+        self.register_instance(InspectionDefaults, defaults)
         self.register(RenderService, RenderService)
-        self.register(PythonRenderer, PythonRenderer)
         self.register(RayResolver, RayResolver)
+        self.register(BackendFactory, _InjectedBackends)
+        self.register(BackendChain, self.get_backend_chain_class())
+        self.register(CudaPolicy, self.get_cuda_policy_class())
+        self.register(OptixPolicy, self.get_optix_policy_class())
+        self.register(OpenGLPolicy, self.get_opengl_policy_class())
+        self.register(WebGLPolicy, self.get_webgl_policy_class())
+        self.register(NvidiaPolicies, NvidiaPolicies)
         self.register(Discovery, self.get_discovery_class())
         self.register(JobTransport, self.get_job_transport_class())
         self.register(OpticalExecution, self.get_optical_execution_class())

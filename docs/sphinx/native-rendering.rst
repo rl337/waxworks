@@ -101,7 +101,8 @@ Selection and verification
 
 Run ``waxworks render-devices`` to inspect local visibility. NVIDIA inventory
 and OptiX library presence do not establish a working adapter. WebGL needs a
-browser. Metal remains the default inspection adapter. Select the Python
+browser. The profile field identifies the applicable hardware family.
+Select the Python
 reference deliberately or allow a reported retry with ``Selection(allow_cpu=True)``.
 
 .. doctest::
@@ -131,8 +132,40 @@ Use an explicit target for SSH. Omitting the host selects the current machine.
 The worker requires Linux, Bash, NVIDIA driver utilities, Python 3, GNU
 coreutils and nvcc at ``/usr/local/cuda/bin/nvcc``. The SSH host must already
 be trusted and accessible noninteractively. The default local policy tries
-the configured renderer, then CUDA if Metal is unavailable. Python fallback
-requires explicit permission. OptiX requires explicit selection.
+the most specific eligible handler before the general Metal and CUDA paths.
+Python fallback requires explicit permission. Inspection with OptiX is explicit.
+
+Backend delegation
+~~~~~~~~~~~~~~~~~~
+
+The project injector owns the chain. Each handler can decline using only the
+device evidence. Only the first matching class is constructed. The generic
+backend checks image dimensions and provenance. Hardware acceleration adds
+device-family matching. M5 inherits Metal and GB10 inherits CUDA. Override
+``WaxworksConfig.get_backend_chain_class`` to insert a specialised handler
+ahead of its parent. Keep changes common to several devices on the parent.
+
+.. doctest::
+
+   >>> from waxworks.di import build_injector
+   >>> from waxworks.rendering.backends import BackendChain
+   >>> from waxworks.rendering.devices import Backend, Device
+   >>> chain = build_injector().inject(BackendChain)
+   >>> type(chain.resolve(Device(Backend.CUDA, True, "NVIDIA GB10"))).__name__
+   'GB10Backend'
+   >>> type(chain.resolve(Device(Backend.CUDA, True, "NVIDIA RTX 5090"))).__name__
+   'CudaBackend'
+
+M5 family detection is independent of Snowdrift's stricter M5 Max, resolution,
+sampling and geometry requirements. Other scenes retain ordinary Metal plans.
+An unknown or ambiguous NVIDIA inventory uses CUDA. Explicit remote jobs never
+borrow local hardware identity.
+
+Desktop OpenGL inspection is opt-in. Install the ``opengl`` extra and select
+``Backend.OPENGL`` on a host with an offscreen GL 3.3 context. The browser
+viewer uses WebGL, caching mesh vertices and changing transparent draw order
+with index buffers. Large meshes without the 32-bit index extension retain
+the sorted vertex upload path.
 
 .. code-block:: python
 
@@ -166,8 +199,12 @@ Optical batches
 ---------------
 
 Use :meth:`waxworks.actions.render.RenderActions.optical` with an
-:class:`~waxworks.rendering.optical_batch.OpticalBatch` and explicit CUDA or
-OptiX selection. This path is independent of inspection limits. It currently
+:class:`~waxworks.rendering.optical_batch.OpticalBatch` and either an explicit API or
+local automatic selection. On GB10 the optical backend prefers OptiX when
+the runtime and a local header archive are available. The worker verifies
+the pinned archive before launch. Missing inputs leave CUDA selected. Use
+``--local --backend auto`` for the Riverbed study. SSH still requires
+``--backend cuda`` or ``--backend optix``. This path is independent of inspection limits. It currently
 accepts Riverbed's static labelled geometry format and a sequence of sampled
 camera poses, with up to 12 frames and 34 million output pixels per submission.
 A 3840 by 2160 job can contain at most four frames. One process compiles once,

@@ -25,7 +25,7 @@ class RenderDevicesCommand(CLICommand):
         """Format discovery results without choosing a backend."""
         print(
             json.dumps(
-                [asdict(d) for d in self.injector.inject(RenderActions).devices()]
+                [dict(asdict(d),profile=d.profile) for d in self.injector.inject(RenderActions).devices()]
             )
         )
         self._exit_code = 0

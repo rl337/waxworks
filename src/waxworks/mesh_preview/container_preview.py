@@ -14,7 +14,7 @@ from waxworks.assets.container_look import container_look
 from waxworks.mesh_preview.container_mesh import obj_text
 
 
-def write_container_preview(catalog: AssetCatalog, output: Path, segments=64) -> Path:
+def write_container_preview(catalog: AssetCatalog, output: Path, segments=64, *, policy=None) -> Path:
     """Write six OBJ meshes, JSON manifests, and a self-contained HTML viewer.
 
     Args:
@@ -83,6 +83,8 @@ def write_container_preview(catalog: AssetCatalog, output: Path, segments=64) ->
         .joinpath("container_viewer.html")
         .read_text(encoding="utf-8")
     )
+    if policy is not None:
+        payload["indexedTransparency"] = policy.indexed_transparency
     html = template.replace(
         "__MESH_DATA__", json.dumps(payload).replace("<", "\\u003c")
     )

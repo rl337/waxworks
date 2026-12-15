@@ -81,7 +81,7 @@ int main(){
 #ifdef WITH_OPTIX
   O(optixLaunch(pipeline,0,dp,sizeof(p),&sbt,s.width,s.height,1));
 #else
-  inspect<<<(pixels.size()+127)/128,128>>>(p);
+  inspect<<<(pixels.size()+WW_BLOCK_SIZE-1)/WW_BLOCK_SIZE,WW_BLOCK_SIZE>>>(p);
   CHECK(cudaGetLastError());
 #endif
   CHECK(cudaDeviceSynchronize());

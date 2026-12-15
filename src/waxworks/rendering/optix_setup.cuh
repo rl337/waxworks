@@ -42,7 +42,7 @@ tri.flags = &flags;
 tri.numSbtRecords = 1;
 OptixAccelBuildOptions opts{};
 opts.buildFlags =
-    OPTIX_BUILD_FLAG_PREFER_FAST_TRACE;
+    WW_GAS_HINT;
 opts.operation = OPTIX_BUILD_OPERATION_BUILD;
 OptixAccelBufferSizes sizes;
 O(optixAccelComputeMemoryUsage(ctx, &opts, &in, 1, &sizes));

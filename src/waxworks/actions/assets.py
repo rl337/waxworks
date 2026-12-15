@@ -10,13 +10,14 @@ from waxworks.assets.asset_catalog import AssetCatalog
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.compile_foundry_request import compile_foundry_request
 from waxworks.assets.meta_object import SceneLook
-from waxworks.mesh_preview.container_preview import write_container_preview
+from waxworks.rendering.backends import WebGLBackend
 
 
 class AssetActions:
     """Compose real catalog, compilation, look, preview and export operations."""
 
-    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder):
+    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder, webgl: WebGLBackend):
+        self.webgl = webgl
         self.catalog = catalog
         self.packs = packs
 
@@ -46,7 +47,7 @@ class AssetActions:
 
     def preview(self, output: Path, segments: int = 64) -> Path:
         """Write an offline mesh viewer and OBJs; invalid dimensions raise ValueError."""
-        return write_container_preview(self.catalog, output, segments)
+        return self.webgl.preview(self.catalog, output, segments)
 
     def build_pack(
         self, output: Path, *, segments: int = 64, include_obj: bool = False

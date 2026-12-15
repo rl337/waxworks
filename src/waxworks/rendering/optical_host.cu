@@ -159,7 +159,7 @@ int main(){
       CHECK(cudaMemcpy((void*)dp,&p,sizeof(p),cudaMemcpyHostToDevice));
       O(optixLaunch(pipeline,0,dp,sizeof(p),&sbt,width,width*9/16,1));
 #else
-      accumulate<<<(n+127)/128,128>>>(p);
+      accumulate<<<(n+WW_BLOCK_SIZE-1)/WW_BLOCK_SIZE,WW_BLOCK_SIZE>>>(p);
       CHECK(cudaGetLastError());
 #endif
       CHECK(cudaDeviceSynchronize());

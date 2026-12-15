@@ -74,7 +74,7 @@ class RenderActions:
         return self.resolver.resolve(pose, ray, policy)
 
     def optical(self, batch: OpticalBatch, policy: Selection) -> OpticalDelivery:
-        """Trace 128 samples per pixel on explicit CUDA or OptiX, locally or by SSH.
+        """Trace 128 samples per pixel with local auto selection or explicit CUDA or OptiX.
 
         Return verified RGB frames and timings. Unsupported features and worker
         errors raise RenderUnavailable. Cancellation or a deadline raises RenderStopped.

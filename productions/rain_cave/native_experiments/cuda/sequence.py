@@ -14,13 +14,13 @@ from waxworks.actions import FrameActions, RenderActions
 from waxworks.di import build_injector
 from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.devices import Backend, NvidiaTarget, Selection
-from waxworks.rendering.optical_batch import OpticalBatch
+from waxworks.rendering.optical_batch import OpticalBatch, OpticalExecution
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", type=Path, required=True)
-    parser.add_argument("--backend", choices=["cuda", "optix"], required=True)
+    parser.add_argument("--backend", choices=["auto", "cuda", "optix"], required=True)
     parser.add_argument("--headers", type=Path)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--host")
@@ -30,6 +30,8 @@ def main():
     parser.add_argument("--stop", type=int, default=194)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.host and args.backend == "auto":
+        parser.error("Choose cuda or optix explicitly for SSH")
     if not 192 <= args.start < args.stop <= 293:
         parser.error("This view-specific study supports frames 192 through 292")
     ids = range(args.start, args.stop)
@@ -37,13 +39,15 @@ def main():
         (f, np.asarray(list(cameras(f, args.scene)), "<f4").tobytes()) for f in ids
     )
     batch = OpticalBatch(scene(args.scene, optical_owner=True), poses, args.width)
+    injector = build_injector()
     policy = Selection(
         Backend(args.backend), target=NvidiaTarget(args.host, args.headers)
     )
+    policy = injector.inject(OpticalExecution).select(policy)
     out = (
         root
         / "build/productions/riverbed-resonance/optics/verified"
-        / f"{args.backend}-{args.width}-{args.start}-{args.stop}"
+        / f"{policy.backend.value}-{args.width}-{args.start}-{args.stop}"
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     size = (args.width, args.width * 9 // 16)
@@ -54,7 +58,6 @@ def main():
                 raise ValueError("Invalid frame format")
             img.load()
 
-    injector = build_injector()
     lock = out.with_suffix(".lock")
     lock.mkdir()
     try:

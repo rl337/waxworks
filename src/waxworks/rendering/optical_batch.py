@@ -6,13 +6,15 @@ import hashlib
 import io
 import math
 import struct
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib.resources import files
 from threading import Event
 from time import perf_counter
 
-from waxworks.rendering.devices import Backend, Selection
+from waxworks.rendering.backends import BackendChain
+from waxworks.rendering.devices import Backend, Discovery, Selection
 from waxworks.rendering.nvidia import JobTransport, _archive, _verified
+from waxworks.rendering.nvidia_optimization import NvidiaPolicies
 from waxworks.rendering.render_contract import RenderUnavailable, _checkpoint
 
 _SOURCES = ("optical_host.cu", "optical_path.cuh", "verified_hit.cuh")
@@ -75,6 +77,8 @@ class OpticalBatch:
 
     def identity(self, policy: Selection) -> dict:
         """Return checkpoint inputs including geometry, samples and device sources."""
+        if policy.backend == Backend.AUTO:
+            raise ValueError("Resolve the optical backend before checkpointing")
         root = files("waxworks.rendering")
 
         def digest(data):
@@ -85,6 +89,9 @@ class OpticalBatch:
             "optix_setup.cuh",
             "optical_ray.cu",
             "nvidia.py",
+            "nvidia_optimization.py",
+            "hardware.py",
+            "backends.py",
             "optical_batch.py",
         )
         return dict(
@@ -177,12 +184,42 @@ def _decode_batch(output, batch, policy):
 class OpticalExecution:
     """Send one compiled, bounded multi-frame job using the injected transport."""
 
-    def __init__(self, transport: JobTransport):
+    def __init__(
+        self,
+        transport: JobTransport,
+        policies: NvidiaPolicies,
+        discovery: Discovery,
+        chain: BackendChain,
+    ):
+        self.chain = chain
+        self.policies, self.discovery = policies, discovery
         self.transport = transport
+
+    def select(self, policy: Selection) -> Selection:
+        """Resolve the concrete API before recording a sequence checkpoint.
+
+        Automatic selection is local. Explicit SSH jobs keep their requested
+        API and do not inspect the host running Python. A missing SDK or
+        loader permits GB10 to inherit CUDA. A corrupt archive still fails
+        verification rather than changing the requested numerical path.
+        """
+        if policy.backend != Backend.AUTO:
+            return policy
+        cuda = self.discovery.probe(Backend.CUDA)
+        backend = self.chain.resolve(cuda)
+        headers = policy.target.headers
+        ready = (
+            headers is not None
+            and headers.is_file()
+            and self.discovery.probe(Backend.OPTIX).detected
+        )
+        return replace(policy, backend=backend.optical_api(ready), allow_cpu=False)
 
     def execute(self, batch: OpticalBatch, policy: Selection) -> OpticalDelivery:
         """Return complete checked output or raise on cancellation, timeout or corruption."""
         start = perf_counter()
+        _checkpoint(batch, start)
+        policy = self.select(policy)
         _checkpoint(batch, start)
         features = {
             "reflection",
@@ -204,7 +241,9 @@ class OpticalExecution:
         )
         root = files("waxworks.rendering")
         entries = {k: root.joinpath(k).read_bytes() for k in _SOURCES}
-        payload = _archive(dict(entries, scene=scene), policy, "optical_ray.cu")
+        payload = _archive(
+            dict(entries, scene=scene), policy, "optical_ray.cu", self.policies
+        )
         prepared = perf_counter()
         _checkpoint(batch, start)
         raw = self.transport.run(policy.target.host, payload, batch, start)
