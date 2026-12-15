@@ -305,12 +305,16 @@ class MetalMotionProbe:
         compute.endEncoding()
         cmd.commit()
         deadline = monotonic() + 20
-        while cmd.status() != M.MTLCommandBufferStatusCompleted:
-            if cmd.status() == M.MTLCommandBufferStatusError:
+        # Short ray batches can finish well within a millisecond. Yield
+        # early, then back off for longer renders without spinning.
+        delay = 0.00005
+        while (status := cmd.status()) != M.MTLCommandBufferStatusCompleted:
+            if status == M.MTLCommandBufferStatusError:
                 raise RuntimeError(str(cmd.error()))
             if monotonic() > deadline:
                 raise TimeoutError("Metal ray probe timed out")
-            sleep(0.001)
+            sleep(delay)
+            delay = min(delay * 2, 0.001)
         self.last_update = "reuse" if reuse else "refit" if refit else "build"
         if isinstance(pose.vertices, bytes) and len(pose.vertices) <= 64 * 1024**2:
             self._positions, self._vertices = pose.vertices, vertices

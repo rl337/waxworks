@@ -109,3 +109,18 @@ def test_simulated_failed_refit_preserves_previous_structure():
     assert probe.last_update == "reuse"
     assert unpack("<2f", probe.trace(moved, path)) == (-1, 1)
     assert probe.last_update == "refit"
+
+
+def test_pending_metal_submission_yields_and_times_out(monkeypatch):
+    probe = build_injector(SimulationConfig()).inject(MetalMotionProbe)
+    command = probe.queue.commandBuffer()
+    command.status.side_effect = lambda: "pending"
+    probe.queue.commandBuffer.side_effect = lambda: command
+    delays = []
+    monkeypatch.setattr("waxworks.rendering.metal_motion.sleep", delays.append)
+    clock = iter([0] + list(range(1, 22)))
+    monkeypatch.setattr("waxworks.rendering.metal_motion.monotonic", lambda: next(clock))
+    with pytest.raises(TimeoutError, match="Metal ray probe timed out"):
+        probe.trace(RayGeometry.sample([grain(0, 0)]), pack("<6f", 0, 0, 0, 0, 1, 0))
+    assert 0 < delays[0] < delays[-1] <= 0.001
+    assert probe.structure is None
