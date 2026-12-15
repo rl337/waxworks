@@ -237,3 +237,48 @@ Artifact exchange
 
 .. autoclass:: waxworks.production.handoffs.ProductionHandoffs
    :members:
+
+Render policy and ray verification
+----------------------------------
+
+.. autoclass:: waxworks.actions.render.RenderActions
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Backend
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Device
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.NvidiaTarget
+   :members:
+
+.. autoclass:: waxworks.rendering.optical_batch.OpticalBatch
+   :members:
+
+.. autoclass:: waxworks.rendering.optical_batch.OpticalFrame
+   :members:
+
+.. autoclass:: waxworks.rendering.optical_batch.OpticalDelivery
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Selection
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Delivery
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Ray
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Hit
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Candidate
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Verification
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Decision
+   :members:

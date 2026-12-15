@@ -59,6 +59,11 @@
       "path": "docs/requirements/stories/developer-selects-native-renderer.md",
       "evidence": [
         "scripts/render_study.py",
+        "tests/test_render_residuals.py",
+        "tests/test_ray_battery.py",
+        "tests/test_render_actions.py",
+        "tests/test_nvidia_execution.py",
+        "tests/test_optical_batch.py",
         "tests/test_native_rendering.py",
         "tests/test_action_acceptance.py"
       ],
@@ -424,7 +429,12 @@
         "PERF-08",
         "PERF-09",
         "PERF-10",
-        "PERF-11"
+        "PERF-11",
+        "PERF-12",
+        "PERF-13",
+        "PERF-14",
+        "PERF-15",
+        "PERF-16"
       ],
       "stories": [
         "developer_selects_native_renderer",

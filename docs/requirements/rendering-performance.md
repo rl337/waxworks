@@ -107,3 +107,22 @@ wait dominated CPU preparation, supporting GPU profiling before introducing C.
 Per-pass attribution and hardware utilisation remain unmeasured.
 
 Workflow: [production rendering](../../.cursor/skills/production-rendering/SKILL.md).
+
+- **PERF-12:** Before accepting a traversal optimisation, exercise adversarial
+  intersections and path-dependent sampling. Compare matched lossless sequences
+  against declared spatial, temporal and peak residual limits. Preserve failing
+  coordinates for replay. Do not filter the compared frames.
+
+- **PERF-13:** Separate device discovery, backend selection and execution.
+  Reject unsupported features before rendering. Report any opt-in CPU fallback.
+- **PERF-14:** Inject pose sampling, geometry acceleration, traversal and ray
+  verification independently. Bound exact work and expose corrected decisions
+  before shading. Verification applies to the supplied geometry precision.
+
+- **PERF-15:** NVIDIA inspection execution requires an explicit remote target
+  for SSH, bounded ephemeral compilation, an idle check, verified local
+  delivery and separate device and transport measurements. Fail closed.
+
+- **PERF-16:** Optical batches must preserve sample order and scene ownership,
+  bound device work and output size, record numerical replay counts, and
+  reject mismatched checkpoints. Reduced scene studies cannot certify film parity.

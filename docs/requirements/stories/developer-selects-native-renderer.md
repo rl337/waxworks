@@ -35,3 +35,68 @@ The restricted agent process still cannot enumerate the device.
 The report marks visual review pending and peak-memory measurement absent.
 These gaps are not waived by passing offline tests. Delete only generated study
 outputs when cleaning up; source inputs are never modified.
+
+## PERF-12 • Numerical robustness experiments
+
+As Fangore reviewing an accelerated take, I want to locate speckles before
+encoding so I can rerun the affected frames with corrected rendering settings.
+
+1. Compare complete matched RGB sequences. Fail on missing frames, incompatible
+   inputs, single large errors, connected errors, persistent errors or flicker.
+   Report frame and pixel locations without modifying either input.
+2. Exercise shared boundaries, grazing rays, extreme scales, close and coincident
+   faces, repeated optical paths and independent camera sampling offline.
+3. Keep device-specific replay and visual sign-off separate. The offline checks
+   cannot rule out common-mode errors or certify a whole film.
+
+Evidence includes the standalone research diagnostic in scripts/render_residuals.py
+and tests/test_render_residuals.py. Native experiments remain separate from
+production actions and require their own compiler and device evidence.
+
+PERF-12 device evidence must compare the same packed probe inputs and RGB
+results with the host reference. An offline launch simulation must run without
+CUDA or SSH and identify itself explicitly. A requested GPU run must fail
+on device, transport or checksum errors without substituting a simulation.
+
+## PERF-13 and PERF-14 • Selecting a device and verifying a ray
+
+As Fangore integrating motion and optics, I need to know which executor
+and device can actually perform a job and when a ray needs a second opinion.
+
+1. Discover local capabilities without rendering. Keep runtime evidence,
+   eligible adapters and software fallback distinct. Explicit choices must
+   succeed as requested or fail. Respect the original cancellation and deadline.
+2. Render a real inspection image through the injected action. A device
+   with no compatible adapter must never produce a substitute image.
+3. Sample shutter time, build or refit the pose, and recover a wrong edge
+   hit or false miss before shading using a bounded exact reference. Preserve
+   primitive identity. Report verification reasons and stop on budget exhaustion.
+4. Exercise selection and tracing offline. Native device parity, GPU replay
+   and remote film execution require separate evidence.
+
+## PERF-15 • NVIDIA inspection on an explicit executor
+
+As Fangore I want to run the same bounded inspection on CUDA or OptiX
+locally or on a named SSH host and retain verified results locally.
+
+1. Select a backend independently of transport. Never connect by default.
+   Reject unsupported capabilities, busy devices, missing prerequisites and
+   corrupt delivery. Cancellation and deadlines cover the complete request.
+2. Transfer only the selected adapter, geometry and required headers. Verify
+   hashes, disable persistent caches, and require scratch cleanup on success.
+3. Record setup, uploads, completed work, readback and transport overhead.
+   Apply criterion 5's image tolerances to glass, amber and steel. Keep GPU
+   evidence separate from offline protocol tests and film acceptance.
+
+## PERF-16 • Optical sequences
+
+As Fangore I want to submit several distinct shutter poses with a shared optical
+scene, revisit a failed frame and inspect numerical repairs before encoding.
+
+1. Preserve 128 independent aperture, pixel and shutter samples, linear
+   accumulation, labelled glass, refraction, reflection and absorption. Reuse
+   one uploaded scene and acceleration structure per bounded batch.
+2. Recheck ambiguous hits in double precision before shading. Count retries
+   and changed decisions. Compare matching CUDA and OptiX outputs at 4K.
+3. Verify returned frames, checkpoint locally, resume only matching inputs
+   and preserve frame IDs. Keep the production look and motion gaps explicit.

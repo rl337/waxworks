@@ -412,6 +412,59 @@
         "tests/test_production_build_policy.py"
       ],
       "limits": "Resolves paths without building; real renderer rebuild recipes and quality remain separate checks."
+    },
+    {
+      "action": "RenderActions.devices",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py"
+      ],
+      "limits": "Local inspection and CPU ray verification. No remote or native film parity claim."
+    },
+    {
+      "action": "RenderActions.pose",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py"
+      ],
+      "limits": "Local inspection and CPU ray verification. No remote or native film parity claim."
+    },
+    {
+      "action": "RenderActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py",
+        "tests/test_nvidia_execution.py",
+        "scripts/nvidia_parity.py"
+      ],
+      "limits": "Offline transport fixtures and separate hardware study. Inspection only, no film parity claim."
+    },
+    {
+      "action": "RenderActions.trace",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py"
+      ],
+      "limits": "Local inspection and CPU ray verification. No remote or native film parity claim."
+    },
+    {
+      "action": "RenderActions.optical",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_optical_batch.py",
+        "productions/rain_cave/native_experiments/cuda/sequence.py"
+      ],
+      "limits": "Offline protocol and separate device evidence. Static geometry and approximate lighting, no full Metal parity claim."
     }
   ],
   "unimplemented": [
