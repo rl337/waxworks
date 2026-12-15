@@ -58,7 +58,17 @@
       "persona": "fangore",
       "path": "docs/requirements/stories/developer-selects-native-renderer.md",
       "evidence": [
+        "tests/test_project_config.py",
+        "tests/test_backend_chain.py",
+        "tests/test_timeline_benchmark.py",
         "scripts/render_study.py",
+        "tests/test_render_residuals.py",
+        "tests/test_ray_battery.py",
+        "tests/test_moving_geometry.py",
+        "tests/test_render_actions.py",
+        "tests/test_nvidia_execution.py",
+        "tests/test_optical_batch.py",
+        "tests/test_metal_optimization.py",
         "tests/test_native_rendering.py",
         "tests/test_action_acceptance.py"
       ],
@@ -105,6 +115,7 @@
       "evidence": [
         "tests/test_operator_commands.py",
         "tests/test_production_management.py",
+        "tests/test_project_config.py",
         "tests/test_action_acceptance.py",
         "tests/test_production_build_policy.py"
       ],
@@ -374,7 +385,8 @@
         "PROD-09",
         "PROD-10",
         "PROD-11",
-        "PROD-12"
+        "PROD-12",
+        "PROD-13"
       ],
       "stories": [
         "librarian_manages_production_sources"
@@ -412,6 +424,19 @@
       ]
     },
     {
+      "path": "docs/requirements/renderer-robustness.md",
+      "ids": [
+        "ROB-01",
+        "ROB-02",
+        "ROB-03",
+        "ROB-04",
+        "ROB-05"
+      ],
+      "stories": [
+        "developer_selects_native_renderer"
+      ]
+    },
+    {
       "path": "docs/requirements/rendering-performance.md",
       "ids": [
         "PERF-01",
@@ -424,7 +449,12 @@
         "PERF-08",
         "PERF-09",
         "PERF-10",
-        "PERF-11"
+        "PERF-11",
+        "PERF-12",
+        "PERF-13",
+        "PERF-14",
+        "PERF-15",
+        "PERF-16"
       ],
       "stories": [
         "developer_selects_native_renderer",

@@ -14,7 +14,7 @@ from PIL import Image
 from convergence import TileConvergence,image_error
 from shader_options import hardware_intersections,surface_cache
 from gpu_shader import extend
-from gpu_backend import optimized_backend
+from waxworks.di import ProjectConfigs, TimelineRenderer, build_injector
 
 HERE=Path(__file__).resolve().parent
 PRODUCTION=HERE.parent/'native'
@@ -57,6 +57,8 @@ def instrument_shader(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--selected-frames',type=int,nargs='+')
+    parser.add_argument('--benchmark', action='store_true')
     parser.add_argument('--render-sequence',action='store_true')
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--smoke-test',action='store_true')
@@ -94,7 +96,12 @@ def main():
     if args.fast_rays:args.hardware_rays=True
     if args.gpu_adaptive and args.no_adaptive:parser.error("GPU adaptive and no-adaptive are mutually exclusive")
     if args.motion_samples and args.motion_samples>args.samples:parser.error("Motion samples cannot exceed aperture samples")
-    if not args.compile_only and not args.compare_existing:parser.error('Experimental variants require --compare-existing for an unchanged baseline')
+    if args.benchmark and not args.selected_frames:
+        parser.error('--benchmark requires --selected-frames')
+    if args.selected_frames:
+        if args.render_sequence or args.compile_only or args.compare_existing or args.samples!=128 or not args.no_adaptive:
+            parser.error('Selected frames require standalone fixed Normal/128')
+    elif not args.compile_only and not args.compare_existing:parser.error('Experimental variants require --compare-existing for an unchanged baseline')
     if not 1<=args.sequence_frames<=5184 or not 0<args.deadline_seconds<=604800:parser.error('Invalid frame range or deadline')
     if args.smoke_test and (not args.render_sequence or args.sequence_frames>24):parser.error('Smoke test is limited to 24 delivery frames')
     if args.resume and not args.render_sequence:parser.error('Resume is only supported for frame sequences')
@@ -254,7 +261,13 @@ def main():
     namespace={};exec(compile(source,str(snapshot_dir/'metal_scene.py'),'exec'),namespace)
     StudyScene.render=namespace['MetalScene'].render
     subprocess.Popen(['/usr/bin/caffeinate','-i','-w',str(os.getpid())])
-    setup_start=time.monotonic();backend=optimized_backend(StudyScene,args)(package);setup_seconds=time.monotonic()-setup_start
+    graph=build_injector().inject(ProjectConfigs).injector('riverbed-resonance')
+    factory=graph.inject(TimelineRenderer)
+    setup_start=time.monotonic();backend=factory.create(StudyScene,args,package);setup_seconds=time.monotonic()-setup_start
+    if args.selected_frames:
+        from sequence import selected_frames
+        selected_frames(backend,args,hashes)
+        return
     if args.render_sequence:
         from sequence import render_sequence
         render_sequence(backend,args,hashes)

@@ -1,0 +1,111 @@
+"""Exercise production frame selection without a GPU or private project."""
+
+import json
+
+import pytest
+
+from waxworks.actions.frames import FrameActions
+from waxworks.di import build_injector
+
+
+def test_absolute_frames_use_production_receipts(tmp_path):
+    image = pytest.importorskip("PIL.Image")
+    actions = build_injector().inject(FrameActions)
+    calls = []
+
+    def render(frame):
+        calls.append(frame)
+        return image.new("RGB", (2, 1), (frame, 0, 0))
+
+    def validate(path):
+        with image.open(path) as png:
+            png.load()
+            assert png.size == (2, 1)
+
+    identity = {"project": "another-film", "fps": 30}
+    out = tmp_path / "bench"
+    rows = actions.benchmark(
+        out,
+        identity,
+        validate,
+        {"normal": render},
+        [17, 0, 5],
+        frame_count=18,
+        passes=2,
+    )
+    assert calls == [17, 17, 0, 5, 17, 0, 5]
+    assert [r["frame"] for r in rows] == calls[1:]
+    assert all(r["frame_seconds"] >= r["render_seconds"] >= 0 for r in rows)
+    assert json.loads((out / "benchmark.json").read_text())["frames"] == [17, 0, 5]
+    film = actions.open(tmp_path / "film", identity, validate)
+    film.render(17, render)
+    assert (
+        film.checkpoints.path(17).read_bytes()
+        == (out / "normal/frames/000017.png").read_bytes()
+    )
+    assert len((out / "frames.jsonl").read_text().splitlines()) == 6
+
+
+@pytest.mark.parametrize("selection", [[], [1, 1], [-1], [18], [False], [2.5]])
+def test_invalid_selection_before_warmup(tmp_path, selection):
+    with pytest.raises(ValueError):
+        FrameActions().benchmark(
+            tmp_path / "trial",
+            {},
+            pytest.fail,
+            {"a": pytest.fail},
+            selection,
+            frame_count=18,
+        )
+    assert not (tmp_path / "trial").exists()
+
+
+def test_one_scene_one_renderer_two_schedules(tmp_path):
+    from waxworks.production.frame_scene import FrameScene
+
+    image = pytest.importorskip("PIL.Image")
+    calls = []
+
+    def render_frame(frame):
+        calls.append(frame)
+        return image.new("RGB", (4, 4), (frame, 0, 0))
+
+    def validate(path):
+        with image.open(path) as png:
+            png.verify()
+
+    scene = FrameScene(
+        {"project": "film"}, 8, validate, {"selected": render_frame}, "selected"
+    )
+    actions = build_injector().inject(FrameActions)
+    ordinary = actions.render(tmp_path / "film", scene, [7, 0])
+    assert calls == [7, 0]
+    calls.clear()
+    measured = actions.render(tmp_path / "study", scene, [7, 0], benchmark=True)
+    assert calls == [7] + [7, 0] * 4
+    assert [r["pixel_sha256"] for r in measured] == [
+        r["pixel_sha256"] for r in ordinary
+    ] * 4
+    assert (tmp_path / "film/render.json").exists()
+    assert (tmp_path / "study/benchmark.json").exists()
+
+
+@pytest.mark.parametrize(
+    "ident,frames", [("first-light", [0]), ("riverbed-resonance", [103, 0])]
+)
+def test_project_worker_and_quality_match_between_modes(ident, frames):
+    from waxworks.di import ProjectConfigs, TimelineRenderer
+
+    graph = build_injector().inject(ProjectConfigs).injector(ident)
+    renderer = graph.inject(TimelineRenderer)
+    script, ordinary = renderer.render("sample", frames)
+    worker, measured = renderer.render("sample", frames, benchmark=True)
+    assert script == worker and script.is_file()
+    assert "--benchmark" not in ordinary
+    measured.remove("--benchmark")
+    output = ordinary.index("--output") + 1
+    assert "/renders/" in ordinary[output] and "/benchmarks/" in measured[output]
+    measured[output] = ordinary[output]
+    assert measured == ordinary
+    with pytest.raises(ValueError):
+        renderer.render("sample", [renderer.frame_count])

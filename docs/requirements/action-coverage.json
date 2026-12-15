@@ -224,6 +224,16 @@
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
     },
     {
+      "action": "ProjectActions.status",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_project_config.py"
+      ],
+      "limits": "Resolves the selected project config in pyiv without testing GPU availability."
+    },
+    {
       "action": "ProjectActions.list",
       "stories": [
         "librarian_manages_production_sources"
@@ -272,6 +282,36 @@
         "tests/test_action_acceptance.py"
       ],
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
+    },
+    {
+      "action": "FrameActions.benchmark",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_timeline_benchmark.py"
+      ],
+      "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
+    },
+    {
+      "action": "FrameActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_timeline_benchmark.py"
+      ],
+      "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
+    },
+    {
+      "action": "FrameSessionActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_timeline_benchmark.py"
+      ],
+      "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
     },
     {
       "action": "FrameActions.open",
@@ -412,6 +452,59 @@
         "tests/test_production_build_policy.py"
       ],
       "limits": "Resolves paths without building; real renderer rebuild recipes and quality remain separate checks."
+    },
+    {
+      "action": "RenderActions.devices",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py"
+      ],
+      "limits": "Local inspection and CPU ray verification. No remote or native film parity claim."
+    },
+    {
+      "action": "RenderActions.pose",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py"
+      ],
+      "limits": "Local inspection and CPU ray verification. No remote or native film parity claim."
+    },
+    {
+      "action": "RenderActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py",
+        "tests/test_nvidia_execution.py",
+        "scripts/nvidia_parity.py"
+      ],
+      "limits": "Offline transport fixtures and separate hardware study. Inspection only, no film parity claim."
+    },
+    {
+      "action": "RenderActions.trace",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_render_actions.py"
+      ],
+      "limits": "Local inspection and CPU ray verification. No remote or native film parity claim."
+    },
+    {
+      "action": "RenderActions.optical",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_optical_batch.py",
+        "productions/rain_cave/native_experiments/cuda/sequence.py"
+      ],
+      "limits": "Offline protocol and separate device evidence. Static geometry and approximate lighting, no full Metal parity claim."
     }
   ],
   "unimplemented": [

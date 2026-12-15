@@ -114,3 +114,5 @@ rejection. Distinguish that from actually running a full renderer rebuild.
 
 Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.
+
+For rendering changes, start with the [backend consistency checklist](../renderer-robustness/SKILL.md) before implementation and repeat it before promotion.

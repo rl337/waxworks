@@ -82,3 +82,11 @@ rejection. Distinguish that from actually running a full renderer rebuild.
 
 Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.
+
+## Check renderer discovery (PROD-13)
+
+Keep __init__.py at the collection root. Never edit the Python path in a
+project. Inventory first, then use waxworks projects status ID on trusted
+code. Verify the exported ProjectConfig, concrete renderer and optional
+timeline binding separately. For frame jobs compare ordinary and measured
+output using the [robustness checklist](../renderer-robustness/SKILL.md).

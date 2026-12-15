@@ -8,6 +8,7 @@ Durable product and technical constraints for agents and humans.
 |------|-------|
 | [`asset-workspaces.md`](./asset-workspaces.md) | Shared objects, local Git production sources, generated outputs |
 | [`rendering-performance.md`](./rendering-performance.md) | Python, C acceleration, GPU backends and comparison budgets |
+| [Renderer robustness](./renderer-robustness.md) | ROB-01 through ROB-05, backend drift and qualification |
 | [`production-rendering.md`](./production-rendering.md) | Bounded film jobs, watcher, checkpoint/resume and soundtrack delivery |
 | [`rendering-research-adoption.md`](./rendering-research-adoption.md) | Research scope decisions, ordered features and source/fidelity gates |
 | [`licensing.md`](./licensing.md) | MIT software and CC BY 4.0 assets |

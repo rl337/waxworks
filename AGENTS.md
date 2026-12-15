@@ -52,6 +52,7 @@ Continue existing registered productions in place. See PROD-08 in
 
 | Skill under `.cursor/skills/` | Use |
 | --- | --- |
+| `renderer-robustness` | Before changing any renderer, material, geometry path or optimisation, apply ROB-01 through ROB-05 |
 | `user-stories` | Persona narrative, acceptance contract, implementation/test traceability |
 | `acceptance-tests` | Observable end-to-end evidence, failure and resume paths |
 | `data-driven-tests` | Small case tables or JSON fixture matrices |

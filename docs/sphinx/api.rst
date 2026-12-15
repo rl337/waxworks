@@ -53,6 +53,15 @@ meta-object docstrings describe units, defaults and examples.
 .. autoclass:: waxworks.assets.scene_composition.SceneComposition
    :members:
 
+.. autoclass:: waxworks.di.ProjectConfig
+   :members:
+
+.. autoclass:: waxworks.di.ProjectConfigs
+   :members:
+
+.. autoclass:: waxworks.di.TimelineRenderer
+   :members:
+
 .. autoclass:: waxworks.di.WaxworksConfig
    :members:
 
@@ -175,6 +184,12 @@ Native rendering
 .. autoclass:: waxworks.rendering.python_renderer.PythonRenderer
    :members:
 
+.. autoclass:: waxworks.rendering.metal_optimization.MetalPlan
+   :members:
+
+.. autoclass:: waxworks.rendering.metal_optimization.MetalOptimizationPolicy
+   :members:
+
 .. autoclass:: waxworks.rendering.metal_renderer.MetalRenderer
    :members:
 
@@ -236,4 +251,49 @@ Artifact exchange
 -----------------
 
 .. autoclass:: waxworks.production.handoffs.ProductionHandoffs
+   :members:
+
+Render policy and ray verification
+----------------------------------
+
+.. autoclass:: waxworks.actions.render.RenderActions
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Backend
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Device
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.NvidiaTarget
+   :members:
+
+.. autoclass:: waxworks.rendering.optical_batch.OpticalBatch
+   :members:
+
+.. autoclass:: waxworks.rendering.optical_batch.OpticalFrame
+   :members:
+
+.. autoclass:: waxworks.rendering.optical_batch.OpticalDelivery
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Selection
+   :members:
+
+.. autoclass:: waxworks.rendering.devices.Delivery
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Ray
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Hit
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Candidate
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Verification
+   :members:
+
+.. autoclass:: waxworks.rendering.ray_query.Decision
    :members:

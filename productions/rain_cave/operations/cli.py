@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import sys
 from pyiv.command import CLICommand, CommandRunner
-from waxworks.di import WaxworksConfig, build_injector
+from waxworks.di import ProjectConfig, ProjectConfigs, TimelineRenderer, WaxworksConfig, build_injector
 
 ROOT=repo_root()
 PRODUCTION=ProductionManager(ProductionWorkspace(ROOT)).source('riverbed-resonance')
@@ -28,15 +28,33 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
+class TimelineProjects:
+    """Select a project's injected timeline without a per-film command table."""
+
+    def __init__(self, configs: ProjectConfigs):
+        self.configs = configs
+
+    def invocation(self, project, job, frames, *, benchmark=False):
+        graph = self.configs.injector(project)
+        if graph.inject(ProjectConfig).get_timeline_renderer_class() is None:
+            raise ValueError(f'{project} has no timeline renderer')
+        renderer = graph.inject(TimelineRenderer)
+        if renderer.project_id != project:
+            raise ValueError("Timeline identity differs from the selected project")
+        return renderer.render(job, frames, benchmark=benchmark)
+
+
 class ProductionConfig(WaxworksConfig):
+    def get_timeline_projects_class(self):return TimelineProjects
     def get_local_process_class(self):return LocalProcess
     def configure(self):
         super().configure()
         self.register(LocalProcess,self.get_local_process_class())
+        self.register(TimelineProjects,self.get_timeline_projects_class())
 
 class ProductionCommand(CLICommand):
     @classmethod
@@ -44,6 +62,82 @@ class ProductionCommand(CLICommand):
     def run(self):
         script,arguments=self.invocation()
         self.injector.inject(LocalProcess).execute(PRODUCTION/script,arguments)
+
+class TimelineRender(ProductionCommand):
+    """Resolve project IDs to trusted production entry points, never user scripts."""
+
+    @classmethod
+    def get_name(cls):return 'timeline-render'
+    @classmethod
+    def get_description(cls):return 'Render absolute production frames in the supplied order'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--benchmark',action='store_true')
+        parser.add_argument('--project',required=True,help='Registered production ID')
+        parser.add_argument('--frames',required=True,nargs='+',
+                            help='Absolute frame indices separated by spaces or commas')
+
+    def invocation(self):
+        frames = [int(f) for group in self.args.frames for f in group.split(',')]
+        return self.injector.inject(TimelineProjects).invocation(
+            self.args.project, self.args.job_id, frames, benchmark=self.args.benchmark)
+
+
+class TimelineBenchmark(TimelineRender):
+    """Compatibility spelling for existing watcher jobs."""
+    @classmethod
+    def get_name(cls):return 'timeline-benchmark'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.set_defaults(benchmark=True)
+
+
+class SnowBenchmark(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'snow-benchmark'
+    @classmethod
+    def get_description(cls):return 'Compare Metal variants on the Snowdrift v1 vortex'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        group = parser.add_mutually_exclusive_group()
+        parser.add_argument("--frames", nargs="+", type=int, help="Absolute Snowdrift frames in render order (0..215)")
+        for option, description in (
+            ("--optimized", "Check the injected renderer against the original expanded reference"),
+            ("--wide", "Test 8, 16 and 32 sample lanes"),
+            ("--shadow-audit", "Check rejected sunlight rays against actual traversal"),
+            ("--pressure-large", "Test 256 through 1024 threads against a single SIMD group"),
+            ("--pressure-groups", "Sweep actual threadgroup sizes on expanded crystals"),
+            ("--pressure-split", "Separate snow specialisation and deferred normals"),
+            ("--pressure-expanded", "Verify specialisation against the expanded reference"),
+            ("--pressure-retest", "Compare specialised direct, grid and packed traversal"),
+            ("--pressure", "Profile Snowdrift shader resource pressure"),
+            ("--pressure-grid", "Profile resource pressure with sunlight rejection"),
+            ("--pressure-queue", "Profile resource pressure with compacted rays"),
+            ("--compact-layout", "Compare per-pixel haze queue layouts"),
+            ("--compact", "Pack haze rays across five steps per pixel"),
+            ("--expanded-compact", "Verify haze queues with expanded crystal geometry"),
+            ("--shadow-mask", "Compare precomputed shadow reach masks"),
+            ("--shadow-grid", "Compare conservative sunlight grids on instances"),
+            ("--expanded-grid", "Compare conservative sunlight grids on expanded crystals"),
+            ("--expanded-shader", "Verify sample lanes against expanded crystal geometry"),
+            ("--instances", "Compare crystal geometry strategies"),
+            ("--shadow-cost", "Isolate volume and surface shadow costs"),
+            ("--shader-cost", "Measure Snowdrift effects with diagnostic omissions"),
+            ("--shader", "Test full-quality Snowdrift shading"),
+            ("--tlas", "Compare periodic and per-frame instance tree builds"),
+        ):
+            group.add_argument(option, dest="suite", action="store_const", const=option, help=description)
+
+    def invocation(self):
+        args = [self.args.job_id]
+        if self.args.suite:
+            args.append(self.args.suite)
+        if self.args.frames:
+            args.extend(["--frames", *map(str, self.args.frames)])
+        return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
 
 class Preflight(ProductionCommand):
     @classmethod
@@ -270,7 +364,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

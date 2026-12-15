@@ -21,3 +21,26 @@ html_css_files = ['waxworks.css']
 html_logo = '_static/brand/waxworks-logo.png'
 html_favicon = '_static/brand/waxworks-mark.svg'
 html_theme_options = {'logo_name': False, 'description': 'Local modelling and rendering tools'}
+
+
+def backend_inventory(app, docname, source):
+    """Build the public support list from the same classes used by the injector."""
+    if docname != "renderer-optimizations":
+        return
+    from waxworks.rendering.backends import BackendChain, HardwareAcceleration
+
+    lines = []
+    for handler in (*BackendChain.handlers, HardwareAcceleration):
+        lines.append(f"* **{handler.__name__}**")
+        entries = handler.supported_optimizations()
+        if not entries:
+            lines[-1] += " has no declared tuning."
+        for key, owner in entries.items():
+            origin = "local" if owner is handler else f"from {owner.__name__}"
+            lines.extend(["", f"  * :ref:`{key}` ({origin})"])
+        lines.append("")
+    source[0] = source[0].replace(".. backend-inventory", "\n".join(lines))
+
+
+def setup(app):
+    app.connect("source-read", backend_inventory)
