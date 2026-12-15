@@ -740,3 +740,30 @@ inertia or collisions with the rest of the plant.
 For the 63-second review cut inspect 0:47 and 0:47.5, corresponding to
 `fruit-192.png` and `fruit-204.png`. Look for green sepal tips crossing
 the scarlet surface and for abrupt motion as the edges separate.
+
+## Shared terrain and planting layout
+
+Run `python scripts/grassland_layout.py` to regenerate the four matched
+views, overhead landmark checks, landform counts and landmark triangles
+under `build/productions/reed-bed/world/`. The season sheet reads dry,
+first week, bloom and straw in row order. The two overhead views span
+90 mm and 4 mm. All lighting and colour in these views belong to the
+inspection script.
+
+The origin is the fork under the hero pimpernel. Terrain and geometry
+use metres with positive Z up and the camera looking along positive Y.
+The camera stands at (0, −3, 1.2) with a shifted horizon. The procedural
+Chico bench is fictional. Sample the same height function at every scale.
+A coarse tile cannot resolve the crack. Refine near the seed before using
+triangle contacts. Plant positions mark the soil surface. The intact coat
+uses a separate vertical offset resolved against the height field.
+
+The 10 by 6 metre strip spans [−5, 5) by [−1, 5). One-metre tiles use
+independent random streams and candidate IDs. The first site of tile
+(0, 0) is reserved for the hero. Establishment and emergence offsets use
+an illustrative retention field. Connecting the storm contact history to
+soil water and testing emergence against that history remain open.
+The inspection view blends simple marks into distant statistical cover.
+It does not instantiate full plants across the plain. Dry stems stand in
+for litter. The camera move, plant meshes, wind and bee flights still
+need integration.

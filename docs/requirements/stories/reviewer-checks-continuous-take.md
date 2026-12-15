@@ -106,3 +106,10 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Overlay the opening and closing views. Match ridge, stone and crack.
   Confirm the field still has green patches when the camera stops, then
   watch it dry in place. The last real-time gust should move new litter.
+
+### Shared ground
+
+- Sample adjoining terrain tiles in either order. Match boundary heights
+  and plant identities after a seek. Inspect the same fork, worn stone and
+  seed from the wide view through the first growing patch. Count plants
+  by species and retain bare stony patches across the seasonal views.
