@@ -992,3 +992,31 @@ Run `PYTHONPATH=src python scripts/bench_poppy_age.py` to inspect the
 fertility mask, selected sites and the same plant at six ages.
 
 See the [poppy patch encounter study](research/bumblebee-study.md#encounters-in-the-poppy-patch) for movement references and staging limits.
+
+## Reed Bed timeline and storm comparisons
+
+With the private production mounted, select zero-based frames from the 24 fps
+board (0 through 4751). Growth starts blending in at frame 696 and the bee
+sequence begins at 3072. The board ends at the handoff to fruit development.
+
+```sh
+python -m waxworks.cli render reed-bed --frames 397,420,735,912,2352,3072,4104,4751
+python -m waxworks.cli render reed-bed --frames 576,420,421,397 --benchmark
+WAXWORKS_REED_SAMPLES=864 python -m waxworks.cli render reed-bed --frames 576,420,421,397
+python -m waxworks.cli production watch -- --timeout-seconds 240 --submit reed-volume -- --frames 576 420 421 397 --samples 864
+```
+
+The CPU benchmark compares rain accumulation from two-second checkpoints
+against independent replay. Compare decoded RGB hashes for the same frame.
+The watcher requires an active host worker and a configured private SparkStation
+target. It accepts up to eight storm frames (0 through 695) at 144, 432 or 864
+integration samples. It runs the shared cloud and lighting code on CUDA and
+composites locally. Other shots retain their local board renderers.
+
+Inspect the job's timeline/frames.jsonl under the production render directory.
+The first CUDA timing warms the device. The next four time only the two kernels.
+Each frame currently pays compilation and transfer costs. Use render_seconds
+for comparisons including that overhead. Compare CPU and CUDA at equal samples
+using absolute RGB error and consecutive-frame differences. Increasing samples
+refines integration along the ray while keeping the density grid and board
+resolution fixed.

@@ -158,7 +158,7 @@ def sky_plate():
 
 
 class Take:
-    def __init__(self):
+    def __init__(self, *, plate_factory=sky_plate):
         self.n = native()
         self.g = Grassland()
         self.air = Airflow(self.g.seed)
@@ -168,7 +168,7 @@ class Take:
 
             seed_bench.OUT.mkdir(parents=True, exist_ok=True)
             seed_bench.layers()
-        self.plate = sky_plate()
+        self.plate = plate_factory() if plate_factory else None
         self.ground = ground(self.g)
         patch = self.g.crevice()
         stone, _ = self.g.landmarks(patch)
@@ -193,13 +193,17 @@ class Take:
         self.setup()
         # Render the actual foreground once from the storm camera. Both
         # passes share its perspective, soil, puddles and initial solar time.
+        if self.plate is None:
+            return
         self.foreground = self.frame(38, ground_only=True)
         self.wide_mask = np.clip((self.j - 230) / 49, 0, 1)
         self.wide_mask = (self.wide_mask**2 * (3 - 2 * self.wide_mask))[..., None]
         self.wide = self.wide_frame(-1)
 
     def wide_frame(self, index):
-        storm = self.plate[index]
+        return self.composite_wide(self.plate[index])
+
+    def composite_wide(self, storm):
         final = self.plate[-1]
         # Preserve the storm's ambient exposure and transient rain detail
         # without importing its painted puddle boundaries into the terrain.

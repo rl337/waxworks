@@ -28,7 +28,7 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if script != ROOT/"scripts/moving_ray_study.py" and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script not in (ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
@@ -83,6 +83,23 @@ class TimelineRender(ProductionCommand):
         return self.injector.inject(TimelineProjects).invocation(
             self.args.project, self.args.job_id, frames, benchmark=self.args.benchmark)
 
+
+class ReedVolume(TimelineRender):
+    """Bounded CUDA comparison using the private project's configured target."""
+    @classmethod
+    def get_name(cls):return 'reed-volume'
+    @classmethod
+    def get_description(cls):return 'Inspect selected Reed Bed storm frames on the configured CUDA worker'
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        parser.add_argument('--frames',required=True,nargs='+',type=int)
+        parser.add_argument('--samples',type=int,choices=(144,432,864),default=144)
+    def invocation(self):
+        frames=self.args.frames
+        if len(frames)>8 or any(f<0 or f>=696 for f in frames):raise ValueError('Choose up to eight opening frames')
+        script,args=self.injector.inject(TimelineProjects).invocation('reed-bed',self.args.job_id,frames)
+        return script,['--cuda','--samples',str(self.args.samples),*args]
 
 class TimelineBenchmark(TimelineRender):
     """Compatibility spelling for existing watcher jobs."""
@@ -446,7 +463,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,ReedVolume,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

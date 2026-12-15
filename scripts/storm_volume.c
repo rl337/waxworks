@@ -2,10 +2,19 @@
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
-static inline float blend(float a,float b,float t){return a+(b-a)*t;}
-static inline float sat(float x){return fminf(1,fmaxf(x,0));}
-static inline float ease(float x){return x*x*(3-2*x);}
-static inline float noise(const float *p,float x,float y,float z){
+#ifdef __CUDACC__
+#define WW_DEVICE __device__
+#define WW_PIXEL_LOOP int i=blockIdx.x*blockDim.x+threadIdx.x, j=blockIdx.y*blockDim.y+threadIdx.y; if(i<w && j<stop)
+#define WW_KERNEL __global__
+#else
+#define WW_DEVICE
+#define WW_PIXEL_LOOP for(int j=start;j<stop;j++)for(int i=0;i<w;i++)
+#define WW_KERNEL
+#endif
+static WW_DEVICE inline float blend(float a,float b,float t){return a+(b-a)*t;}
+static WW_DEVICE inline float sat(float x){return fminf(1,fmaxf(x,0));}
+static WW_DEVICE inline float ease(float x){return x*x*(3-2*x);}
+static WW_DEVICE inline float noise(const float *p,float x,float y,float z){
     x+=2048; y+=2048; z+=2048;
     int i=(int)x,j=(int)y,k=(int)z;
     float u=ease(x-i),v=ease(y-j),w=ease(z-k);
@@ -14,12 +23,12 @@ static inline float noise(const float *p,float x,float y,float z){
     return blend(blend(blend(s[c+a],s[c+b],u),blend(s[d+a],s[d+b],u),v),
                  blend(blend(t[c+a],t[c+b],u),blend(t[d+a],t[d+b],u),v),w);
 }
-static inline float lobe(float x,float y,float z,float a,float b,float c,
+static WW_DEVICE inline float lobe(float x,float y,float z,float a,float b,float c,
                          float rx,float ry,float rz){
     x=(x-a)/rx;y=(y-b)/ry;z=(z-c)/rz;
     return (1-x*x-y*y-z*z)*fminf(rx,rz);
 }
-static inline float density(const float *p,float x,float y,float z,float t,int fine){
+static WW_DEVICE inline float density(const float *p,float x,float y,float z,float t,int fine){
     if(z<.97f||z>5.7f)return 0;
     // Renew the small eddies instead of stretching their texture coordinates
     // indefinitely. Keep the original short study through second ten.
@@ -71,7 +80,7 @@ static inline float density(const float *p,float x,float y,float z,float t,int f
     }
     return sat(f*2.2f)*sat(base*12)*(.79f+.21f*a);
 }
-static inline float light(const float *p,float x,float y,float z,float t){
+static WW_DEVICE inline float light(const float *p,float x,float y,float z,float t){
     float depth=0,ds=.085f;
     for(int i=0;i<7;i++){
         x-=ds*.79f;y+=ds*.18f;z+=ds*.59f;
@@ -80,6 +89,7 @@ static inline float light(const float *p,float x,float y,float z,float t){
     }
     return expf(-3.9f*depth);
 }
+#ifndef __CUDACC__
 void sky(const float *p,uint8_t *rgb,int w,int start,int stop,float t,int samples){
     for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
@@ -111,6 +121,7 @@ void sky(const float *p,uint8_t *rgb,int w,int start,int stop,float t,int sample
     }
 }
 
+#endif
 // Projected direction of the setting sun. The observer looks into the light.
 typedef struct {
     float base_km,depth_km,radius_km,center_km,distance_km;
@@ -118,17 +129,17 @@ typedef struct {
     float anvil_km,flare_km,texture,bands,band_spacing_km;
     float background,opacity,rain,rain_offset_km,sun_x,sun_z,haze,billows,sun_strength;
 } Storm;
-static inline float extent(const Storm *cfg){
+static WW_DEVICE inline float extent(const Storm *cfg){
     return fmaxf(10.2f,cfg->distance_km+fmaxf(cfg->shelf_km,cfg->radius_km)+1);
 }
-static inline float ceiling_km(const Storm *cfg){
+static WW_DEVICE inline float ceiling_km(const Storm *cfg){
     return fmaxf(5.7f,cfg->base_km+cfg->depth_km*1.13f+1);
 }
 // A frame-local density lattice, shared read-only by the camera and light rays.
 // Coordinates are storm-relative km. The lower 24 slices hold precipitation.
 enum { NX=256, NY=128, NZ=144, NZRAIN=24, PLANE=NX*NY };
 size_t field_size(void){return (size_t)PLANE*NZ;}
-static inline float sample_field(const float *grid,float x,float y,float z,int rain){
+static WW_DEVICE inline float sample_field(const float *grid,float x,float y,float z,int rain){
     x=x*7+120; y=y*7+64; z=z*7+NZRAIN;
     if(x<0||x>=NX-1||y<0||y>=NY-1||z<(rain?0:NZRAIN)||z>=(rain?NZRAIN-1:NZ-1))return 0;
     int i=(int)x,j=(int)y,k=(int)z;
@@ -136,6 +147,7 @@ static inline float sample_field(const float *grid,float x,float y,float z,int r
     return blend(blend(blend(a[0],a[1],x-i),blend(a[NX],a[NX+1],x-i),y-j),
                  blend(blend(b[0],b[1],x-i),blend(b[NX],b[NX+1],x-i),y-j),z-k);
 }
+#ifndef __CUDACC__
 static void deposit(float *grid,float x,float y,float z,float r,float rz,float weight,int rain){
     x=x*7+120;y=y*7+64;z=z*7+NZRAIN;
     r*=7;rz*=7;
@@ -320,7 +332,8 @@ void rain_contact(const float *p,const Storm *cfg,float *grid,float *water,
         }
     }
 }
-static float bank(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){
+#endif
+static WW_DEVICE float bank(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t,int fine){
     if(z<cfg->base_km-.08f||z>ceiling_km(cfg))return 0;
     // The tower persists on the upwind side of the rain core. Swirl
     // around a tilted axis, spread downwind under the upper lid.
@@ -375,7 +388,7 @@ static float bank(const float *grid,const float *p,const Storm *cfg,float x,floa
     return cfg->opacity*fmaxf(core,cfg->background*density(p,x,y,h+1,t,fine)*(1-gap));
 }
 
-static float beam(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t){
+static WW_DEVICE float beam(const float *grid,const float *p,const Storm *cfg,float x,float y,float z,float t){
     float depth=0,ds=.075f;
     if(cfg->background==0){
         float skip=fmaxf(0,cfg->distance_km-fmaxf(cfg->shelf_km,cfg->radius_km)-1-y);
@@ -390,8 +403,8 @@ static float beam(const float *grid,const float *p,const Storm *cfg,float x,floa
     return expf(-3.65f*depth);
 }
 
-void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples,const float *flash){
-    for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
+WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples,const float *flash){
+    WW_PIXEL_LOOP {
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float d2=(u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z);
         float glow=1/(1+24*d2), disc=1-ease(sat((sqrtf(d2)-.007f)/.003f));
@@ -489,13 +502,13 @@ void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w
 
 // Approximate the bench and distant ridge in the painted landscape.
 // The fractional silhouette masks only samples beyond the terrain.
-static inline float visible(float y,float ground,float land){
+static WW_DEVICE inline float visible(float y,float ground,float land){
     return 1-land*ease(sat(.5f+(y-ground)*1.6f));
 }
 
 // Integrate light scattered by suspended droplets in the cloud envelope
 // and precipitation zone. Stop at the opaque core or the landscape.
-static float mist_light(const float *grid,const float *p,const Storm *cfg,
+static WW_DEVICE float mist_light(const float *grid,const float *p,const Storm *cfg,
                         float u,float v,float ground,float land,float t){
     float total=0,tr=1,center=cfg->center_km+.001f*cfg->drift_m_s*t;
     float ds=.30f;
@@ -530,8 +543,8 @@ static float mist_light(const float *grid,const float *p,const Storm *cfg,
 }
 // Project column shadows over the distant bench and sample a sloping
 // curtain of rain in front of the hills. Fixed world samples, no frame RNG.
-void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,const uint8_t *coverage,int w,int start,int stop,float t){
-    for(int j=start;j<stop;j++)for(int i=0;i<w;i++){
+WW_KERNEL void illuminate(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,uint8_t *shafts,const uint8_t *coverage,int w,int start,int stop,float t){
+    WW_PIXEL_LOOP {
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float range=cfg->distance_km-0.72f*cfg->shelf_km;
         range=fmaxf(.2f,range);

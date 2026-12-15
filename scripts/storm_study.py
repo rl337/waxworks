@@ -287,6 +287,16 @@ class RainHistory:
         self.water = np.zeros((height - self.top, width), "f")
         self.arrivals = np.zeros_like(self.water)
         self.last = -1
+        self.snapshots = {}
+
+    def seek(self, index, grid):
+        """Reuse at most one weather checkpoint per two seconds of film."""
+        key = index // 48 * 48
+        if key <= self.last <= index:
+            return self.sample(index, grid)
+        self.water[:] = self.snapshots[key]
+        self.last = key
+        return self.sample(index, grid)
 
     def sample(self, index, grid):
         if index < self.last:
@@ -341,13 +351,15 @@ def pool_mask(water, relief, depth):
     )
 
 
-def plan_drops(history, grid, elevation):
+def plan_drops(history, grid, elevation, *, checkpoint=False):
     """Sample contact endpoints first so visible streaks always land in rain."""
     h, w = elevation.shape
     top = history.top
     plan = {}
     for f in range(history.opening.duration * 24 + 1):
         water = history.sample(f, grid)
+        if checkpoint and f % 48 == 0:
+            history.snapshots[f] = water.copy()
         if not history.arrivals.any():
             continue
         rng = np.random.default_rng(93171 + f)
@@ -483,6 +495,7 @@ def run(
     charged=False,
     cycle=False,
     detail=False,
+    schedule=None,
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
@@ -584,7 +597,14 @@ def run(
     if opening:
         history = RainHistory(native, lut, block, opening, width, height)
         elevation = np.asarray(Image.fromarray(noise(246, 7, 3.6)).resize(land.size))
-    drops = plan_drops(history, grid, elevation) if opening and not cycle else None
+    replay = (
+        RainHistory(native, lut, block, opening, width, height) if schedule else None
+    )
+    drops = (
+        plan_drops(history, grid, elevation, checkpoint=schedule is not None)
+        if opening and not cycle
+        else None
+    )
     terrain = Image.new("L", land.size)
     terrain.paste(land.getchannel("A"), (0, round(height * 0.22)))
     coverage = np.asarray(
@@ -593,7 +613,7 @@ def run(
     data = np.empty((height, width, 3), "uint8")
     with ThreadPoolExecutor(12) as pool:
 
-        def render(t, solar_time=None):
+        def render(t, solar_time=None, *, samples=None, seek=False, device=None):
             source = None
             if opening:
                 index = round(t * 24 / opening.rate)
@@ -612,7 +632,11 @@ def run(
                     current, daylight = opening.solar.lighting(
                         opening.initial, solar_time
                     )
-                water = history.sample(index, grid)
+                water = (
+                    history.seek(index, grid)
+                    if seek
+                    else (replay or history).sample(index, grid)
+                )
                 for key in ("distance_km", "haze", "sun_x", "sun_z", "sun_strength"):
                     block[list(values).index(key)] = getattr(current, key)
             elif approach:
@@ -622,46 +646,62 @@ def run(
             if backlit and cell.background == 0:
                 extra = (2 if opening else int(cluster == "wide"),) if cluster else ()
                 prepare(lut.ctypes.data, block, grid.ctypes.data, t, *extra)
-            jobs = [
-                pool.submit(
-                    sky,
-                    *((grid.ctypes.data,) if backlit else ()),
-                    lut.ctypes.data,
-                    *params,
-                    data.ctypes.data,
-                    width,
-                    j,
-                    min(j + 5, height),
-                    t,
-                    144 if movie else 180,
-                    *((source,) if backlit else ()),
-                )
-                for j in range(0, height, 5)
-            ]
-            for job in jobs:
-                job.result()
-            frame = Image.fromarray(data)
             if backlit:
                 lighting = np.empty((height // 4, width // 4, 3), "uint8")
                 shafts = np.empty(lighting.shape[:2], "uint8")
+            if device:
+                device(
+                    grid,
+                    lut,
+                    block,
+                    source,
+                    t,
+                    samples,
+                    coverage,
+                    data,
+                    lighting,
+                    shafts,
+                )
+            else:
                 jobs = [
                     pool.submit(
-                        native.illuminate,
-                        grid.ctypes.data,
+                        sky,
+                        *((grid.ctypes.data,) if backlit else ()),
                         lut.ctypes.data,
                         *params,
-                        lighting.ctypes.data,
-                        shafts.ctypes.data,
-                        coverage.ctypes.data,
-                        width // 4,
+                        data.ctypes.data,
+                        width,
                         j,
-                        min(j + 4, height // 4),
+                        min(j + 5, height),
                         t,
+                        samples or (144 if movie else 180),
+                        *((source,) if backlit else ()),
                     )
-                    for j in range(0, height // 4, 4)
+                    for j in range(0, height, 5)
                 ]
                 for job in jobs:
                     job.result()
+                if backlit:
+                    jobs = [
+                        pool.submit(
+                            native.illuminate,
+                            grid.ctypes.data,
+                            lut.ctypes.data,
+                            *params,
+                            lighting.ctypes.data,
+                            shafts.ctypes.data,
+                            coverage.ctypes.data,
+                            width // 4,
+                            j,
+                            min(j + 4, height // 4),
+                            t,
+                        )
+                        for j in range(0, height // 4, 4)
+                    ]
+                    for job in jobs:
+                        job.result()
+            frame = Image.fromarray(data)
+            if backlit:
                 result = relight(
                     frame,
                     land,
@@ -693,6 +733,10 @@ def run(
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
 
+        if schedule is not None:
+            history.last = -1
+            history.water.fill(0)
+            return schedule(render, opening.rate)
         if seconds is not None:
             if not isfinite(seconds) or not 0 <= seconds <= 180:
                 raise ValueError("Expected 0 to 180 seconds")
