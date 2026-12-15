@@ -130,3 +130,12 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   mineral colours. Rain must recover the original damp palette without a
   geometry change. Hide the shell to verify grains under its footprint and
   measure which surface supports it before the rain.
+
+### Storm to first flower review
+
+- Review frames 696–2879 at 24 fps including the opening plate handoff.
+  Keep the same seeded grain bed, plant sites and ridge through the pullback.
+  Check seven readable nights and two panorama cycles. Integrate faster
+  seasonal changes before returning to daylight at the first open raceme.
+  Report exposure steps and inspect the largest jumps, including local
+  changes during the descent and close flower tracking.

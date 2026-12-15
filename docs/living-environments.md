@@ -846,3 +846,37 @@ at 9.375 micrometre sample spacing. Check `under.png` for the projected
 footprint and support ring and `seat.npz` for sampled clearance. This
 is vertical placement at a fixed orientation. Dynamic rolling, grain
 displacement and moisture-dependent bonding remain separate steps.
+
+### Continuous inspection from clearing rain to first bloom
+
+Run from the checkout with the study dependencies (NumPy, Pillow,
+imageio-ffmpeg, OpenCV Python and clang) and the project on PYTHONPATH.
+
+```sh
+PYTHONPATH=src python scripts/bench_take.py --start 29 --end 120 --name living
+python scripts/bench_light_review.py build/productions/reed-bed/take/living.mp4
+```
+
+The silent 576 × 324 preview starts at production second 29. Subtract 29
+from the working cut for player times. Use --step 24 for one sample per
+second during layout. The review reads all 2,184 decoded frames at 24 fps.
+It compares mean luma and the largest change in any of 16 × 9 regions.
+Inspect outliers visually as moving leaves also change those numbers.
+These checks do not measure viewer comfort directly.
+
+The camera pivots out of the existing storm plate through the reflection
+and takes up the seeded bench in millimetres. The tapered root extends
+farther below the surface here to meet the floor of the fork. The contact
+proxies use the same deformation. The small damp bed uses local separation
+constraints. The surrounding stones are static. Eighty metre-square tiles
+supply repeatable plant sites. Grass and background rosettes use simplified
+meshes. The second close view follows the first pedicel of draba site
+`-1/0/1137`. The seasonal interval of 130 days is a staging choice.
+
+The solar direction uses the opening latitude. The grade keeps a blue fill
+at night and rolls off bright petals. During seconds 92–106 the lighting
+uses a low-contrast approximation of average daylight across many days.
+Individual solar phases resume as the bud takes focus. The final second
+holds daylight for the first bee. Local shadows use screen-space depth.
+The sky, water, grass, shadows and seasonal exposure are layout treatments.
+Rebuild the opening plate and seed bench after upstream recipe changes.

@@ -1,0 +1,452 @@
+"""Reed Bed continuous take inspection. All world coordinates here are in mm."""
+
+import argparse
+import ctypes as ct
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import imageio_ffmpeg as ff
+import numpy as np
+from bench_timing import camera, clock, exposure, normalize, spring, stage
+from soil_bonds import Bonds
+from soil_macro import resolve_contacts
+from soil_rounding import rounded
+
+from waxworks.environment import pimpernel
+from waxworks.environment import spring_draba as dr
+from waxworks.environment.dry_soil import dust
+from waxworks.environment.grassland import Grassland, field
+from waxworks.environment.pimpernel import ramp
+from waxworks.environment.river_stones import pebble
+from waxworks.environment.storm import StormOpening
+
+ROOT = Path("build/productions/reed-bed")
+OUT = ROOT / "take"
+W, H = 576, 324
+FPS = 24
+cv2.setNumThreads(1)
+V = ct.c_float * 3
+P = ct.c_void_p
+
+
+class View(ct.Structure):
+    _fields_ = (
+        [("w", ct.c_int), ("h", ct.c_int)]
+        + [(k, V) for k in ("eye", "right", "up", "front", "sun")]
+        + [(k, ct.c_float) for k in ("f", "day", "wet", "pool", "age", "time")]
+        + [("rgb", P), ("depth", P)]
+    )
+
+
+def native():
+    OUT.mkdir(exist_ok=True, parents=True)
+    lib = OUT / "bench.so"
+    subprocess.run(
+        [
+            "clang",
+            "-O3",
+            "-ffast-math",
+            "-Wall",
+            "-Werror",
+            "-shared",
+            "-fPIC",
+            str(Path(__file__).with_name("bench_camera.c")),
+            "-o",
+            str(lib),
+            "-lm",
+        ],
+        check=True,
+    )
+    n = ct.CDLL(str(lib.resolve()))
+    n.objects.argtypes = [P, ct.c_int, P, P, ct.c_float]
+    n.terrain.argtypes = [P, ct.c_int, ct.c_int, P]
+    n.shadows.argtypes = [P, P]
+    n.shadows.restype = None
+    n.meadow.argtypes = [P, ct.c_int, P]
+    n.meadow.restype = None
+    n.objects.restype = n.terrain.restype = None
+    return n
+
+
+def ground(g):
+    # Geometric spacing keeps a fine root cavity inside a kilometre-scale grid.
+    r = np.r_[np.arange(0, 2, 0.0125), np.geomspace(2, 3500000, 535)]
+    a = np.r_[-r[:0:-1], r]
+    x, y = np.meshgrid(a * 0.001, a * 0.001)
+    z = g.height(x, y)
+    pitch = np.maximum(np.gradient(a)[None, :], np.gradient(a)[:, None]) * 0.001
+    clay = g.fracture(x, y)[1]
+    surf = dust(x, y, pitch, g.seed).with_clay(clay)
+    z += surf.height
+    south, east = np.gradient(z, a * 0.001, a * 0.001)
+    norm = np.stack((-east, -south, np.ones_like(z)), axis=-1)
+    norm /= np.linalg.norm(norm, axis=2, keepdims=True)
+    water, cover = g.habitat(x, y)
+    # Local depressions retain water preferentially.
+    hollow = (
+        field(x, y, 0.48, 82)
+        + 0.48 * field(x, y, 0.137, 64)
+        + 0.17 * field(x, y, 0.023, 19)
+    )
+    pool = np.clip(3.5 * (hollow + 0.55 * water - 0.6), 0, 1)
+    near = np.clip(np.hypot(x, y) / 0.07, 0, 1)
+    pool = pool * near + (1 - near) * np.clip((-z - 0.0134) * 2300, 0, 1)
+    return np.dstack(
+        (x * 1000, y * 1000, z * 1000 + 13, surf.albedo, norm, cover, pool)
+    ).astype("f")
+
+
+def rotation(a):
+    return np.array(
+        [[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]], "f"
+    )
+
+
+def sky_plate():
+    movie = ROOT / "foothills/storm-volume/rain-contacts.mp4"
+    if not movie.exists():
+        subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).with_name("storm_study.py")),
+                "--charged",
+                "--timelapse",
+            ],
+            check=True,
+        )
+    gen = ff.read_frames(str(movie))
+    meta = next(gen)
+    if meta["size"] != (W, H) or meta["fps"] != FPS:
+        raise ValueError(
+            "Rebuild the opening at 576 × 324 and 24 fps with storm_study.py --contacts"
+        )
+    plate = [
+        np.frombuffer(b, np.uint8).reshape(H, W, 3)
+        for i, b in enumerate(gen)
+        if i >= 29 * FPS
+    ]
+    if len(plate) != 9 * FPS:
+        raise ValueError("Expected the full 38-second storm opening")
+    return plate
+
+
+class Take:
+    def __init__(self):
+        self.n = native()
+        self.g = Grassland()
+        self.opening = StormOpening()
+        if not all(
+            (ROOT / "bench" / name).is_file() for name in ("seat.npz", "grains.npz")
+        ):
+            import seed_bench
+
+            seed_bench.OUT.mkdir(parents=True, exist_ok=True)
+            seed_bench.layers()
+        self.plate = sky_plate()
+        self.ground = ground(self.g)
+        patch = self.g.crevice()
+        stone, _ = self.g.landmarks(patch)
+        self.stone = stone * 1000 + [0, 0, 13]
+        self.seed = np.load(ROOT / "bench/seat.npz")["seed"] * 1000 + [0, 0, 13]
+        self.rot = rotation(0.37)
+        initial = np.concatenate([pimpernel.coat(0, k)[1] for k in [-1, 1]]) @ self.rot
+        self.shift = (self.seed - initial).mean(axis=(0, 1))
+        bed = np.load(ROOT / "bench/grains.npz")
+        self.centers = bed["centers"] * 1000 + [0, 0, 13]
+        tri = bed["vertices"][:, bed["faces"]]
+        self.grains = rounded(tri, 1)[0] * 1000 + [0, 0, 13]
+        self.grain_rgb = bed["damp"]
+        self.j, self.i = np.mgrid[:H, :W].astype("f")
+        self.rng = np.random.default_rng(981)
+        self.noise = self.rng.normal(0, 0.004, (H, W)).astype("f")
+        self.setup()
+
+    def rooted(self, points):
+        xyz = points @ self.rot + self.shift
+        # Stretch only the underground axis into the deeper fork of this bench.
+        below = np.maximum(0, -xyz[..., 2])
+        return xyz + below[..., None] * np.array([0.135, -0.04, -1.23])
+
+    def setup(self):
+        # Fine mobile grains are constrained by their damp neighbours.
+        ids = np.flatnonzero(np.linalg.norm(self.centers, axis=1) < 2.2)
+        origin = self.centers[ids]
+        radius = np.linalg.norm(
+            self.grains[ids] - origin[:, None, None, :], axis=-1
+        ).mean((1, 2))
+        bonds = Bonds("damp", origin, radius)
+        p = origin.copy()
+        self.motion = np.zeros((151, len(self.centers), 3), "f")
+        for k in range(151):
+            collider = pimpernel.contact_shapes(k / 10)
+            collider[:, :3] = self.rooted(collider[:, :3])
+            for _ in range(3):
+                p += (origin - p) * 0.045
+                resolve_contacts(p, radius, collider)
+                bonds.solve(p)
+                p[:, 2] = np.maximum(p[:, 2], origin[:, 2])
+            self.motion[k, ids] = (p - origin) * ramp(k, 0, 8)
+        print(
+            "seat",
+            self.shift,
+            "grain travel",
+            np.linalg.norm(self.motion, axis=2).max(),
+            flush=True,
+        )
+        sites = []
+        for i in range(-5, 5):
+            for j in range(-2, 6):
+                for plant in self.g.plants(i, j):
+                    if plant.identity == "hero":
+                        continue
+                    xyz = np.array(plant.xyz) * 1000 + [0, 0, 13]
+                    if plant.identity == "-1/0/1137":
+                        self.draba = xyz
+                        continue
+                    sites.append(
+                        (
+                            *xyz,
+                            self.g.species.index(plant.species),
+                            plant.heading,
+                            plant.emergence_day,
+                            plant.scale,
+                        )
+                    )
+        sites = np.array(sites, "f")
+        # Keep a gap among tall blades around the featured rosette.
+        offset = sites[:, :2] - self.draba[:2]
+        gap = np.linalg.norm(offset - [3, -27], axis=1)
+        sites[:, 6] *= 0.27 + 0.73 * np.clip((gap - 24) / 39, 0, 1)
+        self.sites = sites[np.argsort(np.linalg.norm(sites[:, :2], axis=1))]
+        self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
+        # Stones of several sizes bridge the physical grain patch and field.
+        self.scree = []
+        for span in [15, 60, 240, 960]:
+            xy = self.rng.uniform(-span, span, (230, 2))
+            xy = xy[np.linalg.norm(xy, axis=1) > 0.23 * span]
+            h = self.g.height(*(xy.T / 1000)) * 1000 + 13
+            size = self.rng.uniform(0.002, 0.017, len(xy)) * span
+            for k in range(5):
+                mesh, _ = pebble(k, 1, 1)
+                tri = np.array(mesh.vertices)[mesh.triangles]
+                tri -= tri.mean((0, 1))
+                xyz = (
+                    tri[None] * size[k::5, None, None, None]
+                    + np.c_[xy, h][k::5, None, None, :]
+                )
+                self.scree.append(
+                    (span, xyz, np.array([0.115, 0.084, 0.054]) * (0.62 + 0.25 * k))
+                )
+
+    def draw(self, points, colors, trans=0):
+        xyz = np.ascontiguousarray(points, "f").reshape(-1, 3, 3)
+        if not len(xyz):
+            return
+        colors = np.ascontiguousarray(np.broadcast_to(colors, (len(xyz), 3)), "f")
+        self.n.objects(
+            ct.byref(self.view), len(xyz), xyz.ctypes.data, colors.ctypes.data, trans
+        )
+
+    def planting(self, t):
+        if self.distance < 300:
+            organs = pimpernel.pose(stage(t))
+            tri = self.rooted(np.concatenate([o[1] for o in organs]))
+            start = len(organs[0][1])
+            for shell in organs[1:3]:
+                piece = tri[start : start + len(shell[1])]
+                start += len(piece)
+                piece[..., 2] -= 0.155 * ramp(stage(t), 7.5, 8)
+            self.draw(tri, np.concatenate([o[2] for o in organs]), 0.4)
+
+    def frame(self, t):
+        if t < 38:
+            return self.plate[round((t - 29) * FPS)]
+        age = spring(t)
+        stem, bolt, stretch = dr.scape(
+            53, np.random.default_rng(22).uniform(-6, 6), age, 1.4 * dr.UP
+        )
+        base, bud = dr.attachment(0, age, stem, bolt, stretch, 53)
+        flower = self.draba + dr.pedicel(0, base, bud, stretch)[0][-1]
+        target, d, tilt, yaw, focal = camera(t, flower)
+        self.distance = d
+        f = W * focal
+        c, s = np.cos(tilt), np.sin(tilt)
+        front = np.array([0, c, -s]) @ rotation(yaw)
+        right = normalize(np.cross(front, [0, 0, 1]))
+        up = np.cross(right, front)
+        eye = target - d * front
+        # Pivot down from a fixed eye before descending.
+        eye += np.array([0, 0, max(0, 1200 - eye[2])]) * (1 - ramp(t, 39, 40.6))
+        days = clock(t)
+        raw = np.array(self.opening.solar.direction(self.opening.initial, days * 86400))
+        day, sun = exposure(t, raw)
+        wet = 1 - 0.30 * ramp(t, 43, 74)
+        pool = 1 - ramp(t, 40, 47)
+        rgb = np.zeros((H, W, 3), "f")
+        depth = np.full((H, W), 1e8, "f")
+        self.view = View(
+            W,
+            H,
+            V(*eye),
+            V(*right),
+            V(*up),
+            V(*front),
+            V(*sun),
+            f,
+            day,
+            wet,
+            pool,
+            days,
+            t,
+            rgb.ctypes.data,
+            depth.ctypes.data,
+        )
+        # Skip invisible distant rings for the close shots.
+        grid = self.ground
+        mid = len(grid) // 2
+        n = min(
+            mid,
+            1 + np.searchsorted(grid[mid, mid:, 0], (d + np.linalg.norm(target)) * 10),
+        )
+        if tilt < 0.54 and d > 20:
+            n = mid
+        grid = np.ascontiguousarray(grid[mid - n : mid + n + 1, mid - n : mid + n + 1])
+        self.n.terrain(
+            ct.byref(self.view), grid.shape[1], grid.shape[0], grid.ctypes.data
+        )
+        self.draw(self.stone, [0.156, 0.131, 0.108])
+        if d < 340:
+            pick = np.linalg.norm(self.centers - target, axis=1) < d * 1.65
+            u = stage(t) * 10
+            k = min(int(u), 149)
+            delta = self.motion[k] + (u - k) * (self.motion[k + 1] - self.motion[k])
+            self.draw(
+                self.grains[pick] + delta[pick, None, None, :],
+                np.repeat(self.grain_rgb[pick], self.grains.shape[1], axis=0),
+            )
+        for span, xyz, color in self.scree:
+            if d > span * 0.10:
+                self.draw(xyz, color)
+        self.planting(t)
+        if t >= 94:
+            organs = list(dr.draba(np.random.default_rng(22), 53, age, sparse=True))
+            self.draw(
+                np.concatenate([o[1] for o in organs]) + self.draba,
+                np.concatenate([o[2] for o in organs]),
+                0.44,
+            )
+        if t > 48:
+            count = np.searchsorted(self.ranges, 300 + 30 * d)
+            self.n.meadow(ct.byref(self.view), count, self.sites.ctypes.data)
+        height = front[2] + (H / 2 - self.j) * up[2] / f
+        sky = depth > 1e7
+        # Maintain a readable floor in moonlight.
+        twilight = 4 * day * (1 - day)
+        occlusion = np.zeros((H, W), "f")
+        self.n.shadows(ct.byref(self.view), occlusion.ctypes.data)
+        rgb *= (
+            1
+            - (0.25 + 0.24 * day) * cv2.GaussianBlur(occlusion, (7, 7), 1.45)[..., None]
+        )
+        if sky.any():
+            altitude = np.clip(height[sky], 0, 1)
+            horizon = np.exp(-altitude * 5)[:, None]
+            blue = np.array([0.078, 0.235, 0.54]) * (0.38 + 0.62 * day)
+            low = np.array([0.50, 0.58, 0.68]) * (0.32 + 0.68 * day)
+            low += np.array([0.32, -0.14, -0.38]) * twilight
+            color = blue + horizon * (low - blue)
+            # Celestial motion is visible only while individual days are legible.
+            if t < 92:
+                for body, strength in [(raw, 1.0), (-raw, 0.18)]:
+                    facing = body @ front
+                    if facing < 0.45:
+                        continue
+                    x = (self.i[sky] - W * 0.5) / f - body @ right / facing
+                    y = (H * 0.5 - self.j[sky]) / f - body @ up / facing
+                    radius = np.hypot(x, y)
+                    glow = (
+                        np.exp(-radius * 10) * 0.72
+                        + np.clip((0.011 - radius) * 530, 0, 1) * 3
+                    )
+                    color += strength * glow[:, None] * (1 - ramp(t, 89.5, 92))
+            rgb[sky] = color
+        tint = (
+            np.array([0.44, 0.62, 0.93]) * (1 - day)
+            + day * np.array([1.04, 1, 0.89])
+            + twilight * np.array([0.12, 0.014, -0.044])
+        )
+        rgb *= tint.astype("f")
+        # Soft shoulder preserves texture on white petals across the solar cycle.
+        light = rgb * 1.32
+        light -= np.maximum(light - 0.54, 0) ** 2 / (np.maximum(light - 0.54, 0) + 0.52)
+        frame = np.clip(light, 0, 1) ** 0.455
+        frame = np.uint8(255 * np.clip(frame + self.noise[:, :, None], 0, 1))
+        if d > 40:
+            frame = cv2.GaussianBlur(frame, (3, 3), 0.56)
+        # Depth-dependent defocus keeps attention on the focus plane.
+        blur = np.clip(
+            (np.abs(1 - d / np.maximum(depth, 0.001)) - 0.10) * 1.35, 0, 1
+        ) * ramp(110 - d, 0, 90)
+        if blur.max() > 0:
+            out = cv2.GaussianBlur(frame, (13, 13), 2.6)
+            frame = np.uint8(frame * (1 - blur[..., None]) + out * blur[..., None])
+        if t < 40.65:
+            angle = tilt - np.deg2rad(-11)
+            v = (H / 2 - self.j) / f
+            denom = np.cos(angle) + v * np.sin(angle)
+            u0 = W / 2 + (self.i - W / 2) / denom
+            v0 = H / 2 - f * (v * np.cos(angle) - np.sin(angle)) / denom
+            prior = cv2.remap(
+                self.plate[-1],
+                u0.astype("f"),
+                v0.astype("f"),
+                cv2.INTER_LINEAR,
+                borderMode=cv2.BORDER_REFLECT,
+            )
+            a = np.maximum(
+                ramp(t, 38, 40.65), np.clip((v0 - H + 30) / 50, 0, 1) * ramp(t, 38, 39)
+            )
+            frame = np.uint8(prior * (1 - a[..., None]) + frame * a[..., None])
+        return frame
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start", type=int, default=29)
+    parser.add_argument("--end", type=int, default=47)
+    parser.add_argument("--step", type=int, default=1)
+    parser.add_argument("--name", default="descent")
+    args = parser.parse_args()
+    if not 29 <= args.start < args.end <= 120 or args.step < 1:
+        parser.error("Choose an increasing interval within 29–120 and a positive step")
+    start = time.monotonic()
+    take = Take()
+    writer = ff.write_frames(
+        str(OUT / (args.name + ".mp4")),
+        (W, H),
+        fps=FPS / args.step,
+        quality=8,
+        macro_block_size=1,
+        output_params=["-movflags", "+faststart"],
+    )
+    writer.send(None)
+    metrics = []
+    try:
+        for i in range(args.start * FPS, args.end * FPS, args.step):
+            rgb = take.frame(i / FPS)
+            writer.send(np.ascontiguousarray(rgb).tobytes())
+            metrics.append([i, float(rgb.mean()), float(rgb.std()), clock(i / FPS)])
+            if i % 24 == 0:
+                cv2.imwrite(str(OUT / f"{i // 24}.jpg"), rgb[:, :, ::-1])
+                print(i // 24, round(time.monotonic() - start, 1), flush=True)
+    finally:
+        writer.close()
+    (OUT / (args.name + ".json")).write_text(json.dumps(metrics))
+
+
+if __name__ == "__main__":
+    main()
