@@ -65,16 +65,17 @@ def test_extra_roots_cli_and_child_imports(tmp_path, capsys, monkeypatch):
         (path.parent / f"{name}_helper.py").write_text("value=1")
         args.extend(["--project-dir", str(path.parent)])
 
-    class Probe(ProductionManager):
-        def discover(self):
-            assert all(str(Path(p).resolve()) in sys.path for p in args[1::2])
-            subprocess.run(
-                [sys.executable, "-B", "-c", "import alpha_helper,beta_helper"],
-                check=True,
-            )
-            return super().discover()
+    discover = ProductionManager.discover
 
-    monkeypatch.setattr(host, "get_production_manager_class", lambda: Probe)
+    def probe(self):
+        assert all(str(Path(p).resolve()) in sys.path for p in args[1::2])
+        subprocess.run(
+            [sys.executable, "-B", "-c", "import alpha_helper,beta_helper"],
+            check=True,
+        )
+        return discover(self)
+
+    monkeypatch.setattr(ProductionManager, "discover", probe)
     assert main([*args, "projects", "list"], config=host) == 0
     assert [row["id"] for row in json.loads(capsys.readouterr().out)] == [
         "alpha",
@@ -114,3 +115,47 @@ def test_status_checks_the_binding_and_isolates_failed_configs(tmp_path, capsys)
     assert all(not rows[k]["injectable"] for k in ("broken", "invalid", "missing"))
     assert main(["projects", "status", "good"], config=config) == 0
     assert json.loads(capsys.readouterr().out)["renderer"] == "MetalRenderer"
+
+
+def test_default_project_dirs_are_workspace_relative_and_additive(
+    tmp_path, monkeypatch
+):
+    monkeypatch.delenv("WAXWORKS_PROJECT_DIRS", raising=False)
+    host = WaxworksConfig(workspace=tmp_path)
+    public = tmp_path / "productions"
+    private = tmp_path / "local-assets/productions"
+    extra = tmp_path / "extra"
+    seen = []
+
+    def capture_paths(self):
+        seen.append(
+            [p for p in sys.path if p in {str(public), str(private), str(extra)}]
+        )
+        return []
+
+    monkeypatch.setattr(ProductionManager, "discover", capture_paths)
+    public.mkdir()
+    assert main(["projects", "list"], config=host) == 0
+    assert not private.exists()
+    private.mkdir(parents=True)
+    extra.mkdir()
+    assert main(["projects", "list"], config=host) == 0
+    assert (
+        main(
+            [
+                "--project-dir",
+                str(extra),
+                "--project-dir",
+                str(public),
+                "projects",
+                "list",
+            ],
+            config=host,
+        )
+        == 0
+    )
+    assert seen == [
+        [str(public)],
+        [str(public), str(private)],
+        [str(public), str(private), str(extra)],
+    ]

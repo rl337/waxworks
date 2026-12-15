@@ -27,6 +27,10 @@ See `docs/reference/production-structure.md` for the source inventory.
 
 ## Project configuration and injection
 
+We recommend the default two-collection layout for your own workspace.
+The CLI finds both collections automatically when present. Repeating
+`--project-dir` adds collections alongside these defaults.
+
 Each collection is a Python package. Public projects live in `productions/`
 and private projects in `local-assets/productions/`. Each collection owns one
 `__init__.py`. Each project keeps `project_config.py` beside `production.json`.

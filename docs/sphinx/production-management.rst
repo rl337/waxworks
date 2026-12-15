@@ -5,8 +5,25 @@ Use ``waxworks projects`` to create, inspect, validate and move maintained
 production sources. These commands work without the private rendering pipeline.
 ``waxworks production`` remains the separate entry point for local render jobs.
 
-Public sources live in ``productions/``; private sources live in
-``local-assets/productions/``. Each production has a permanent ID and a
+Recommended workspace layout
+----------------------------
+
+We recommend using Waxworks' default collections under your workspace.
+Keep shared sources in ``productions/`` and private sources in
+``local-assets/productions/``. Exclude ``local-assets/`` from the public Git
+repository. You can version it independently in a private repository.
+A public-only checkout works without creating the private directory.
+
+The CLI searches both directories when present. Repeat ``--project-dir``
+before the command to add trusted collections alongside those defaults.
+Use a unique production ID across all collections.
+
+.. code-block:: console
+
+   waxworks projects list
+   waxworks --project-dir /path/to/another/collection projects list
+
+Each production has a permanent ID and a
 ``production.json`` manifest. Titles, source directory names and Production Card
 URLs are separate, so moving a source does not break its published permalink.
 
@@ -17,6 +34,8 @@ URLs are separate, so moving a source does not break its published permalink.
      - Maintained content
    * - production.json / README.md
      - Identity, dependencies, licences and reproduction notes
+   * - project_config.py
+     - ProjectConfig class and renderer bindings
    * - source/
      - Scene, camera, animation and production-specific code
    * - assets/

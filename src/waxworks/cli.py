@@ -15,29 +15,31 @@ from waxworks.di import WaxworksConfig, build_injector
 
 
 @contextmanager
-def _project_paths(workspace, extra):
+def _project_paths(directories, defaults):
     """Expose trusted collections for this command and its child interpreters only.
 
     Append in declaration order so installed dependencies keep precedence.
     The production manager uses the same roots for metadata-only discovery.
     Never change the parent shell or persist paths between embedded CLI calls.
     """
-    defaults = [workspace.directory(v).resolve() for v in ("public", "private")]
     inherited_dirs = os.environ.get("WAXWORKS_PROJECT_DIRS", "").split(os.pathsep)
-    supplied = [Path(p).expanduser().resolve() for p in inherited_dirs if p]
-    supplied.extend(Path(p).expanduser().resolve() for p in extra)
+    supplied = [Path(p).expanduser().resolve() for p in directories]
+    supplied.extend(Path(p).expanduser().resolve() for p in inherited_dirs if p)
     supplied = list(dict.fromkeys(supplied))
     for path in supplied:
         if not path.is_dir() or os.pathsep in str(path):
             raise ValueError(f"Invalid project directory: {path}")
-    roots = list(dict.fromkeys(str(p) for p in defaults + supplied if p.is_dir()))
+    roots = list(map(str, supplied))
     original = sys.path[:]
     saved = {k: os.environ.get(k) for k in ("PYTHONPATH", "WAXWORKS_PROJECT_DIRS")}
     try:
         sys.path.extend(p for p in roots if p not in sys.path)
         inherited = saved["PYTHONPATH"].split(os.pathsep) if saved["PYTHONPATH"] else []
         os.environ["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(inherited + roots))
-        os.environ["WAXWORKS_PROJECT_DIRS"] = os.pathsep.join(map(str, supplied))
+        # Child workspaces discover their own defaults. Only propagate extra roots.
+        os.environ["WAXWORKS_PROJECT_DIRS"] = os.pathsep.join(
+            p for p in roots if p not in defaults
+        )
         yield
     finally:
         sys.path[:] = original
@@ -59,12 +61,20 @@ def main(
         description="Local modelling tools and durable asset recipes",
         commands=ROOT_COMMANDS,
     )
+    workspace = config.get_production_workspace()
+    # Missing collections are normal in fresh workspaces and public-only clones.
+    defaults = [
+        str(p.resolve())
+        for p in (workspace.directory("public"), workspace.directory("private"))
+        if p.is_dir()
+    ]
     parser.add_argument(
         "--project-dir",
         action="append",
-        default=[],
+        default=defaults,
         metavar="DIR",
-        help="Add a trusted project collection to Python imports and discovery (repeatable)",
+        help="Add a trusted collection (repeatable). Defaults to productions/ and "
+        "local-assets/productions/ under the workspace when present.",
     )
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
     command_class = ROOT_COMMANDS.get(args.command)
@@ -75,7 +85,7 @@ def main(
     for directory in args.project_dir:
         if not Path(directory).expanduser().is_dir() or os.pathsep in directory:
             parser.error(f"Invalid project directory {directory!r}")
-    with _project_paths(config.get_production_workspace(), args.project_dir):
+    with _project_paths(args.project_dir, defaults):
         injector = build_injector(config)
         command = command_class(args, injector=injector)
         return command.execute()
