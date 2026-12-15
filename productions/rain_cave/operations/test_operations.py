@@ -35,7 +35,7 @@ class OperationsTests(unittest.TestCase):
         _,args=self.run_command(["snow-benchmark","--job-id","trial-2","--instances"])
         self.assertEqual(args,["trial-2","--instances"])
     def test_shader_suite_dispatch(self):
-        for option in ('--shader-cost', '--shadow-cost', '--shader', '--wide', '--expanded-shader', '--shadow-grid', '--expanded-grid', '--shadow-mask', '--shadow-audit'):
+        for option in ('--shader-cost', '--shadow-cost', '--shader', '--wide', '--expanded-shader', '--shadow-grid', '--expanded-grid', '--shadow-mask', '--shadow-audit', '--compact', '--expanded-compact', '--compact-layout'):
             with self.subTest(option=option):
                 _,args=self.run_command(['snow-benchmark','--job-id','trial-4',option])
                 self.assertEqual(args,['trial-4',option])
