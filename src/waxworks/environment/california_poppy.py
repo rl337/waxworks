@@ -287,26 +287,40 @@ class Poppy:
         dry = ramp(age, 12, 38)
         green = GREEN * (1 - dry) + np.array([0.46, 0.26, 0.071]) * dry
         scale = emerge * (1 - ramp(day, 22, 45))
+        yield tube("hypocotyl", [-UP * 1.8, UP * 2 * emerge], 0.43 * emerge, green, 6)
         if scale > 0:
             for sign in [-1, 1]:
-                fork = np.array([8 * sign, 0, 5]) * scale
-                yield tube("cotyledon", [UP * 0.1, fork], 0.45 * scale, green, 5)
+                spread = ramp(day, 5, 11)
+                fork = (
+                    np.array([8 * sign * spread, 0, 10 - 5 * spread]) * scale
+                    + UP * 2 * emerge
+                )
+                yield tube("cotyledon", [UP * 2 * emerge, fork], 0.45 * scale, green, 5)
                 for side in [-1, 1]:
                     yield tube(
                         "cotyledon lobe",
-                        [fork, fork + np.array([9 * sign, side * 2, 2]) * scale],
+                        [
+                            fork,
+                            fork
+                            + np.array(
+                                [9 * sign * spread, side * 2 * spread, 9 - 7 * spread]
+                            )
+                            * scale,
+                        ],
                         np.array([0.55, 0.22]) * scale,
                         green,
                         5,
                     )
-        for i in range(12):
-            size = (19 + min(i, 7) * 5) * ramp(day, 10 + i * 4, 26 + i * 5)
+        vigor = 0.80 + 0.20 * sin(self.seed * 1.47)
+        for i in range(18 + int(10 * vigor)):
+            size = (19 + min(i, 11) * 9) * ramp(day, 10 + i * 2.8, 26 + i * 3.6)
+            size *= (0.73 + 0.27 * vigor) * (0.92 + 0.12 * sin(i * 3.74))
             if size > 0.01:
                 yield from divided_leaf(
                     UP * emerge * 2,
                     i * 2.4 + self.seed,
                     size,
-                    green,
+                    green * (0.83 + 0.22 * sin(i * 1.64) + 0.16 * i / 28),
                     2 + min(i // 2, 3),
                 )
         bolt = ramp(age, -55, -2)
@@ -322,23 +336,42 @@ class Poppy:
                 green,
                 4 - i // 2,
             )
-        for i, delay in enumerate([0, 7, 16]):
+        # Lateral shoots share a crown but reach anthesis independently.
+        delays = [0, 0.86, 1.82, 2.29 if vigor > 0.85 else 5.8, 7, 16]
+        for i, delay in enumerate(delays):
             local = age - delay
             end = tip
             if i:
                 extension = ramp(local, -32, -2)
                 if not extension:
                     continue
-                root = tip * (0.12 + 0.105 * (4 - i))
+                root = tip * (0.07 + 0.04 * i)
+                angle = (i - 1) * 2.4 + self.seed * 0.29
+                reach = (73 + 14 * sin(i * 4)) * vigor
                 end = (
-                    root + np.array([(-1) ** i * (45 + i * 6), -11 * i, 66]) * extension
+                    root
+                    + np.array(
+                        [
+                            reach * cos(angle),
+                            reach * sin(angle),
+                            112 + 15 * sin(i * 3.8),
+                        ]
+                    )
+                    * extension
                 )
                 u = np.linspace(0, 1, 12)[:, None]
                 path = root + (end - root) * np.hstack(
                     [1 - (1 - u) ** 2, 1 - (1 - u) ** 2, u]
                 )
                 yield tube("branch", path, 0.7 * extension, green, 8)
-                yield from divided_leaf(path[4], i * 3, 24 * extension, green, 2)
+                for j in range(3):
+                    yield from divided_leaf(
+                        path[2 + j],
+                        angle + (-1) ** j * 1.2 + j * 0.5,
+                        (58 - j * 8) * extension,
+                        green * (0.92 + 0.09 * j),
+                        4,
+                    )
             bloom = self if not i else Poppy.sample(self.seed + 71 * i)
             for part in bloom.flower(local, light, detail):
                 yield part._replace(triangles=part.triangles + end)
@@ -374,6 +407,8 @@ def divided_leaf(base, angle, size, color, pairs):
         * np.array([-1, 0, 1])[None, None, :, None]
         * np.array([0.48, 1, 0.85, 0.05])[None, :, None, None]
     )
+    distance = np.linalg.norm(points[..., :2] - base[:2], axis=-1) / size
+    points[..., 2] += size * (0.15 * np.sin(distance * 3.1) - 0.10 * distance**2)
     points[:, :, 1, 2] += size * 0.009
     from waxworks.environment.bumblebee import Part
 

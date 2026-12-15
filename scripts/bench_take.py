@@ -360,6 +360,9 @@ class Take:
             return tri, np.concatenate([o[2] for o in organs])
         return None
 
+    framing = staticmethod(camera)
+    illumination = staticmethod(exposure)
+
     def frame(self, t, *, layers=None, ground_only=False, wind_time=None):
         if t < 38:
             return self.wide_frame(round((t - 29) * FPS))
@@ -369,7 +372,7 @@ class Take:
         )
         base, bud = dr.attachment(0, age, stem, bolt, stretch, 53)
         flower = self.draba + dr.pedicel(0, base, bud, stretch)[0][-1]
-        target, d, tilt, yaw, focal = camera(t, flower, self.landing)
+        target, d, tilt, yaw, focal = self.framing(t, flower, self.landing)
         self.distance = d
         f = W * focal
         c, s = np.cos(tilt), np.sin(tilt)
@@ -379,7 +382,7 @@ class Take:
         eye = target - d * front
         days = clock(t)
         raw = np.array(self.opening.solar.direction(self.opening.initial, days * 86400))
-        day, sun = exposure(t, raw)
+        day, sun = self.illumination(t, raw)
         if 43 < t < 46:
             # Hold the indirect key through the compressed first night.
             # A moving below-horizon key otherwise sweeps a false highlight

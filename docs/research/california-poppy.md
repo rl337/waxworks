@@ -21,7 +21,7 @@ give the anatomical checks below.
 
 Use wetting day zero on the same clock as the grasses, pimpernel and draba.
 The study starts emergence around days 5–12, first flowers around days
-115–144, two later shoots 7 and 16 days after the first, and release around
+115–144, three close lateral shoots followed by later buds on days 7 and 16 after the first, and release around
 30 days after opening. These are staging choices for a spring overlap.
 The close study compresses time unevenly and shows one closure and reopening.
 The distant stand selects one shoot per site across twenty cohorts.
@@ -71,3 +71,18 @@ compliance, foot contacts and the moving centre of mass still need calibration.
 Run `PYTHONPATH=src python scripts/bench_poppies.py` for the forms and lifecycle.
 Add `--load` for the same worker on three stems or `--proof` for stage stills.
 Output stays under `build/productions/reed-bed/take/poppies/`.
+
+
+## Emergence in the meadow
+
+[Nature’s Notebook](https://mynpn.usanpn.org/npnapps/species/Eschscholzia/californica)
+describes a freely branching plant. Use the observed three to four open cups
+as a target for a vigorous individual. This is an artistic sample of overlap,
+not a population count. Each stalk carries its own terminal flower. The
+spread and number of forked leaves vary with the seeded vigour parameter.
+
+Run `PYTHONPATH=src python scripts/bench_poppy_emergence.py` for the 15-second
+meadow study. It follows the existing season clock with a different camera,
+steady daylight and one detailed poppy at the usual pimpernel site. The
+standard shot retains the pimpernel. The emergence starts at soil level,
+without an underground seed view. Distant poppies still use single-shoot proxies.

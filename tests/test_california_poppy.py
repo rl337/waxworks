@@ -54,3 +54,15 @@ def test_poppy_stem_dip_and_recovery():
     assert dip(Peduncle(85)) < dip(Peduncle()) < dip(Peduncle(170))
     assert dip(Peduncle(radius_mm=1.5)) < dip(Peduncle())
     assert abs(dip(Peduncle(lean=0, eccentricity_mm=0))) < 1e-6
+
+
+def test_overlapping_flowers_share_a_broad_crown():
+    for seed, flowers in [(1, 4), (3, 3)]:
+        plant = Poppy.sample(seed)
+        parts = list(plant.plant(plant.bloom_day + 3))
+        counts = Counter(o.name for o in parts)
+        assert counts["petal"] == 4 * flowers
+        assert counts["stem"] == 1 and counts["branch"] == 5
+        assert counts["calyptra"] >= 1
+        leaves = np.concatenate([o.triangles for o in parts if o.name == "leaf"])
+        assert np.ptp(leaves[..., 0]) > 180
