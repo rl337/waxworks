@@ -679,7 +679,14 @@ class Bumblebee:
 
         return tuple(parts)
 
-    def mesh(self, pose=BeePose()):
+    def wing_mesh(self, pose=BeePose()):
+        """Sample just the membranes and veins for a local motion modifier."""
+        p = self.instance.parameters
+        for sign in (-1, 1):
+            for part in wings(sign, pose, p):
+                yield part._replace(triangles=part.triangles * (p["length_m"] / 16))
+
+    def mesh(self, pose=BeePose(), *, include_wings=True):
         """Yield named triangle batches in metres, with signed byte normals."""
         p = self.instance.parameters
         scale = p["length_m"] / 16
@@ -700,7 +707,8 @@ class Bumblebee:
                 [0.122, 0.042, 0.012],
             )
             for sign in (-1, 1):
-                yield from wings(sign, pose, p)
+                if include_wings:
+                    yield from wings(sign, pose, p)
                 for pair in range(3):
                     yield from leg(pair, sign, pose, p)
 

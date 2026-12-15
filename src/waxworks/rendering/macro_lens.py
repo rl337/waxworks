@@ -101,3 +101,53 @@ class MotionBlur:
             total += frame
         total /= len(times)
         return total
+
+
+@dataclass(frozen=True)
+class AdaptiveShutter:
+    """Select temporal subdivisions from a tracked screen-space path in pixels.
+
+    The projection callback returns the same landmarks in the same order at
+    every time. Include both foreground and distant landmarks during pans.
+    """
+
+    pixels_per_sample: float = 2.0
+    limit: MotionBlur = MotionBlur(4, 180)
+
+    def __post_init__(self):
+        if not isfinite(self.pixels_per_sample) or self.pixels_per_sample <= 0:
+            raise ValueError("Expected a positive pixel distance")
+
+    def select(self, project, seconds, fps):
+        """Measure arc length so a reversal within the shutter still counts."""
+        import numpy as np
+
+        self.limit.times(seconds, fps)
+        if not self.limit.angle or not self.limit.subdivisions:
+            return MotionBlur(0, self.limit.angle)
+        half = self.limit.angle / (720 * fps)
+        points = np.stack(
+            [
+                np.array(project(seconds + i * half / 2), copy=True, dtype=float)
+                for i in range(-2, 3)
+            ]
+        )
+        if points.ndim < 2 or points.shape[-1] != 2 or not points.size:
+            raise ValueError("Expected projected xy positions")
+        if not np.isfinite(points).all():
+            return self.limit
+        length = np.linalg.norm(np.diff(points, axis=0), axis=-1).sum(axis=0).max()
+        return self.for_distance(length)
+
+    def for_distance(self, length):
+        """Budget for projected displacement during the open shutter."""
+        if not isfinite(length) or length < 0:
+            raise ValueError("Expected a finite nonnegative pixel distance")
+        if not self.limit.angle:
+            return MotionBlur(0, 0)
+        level = 0
+        while level < self.limit.subdivisions and length > self.pixels_per_sample * (
+            1 << level
+        ):
+            level += 1
+        return MotionBlur(level, self.limit.angle)

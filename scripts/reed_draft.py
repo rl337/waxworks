@@ -70,12 +70,12 @@ def segment(second):
     return ROOT / f"take-{second:03d}.mp4"
 
 
-def encode(second, images):
+def encode(second, images, *, path=None):
     import subprocess
 
     import imageio_ffmpeg as ff
 
-    path = segment(second)
+    path = path or segment(second)
     tmp = path.with_suffix(".part.mp4")
     cmd = [
         ff.get_ffmpeg_exe(),

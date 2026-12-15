@@ -151,6 +151,8 @@ class Board(Route):
     draw = Take.draw
 
     clearings = ()
+    wing_blur = None
+    motion_fps = FPS
 
     def __init__(self, *, size=(W, H), density=0.32):
         super().__init__(density=density)
@@ -209,10 +211,15 @@ class Board(Route):
             *pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])])
         )
         self.draw(self.gold[0] @ tilt + path[-1], self.gold[1], 0.59)
+        self.wing_transform = None
         if self.clearings and t >= 21.2:
             self.encounters(t, pose, rot, pos, eye)
         elif t < 26:
-            body, col = pack(self.bee.mesh(pose), 1000)
+            body, col = pack(
+                self.bee.mesh(pose, include_wings=self.wing_blur is None), 1000
+            )
+            if self.wing_blur is not None:
+                self.wing_transform = rot, pos
             self.draw(body @ rot.astype("f") + pos.astype("f"), col, 0.14)
         else:
             tri, color = self.extras[int(t * FPS) % 3]
@@ -223,6 +230,18 @@ class Board(Route):
                 p = anchor + np.array([61 * cos(q), 43 * sin(q), 14 * sin(2 * q)])
                 tri, color = self.extras[int(t * FPS + i) % 3]
                 self.draw(tri @ yaw(q + pi / 2) + p, color)
+        if self.wing_transform is not None:
+            from bee_motion import wing_exposure
+
+            wing_exposure(
+                self,
+                rgb,
+                depth,
+                t,
+                *self.wing_transform,
+                self.wing_blur,
+                self.motion_fps,
+            )
         focus = np.linalg.norm(eye - target)
         blur = np.clip((abs(1 - focus / np.maximum(depth, 1)) - 0.135) * 2.3, 0, 1) * (
             1 - 0.67 * ramp(t, 22, 28)

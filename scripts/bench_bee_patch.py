@@ -220,7 +220,10 @@ class Patch(Board):
                 tri, col = self.extras[int(t * 24) % 3]
                 self.draw(tri @ r + o + r[2] * 5.5, col)
                 return
-            tri, col = pack(self.bee.mesh(pose), 1000)
+            sweep = not guest and self.wing_blur is not None
+            if sweep:
+                self.wing_transform = r, o
+            tri, col = pack(self.bee.mesh(pose, include_wings=not sweep), 1000)
             if guest:
                 col = col * [1, 0.73, 0.52]
             self.draw(tri @ r + o, col, 0.14)

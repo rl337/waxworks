@@ -471,3 +471,15 @@ def test_swing_pose_contrasts_reach_hold_and_follow_through(assets):
     assert open_height > working_height + 0.0008
     quiet = support.ArchedVisit(stiffness_n_m=1.0, mass_kg=0.00006)
     assert quiet.placement(quiet.touch, bee)[0].curl == pytest.approx(0.35)
+
+
+def test_wing_modifier_partitions_entire_mesh(assets):
+    bee = assets.bumblebee(density=0.04)
+    pose = model.BeePose(stroke=0.8)
+    parts = {p.name: p for p in bee.mesh(pose)}
+    rest = {p.name for p in bee.mesh(pose, include_wings=False)}
+    sweep = {p.name: p for p in bee.wing_mesh(pose)}
+    assert rest.isdisjoint(sweep)
+    assert rest | sweep.keys() == parts.keys()
+    for name, part in sweep.items():
+        np.testing.assert_array_equal(part.triangles, parts[name].triangles)
