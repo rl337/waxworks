@@ -19,8 +19,9 @@ from soil_rounding import rounded
 
 from waxworks.environment import pimpernel
 from waxworks.environment import spring_draba as dr
+from waxworks.environment.airflow import Airflow
 from waxworks.environment.dry_soil import dust
-from waxworks.environment.grassland import Grassland, field
+from waxworks.environment.grassland import Grassland
 from waxworks.environment.pimpernel import ramp
 from waxworks.environment.river_stones import pebble
 from waxworks.environment.storm import StormOpening
@@ -39,7 +40,7 @@ class View(ct.Structure):
         [("w", ct.c_int), ("h", ct.c_int)]
         + [(k, V) for k in ("eye", "right", "up", "front", "sun", "solar")]
         + [(k, ct.c_float) for k in ("f", "day", "wet", "pool", "age", "time")]
-        + [("rgb", P), ("depth", P)]
+        + [("rgb", P), ("depth", P), ("wind", P), ("cells", ct.c_int), ("scales", V)]
     )
 
 
@@ -67,6 +68,8 @@ def native():
     n.terrain.argtypes = [P, ct.c_int, ct.c_int, P]
     n.shadows.argtypes = [P, P]
     n.shadows.restype = None
+    n.sample_air.argtypes = [P, P, P]
+    n.sample_air.restype = None
     n.meadow.argtypes = [P, ct.c_int, P]
     n.meadow.restype = None
     n.objects.restype = n.terrain.restype = None
@@ -93,17 +96,9 @@ def ground(g):
     norm = np.stack((-east, -south, np.ones_like(z)), axis=-1)
     norm /= np.linalg.norm(norm, axis=2, keepdims=True)
     water, cover = g.habitat(x, y)
-    # Local depressions retain water preferentially.
-    hollow = (
-        field(x, y, 0.48, 82)
-        + 0.48 * field(x, y, 0.137, 64)
-        + 0.17 * field(x, y, 0.023, 19)
-    )
-    # Blend into broader depressions before fine pools fall below pixel size.
-    far = np.clip((np.hypot(x, y) - 1.8) / 6, 0, 1)
-    broad = field(x, y, 3.7, 31) + 0.45 * field(x, y, 1.35, 47)
-    hollow += far * (broad - hollow)
-    pool = np.clip(3.5 * (hollow + 0.55 * water - 0.6), 0, 1)
+    pool = g.basin(x, y, water)
+    fertility = g.fertility(x[::4, ::4], y[::4, ::4])
+    fertility = cv2.resize(fertility, (x.shape[1], x.shape[0]))
     return np.dstack(
         (
             x * 1000,
@@ -113,6 +108,7 @@ def ground(g):
             norm,
             cover,
             pool * drained,
+            fertility,
         )
     ).astype("f")
 
@@ -155,6 +151,7 @@ class Take:
     def __init__(self):
         self.n = native()
         self.g = Grassland()
+        self.air = Airflow(self.g.seed)
         self.opening = StormOpening()
         if not (ROOT / "bench/grains.npz").is_file():
             import seed_bench
@@ -268,13 +265,10 @@ class Take:
                             plant.heading,
                             plant.emergence_day,
                             plant.scale,
+                            plant.fertility,
                         )
                     )
         sites = np.array(sites, "f")
-        # Keep a gap among tall blades around the featured rosette.
-        offset = sites[:, :2] - self.draba[:2]
-        gap = np.linalg.norm(offset - [3, -27], axis=1)
-        sites[:, 6] *= 0.27 + 0.73 * np.clip((gap - 24) / 39, 0, 1)
         self.sites = sites[np.argsort(np.linalg.norm(sites[:, :2], axis=1))]
         self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
         # Stones of several sizes bridge the physical grain patch and field.
@@ -333,7 +327,7 @@ class Take:
             return tri, np.concatenate([o[2] for o in organs])
         return None
 
-    def frame(self, t, *, layers=None, ground_only=False):
+    def frame(self, t, *, layers=None, ground_only=False, wind_time=None):
         if t < 38:
             return self.wide_frame(round((t - 29) * FPS))
         age = spring(t)
@@ -367,6 +361,7 @@ class Take:
         pool = 1 - ramp(t, 43, 47)
         rgb = np.zeros((H, W, 3), "f")
         depth = np.full((H, W), 1e8, "f")
+        wind = self.air.grid(t if wind_time is None else wind_time) if t > 48 else None
         self.view = View(
             W,
             H,
@@ -384,6 +379,9 @@ class Take:
             t,
             rgb.ctypes.data,
             depth.ctypes.data,
+            wind.ctypes.data if wind is not None else None,
+            self.air.cells,
+            V(*self.air.scales),
         )
         # Skip invisible distant rings for the close shots.
         grid = self.ground
@@ -418,8 +416,14 @@ class Take:
             self.draw(*plant, 0.4)
         if t >= 94:
             organs = list(dr.draba(np.random.default_rng(22), 53, age, sparse=True))
+            stem_air = V()
+            self.n.sample_air(ct.byref(self.view), V(*self.draba), stem_air)
+            points = np.concatenate([o[1] for o in organs]) + self.draba
+            # Pin the crown and let the stalk respond progressively with height.
+            weight = np.clip((points[..., 2] - self.draba[2]) / 53, 0, 1) ** 2
+            points += weight[..., None] * np.array(stem_air) * 1.35
             self.draw(
-                np.concatenate([o[1] for o in organs]) + self.draba,
+                points,
                 np.concatenate([o[2] for o in organs]),
                 0.44,
             )
@@ -522,6 +526,11 @@ def main():
     parser.add_argument("--end", type=int, default=47)
     parser.add_argument("--step", type=int, default=1)
     parser.add_argument("--name", default="descent")
+    parser.add_argument(
+        "--hold-scene",
+        type=float,
+        help="Freeze the shot at this second while wind advances",
+    )
     args = parser.parse_args()
     if not 29 <= args.start < args.end <= 120 or args.step < 1:
         parser.error("Choose an increasing interval within 29–120 and a positive step")
@@ -539,9 +548,10 @@ def main():
     metrics = []
     try:
         for i in range(args.start * FPS, args.end * FPS, args.step):
-            rgb = take.frame(i / FPS)
+            scene = i / FPS if args.hold_scene is None else args.hold_scene
+            rgb = take.frame(scene, wind_time=i / FPS)
             writer.send(np.ascontiguousarray(rgb).tobytes())
-            metrics.append([i, float(rgb.mean()), float(rgb.std()), clock(i / FPS)])
+            metrics.append([i, float(rgb.mean()), float(rgb.std()), clock(scene)])
             if i % 24 == 0:
                 cv2.imwrite(str(OUT / f"{i // 24}.jpg"), rgb[:, :, ::-1])
                 print(i // 24, round(time.monotonic() - start, 1), flush=True)

@@ -150,3 +150,11 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Follow gold reflections through the last visible puddle and delay the
   first sunset until the seed fills the shot. Check for continuous clay
   fractures in the wide foreground and mid-distance during the tilt.
+- Check gusts crossing several neighbouring plants and patches of calm
+  between them. Compare the same camera path with short grass, spreading
+  rosettes and staggered bolts. Keep the featured draba site and verify
+  that seeking reproduces the same gust.
+- Compare the early and late cohorts on the same ground. The richer
+  quartile should emerge earlier and grow larger on average. Inspect
+  local variation in colour as plants mature and verify the same
+  stem is reachable at the camera's final mark.

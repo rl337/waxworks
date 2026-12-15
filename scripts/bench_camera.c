@@ -16,6 +16,9 @@ typedef struct {
   float f, day, wet, pool, age, time;
   Vec *rgb;
   float *depth;
+  float *wind;
+  int cells;
+  float scales[3];
 } View;
 static float sat(float x) { return fminf(1, fmaxf(0, x)); }
 static float smooth(float x) {
@@ -86,7 +89,7 @@ void objects(View *v, int count, Vec *points, Vec *colors, float trans) {
 }
 typedef struct {
   Vec p, rgb, n;
-  float cover, pool;
+  float cover, pool, fertility;
 } Ground;
 // Resolve fractures in world space even where the mesh is too coarse
 // to represent their depth. Filter narrow seams by projected pixel size.
@@ -149,6 +152,40 @@ static void clay_detail(View *v) {
                                          smooth((90000 - d) / 47000));
     }
 }
+// Interpolate overlapping air volumes at the blade or stem height.
+static Vec airflow(View *v, Vec p, float height) {
+  Vec flow = {0};
+  if (!v->wind)
+    return flow;
+  int n = v->cells;
+  for (int level = 0; level < 3; level++) {
+    float x = p.x / v->scales[level], y = p.y / v->scales[level];
+    float edge = fmaxf(fabsf(x), fabsf(y));
+    if (edge >= .99999f)
+      continue;
+    x = (x + 1) * .5f * (n - 1);
+    y = (y + 1) * .5f * (n - 1);
+    int i = x, j = y;
+    float u = x - i, w = y - j, f = sat((height - 6) / 29);
+    float *a = v->wind + 2 * (level * 2 * n * n + j * n + i);
+    for (int h = 0; h < 2; h++) {
+      float weight = (h ? f : 1 - f) * smooth((1 - edge) * 5);
+      for (int k = 0; k < 2; k++) {
+        float *b = a + 2 * h * n * n + k;
+        float speed = weight * ((1 - w) * ((1 - u) * b[0] + u * b[2]) +
+                                w * ((1 - u) * b[2 * n] + u * b[2 * n + 2]));
+        if (k)
+          flow.y += speed;
+        else
+          flow.x += speed;
+      }
+    }
+  }
+  return mul(flow, 1 / sqrtf(1 + dot(flow, flow)));
+}
+void sample_air(View *v, Vec *location, Vec *result) {
+  *result = airflow(v, *location, 35);
+}
 void terrain(View *v, int nx, int ny, Ground *g) {
   Vertex *lines = malloc(2 * nx * sizeof(Vertex));
   for (int j = 0; j < ny; j++) {
@@ -158,10 +195,13 @@ void terrain(View *v, int nx, int ny, Ground *g) {
       float d = dot(sub(p, v->eye), v->front),
             dist = sqrtf(p.x * p.x + p.y * p.y);
       Vec base = g->rgb;
-      float growth = smooth((v->age - 1.3f) / 5.8f) * (.25f + .75f * g->cover);
-      float close = smooth((dist - 190) / 3400);
-      base =
-          mix(base, (Vec){.106f, .206f, .035f}, growth * (.24f + .76f * close));
+      float growth = smooth((v->age - 2.3f + 1.85f * g->fertility) / 5.8f) *
+                     (.25f + .75f * g->cover);
+      float close = smooth((dist - 45) / 1350);
+      base = mix(base,
+                 mix((Vec){.26, .22, .036}, (Vec){.041, .22, .029},
+                     smooth(g->fertility * 1.25f)),
+                 growth * (.32f + .68f * close));
       float water = v->wet * g->pool;
       base = mul(base,
                  (.47f + .72f * sat(dot(g->n, v->sun))) * (1 - .57f * v->wet));
@@ -182,12 +222,9 @@ void terrain(View *v, int nx, int ny, Ground *g) {
                          smooth((v->solar.z + .32f) / .52f));
         base = mix(base, reflection, puddle * .81f);
       }
-      if (d > 500) {
-        float drift =
-            (38 + (v->time - 38) * smooth((v->time - 40.4f) / 1.6f)) * .94f;
-        float patch = sinf(.0012f * p.x + .00086f * p.y + drift) +
-                      .64f * cosf(.0032f * p.x - .0013f * p.y + drift);
-        base = mul(base, 1 + smooth((d - 500) / 3500) * .115f * patch);
+      if (growth > 0 && d > 500 && d < 20000) {
+        Vec air = airflow(v, p, 7);
+        base = mul(base, 1 + growth * (.32f * air.x - .25f * air.y));
       }
       float haze = .38f * (1 - expf(-fmaxf(0, d - 4500) / 165000)) +
                    .53f * smooth(d / 3500000);
@@ -205,47 +242,91 @@ void terrain(View *v, int nx, int ny, Ground *g) {
 
 typedef struct {
   Vec base;
-  float kind, angle, start, size;
+  float kind, angle, start, size, fertility;
 } Site;
+// Leafless scapes with compact bud clusters above neighbouring rosettes.
+static void bolt(View *v, Site s, float pixels) {
+  float start = 86 + 19 * sinf(s.angle * 4) + s.start * 2.5f;
+  float t = smooth((v->age - start) / 62);
+  if (t <= 0 || pixels < 2)
+    return;
+  float h = t * 46 * s.size;
+  Vec air = airflow(v, s.base, h), m = s.base;
+  Vec side = mul(v->right, .15f * s.size * t);
+  Vec green = {.095, .161, .028};
+  for (int k = 1; k <= 6; k++) {
+    float u = k / 6.f;
+    Vec tip = add(s.base, mul(air, h * .15f * u * u));
+    tip.x += h * u * u * .14f * cosf(s.angle);
+    tip.y += h * u * u * .14f * sinf(s.angle);
+    tip.z += h * u;
+    face(v, sub(m, side), add(m, side), sub(tip, side), green, .3f);
+    face(v, add(m, side), add(tip, side), sub(tip, side), green, .3f);
+    m = tip;
+  }
+  for (int b = 0; b < 4; b++) {
+    float a = b * 2.4f + s.angle;
+    Vec bud = add(m, (Vec){t * cosf(a), t * sinf(a), t * (b * .38f - .6f)});
+    face(v, sub(m, side), add(m, side), bud, green, .3f);
+    Vec up = mul(v->up, t * .83f), r = mul(v->right, t * .59f);
+    face(v, sub(bud, up), add(bud, r), sub(bud, r), green, .3f);
+    face(v, add(bud, up), add(bud, r), sub(bud, r), mul(green, 1.6f), .3f);
+  }
+}
 void meadow(View *v, int n, Site *sites) {
   for (int i = 0; i < n; i++) {
     Site s = sites[i];
     float age = v->age - s.start;
     if (age <= 0)
       continue;
-    float mature = smooth(age / 6), late = smooth(age / 105);
+    float mature = smooth(age / (3.6f + .75f * cosf(3 * s.angle))),
+          late = smooth(age / (107 + 19 * cosf(s.angle)));
     int grass = s.kind >= 2;
-    float length = s.size * (grass ? (s.kind == 2 ? 31 : 24) : 6) *
-                   (mature + late * 1.24f);
+    float length =
+        s.size * (grass ? (s.kind == 2 ? 11 : 8.5f) * (mature + .46f * late)
+                        : (6 * mature + late * (s.kind == 0 ? 10 : 6)));
     Vec p = project(v, s.base);
     if (p.z <= 0)
       continue;
     float pixels = v->f * length / p.z;
     if (p.x < -pixels || p.y < -pixels || p.x > v->w + pixels ||
-        p.y > v->h + pixels || pixels < .48)
+        p.y > v->h + 5 * pixels || pixels < .48)
       continue;
-    float dt = fmaxf(0, v->time - 104);
-    float wind = v->time - .84f * (dt - 2 * (1 - expf(-dt / 2)));
-    float wave = sinf(.012 * s.base.x + .008 * s.base.y + wind * 3.2f) +
-                 .43 * sinf(wind * 5.1 + .02 * s.base.x);
-    float shade = .66 + .23 * sinf(7 * s.angle) + .18 * wave;
+    if (s.kind == 1)
+      bolt(v, s, pixels);
+    Vec air = airflow(v, s.base, 7);
+    float shade = .72 + .21 * sinf(7 * s.angle) + .17 * air.x - .13 * air.y;
     Vec green =
         mul(grass ? (Vec){.134, .263, .028} : (Vec){.061, .215, .026}, shade);
+    float pale = (1 - smooth(s.fertility * 1.65f)) * smooth(age / 8);
+    green = mix(green, mul((Vec){.36f, .28f, .041f}, shade), .82f * pale);
     int steps = pixels > 35 ? 7 : pixels > 5 ? 4 : 2;
-    int blades = grass ? 8 : 9;
+    int blades = pixels < 2 ? 4 : (grass ? (pixels > 4 ? 19 : 9) : 9);
     for (int b = 0; b < blades; b++) {
       float theta = s.angle + 2.4 * b;
       Vec out = {cosf(theta), sinf(theta), 0}, side = {-out.y, out.x, .05};
       float len = length * (.72 + .28 * cosf(.67 * b + s.angle));
-      Vec a = s.base, c = s.base;
+      // Tillers spread laterally. New blades stay in the low herb layer.
+      Vec root = s.base;
+      if (grass && b >= 5) {
+        float spread = length * (.4f + .59f * ((b - 5) / 5) / 3.f);
+        float axis = s.angle + 2.4f * ((b - 5) / 5);
+        root.x += spread * cosf(axis);
+        root.y += spread * sinf(axis);
+        len *= .82f;
+      }
+      Vec a = root, c = root;
       a.z -= .08;
       c.z -= .08;
       for (int j = 0; j <= steps; j++) {
         float u = (float)j / steps;
-        Vec m = add(s.base, mul(out, len * u * (grass ? .11 + .52 * u : 1)));
-        m.z += len * u * (grass ? 1.15 - .44 * u : .55 - .3 * u) + .025;
-        m.x += len * u * u * wave * (grass ? .19 : .025);
-        float width = length * (grass ? .033 * (1.01 - u * u)
+        Vec m = add(root, mul(out, len * u * (grass ? .27 + .65 * u : 1)));
+        m.z += len * u * (grass ? .98 - .46 * u : .55 - .3 * u) + .025;
+        float bend =
+            len * u * u * (grass ? .49f : .12f) * (.84f + .16f * cosf(theta));
+        m = add(m, mul(air, bend));
+        m.z -= bend * .32f * dot(air, air);
+        float width = length * (grass ? .052 * (1.01 - u * u)
                                       : .176 * (.015 + sinf(u * 3.14)));
 
         Vec x = add(m, mul(side, width)), y = sub(m, mul(side, width));

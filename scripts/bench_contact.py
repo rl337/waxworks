@@ -2,39 +2,12 @@
 
 import numpy as np
 
-from waxworks.environment.grassland import field
+from waxworks.environment.grassland import field, seams
 
 
 def smooth(x):
     u = np.clip(x, 0, 1)
     return u * u * (3 - 2 * u)
-
-
-def seams(x, y, scale):
-    """Distance to warped Voronoi boundaries, with irregular cell centres."""
-    u = (
-        x / scale
-        + 0.36
-        + 0.08 * np.sin(y * 6 / scale)
-        + 0.025 * np.sin(x * 23 / scale + y * 16 / scale)
-    )
-    v = (
-        y / scale
-        + 0.41
-        + 0.07 * np.sin(x * 7 / scale)
-        + 0.018 * np.sin(y * 28 / scale - x * 13 / scale)
-    )
-    i, j = np.floor(u), np.floor(v)
-    first = second = np.full_like(u, 8.0)
-    for a in (-1, 0, 1):
-        for b in (-1, 0, 1):
-            phase = (i + a) * 19.73 + (j + b) * 47.52
-            d = (u - i - a - 0.48 - 0.29 * np.sin(phase)) ** 2 + (
-                v - j - b - 0.45 - 0.31 * np.sin(phase * 2.32)
-            ) ** 2
-            second = np.minimum(second, np.maximum(first, d))
-            first = np.minimum(first, d)
-    return np.sqrt(second) - np.sqrt(first)
 
 
 def weather(x, y, z, pitch):

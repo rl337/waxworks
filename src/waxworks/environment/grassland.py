@@ -27,6 +27,33 @@ def field(x, y, spacing, seed):
     )
 
 
+def seams(x, y, scale):
+    """Distance to warped Voronoi boundaries, with irregular cell centres."""
+    u = (
+        x / scale
+        + 0.36
+        + 0.08 * np.sin(y * 6 / scale)
+        + 0.025 * np.sin(x * 23 / scale + y * 16 / scale)
+    )
+    v = (
+        y / scale
+        + 0.41
+        + 0.07 * np.sin(x * 7 / scale)
+        + 0.018 * np.sin(y * 28 / scale - x * 13 / scale)
+    )
+    i, j = np.floor(u), np.floor(v)
+    first = second = np.full_like(u, 8.0)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            phase = (i + a) * 19.73 + (j + b) * 47.52
+            d = (u - i - a - 0.48 - 0.29 * np.sin(phase)) ** 2 + (
+                v - j - b - 0.45 - 0.31 * np.sin(phase * 2.32)
+            ) ** 2
+            second = np.minimum(second, np.maximum(first, d))
+            first = np.minimum(first, d)
+    return np.sqrt(second) - np.sqrt(first)
+
+
 @dataclass(frozen=True)
 class CreviceMesh:
     """Rectilinear Z-up triangle patch with a paintable hard-clay channel."""
@@ -74,6 +101,7 @@ class PlantSite:
     heading: float
     emergence_day: float
     scale: float
+    fertility: float = 0.5
 
     def age(self, day):
         """Days relative to emergence, including the pre-emergence interval."""
@@ -197,10 +225,46 @@ class Grassland:
         n = segments + 1
         return vertices, (a + [0, 1, n, n, 1, n + 1]).reshape(-1, 3)
 
+    def basin(self, x, y, water):
+        # Local depressions retain water preferentially.
+        hollow = (
+            field(x, y, 0.48, 82)
+            + 0.48 * field(x, y, 0.137, 64)
+            + 0.17 * field(x, y, 0.023, 19)
+        )
+        # Blend into broader depressions before fine pools fall below pixel size.
+        far = np.clip((np.hypot(x, y) - 1.8) / 6, 0, 1)
+        broad = field(x, y, 3.7, 31) + 0.45 * field(x, y, 1.35, 47)
+        hollow += far * (broad - hollow)
+        pool = np.clip(3.5 * (hollow + 0.55 * water - 0.6), 0, 1)
+        return pool
+
+    def fertility(self, x, y):
+        """Art-directed nutrient retention in clay seams and rain basins."""
+        water, _ = self.habitat(x, y)
+        r = np.hypot(x, y)
+        basin = self.basin(x, y, water) * _smooth((r - 0.123) / 0.17)
+        channel = self.fracture(x, y)[1]
+        for scale in (0.032, 0.188):
+            near = 1 - _smooth(seams(np.asarray(x), np.asarray(y), scale) / 0.28)
+            channel = np.maximum(
+                channel,
+                near * _smooth((r / scale - 0.093) * 7) * _smooth((18 - r / scale) / 8),
+            )
+        soil = (
+            0.05
+            + 0.47 * water
+            + 0.28 * field(x, y, 0.87, self.seed + 13)
+            + 0.12 * field(x, y, 6, self.seed + 14)
+        )
+        return np.clip(soil + 0.45 * basin + 0.46 * channel, 0, 1)
+
     def plants(self, i, j):
         """Half-open metre tile with stable candidate IDs even after thinning."""
         rng = np.random.default_rng([self.seed, i % 2**32, j % 2**32])
-        x, y, keep, kind, heading, delay, scale = rng.random((7, 1800))
+        x, y, keep, kind, heading, delay, scale = (
+            rng.random((3, 7, 1800)).transpose(1, 0, 2).reshape(7, -1)
+        )
         x += i
         y += j
         water, cover = self.habitat(x, y)
@@ -216,15 +280,24 @@ class Grassland:
                 1.6,
                 1.0,
             )
+        richness = self.fertility(x, y)
         for k, z in zip(ids, self.height(x[ids], y[ids])):
-            species = self.species[np.searchsorted([0.065, 0.18, 0.62], kind[k])]
+            species = ("draba", "pimpernel", "aira", "poa")[
+                np.searchsorted([0.31, 0.55, 0.79], kind[k])
+            ]
             yield PlantSite(
                 f"{i}/{j}/{k}",
                 species,
                 (float(x[k]), float(y[k]), float(z)),
                 float(heading[k] * 2 * np.pi),
-                float(0.95 + delay[k] * 2 + 2 * (1 - water[k])),
-                float(0.68 + 0.59 * scale[k]),
+                float(
+                    0.65
+                    + delay[k] ** 1.35 * 3.45
+                    + 1.85 * (1 - richness[k])
+                    + 0.95 * (1 - water[k])
+                ),
+                float((0.83 + 0.35 * scale[k]) * (0.71 + 0.59 * richness[k])),
+                float(richness[k]),
             )
 
     def landmarks(self, patch=None):

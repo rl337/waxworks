@@ -917,3 +917,31 @@ In wide views the depth buffer recovers each terrain sample's world position
 for three scales of clay cracks. Their contrast falls with pixel footprint,
 vegetation cover and highlights. These shaded seams supplement the geometric
 fissures and sediment at the seed. They have no collision geometry.
+
+### Establishment and moving air
+
+The study now scatters three batches of 1,800 candidates per square metre
+before habitat thinning. The first batch retains its original positions.
+The illustrative mix is 31% draba, 24% pimpernel, 24% Aira and 21% Poa.
+The grass proxies spread through tillers and stay low under the scapes.
+Neighbouring rosettes and draba buds are simplified for the moving shot.
+
+Rain retention, basin outlines, nearby clay seams and a broad soil pattern
+contribute to an art-directed fertility index. It biases emergence time,
+size and mature leaf colour. Each site still has individual variation.
+The puddle mask and clay fractures share coordinates with the terrain.
+The index represents conditions for this shot, not a measured nutrient
+distribution or a simulation of dissolved minerals.
+
+Gusts travel along curved paths with a common downwind component. Each
+ellipsoid fades over its lifetime. Overlapping velocities add along the
+local path tangents. The renderer interpolates three nested grids at
+6 and 35 mm above soil and applies more bending towards blade tips.
+The far cover and nearby plants use the same fields. This models
+kinematic bending without an elastic recovery simulation.
+
+For a fixed view with only the air clock advancing, run
+
+```sh
+PYTHONPATH=src python scripts/bench_take.py --hold-scene 103.6 --start 72 --end 84 --name gusts
+```
