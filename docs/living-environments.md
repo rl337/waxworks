@@ -793,3 +793,14 @@ scalar paint blends albedo, roughness and bump independently of light.
 The 18 mm `clay.png` shows the interpolated weights. The seed uses the
 triangle surface for contact. The overhead shadow sweep includes terrain
 outside the two smaller crops. Bump relief remains shading detail.
+
+### Dormant seed surface
+
+The dry layout carries seven attributes per coat corner in
+`landmarks.npz` under `coat_attributes`. They are the original local XYZ
+in metres, linear RGB from the testa profile and initial clearance above
+the fracture in metres. Interpolate these on the original faces. Dust
+uses two oblique projections in resting coordinates. The underlying
+pigment estimates recesses and clearance biases deposition toward the
+ground. This is an authored dry deposit. Rain washing and transfer of
+loose grains during germination remain separate work.

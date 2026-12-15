@@ -130,3 +130,40 @@ def dust(x, y, footprint, seed=246):
     return MineralSurface(
         height, albedo, np.clip(0.94 - 0.14 * grit + 0.035 * clay, 0.55, 1)
     )
+
+
+def weathered_coat(rest, pigment, gap, footprint, seed=246):
+    """Dust a dry testa using rest positions and initial ground clearance in metres."""
+    x, y, z = np.moveaxis(rest, -1, 0)
+    # Oblique projections let mineral patches wrap down the sides of the coat.
+    u, v = x + 0.41 * z, y - 0.27 * z
+    patches = field(u, v, 0.000135, seed + 32)
+    fine = field(y + 0.51 * x, z - 0.39 * x, 0.000041, seed + 71)
+    powder = dust(7 * u, 7 * v, 7 * footprint, seed + 113)
+    # Intersect noise from different directions to keep deposits compact
+    # where either projection becomes tangent to the coat.
+    grains = field(u, v, 0.000012, seed + 22) + field(
+        z - 0.53 * x, y + 0.33 * x, 0.000013, seed + 12
+    )
+    resolved = np.clip(0.000016 / footprint - 0.5, 0, 1)
+    contact = np.exp(-np.maximum(0, gap) / 0.00019)
+    # The raised testa cells have lighter pigment than the hollows.
+    recess = np.clip((0.046 - pigment[..., 0]) / 0.029, 0, 1)
+    flecks = np.clip((grains - 0.52) * 1.55, 0, 1) * resolved
+    amount = np.clip(
+        0.023
+        + 0.083 * recess
+        + 0.37 * contact
+        + 0.135 * patches
+        + 0.10 * fine
+        + 0.54 * flecks,
+        0,
+        0.91,
+    )
+    worn = pigment * [1.48, 1.78, 1.35]
+    color = worn + (powder.albedo - worn) * amount[..., None]
+    return MineralSurface(
+        powder.height / 36 + 0.000003 * flecks,
+        color,
+        0.71 + 0.24 * amount,
+    )

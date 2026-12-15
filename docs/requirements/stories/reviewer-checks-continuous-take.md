@@ -119,3 +119,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Inspect the fork in profile and from above. Verify the steep clay lips,
   recessed floor, vertex-weighted transition back to grit and seed contact
   against the same triangles used to shade the hollow.
+- Compare the dormant coat with the clean reference under both light directions.
+  Keep dark exposed scales amid patchy mineral deposits. Verify stronger dust
+  near contact and bind deposits to the resting coat through deformation.
