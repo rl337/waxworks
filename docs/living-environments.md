@@ -128,6 +128,11 @@ through the lift. Match the opening ridge, stone and camera bearing before
 starting the pan. Give this view the longest still moment of the growth
 sequence. Save mass flowering for later.
 
+Keep moonlit soil and the seedling readable through all seven nights.
+Let moving shadows and shifts in colour carry most of the rhythm. At the
+reveal, favour dense growth in damp seams and leave bare patches on stony
+rises. Keep a few open gaps where standing water delayed emergence.
+
 Use elapsed biological time for solar phase. The first week is a blocking
 estimate. If the leaf pairs need longer, advance the clock and show the
 extra days. Never force bloom on day nine. During the passage through
@@ -153,12 +158,16 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 | 1:20–1:30 | Time-lapse | Pan across the plain through two complete days. Let long shadows travel along the slopes and young grass bend in waves. Begin descending at the second morning. |
 | 1:30–1:48 | Time-lapse | Slip between grass blades. Follow successive rosettes and rising flower stalks through the intervening weeks. Use the canopy to frame moving patches of light. Find a single draba cluster. |
 | 1:48–2:00 | Time-lapse | Stay with one developing bud as its cupped sepals part and the folded white petals straighten. Other buds remain closed. Ease into real time in morning light before the first visit. |
-| 2:00–2:22 | Real | Bring in many visitors at different depths. Pick one out of the crowd and descend with it to a swinging flower. |
-| 2:22–2:56 | Real | Follow the worker from bloom to bloom. Trade focus with a crossing bee, contrasting a deep brace with a quiet landing. Vary flight paths, pollen loads and visit durations. |
-| 2:56–3:18 | Real | Follow a last worker to a scarlet pimpernel. Let the bee leave and stay on that exact flower as the stem recovers. |
+| 2:00–2:10 | Real | Let a big furry worker pass close enough to hear before we see her. Swing alongside at wing height. Slip through a gap in the grass together as other workers cross farther away. |
+| 2:10–2:22 | Real | She rises to inspect a bloom, circles a little too far and brakes back to its rim. As her wings stop, the stem bows. She tucks tight, rides the bounce and relaxes to gather pollen. |
+| 2:22–2:40 | Real | She lifts off and the flower springs back. Race her over the flower tops, lose her briefly behind a blade and catch up as she dips under a crossing worker. Keep the horizon steady through her little course corrections. |
+| 2:40–2:56 | Real | Pick up the crossing worker with full pollen baskets. Glide in beside her for a quiet landing on a stiffer stem. Stay close as she combs pollen from her fur, then lift with her. |
+| 2:56–3:18 | Real | Follow her low to a scarlet pimpernel by the worn stone. On takeoff start to follow, then let her fly out of focus. Stay on the exact flower as it rocks to rest. |
 | 3:18–3:38 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
 | 3:38–3:48 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
-| 3:48–4:00 | Time-lapse easing to real | Pull back past dry capsules to a vast brown stand. Return to the opening saddle and stone. A fresh stand of empty cups, silvery partitions and straw fills the old gaps. One stem bends into the familiar forked silhouette in a final real-time gust. |
+| 3:48–3:53 | Time-lapse | Rise past the newly emptied capsule. Pull back through a patchwork of straw and lingering green. Recover the opening camera position, orientation and lens while colour still remains. |
+| 3:53–3:58 | Time-lapse | Lock the camera. Watch the last green retreat into the damp seams and disappear. Grasses slump, clay pales and cracks reopen around the stone. New stalks settle into last year’s silhouette. |
+| 3:58–4:00 | Real | Hold the same frame. One gust bends a fresh forked stem over the crack where the new seed landed. Let it spring back against the dry plain. |
 
 Review a full low-resolution silent cut before locking sound cues. Build sound
 from Submediant sources into the shared build tree. After F, verify the 240 s

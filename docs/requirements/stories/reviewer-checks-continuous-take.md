@@ -95,3 +95,14 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Follow the descent through the canopy, then track one bud continuously
   through opening. Check for a smooth return to real wind and daylight
   before the first close bee. Review muted for abrupt exposure changes.
+
+### Riding with the workers and returning home
+
+- Review seven cycles muted. Track the seedling against stable moonlit soil
+  as shadows move. Check that patchy grass leaves clay and stone visible.
+- Follow one worker at wing height through approach, overshoot, correction,
+  contact, brace and pollen gathering. Keep the horizon calm. Verify the
+  change of worker at the crossing and the last flower after departure.
+- Overlay the opening and closing views. Match ridge, stone and crack.
+  Confirm the field still has green patches when the camera stops, then
+  watch it dry in place. The last real-time gust should move new litter.
