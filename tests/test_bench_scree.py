@@ -16,7 +16,7 @@ def test_stones_continue_across_old_square_in_all_directions():
                 assert np.any((axis * sign > low) & (axis * sign < high) & (radius > 8))
 
 
-def test_stone_clearance_includes_tillers_and_gusts():
+def test_rock_contacts_keep_full_blade_length_and_exclude_buried_roots():
     mesh = np.array([[[[-10, -5, 0], [10, 0, 4], [0, 5, 0]]]])
     sites = np.array(
         [
@@ -24,9 +24,18 @@ def test_stone_clearance_includes_tillers_and_gusts():
             for x, kind in [(25, 2), (0, 3), (-25, 3), (100, 2), (5, 0)]
         ]
     )
-    kept = clear_stones(sites, stone_bounds(mesh))
+    kept, contacts = clear_stones(sites, stone_bounds(mesh))
     assert list(kept[:, 0]) == [25, -25, 100]
-    for x, _, _, kind, _, _, scale, _ in kept:
-        length = (11 if kind == 2 else 8.5) * 1.46 * scale
-        assert 2 * length <= abs(x) - 10 + 1e-5
-    assert kept[-1, 6] == 1
+    assert np.all(kept[:, 6] == 1)
+    assert np.array_equal(kept[:, 9], [1, 1, 0])
+    assert np.allclose(
+        contacts[kept[:2, 8].astype(int)], [[1, 0, 15, 4], [-1, 0, 15, 4]]
+    )
+
+
+def test_cluster_carries_both_faces_after_site_sort():
+    sites = np.array([[0, 0, 0, 2, 0, 0, 1, 1], [200, 0, 0, 3, 0, 0, 1, 1]])
+    rocks = np.array([[-8, -4, -3, 4, 6], [2, -3, 9, 3, 8]])
+    kept, contacts = clear_stones(sites, rocks)
+    assert np.array_equal(kept[:, 9], [2, 0])
+    assert sorted(map(tuple, contacts)) == [(-1, 0, 2, 8), (1, 0, 3, 6)]

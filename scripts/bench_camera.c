@@ -242,7 +242,7 @@ void terrain(View *v, int nx, int ny, Ground *g) {
 
 typedef struct {
   Vec base;
-  float kind, angle, start, size, fertility;
+  float kind, angle, start, size, fertility, first, count;
 } Site;
 // A low-detail corolla for neighbouring plants. Each notched draba petal
 // shares its base, whereas pimpernel has five broad, overlapping lobes.
@@ -351,7 +351,30 @@ static void bolt(View *v, Site s, float pixels) {
     face(v, add(bud, up), add(bud, r), sub(bud, r), mul(green, 1.6f), .3f);
   }
 }
-void meadow(View *v, int n, Site *sites) {
+typedef struct {
+  float nx, ny, gap, top;
+} Rock;
+
+// The crown lies on the outside of every support plane. Pull low vertices
+// toward it until they clear every face. Release the tip above the stone.
+static Vec drape(Vec point, Site s, Rock *rocks, float segment) {
+  Vec d = sub(point, s.base);
+  float scale = 1;
+  for (int i = 0; i < (int)s.count; i++) {
+    Rock r = rocks[i];
+    float inward = -r.nx * d.x - r.ny * d.y;
+    float free = r.gap - .1f;
+    if (inward <= free)
+      continue;
+    float over = smooth((point.z - r.top - segment) / fmaxf(segment, 1.f));
+    scale = fminf(scale, over + (1 - over) * free / inward);
+  }
+  point.x = s.base.x + d.x * scale;
+  point.y = s.base.y + d.y * scale;
+  return point;
+}
+
+void meadow(View *v, int n, Site *sites, Rock *rocks) {
   for (int i = 0; i < n; i++) {
     Site s = sites[i];
     float age = v->age - s.start;
@@ -382,6 +405,14 @@ void meadow(View *v, int n, Site *sites) {
     if (s.kind == 0)
       runner(v, s, pixels, green);
     int steps = pixels > 35 ? 7 : pixels > 5 ? 4 : 2;
+    if (s.count && pixels > 4)
+      steps = 9;
+    float edge = 0;
+    Rock *nearby = rocks + (int)s.first;
+    if (grass)
+      for (int k = 0; k < (int)s.count; k++)
+        edge = fmaxf(edge, smooth((14 - nearby[k].gap) / 10));
+    length *= 1 + .27f * edge * late;
     int blades = pixels < 2 ? 4 : (grass ? (pixels > 4 ? 19 : 9) : 9);
     for (int b = 0; b < blades; b++) {
       float theta = s.angle + 2.4 * b;
@@ -396,21 +427,33 @@ void meadow(View *v, int n, Site *sites) {
         root.y += spread * sinf(axis);
         len *= .82f;
       }
+
+      if (s.count)
+        root = drape(root, s, nearby, 64);
       Vec a = root, c = root;
       a.z -= .08;
       c.z -= .08;
       for (int j = 0; j <= steps; j++) {
         float u = (float)j / steps;
         Vec m = add(root, mul(out, len * u * (grass ? .27 + .65 * u : 1)));
-        m.z += len * u * (grass ? .98 - .46 * u : .55 - .3 * u) + .025;
+        m.z += len * u *
+                   (grass ? .98 - .46 * u + edge * (.24f + .13f * late)
+                          : .55 - .3 * u) +
+               .025;
         float bend =
             len * u * u * (grass ? .49f : .12f) * (.84f + .16f * cosf(theta));
         m = add(m, mul(air, bend));
         m.z -= bend * .32f * dot(air, air);
-        float width = length * (grass ? .052 * (1.01 - u * u)
-                                      : .176 * (.015 + sinf(u * 3.14)));
+        float width =
+            length * (grass ? (.052 + .026 * edge * late) * (1.01 - u * u)
+                            : .176 * (.015 + sinf(u * 3.14)));
 
         Vec x = add(m, mul(side, width)), y = sub(m, mul(side, width));
+        if (s.count) {
+          float segment = 1.42f * len / steps + .1f;
+          x = drape(x, s, nearby, segment);
+          y = drape(y, s, nearby, segment);
+        }
         Vec col = mul(green, .5 + .7 * u);
         if (j) {
           face(v, a, c, x, col, .47);

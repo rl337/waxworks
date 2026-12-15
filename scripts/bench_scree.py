@@ -23,28 +23,64 @@ def scatter(seed):
 
 
 def stone_bounds(meshes):
-    xy = meshes.reshape(len(meshes), -1, 3)[:, :, :2]
-    return np.c_[xy.min(1), xy.max(1)]
+    points = meshes.reshape(len(meshes), -1, 3)
+    return np.c_[points.min(1)[:, :2], points.max(1)]
 
 
 def clear_stones(sites, bounds):
-    """Limit grass reach to free ground, including offsets of lateral tillers."""
+    """Keep crowns on soil. Store nearby rock faces for bending mature blades."""
     order = np.argsort(sites[:, 0])
-    xy = sites[order, :2]
-    gap = np.full(len(xy), 64.0)
-    # Sweep only the x interval that can affect a mature plant.
-    for left, bottom, right, top in bounds:
-        a, b = xy[:, 0].searchsorted([left - 64, right + 64])
-        x, y = xy[a:b].T
-        dx = np.maximum(0, np.maximum(left - x, x - right))
-        dy = np.maximum(0, np.maximum(bottom - y, y - top))
-        gap[a:b] = np.minimum(gap[a:b], np.hypot(dx, dy))
-    clearance = np.empty_like(gap)
-    clearance[order] = gap
-    result = sites.copy()
-    grass = result[:, 3] >= 2
-    # Maximum horizontal reach in bench_camera.c is under 2 blade lengths
-    # including wind, blade width and the outermost offset tiller.
-    reach = 2 * 1.46 * np.where(result[:, 3] == 2, 11, 8.5)
-    result[grass, 6] = np.minimum(result[grass, 6], clearance[grass] / reach[grass])
-    return result[(clearance > 1) & (~grass | (result[:, 6] > 0.22))]
+    sites = sites[order]
+    xy = sites[:, :2]
+    free = np.ones(len(xy), bool)
+    neighbours = []
+    planes = []
+    for left, bottom, right, top, z in bounds:
+        a, b = xy[:, 0].searchsorted([left - 84, right + 84])
+        local = xy[a:b]
+        delta = local - np.clip(local, [left, bottom], [right, top])
+        gap = np.hypot(*delta.T)
+        free[a:b] &= gap > 1
+        near = np.flatnonzero((gap > 1) & (gap < 84))
+        if not len(near):
+            continue
+        normal = delta[near] / gap[near, None]
+        neighbours.append(near + a)
+        planes.append(np.c_[normal, gap[near], np.full(len(near), z)])
+    ids = np.concatenate(neighbours) if neighbours else np.empty(0, int)
+    contacts = np.concatenate(planes) if planes else np.empty((0, 4))
+    counts = np.bincount(ids, minlength=len(sites))
+    result = np.c_[sites, counts.cumsum() - counts, counts]
+    restore = np.argsort(order)
+    return result[restore[free[restore]]].astype("f"), np.ascontiguousarray(
+        contacts[ids.argsort()], "f"
+    )
+
+
+def margin_grass(ground, bounds):
+    """Seed staggered grass clumps in pockets of soil along larger stones."""
+    rng = np.random.default_rng([ground.seed, 543])
+    widths = bounds[:, 2:4] - bounds[:, :2]
+    eligible = (widths.min(1) > 6) & (np.linalg.norm(bounds[:, :2], axis=1) < 8000)
+    ids = np.repeat(
+        np.flatnonzero(eligible), np.ceil(widths[eligible].sum(1) / 3.5).astype(int)
+    )
+    radius = widths[ids] / 2
+    theta = np.arange(len(ids)) * 2.39996 + rng.uniform(-0.25, 0.25, len(ids))
+    ray = np.column_stack([np.cos(theta), np.sin(theta)])
+    distance = 1 / np.max(abs(ray) / radius, axis=1) + rng.uniform(2, 7, len(ids))
+    xy = bounds[ids, :2] + radius + ray * distance[:, None]
+    x, y = xy[np.linalg.norm(xy, axis=1) > 13].T
+    h = ground.height(x / 1000, y / 1000) * 1000 + 13
+    rich = ground.fertility(x / 1000, y / 1000)
+    kind = rng.choice([2, 3], len(x), p=[0.75, 0.25])
+    return np.c_[
+        x,
+        y,
+        h,
+        kind,
+        rng.uniform(0, 2 * np.pi, len(x)),
+        rng.uniform(2, 5, len(x)) + 1 - rich,
+        rng.uniform(0.97, 1.29, len(x)) + 0.18 * rich,
+        rich,
+    ]

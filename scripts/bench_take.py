@@ -12,7 +12,7 @@ import cv2
 import imageio_ffmpeg as ff
 import numpy as np
 from bench_contact import Bed, Shell, weather
-from bench_scree import clear_stones, scatter, stone_bounds
+from bench_scree import clear_stones, margin_grass, scatter, stone_bounds
 from bench_timing import (
     camera,
     clock,
@@ -79,7 +79,7 @@ def native():
     n.shadows.restype = None
     n.sample_air.argtypes = [P, P, P]
     n.sample_air.restype = None
-    n.meadow.argtypes = [P, ct.c_int, P]
+    n.meadow.argtypes = [P, ct.c_int, P, P]
     n.meadow.restype = None
     n.objects.restype = n.terrain.restype = None
     return n
@@ -308,7 +308,10 @@ class Take:
                     np.array([0.115, 0.084, 0.054]) * (0.62 + 0.25 * k),
                 )
             )
-        sites = clear_stones(sites, np.concatenate(bounds))
+        rocks = np.concatenate(bounds)
+        sites, self.contacts = clear_stones(
+            np.vstack([sites, margin_grass(self.g, rocks)]), rocks
+        )
         self.sites = sites[np.argsort(np.linalg.norm(sites[:, :2], axis=1))]
         self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
 
@@ -464,7 +467,12 @@ class Take:
             )
         if t > 48:
             count = np.searchsorted(self.ranges, 300 + 30 * d)
-            self.n.meadow(ct.byref(self.view), count, self.sites.ctypes.data)
+            self.n.meadow(
+                ct.byref(self.view),
+                count,
+                self.sites.ctypes.data,
+                self.contacts.ctypes.data,
+            )
         height = front[2] + (H / 2 - self.j) * up[2] / f
         sky = depth > 1e7
         # Maintain a readable floor in moonlight.
