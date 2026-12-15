@@ -103,3 +103,12 @@ Workflow: [production management](../../.cursor/skills/production-management/SKI
   Automatic rebuild claims require a demonstrated recipe with retained inputs;
   missing external producer inputs MUST be reported honestly, not treated as an
   available cache or silently substituted.
+- **PROD-13:** Workspace owners MUST keep one package per collection with
+  an __init__.py. Default to productions/ and local-assets/productions/
+  when present. The CLI alone MUST scope additional trusted --project-dir
+  roots to the command and its children. Inventory MUST avoid executing
+  project code. Each new project MUST export a concrete ProjectConfig in
+  project_config.py with a renderer binding. Status MUST distinguish pyiv
+  injection from timeline support and device availability. Frame-producing
+  projects MUST bind a TimelineRenderer and follow ROB-02. Verify with
+  tests/test_project_config.py and tests/test_timeline_benchmark.py.

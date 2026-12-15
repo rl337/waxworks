@@ -58,6 +58,8 @@
       "persona": "fangore",
       "path": "docs/requirements/stories/developer-selects-native-renderer.md",
       "evidence": [
+        "tests/test_project_config.py",
+        "tests/test_backend_chain.py",
         "tests/test_timeline_benchmark.py",
         "scripts/render_study.py",
         "tests/test_render_residuals.py",
@@ -383,7 +385,8 @@
         "PROD-09",
         "PROD-10",
         "PROD-11",
-        "PROD-12"
+        "PROD-12",
+        "PROD-13"
       ],
       "stories": [
         "librarian_manages_production_sources"
@@ -418,6 +421,19 @@
       "stories": [
         "modeller_builds_first_reference_scene",
         "librarian_manages_production_sources"
+      ]
+    },
+    {
+      "path": "docs/requirements/renderer-robustness.md",
+      "ids": [
+        "ROB-01",
+        "ROB-02",
+        "ROB-03",
+        "ROB-04",
+        "ROB-05"
+      ],
+      "stories": [
+        "developer_selects_native_renderer"
       ]
     },
     {

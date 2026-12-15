@@ -236,3 +236,82 @@ generated them. An optional manifest ``inputs`` list declares relative ``path``,
 ``role`` and ``sha256``; missing, corrupted or linked files fail validation. A
 verified handoff receipt provides the same byte-integrity boundary. Build paths
 are not substitutes for these source inputs. Validation never renders or downloads.
+
+Public and private collections
+------------------------------
+
+Use one Python package per collection. Individual productions need no
+``__init__.py``. A workspace with one public film and one private study
+might contain these files::
+
+   productions/__init__.py
+   productions/rain_cave/production.json
+   productions/rain_cave/project_config.py
+   local-assets/productions/__init__.py
+   local-assets/productions/new-study/production.json
+   local-assets/productions/new-study/project_config.py
+   build/productions/new-study/renders/
+   build/productions/new-study/benchmarks/
+
+The last two directories contain disposable results shared across source
+locations. Keep authored inputs in the project. After a move, regenerate
+missing caches from source. Never publish the private tree or make a public
+project depend on it. Ignore local-assets in the public repository even
+when the private collection has its own Git history.
+
+The CLI alone adds collection roots to the Python path for the command and
+its children, then restores the original environment. Pass collection roots,
+not individual projects. Extra roots extend the defaults::
+
+   waxworks --project-dir /studio/films --project-dir /studio/studies projects list
+   waxworks projects status first-light
+
+The loader keys collection packages by absolute path and resolves a project
+by manifest ID. The directory name can differ from the ID. Keep IDs unique.
+Inventory reads metadata. Status imports Python, so use trusted roots only.
+Restart long-lived clients after editing module code.
+
+From registered to renderable
+-----------------------------
+
+A manifest registers the project. Export a concrete ProjectConfig in
+``project_config.py`` for pyiv injection. A minimal inspection binding is::
+
+   from waxworks.di import ProjectConfig as BaseProjectConfig
+   from waxworks.rendering.metal_renderer import MetalRenderer
+
+   class ProjectConfig(BaseProjectConfig):
+       def get_renderer_class(self):
+           return MetalRenderer
+
+The base extends WaxworksConfig. Return a concrete Renderer class, accept
+the workspace keyword if overriding construction and call super().configure()
+before adding bindings. Each job gets its own injector. Status checks that
+the graph returns the same config instance. An injectable project can still
+lack a timeline or a usable GPU. Inspect the timeline_renderer field and
+any injection_error separately.
+
+For production frames override get_timeline_renderer_class() to return a
+concrete TimelineRenderer. Give it the manifest project_id, frame_count
+and an injected ProductionManager. Its command() returns the worker path
+and invariant settings. The worker accepts --output, --selected-frames and
+--benchmark. Prepare one FrameScene and pass it to FrameActions.render.
+Keep scheduling out of the frame callback. A watcher also needs a trusted
+worker path. See the two public project_config.py files for examples.
+
+Run the same selection twice to check parity::
+
+   waxworks render riverbed-resonance --frames 24,0 --watcher
+   waxworks render riverbed-resonance --frames 24,0 --watcher --benchmark
+
+Frame indices must be distinct and in range. Order is preserved. Drop
+--watcher to run directly. Under each job's timeline directory compare
+frames.jsonl and the selected mode in render.json or benchmark.json.
+Benchmarking warms up once and measures four passes. Only projects with
+controls compare alternative implementations. These samples skip encoding.
+
+First Light illustrates the distinction between inspection and production.
+Its inspection binding uses Metal, while frame zero uses the NumPy masthead
+worker with reusable photon maps. A new backend tuning benefits only the
+worker paths that actually invoke it. See :doc:`renderer-optimizations`
+and :doc:`renderer-robustness` before enabling a new default.

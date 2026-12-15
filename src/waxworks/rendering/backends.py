@@ -32,6 +32,27 @@ class GenericRendererBackend(Execution):
     """Shared capability and output contract. The reference implementation is CPU."""
 
     api = Backend.CPU
+    local_optimizations: tuple[str, ...] = ()
+
+    @classmethod
+    def supported_optimizations(cls) -> dict[str, type]:
+        """Map documented optimisation IDs to their defining backend classes.
+
+        Walk from base to leaf so a refinement can redeclare an inherited
+        entry. Each call returns independent metadata without probing a device.
+        Support describes available paths. Inspect the actual job plan for
+        activation, since a handler can serve several unrelated workloads.
+
+        >>> M5Backend.supported_optimizations()["metal-refit"].__name__
+        'MetalBackend'
+        >>> "snow-tiles" in MetalBackend.supported_optimizations()
+        False
+        """
+        return {
+            key: owner
+            for owner in reversed(cls.__mro__)
+            for key in vars(owner).get("local_optimizations", ())
+        }
 
     def __init__(self, renderer: PythonRenderer):
         self.renderer = renderer
@@ -77,6 +98,13 @@ class MetalBackend(HardwareAcceleration):
     """Metal inspection and conservative shader selection for unmeasured devices."""
 
     api = Backend.METAL
+    local_optimizations = (
+        "metal-runtime",
+        "metal-strips",
+        "metal-refit",
+        "metal-reuse",
+        "metal-poll",
+    )
 
     def __init__(self, renderer: MetalRenderer):
         self.renderer = renderer
@@ -90,6 +118,14 @@ class M5Backend(MetalBackend):
     """Inherit Metal inspection and delegate the measured workload to its policy."""
 
     family = "m5"
+    local_optimizations = (
+        "snow-tiles",
+        "snow-ao",
+        "snow-pose",
+        "snow-lanes",
+        "snow-specialization",
+        "snow-dispatch",
+    )
 
     def __init__(self, renderer: MetalRenderer, policy: MetalOptimizationPolicy):
         super().__init__(renderer)
@@ -104,6 +140,10 @@ class CudaBackend(HardwareAcceleration):
     """Shared NVIDIA transport, device launch and checked readback."""
 
     api = Backend.CUDA
+    local_optimizations = (
+        "optical-batch",
+        "optical-resume",
+    )
 
     def __init__(self, adapter: NvidiaAdapter):
         self.adapter = adapter
@@ -127,6 +167,9 @@ class GB10Backend(CudaBackend):
     """
 
     family = "gb10"
+    local_optimizations = (
+        "gb10-optix",
+    )
 
     def optical_api(self, optix_ready: bool) -> Backend:
         """Delegate to CUDA unless the OptiX runtime and inputs are present."""
@@ -137,12 +180,18 @@ class OptixBackend(CudaBackend):
     """Explicit ray-tracing jobs retain the NVIDIA transport and OptiX launch."""
 
     api = Backend.OPTIX
+    local_optimizations = (
+        "optix-replay",
+    )
 
 
 class OpenGLBackend(HardwareAcceleration):
     """Desktop OpenGL requires a real offscreen context."""
 
     api = Backend.OPENGL
+    local_optimizations = (
+        "gl-strips",
+    )
 
     def __init__(self, renderer: OpenGLRenderer):
         self.renderer = renderer
@@ -152,6 +201,9 @@ class WebGLBackend(HardwareAcceleration):
     """Generate browser work. Only the browser can create its WebGL context."""
 
     api = Backend.WEBGL
+    local_optimizations = (
+        "webgl-indices",
+    )
 
     def __init__(self, policy: WebGLPolicy):
         self.policy = policy

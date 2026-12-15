@@ -155,3 +155,19 @@ The public metadata format alone does not specify how to evaluate a scene.
 To add a project, declare its timeline renderer in the project's
 `project_config.py` and use the injected `FrameActions.render` API.
 The watcher still enforces its trusted worker paths.
+
+## Inspecting optimisation support and disagreements
+
+As Fangore I need to trace a proposed speedup to the handler that owns it
+and understand which pictures could change before enabling it.
+
+- List direct and inherited optimisations without constructing a GPU. Follow
+  each entry to its scope, constraints and evidence on Pages (ROB-01).
+- Compare identical production inputs and keep a failing case when an API
+  disagrees. Exercise a moving sequence and an independent numerical probe
+  before broadening a visual claim (ROB-02 through ROB-04).
+- Distinguish offline checks, actual device results and missing evidence in
+  the review. A passing study does not qualify a new film (ROB-05).
+
+See [renderer robustness](../renderer-robustness.md). The offline catalogue
+and probe tests cannot establish parity on untested hardware.

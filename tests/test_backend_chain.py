@@ -214,3 +214,23 @@ test(true,false,false);test(false,false,false);test(true,false,true);test(true,t
     script.write_text(renderer + "\n" + harness.replace("__FUNCTIONS__", functions))
     runtime = [node] if node else [jxa, "-l", "JavaScript"]
     subprocess.run([*runtime, str(script)], check=True, timeout=10)
+
+
+def test_optimization_inventory_tracks_owners_and_published_writeups():
+    from pathlib import Path
+
+    guide = (Path(__file__).parents[1] / "docs/sphinx/renderer-optimizations.rst").read_text()
+    for handler in BackendChain.handlers:
+        entries = handler.supported_optimizations()
+        for key, owner in entries.items():
+            assert issubclass(handler, owner)
+            assert key in vars(owner)["local_optimizations"]
+            assert guide.count(f".. _{key}:\n") == 1
+        entries.clear()
+        assert handler.local_optimizations == () or handler.supported_optimizations()
+
+    assert M5Backend.supported_optimizations()["metal-refit"] is MetalBackend
+    assert "snow-tiles" not in MetalBackend.supported_optimizations()
+    assert GB10Backend.supported_optimizations()["optical-batch"] is CudaBackend
+    assert OptixBackend.supported_optimizations()["optical-batch"] is CudaBackend
+    assert "gb10-optix" not in OptixBackend.supported_optimizations()

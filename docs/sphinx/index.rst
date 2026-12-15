@@ -36,6 +36,8 @@ authoring, and a synchronized audio/visual production adapter are not yet shippe
    runtime-setup
    asset-packs
    native-rendering
+   renderer-optimizations
+   renderer-robustness
    python-api
    actions
    cli

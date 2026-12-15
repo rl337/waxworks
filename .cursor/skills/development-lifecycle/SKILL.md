@@ -43,3 +43,5 @@ extend the observable story criteria, and map the explicit requirement IDs in
 `docs/requirements/story-coverage.json`. Use the user-stories workflow. After work,
 record criterion-specific evidence and outstanding gaps; include story/requirement
 IDs in the PR. Do not equate a complete coverage map with accepted behaviour.
+
+For rendering changes, start with the [backend consistency checklist](../renderer-robustness/SKILL.md) before implementation and repeat it before promotion.
