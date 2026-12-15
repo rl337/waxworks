@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import imageio_ffmpeg as ff
 import numpy as np
+from bench_contact import Bed, Shell, weather
 from bench_timing import camera, clock, exposure, normalize, spring, stage
 from soil_bonds import Bonds
 from soil_macro import resolve_contacts
@@ -74,14 +75,20 @@ def native():
 
 def ground(g):
     # Geometric spacing keeps a fine root cavity inside a kilometre-scale grid.
-    r = np.r_[np.arange(0, 2, 0.0125), np.geomspace(2, 3500000, 535)]
+    r = np.r_[
+        np.arange(0, 2, 0.0125),
+        np.geomspace(2, 250, 337, endpoint=False),
+        np.geomspace(250, 3500000, 340),
+    ]
     a = np.r_[-r[:0:-1], r]
     x, y = np.meshgrid(a * 0.001, a * 0.001)
     z = g.height(x, y)
     pitch = np.maximum(np.gradient(a)[None, :], np.gradient(a)[:, None]) * 0.001
     clay = g.fracture(x, y)[1]
     surf = dust(x, y, pitch, g.seed).with_clay(clay)
-    z += surf.height
+    mm = z * 1000 + 13
+    shade, drained = weather(x * 1000, y * 1000, mm, pitch * 1000)
+    z = (mm - 13) * 0.001 + surf.height
     south, east = np.gradient(z, a * 0.001, a * 0.001)
     norm = np.stack((-east, -south, np.ones_like(z)), axis=-1)
     norm /= np.linalg.norm(norm, axis=2, keepdims=True)
@@ -93,10 +100,16 @@ def ground(g):
         + 0.17 * field(x, y, 0.023, 19)
     )
     pool = np.clip(3.5 * (hollow + 0.55 * water - 0.6), 0, 1)
-    near = np.clip(np.hypot(x, y) / 0.07, 0, 1)
-    pool = pool * near + (1 - near) * np.clip((-z - 0.0134) * 2300, 0, 1)
     return np.dstack(
-        (x * 1000, y * 1000, z * 1000 + 13, surf.albedo, norm, cover, pool)
+        (
+            x * 1000,
+            y * 1000,
+            z * 1000 + 13,
+            surf.albedo * shade[..., None],
+            norm,
+            cover,
+            pool * drained,
+        )
     ).astype("f")
 
 
@@ -139,9 +152,7 @@ class Take:
         self.n = native()
         self.g = Grassland()
         self.opening = StormOpening()
-        if not all(
-            (ROOT / "bench" / name).is_file() for name in ("seat.npz", "grains.npz")
-        ):
+        if not (ROOT / "bench/grains.npz").is_file():
             import seed_bench
 
             seed_bench.OUT.mkdir(parents=True, exist_ok=True)
@@ -151,14 +162,19 @@ class Take:
         patch = self.g.crevice()
         stone, _ = self.g.landmarks(patch)
         self.stone = stone * 1000 + [0, 0, 13]
-        self.seed = np.load(ROOT / "bench/seat.npz")["seed"] * 1000 + [0, 0, 13]
+        self.contact = Bed(self.ground)
         self.rot = rotation(0.37)
-        initial = np.concatenate([pimpernel.coat(0, k)[1] for k in [-1, 1]]) @ self.rot
-        self.shift = (self.seed - initial).mean(axis=(0, 1))
+        self.shift = np.array([0.0, 0.0, -0.195])
         bed = np.load(ROOT / "bench/grains.npz")
         self.centers = bed["centers"] * 1000 + [0, 0, 13]
         tri = bed["vertices"][:, bed["faces"]]
         self.grains = rounded(tri, 1)[0] * 1000 + [0, 0, 13]
+        # Re-seat the seeded grains on the washed-in bank.
+        near = np.linalg.norm(self.centers[:, :2], axis=1) < 2.6
+        h = self.contact.floor(self.centers[near, :2])
+        dz = h - self.centers[near, 2] + 0.013
+        self.centers[near, 2] += dz
+        self.grains[near] += dz[:, None, None, None] * [0, 0, 1]
         self.grain_rgb = bed["damp"]
         self.j, self.i = np.mgrid[:H, :W].astype("f")
         self.rng = np.random.default_rng(981)
@@ -166,10 +182,7 @@ class Take:
         self.setup()
 
     def rooted(self, points):
-        xyz = points @ self.rot + self.shift
-        # Stretch only the underground axis into the deeper fork of this bench.
-        below = np.maximum(0, -xyz[..., 2])
-        return xyz + below[..., None] * np.array([0.135, -0.04, -1.23])
+        return points @ self.rot + self.shift
 
     def setup(self):
         # Fine mobile grains are constrained by their damp neighbours.
@@ -184,6 +197,9 @@ class Take:
         for k in range(151):
             collider = pimpernel.contact_shapes(k / 10)
             collider[:, :3] = self.rooted(collider[:, :3])
+            # Only the radicle continues through the bed after lift.
+            if k >= 60:
+                collider = collider[:21]
             for _ in range(3):
                 p += (origin - p) * 0.045
                 resolve_contacts(p, radius, collider)
@@ -197,6 +213,23 @@ class Take:
             np.linalg.norm(self.motion, axis=2).max(),
             flush=True,
         )
+        near = np.linalg.norm(self.centers[:, :2], axis=1) < 2.4
+        self.contact.grains(self.grains[near] + self.motion[72, near, None, None, :])
+        self.shells = []
+        for sign in (-1, 1):
+            detach = 6.93 + 0.14 * sign
+            shell = Shell(
+                self.rooted(pimpernel.coat(detach, sign)[1]), sign, self.contact
+            )
+            self.shells.append((detach, shell))
+            print(
+                "landing",
+                sign,
+                shell.states[-1][0],
+                shell.clearance,
+                len(shell.states),
+                flush=True,
+            )
         sites = []
         for i in range(-5, 5):
             for j in range(-2, 6):
@@ -251,16 +284,33 @@ class Take:
             ct.byref(self.view), len(xyz), xyz.ctypes.data, colors.ctypes.data, trans
         )
 
-    def planting(self, t):
+    def planting(self, t, grid):
         if self.distance < 300:
             organs = pimpernel.pose(stage(t))
             tri = self.rooted(np.concatenate([o[1] for o in organs]))
             start = len(organs[0][1])
-            for shell in organs[1:3]:
-                piece = tri[start : start + len(shell[1])]
-                start += len(piece)
-                piece[..., 2] -= 0.155 * ramp(stage(t), 7.5, 8)
-            self.draw(tri, np.concatenate([o[2] for o in organs]), 0.4)
+            for detach, shell in self.shells:
+                end = start + len(shell.local)
+                if stage(t) >= detach:
+                    tri[start:end] = shell.sample((stage(t) - detach) * 0.09)
+                piece = tri[start:end]
+                start = end
+                if self.distance < 35:
+                    # Project the shell underside onto the bank. Feather the
+                    # occlusion as the cotyledons lift it away from the soil.
+                    points = piece.reshape(-1, 3)
+                    mid = len(grid) // 2
+                    patch = grid[mid - 157 : mid + 158, mid - 157 : mid + 158]
+                    x, y, z = patch[:, :, :3].transpose(2, 0, 1)
+                    shadow = np.ones_like(x)
+                    for px, py, pz in points[::800]:
+                        if pz > 0.85:
+                            continue
+                        r2 = (x - px) ** 2 + (y - py) ** 2 + np.maximum(0, pz - z) ** 2
+                        shadow = np.minimum(shadow, r2)
+                    patch[:, :, 3:6] *= (1 - 0.64 * np.exp(-shadow / 0.082))[:, :, None]
+            return tri, np.concatenate([o[2] for o in organs])
+        return None
 
     def frame(self, t):
         if t < 38:
@@ -315,6 +365,9 @@ class Take:
         if tilt < 0.54 and d > 20:
             n = mid
         grid = np.ascontiguousarray(grid[mid - n : mid + n + 1, mid - n : mid + n + 1])
+        if d < 35 and np.shares_memory(grid, self.ground):
+            grid = grid.copy()
+        plant = self.planting(t, grid)
         self.n.terrain(
             ct.byref(self.view), grid.shape[1], grid.shape[0], grid.ctypes.data
         )
@@ -331,7 +384,8 @@ class Take:
         for span, xyz, color in self.scree:
             if d > span * 0.10:
                 self.draw(xyz, color)
-        self.planting(t)
+        if plant is not None:
+            self.draw(*plant, 0.4)
         if t >= 94:
             organs = list(dr.draba(np.random.default_rng(22), 53, age, sparse=True))
             self.draw(

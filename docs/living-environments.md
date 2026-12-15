@@ -865,10 +865,22 @@ Inspect outliers visually as moving leaves also change those numbers.
 These checks do not measure viewer comfort directly.
 
 The camera pivots out of the existing storm plate through the reflection
-and takes up the seeded bench in millimetres. The tapered root extends
-farther below the surface here to meet the floor of the fork. The contact
-proxies use the same deformation. The small damp bed uses local separation
-constraints. The surrounding stones are static. Eighty metre-square tiles
+and takes up the seeded bench in millimetres. Warped cells at 32 and 188 mm add
+connected fissures. Standing water fades out over the last 293 mm and is
+absent within 123 mm of the fork. This is a drainage mask. Washed-in fines
+form an irregular pocket around the lower coat. The radicle now enters the
+raised bed without stretching. The small damp bed uses local separation
+constraints.
+
+Each half follows the cotyledons up to its release. From there the take
+samples an independent rigid-body trajectory, with initial slip and spin
+chosen for the shot. The solver advances gravity at 9.81 m/s² in 0.32 ms
+steps. It uses the lowest clearance against the terrain triangles and a
+snapshot of nearby grit, vertical impulses, friction and angular damping.
+The trajectory plays slowly enough to see both contacts in the time-lapse.
+Wet sediment accumulation is staged. The solver does not model fluid
+transport, shell-to-shell contact or collisions with the growing shoot.
+The surrounding stones are static. Eighty metre-square tiles
 supply repeatable plant sites. Grass and background rosettes use simplified
 meshes. The second close view follows the first pedicel of draba site
 `-1/0/1137`. The seasonal interval of 130 days is a staging choice.

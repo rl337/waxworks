@@ -139,3 +139,7 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   seasonal changes before returning to daylight at the first open raceme.
   Report exposure steps and inspect the largest jumps, including local
   changes during the descent and close flower tracking.
+
+- Follow connected cracks to a drained, sediment-filled fork. Check support
+  under the seed, separate shell releases, gravity, rotation on impact and
+  rest against the uneven bed. Seeking back must reproduce each landing.
