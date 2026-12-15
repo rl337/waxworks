@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from waxworks.production.checkpoints import FrameCheckpoints, atomic_bytes, atomic_json
+from waxworks.production.frame_scene import FrameScene
 
 
 class FrameSessionActions:
@@ -78,24 +79,43 @@ class FrameActions:
 
     def benchmark(
         self,
-        output: Path,
-        identity: dict,
+        output,
+        identity,
         validate,
         renderers,
         frames,
         *,
-        frame_count: int,
-        passes: int = 4,
+        frame_count,
+        passes=4,
         observe=None,
     ):
-        """Measure selected frames through the same render and write as delivery.
+        """Adapt legacy comparison callers to the production render schedule."""
+        scene = FrameScene(
+            identity,
+            frame_count,
+            validate,
+            renderers,
+            next(iter(renderers), ""),
+            observe,
+        )
+        return self.render(output, scene, frames, benchmark=True, passes=passes)
 
-        Supply a fresh directory, a project/settings identity, a file validator
-        and a mapping from variant name to the production callable accepted by
-        FrameSessionActions.render. Frame numbers are zero based. Preserve caller
-        order even across cuts or backward seeks. Stateful projects must restore
-        simulation state for absolute seeks inside their renderer. Never compact
-        the timeline or divide frame indices by a benchmark-specific frame rate.
+    def render(
+        self,
+        output: Path,
+        scene: FrameScene,
+        frames,
+        *,
+        benchmark: bool = False,
+        passes: int = 4,
+    ):
+        """Render absolute frames, optionally measuring repeated production work.
+
+        Ordinary output uses a single pass and no warmup. Both schedules
+        invoke the same production callable and validated checkpoint writer.
+        Preserve caller order even across cuts or backward seeks. Stateful
+        projects must restore simulation state for absolute seeks inside their
+        renderer. Never compact the timeline or change its frame rate.
 
         Warm each variant once at full quality before recording. Rotate variants
         across passes to reduce order bias. Four-way trials retain Snowdrift's
@@ -109,6 +129,11 @@ class FrameActions:
         A digest alone cannot establish visual parity across different backends.
         The project owns reference comparisons and its acceptance thresholds.
         """
+        identity, frame_count = scene.identity, scene.frame_count
+        renderers, observe = scene.renderers, scene.observe
+        if not benchmark:
+            passes = 1
+            renderers = {scene.selected: renderers[scene.selected]}
         frames = tuple(frames)
         names = tuple(renderers)
         if not frames or any(
@@ -122,12 +147,13 @@ class FrameActions:
         output.mkdir(parents=True)
         sessions = {
             n: self.open(
-                output / n, dict(identity, variant=n, selection=frames), validate
+                output / n, dict(identity, variant=n, selection=frames), scene.validate
             )
             for n in names
         }
-        for render in renderers.values():
-            render(frames[0])
+        if benchmark:
+            for render in renderers.values():
+                render(frames[0])
         start = time.perf_counter()
         rows = []
         order = (0, 1, 3, 2) if len(names) == 4 else range(len(names))
@@ -157,5 +183,12 @@ class FrameActions:
             variants=names,
             batch_seconds=time.perf_counter() - start,
         )
-        atomic_json(output / "benchmark.json", report)
+        report["selected"] = scene.selected
+        report["mode"] = "benchmark" if benchmark else "render"
+        report["mean_frame_seconds"] = {
+            name: sum(r["frame_seconds"] for r in rows if r["mode"] == name)
+            / (passes * len(frames))
+            for name in names
+        }
+        atomic_json(output / ("benchmark.json" if benchmark else "render.json"), report)
         return rows

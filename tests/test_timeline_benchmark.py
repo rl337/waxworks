@@ -58,3 +58,54 @@ def test_invalid_selection_before_warmup(tmp_path, selection):
             frame_count=18,
         )
     assert not (tmp_path / "trial").exists()
+
+
+def test_one_scene_one_renderer_two_schedules(tmp_path):
+    from waxworks.production.frame_scene import FrameScene
+
+    image = pytest.importorskip("PIL.Image")
+    calls = []
+
+    def render_frame(frame):
+        calls.append(frame)
+        return image.new("RGB", (4, 4), (frame, 0, 0))
+
+    def validate(path):
+        with image.open(path) as png:
+            png.verify()
+
+    scene = FrameScene(
+        {"project": "film"}, 8, validate, {"selected": render_frame}, "selected"
+    )
+    actions = build_injector().inject(FrameActions)
+    ordinary = actions.render(tmp_path / "film", scene, [7, 0])
+    assert calls == [7, 0]
+    calls.clear()
+    measured = actions.render(tmp_path / "study", scene, [7, 0], benchmark=True)
+    assert calls == [7] + [7, 0] * 4
+    assert [r["pixel_sha256"] for r in measured] == [
+        r["pixel_sha256"] for r in ordinary
+    ] * 4
+    assert (tmp_path / "film/render.json").exists()
+    assert (tmp_path / "study/benchmark.json").exists()
+
+
+@pytest.mark.parametrize(
+    "ident,frames", [("first-light", [0]), ("riverbed-resonance", [103, 0])]
+)
+def test_project_worker_and_quality_match_between_modes(ident, frames):
+    from waxworks.di import ProjectConfigs, TimelineRenderer
+
+    graph = build_injector().inject(ProjectConfigs).injector(ident)
+    renderer = graph.inject(TimelineRenderer)
+    script, ordinary = renderer.render("sample", frames)
+    worker, measured = renderer.render("sample", frames, benchmark=True)
+    assert script == worker and script.is_file()
+    assert "--benchmark" not in ordinary
+    measured.remove("--benchmark")
+    output = ordinary.index("--output") + 1
+    assert "/renders/" in ordinary[output] and "/benchmarks/" in measured[output]
+    measured[output] = ordinary[output]
+    assert measured == ordinary
+    with pytest.raises(ValueError):
+        renderer.render("sample", [renderer.frame_count])

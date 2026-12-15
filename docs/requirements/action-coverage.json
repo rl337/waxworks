@@ -294,6 +294,16 @@
       "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
     },
     {
+      "action": "FrameActions.render",
+      "stories": [
+        "developer_selects_native_renderer"
+      ],
+      "evidence": [
+        "tests/test_timeline_benchmark.py"
+      ],
+      "limits": "Headless frame workflow only. Measure actual hardware through the watcher."
+    },
+    {
       "action": "FrameSessionActions.render",
       "stories": [
         "developer_selects_native_renderer"

@@ -270,3 +270,17 @@ two frame directories for the moving-camera range.
 Before film adoption, validate changing geometry, authored lighting,
 particle motion, linear radiance and silent misses against independent
 references. The two GPU paths share shading code and can agree on an error.
+
+Measuring production frames
+----------------------------
+
+Use the same project, frame order and renderer for both runs::
+
+    waxworks render riverbed-resonance --frames 24,0 --watcher
+    waxworks render riverbed-resonance --frames 24,0 --watcher --benchmark
+
+Omit ``--watcher`` to run locally. The injected renderer supplies a prepared
+``FrameScene`` to ``FrameActions.render``. Benchmarking warms each implementation
+once and measures four passes. Compare the selected implementation's pixel hashes
+in ``frames.jsonl``. Frame times exclude worker startup and movie encoding.
+Only projects that supply controls can show a speed difference between variants.

@@ -352,10 +352,31 @@ class TimelineRenderer(ABC):
     """
 
     frame_count: int
+    project_id: str
+    manager: ProductionManager
 
     @abstractmethod
-    def benchmark(self, job: str, frames: list[int]) -> tuple[Path, list[str]]:
-        """Return the fixed worker script and arguments for the selected frames."""
+    def command(self) -> tuple[Path, list[str]]:
+        """Return the production worker and invariant settings for this scene."""
+
+    def render(self, job: str, frames: list[int], *, benchmark: bool = False):
+        """Launch the same worker with the same settings in both schedules.
+
+        Keep mode out of command() so project bindings cannot substitute a
+        cheaper scene, camera or shader for timings. Preserve absolute indices
+        and isolate measured outputs from delivery and resume checkpoints.
+        """
+        if not frames or len(set(frames)) != len(frames) or any(
+            type(f) is not int or not 0 <= f < self.frame_count for f in frames
+        ):
+            raise ValueError(f"Expected distinct frames in 0..{self.frame_count - 1}")
+        folder = "benchmarks" if benchmark else "renders"
+        output = self.manager.build_path(self.project_id, f"{folder}/{job}")
+        script, settings = self.command()
+        return script, [
+            *settings, "--output", str(output), *(["--benchmark"] if benchmark else []),
+            "--selected-frames", *map(str, frames),
+        ]
 
 
 class ProjectConfig(WaxworksConfig, ABC):

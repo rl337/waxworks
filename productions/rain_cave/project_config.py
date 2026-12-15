@@ -20,11 +20,10 @@ class FilmRenderer(TimelineRenderer):
 
         return optimized_backend(scene, options)(package)
 
-    def benchmark(self, job, frames):
-        output = self.manager.build_path("riverbed-resonance", "benchmarks/" + job)
+    project_id = "riverbed-resonance"
+
+    def command(self):
         return self.manager.source("riverbed-resonance", "native_pipeline/study.py"), [
-            "--output",
-            str(output),
             "--samples",
             "128",
             "--no-adaptive",
@@ -34,8 +33,6 @@ class FilmRenderer(TimelineRenderer):
             "--gpu-debris",
             "--inflight",
             "1",
-            "--benchmark-frames",
-            *map(str, frames),
         ]
 
 

@@ -65,3 +65,28 @@ In a project module, subclass `waxworks.di.ProjectConfig` as `ProjectConfig`
 and override `get_renderer_class`. For a film, also implement
 `get_timeline_renderer_class`. Keep imports device-independent and initialise
 GPU resources in the worker. Call `super().configure()` when adding bindings.
+
+## Render and benchmark production frames
+
+```sh
+waxworks render first-light --frames 0
+waxworks render snowdrift --frames 103,96 --watcher
+waxworks render snowdrift --frames 103,96 --watcher --benchmark
+waxworks render riverbed-resonance --frames 24 --watcher --benchmark
+```
+
+The project config selects the renderer and quality settings. Both modes use
+the same prepared FrameScene and frame callback. Omit --watcher to run locally.
+Add --benchmark for one warm-up per implementation and four timed passes in
+request order. Snowdrift requires the private checkout and also runs controls.
+The other two projects measure repeatability alone.
+
+See build/productions/<id>/{renders,benchmarks}/<job>/timeline/ for PNGs,
+frames.jsonl and the summary. Compare pixel hashes for the selected renderer.
+Frame timings separate rendering from PNG output and exclude worker startup.
+These samples skip movie encoding and delivery checks.
+
+First Light is a NumPy still with only frame 0. On a fresh checkout run
+build_scene.py, build_masthead.py and build_optical_preview.py from
+productions/001_tasklight in that order to prepare the scene inputs.
+The first photon bake requires Node. Subsequent runs reuse the photon maps.

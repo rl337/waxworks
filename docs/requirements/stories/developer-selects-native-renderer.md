@@ -142,8 +142,8 @@ Do not infer temporal quality across gaps or authorise delivery from a sample.
 Run from the checkout with a Metal watcher available.
 
 ```sh
-.venv/bin/python productions/rain_cave/operations/watcher.py --submit timeline-benchmark --timeout-seconds 360 -- --project riverbed-resonance --frames 24 0
-.venv/bin/python productions/rain_cave/operations/watcher.py --submit timeline-benchmark --timeout-seconds 360 -- --project snowdrift --frames 103 0 96 215
+waxworks render riverbed-resonance --frames 24,0 --watcher --benchmark
+waxworks render snowdrift --frames 103,0,96,215 --watcher --benchmark
 ```
 
 Read `timeline/frames.jsonl` and `timeline/benchmark.json` under the project's
@@ -153,5 +153,5 @@ requires the local private take and uses its Metal port. Only frames 96–103 ha
 pinned OptiX references. Other vortex frames check repeatability and control parity.
 The public metadata format alone does not specify how to evaluate a scene.
 To add a project, declare its timeline renderer in the project's
-`project_config.py` and use the injected `FrameActions.benchmark` API.
+`project_config.py` and use the injected `FrameActions.render` API.
 The watcher still enforces its trusted worker paths.

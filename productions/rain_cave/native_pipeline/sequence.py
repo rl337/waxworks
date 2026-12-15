@@ -9,6 +9,7 @@ from PIL import Image
 from convergence import image_error
 from delivery import audio_identity,deliver
 from waxworks.actions.frames import FrameActions
+from waxworks.production.frame_scene import FrameScene
 from waxworks.di import ProjectConfigs, build_injector
 from waxworks.production.checkpoints import atomic_json,file_digest
 from waxworks.production.measurements import summarize
@@ -37,7 +38,7 @@ def _validator(backend):
     return validate
 
 
-def benchmark_frames(backend, args, hashes):
+def selected_frames(backend, args, hashes):
     """Sample the production backend without authorising delivery or resuming a film.
 
     No historic timing files, audio, or prefix frames are needed. These samples
@@ -45,18 +46,18 @@ def benchmark_frames(backend, args, hashes):
     """
     def render(frame):
         def progress(done, total, elapsed):
-            atomic_json(args.output/'status.json',dict(phase='benchmark',frame=frame,
+            atomic_json(args.output/'status.json',dict(phase='rendering',frame=frame,
                 sample=done,samples=total,elapsed_seconds=elapsed,updated=time.time()))
         return _production_frame(backend,args,frame,progress)
 
     identity = dict(project='riverbed-resonance',fps=24,source_hashes=hashes,
                     width=backend.width,height=backend.height,
                     options={k:str(v) for k,v in vars(args).items() if k!='output'})
-    rows = _frame_actions().benchmark(
-        args.output/'timeline',identity,_validator(backend),{'normal':render},
-        args.benchmark_frames,frame_count=5184,
-        observe=lambda name:dict(stages=backend.frame_metrics))
-    atomic_json(args.output/'status.json',dict(phase='benchmarked',samples=len(rows),
+    scene = FrameScene(identity,5184,_validator(backend),{'normal':render},'normal',
+                       observe=lambda name:dict(stages=backend.frame_metrics))
+    rows = _frame_actions().render(args.output/'timeline',scene,
+                                   args.selected_frames,benchmark=args.benchmark)
+    atomic_json(args.output/'status.json',dict(phase='benchmarked' if args.benchmark else 'rendered',samples=len(rows),
                 visual_acceptance='pending'))
 
 

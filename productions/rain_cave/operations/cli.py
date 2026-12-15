@@ -38,15 +38,14 @@ class TimelineProjects:
     def __init__(self, configs: ProjectConfigs):
         self.configs = configs
 
-    def invocation(self, project, job, frames):
+    def invocation(self, project, job, frames, *, benchmark=False):
         graph = self.configs.injector(project)
         if graph.inject(ProjectConfig).get_timeline_renderer_class() is None:
             raise ValueError(f'{project} has no timeline renderer')
         renderer = graph.inject(TimelineRenderer)
-        limit = renderer.frame_count
-        if not frames or len(set(frames)) != len(frames) or not all(0 <= f < limit for f in frames):
-            raise ValueError(f'Expected distinct frames in 0..{limit-1}')
-        return renderer.benchmark(job, frames)
+        if renderer.project_id != project:
+            raise ValueError("Timeline identity differs from the selected project")
+        return renderer.render(job, frames, benchmark=benchmark)
 
 
 class ProductionConfig(WaxworksConfig):
@@ -64,16 +63,17 @@ class ProductionCommand(CLICommand):
         script,arguments=self.invocation()
         self.injector.inject(LocalProcess).execute(PRODUCTION/script,arguments)
 
-class TimelineBenchmark(ProductionCommand):
+class TimelineRender(ProductionCommand):
     """Resolve project IDs to trusted production entry points, never user scripts."""
 
     @classmethod
-    def get_name(cls):return 'timeline-benchmark'
+    def get_name(cls):return 'timeline-render'
     @classmethod
-    def get_description(cls):return 'Measure absolute production frames in the supplied order'
+    def get_description(cls):return 'Render absolute production frames in the supplied order'
     @classmethod
     def add_args(cls,parser):
         super().add_args(parser)
+        parser.add_argument('--benchmark',action='store_true')
         parser.add_argument('--project',required=True,help='Registered production ID')
         parser.add_argument('--frames',required=True,nargs='+',
                             help='Absolute frame indices separated by spaces or commas')
@@ -81,7 +81,17 @@ class TimelineBenchmark(ProductionCommand):
     def invocation(self):
         frames = [int(f) for group in self.args.frames for f in group.split(',')]
         return self.injector.inject(TimelineProjects).invocation(
-            self.args.project, self.args.job_id, frames)
+            self.args.project, self.args.job_id, frames, benchmark=self.args.benchmark)
+
+
+class TimelineBenchmark(TimelineRender):
+    """Compatibility spelling for existing watcher jobs."""
+    @classmethod
+    def get_name(cls):return 'timeline-benchmark'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.set_defaults(benchmark=True)
 
 
 class SnowBenchmark(ProductionCommand):
@@ -354,7 +364,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineBenchmark,SnowBenchmark]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()
