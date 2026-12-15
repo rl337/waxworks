@@ -162,8 +162,11 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 | 2:08–2:18 | Real | A single worker inspects the pimpernel. Widen for the full swing, then come close as she relaxes and brushes pollen. |
 | 2:18–2:24 | Real | Trail the same worker closely across the low canopy towards a golden California poppy. |
 | 2:24–2:29 | Real | She lands inside the cup, which gives slightly and rebounds. Stay with her as she works the anthers. |
-| 2:29–2:38 | Real | Stop travelling, pan after her, then rise above the cup to reveal a field of workers moving among patches of gold. |
-| 2:38–3:18 | Real | Provisional space for the meadow and the return to a pimpernel for fruit formation. Retime after reviewing the two visits. |
+| 2:29–2:38 | Real | Hold over the second flower for two seconds as our worker pulls ahead. Pan and rise to reveal the other bees, then accelerate after her towards the poppy patch. |
+| 2:38–2:46 | Real | Catch up beside her. She veers away from an occupied cup and finds an open one. A second worker follows into the patch. |
+| 2:46–2:56 | Real | Settle at rim height. The newcomer lands behind our worker. The cup dips again. A brief push dislodges our worker, who catches herself and banks towards a neighbouring bloom. |
+| 2:56–3:06 | Real | Follow her past two workers sharing a broad cup. They jostle and both depart. Hold the empty cup through the rebound, then pick up our worker beyond it. |
+| 3:06–3:18 | Real | Descend with her to the scarlet pimpernel. Let her leave frame and stay on the flower as the seasonal clock resumes. |
 | 3:18–3:38 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
 | 3:38–3:48 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
 | 3:48–3:53 | Time-lapse | Rise past the newly emptied capsule. Pull back through a patchwork of straw and lingering green. Recover the opening camera position, orientation and lens while colour still remains. |
@@ -987,3 +990,5 @@ The inspection camera and bee landing still use their own shot clocks.
 
 Run `PYTHONPATH=src python scripts/bench_poppy_age.py` to inspect the
 fertility mask, selected sites and the same plant at six ages.
+
+See the [poppy patch encounter study](research/bumblebee-study.md#encounters-in-the-poppy-patch) for movement references and staging limits.

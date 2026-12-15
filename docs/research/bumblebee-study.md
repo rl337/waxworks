@@ -165,3 +165,51 @@ silhouette through peak speed. Open slightly past the working height
 before leaning in. The spring still drives the flower. Only the pose
 response is exaggerated. The log separates the physical brace signal
 from the displayed leg flexion and thorax height.
+
+## Encounters in the poppy patch
+
+The camera follows one worker through two visits before catching up to her in
+a busy patch. Keep other workers occupied on their own routes. Choose one
+clear encounter for the foreground and leave room to see both approaches.
+
+### Evidence and limits
+
+[California garden observations](https://escholarship.org/content/qt0bn0g8gs/qt0bn0g8gs.pdf#page=7)
+record morning Bombus visits to California poppy for pollen.
+[OSU Extension](https://extension.oregonstate.edu/catalog/em-9363-native-plant-picks-bees)
+describes the nectarless flowers. Stage the workers reaching among anthers.
+The following interaction studies concern other flowers or experimental
+feeders. Their movement vocabulary is useful here. The rates and exact
+durations on a wild Chico poppy remain unknown.
+
+[Field choices](https://pmc.ncbi.nlm.nih.gov/articles/PMC2279218/) differed
+with familiarity. Nectar foragers tended to avoid occupied inflorescences of
+familiar types and approach occupied ones of unfamiliar types. That choice
+happens before contact. It does not establish why a particular bee landed.
+
+[Paired Bombus terrestris in an outdoor flight cage](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0150844)
+could both reach the sugar solution. Of 126 recorded encounters at the same
+station, eight included simultaneous feeding, 84 ended with one worker
+displaced and 34 with both leaving without feeding. The denominator is
+encounters, not all visits. The study's resident had prior experience in the
+arena. Landing first on a particular flower does not guarantee victory.
+
+### Movement references
+
+| Behaviour | Reference | Staging choice |
+| --- | --- | --- |
+| Divert | Field choices above | A worker slows near an occupied rim, banks sideways and settles on the adjacent cup. No extra stem load. |
+| Follow | [S2, two seconds apart](https://doi.org/10.1371/journal.pone.0150844.s003) | A second bee arrives just after the first leaves. Briefly inspect the centre and move on. No pursuit required. |
+| Join and share | [S1, roughly nine seconds together](https://doi.org/10.1371/journal.pone.0150844.s002) | Use a broad cup. Land on opposite sides, angle heads inward and work different anthers. Offset the leg movements. |
+| Push and displace | [S3, arriving bee pushes from behind](https://doi.org/10.1371/journal.pone.0150844.s004) | Approach obliquely, plant feet, press against the other bee's back. The displaced worker releases and catches herself in flight. The remaining bee checks the centre. |
+| Both leave | Encounter counts above | After a little jostling both lift away on diverging headings. Hold the suddenly empty flower through its first rebound. |
+
+### Blocking checks
+
+Keep the hero identifiable by her markings and pollen load. Use independent
+flight paths and stagger wing starts. Transfer each worker's weight as her
+wings quiet. Sum forces and signed moments at the two contact points. Opposite
+landings can partly cancel the turning moment while increasing total weight.
+Keep the feet attached to the moving cup until release. After one departure
+the stem settles under the remaining bee. After both it rebounds freely.
+These are proposed animation controls. The current board ends at the reveal.
