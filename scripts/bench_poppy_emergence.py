@@ -48,7 +48,7 @@ def main(proof):
     days = [clock(t) for t in times]
     if not proof:
         writer = ff.write_frames(
-            str(out / "emergence.mp4"),
+            str(out / "poppy-growth.mp4"),
             (W, H),
             fps=FPS,
             quality=9,

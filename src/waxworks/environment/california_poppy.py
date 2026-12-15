@@ -313,15 +313,18 @@ class Poppy:
                     )
         vigor = 0.80 + 0.20 * sin(self.seed * 1.47)
         for i in range(18 + int(10 * vigor)):
-            size = (19 + min(i, 11) * 9) * ramp(day, 10 + i * 2.8, 26 + i * 3.6)
+            maturity = ramp(day, 10 + i * 2.8, 26 + i * 3.6)
+            size = 19 + min(i, 11) * 9
             size *= (0.73 + 0.27 * vigor) * (0.92 + 0.12 * sin(i * 3.74))
-            if size > 0.01:
+            if maturity > 0.001:
                 yield from divided_leaf(
                     UP * emerge * 2,
                     i * 2.4 + self.seed,
                     size,
                     green * (0.83 + 0.22 * sin(i * 1.64) + 0.16 * i / 28),
-                    2 + min(i // 2, 3),
+                    1 + min(i // 3, 3),
+                    maturity,
+                    detail,
                 )
         bolt = ramp(age, -55, -2)
         if bolt <= 0:
@@ -332,9 +335,11 @@ class Poppy:
             yield from divided_leaf(
                 tip * (0.12 + 0.105 * i),
                 i * 2.4,
-                bolt * (47 - i * 6),
+                47 - i * 6,
                 green,
                 4 - i // 2,
+                bolt,
+                detail,
             )
         # Lateral shoots share a crown but reach anthesis independently.
         delays = [0, 0.86, 1.82, 2.29 if vigor > 0.85 else 5.8, 7, 16]
@@ -368,63 +373,144 @@ class Poppy:
                     yield from divided_leaf(
                         path[2 + j],
                         angle + (-1) ** j * 1.2 + j * 0.5,
-                        (58 - j * 8) * extension,
+                        58 - j * 8,
                         green * (0.92 + 0.09 * j),
                         4,
+                        extension,
+                        detail,
                     )
             bloom = self if not i else Poppy.sample(self.seed + 71 * i)
             for part in bloom.flower(local, light, detail):
                 yield part._replace(triangles=part.triangles + end)
 
 
-def divided_leaf(base, angle, size, color, pairs):
-    axis = np.array([cos(angle), sin(angle), 0.38 + 0.17 * sin(2 * angle)])
-    side = np.array([-sin(angle), cos(angle), 0])
-    origins = [base]
-    ends = [base + axis * size]
-    for j in range(pairs):
-        u = 0.34 + 0.49 * j / pairs
-        for sign in [-1, 1]:
-            p = base + axis * (u * size)
-            d = (axis * 0.23 + sign * side * (0.22 - 0.12 * u)) * size
-            origins.append(p)
-            ends.append(p + d)
-            for s in [-1, 1]:
-                origins.append(p + d * 0.52)
-                ends.append(p + d * 1.03 + side * (s * 0.058 * size))
-    starts = np.asarray(origins)
-    delta = np.asarray(ends) - starts
-    cross = np.cross(delta, UP)
-    cross *= (
-        size * 0.029 / np.maximum(np.linalg.norm(cross, axis=1, keepdims=True), 1e-9)
-    )
-    # Separate forked lobes share their rachis but have no web between them.
-    u = np.array([0, 0.48, 0.87, 1])[None, :, None, None]
-    points = (
-        starts[:, None, None, :]
-        + delta[:, None, None, :] * u
-        + cross[:, None, None, :]
-        * np.array([-1, 0, 1])[None, None, :, None]
-        * np.array([0.48, 1, 0.85, 0.05])[None, :, None, None]
-    )
-    distance = np.linalg.norm(points[..., :2] - base[:2], axis=-1) / size
-    points[..., 2] += size * (0.15 * np.sin(distance * 3.1) - 0.10 * distance**2)
-    points[:, :, 1, 2] += size * 0.009
+def divided_leaf(base, angle, size, color, pairs, maturity=1.0, detail=True):
+    """Build the rachis, pinnae and rounded terminal lobes in leaf coordinates."""
     from waxworks.environment.bumblebee import Part
 
-    a, b, c, d = (
-        points[:, :-1, :-1],
-        points[:, 1:, :-1],
-        points[:, 1:, 1:],
-        points[:, :-1, 1:],
+    m = float(np.clip(maturity, 0, 1))
+    if m <= 0 or size <= 0:
+        return
+    # A long undivided petiole, then successively finer ternate divisions.
+    juvenile = 1 / pairs
+    width = (0.009 + 0.021 * juvenile) * (0.5 + 0.5 * m)
+    segments = []
+
+    def add(x, y, dx, dy, r, blade):
+        segments.append((x, y, dx, dy, r, blade))
+
+    def fan(x, y, direction, length, stage):
+        if stage <= 0:
+            return
+        c, s = cos(direction), sin(direction)
+        add(x, y, c * length, s * length, width * stage, 1)
+        fork = ramp(stage, 0.09, 0.84)
+        for sign in (-1, 1):
+            if not fork:
+                continue
+            a = direction + sign * (
+                0.19 + 0.29 * stage + 0.08 * sin(7 * direction + angle)
+            )
+            reach = length * (0.53 + 0.09 * sin(direction * 5 + sign + angle)) * fork
+            bend = (
+                0.081 * length * sin(pi * 0.47) * sin(26 * y + 8 * s * length + angle)
+            )
+            add(
+                x + 0.47 * c * length - s * bend,
+                y + 0.47 * s * length + c * bend,
+                cos(a) * reach,
+                sin(a) * reach,
+                width * 0.92 * fork,
+                1,
+            )
+
+    # Distal tissue expands later than the petiole.
+    petiole = 0.43 + 0.12 * juvenile
+    end = 0.84 - 0.06 * juvenile
+    add(0, 0, end + 0.009, 0, width * 0.76, 0)
+    for j in range(pairs):
+        u = (j / pairs) ** 0.86
+        x = petiole + (end - petiole) * u
+        for sign in (-1, 1):
+            stage = ramp(m, 0.035 + 0.32 * u, 0.67 + 0.22 * u + 0.035 * sign)
+            if stage <= 0:
+                continue
+            a = sign * (
+                0.23 + 0.61 * stage - 0.33 * u + 0.11 * sin(angle + j * 3 + sign)
+            )
+            length = (
+                (0.30 - 0.16 * u) * stage * (1 + 0.105 * sin(4 * j + angle + 2 * sign))
+            )
+            dx, dy = length * cos(a), length * sin(a)
+            if pairs > 2 and j < 2:
+                add(x, 0, dx * 0.53, dy * 0.53, width * 0.62 * stage, 0)
+                for k in [-1, 0, 1]:
+                    f = ramp(stage, 0.12 + 0.05 * abs(k), 0.92)
+                    fan(
+                        x + dx * 0.53,
+                        dy * 0.53,
+                        a + 0.56 * k,
+                        length * (0.57 - 0.18 * abs(k)) * f,
+                        f,
+                    )
+            else:
+                fan(x, 0, a, length, stage)
+    fan(
+        end,
+        0,
+        0,
+        (1 - end) * (0.18 + 0.82 * ramp(m, 0.10, 0.88)),
+        0.18 + 0.82 * ramp(m, 0.10, 0.88),
     )
-    tri = np.stack([a, b, c, a, c, d], axis=-2).reshape(-1, 3, 3)
-    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    x, y, dx, dy, r, blade = np.asarray(segments).T[:, :, None, None]
+    # Concentrate samples at the tips to round the lobes without sharp corners.
+    u = (1 - np.cos(np.linspace(0, pi, 21 if detail else 5)))[None, :, None] * 0.5
+    v = np.linspace(-1, 1, 9 if detail else 3)[None, None, :]
+    radius = r * (
+        (1 - blade) * (1 - 0.48 * u)
+        + blade * (0.39 + 1.11 * u**1.5) * np.sqrt(np.maximum(0.0001, 1 - u**8))
+    )
+    side = radius * v / np.hypot(dx, dy) + blade * 0.081 * np.sin(pi * u) * np.sin(
+        26 * y + 8 * dy + angle
+    )
+    X = x + dx * u - dy * side
+    Y = y + dy * u + dx * side
+    X *= 1 - 0.48 * (1 - m) * X
+    opening = ramp(m, 0.14, 0.98)
+    arc = (
+        X * (1.24 - 0.92 * opening + 0.15 * sin(angle * 2))
+        + 0.14 * np.sin(pi * X)
+        - 0.095 * X**2
+    )
+    z = (
+        arc
+        + np.abs(Y) * (0.78 - 0.68 * opening)
+        + radius * (0.25 - 0.29 * v * v)
+        + 0.11 * Y * np.sin(5 * X + angle)
+    )
+    Y = Y * (0.24 + 0.76 * opening) + 0.045 * np.sin(pi * X + angle) * X
+    points = base + size * m * np.stack(
+        [X * cos(angle) - Y * sin(angle), X * sin(angle) + Y * cos(angle), z], -1
+    )
+
+    def triangles(grid):
+        a, b, c, d = (
+            grid[:, :-1, :-1],
+            grid[:, 1:, :-1],
+            grid[:, 1:, 1:],
+            grid[:, :-1, 1:],
+        )
+        return np.stack([a, b, c, a, c, d], axis=-2).reshape(-1, 3, 3)
+
+    tri = triangles(points)
+    normals = np.cross(np.gradient(points, axis=1), np.gradient(points, axis=2))
+    normals /= np.maximum(np.linalg.norm(normals, axis=-1, keepdims=True), 1e-24)
+    colors = color * np.array([1 + 0.68 * (1 - m), 1 + 0.33 * (1 - m), 0.93 + 0.13 * m])
+    tone = 1 + 0.11 * np.exp(-v * v * 16) + 0.08 * u - 0.05 * blade
     yield Part(
         "leaf",
         tri,
-        np.broadcast_to(color, (len(tri), 3)),
-        np.broadcast_to((n * 127).astype("i1")[:, None], tri.shape),
+        triangles(tone[..., None] * colors).mean(1),
+        (triangles(normals) * 127).astype("i1"),
         "leaf",
     )

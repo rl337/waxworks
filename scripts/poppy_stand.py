@@ -35,7 +35,7 @@ def batches(layout, day, light):
         if size <= 0:
             continue
         parts = [
-            next(divided_leaf(UP * 0.4, i * 2.4 + k, size * 44, GREEN, 1))
+            next(divided_leaf(UP * 0.4, i * 2.4 + k, 44, GREEN, 1, size, False))
             for i in range(3)
         ]
 

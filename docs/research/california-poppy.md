@@ -86,3 +86,25 @@ meadow study. It follows the existing season clock with a different camera,
 steady daylight and one detailed poppy at the usual pimpernel site. The
 standard shot retains the pimpernel. The emergence starts at soil level,
 without an underground seed view. Distant poppies still use single-shoot proxies.
+
+## Leaf development and surface study
+
+[Comparative morphology](https://pubmed.ncbi.nlm.nih.gov/21653387/) describes
+repeated three-way divisions. [Time-course observations](https://pubmed.ncbi.nlm.nih.gov/24718490/)
+show that lateral leaflet initiation proceeds towards the tip as the axis
+grows differentially. This happens in developing tissue. The study exaggerates
+the timing so the viewer can see the sequence during visible expansion.
+The spacing function is an approximation.
+
+Compare [young plants](https://www.dainippon-tosho.co.jp/yagi/2021/210801/2.html)
+with [two leaf forms](https://inaturalist-open-data.s3.amazonaws.com/photos/604243513/original.jpg).
+Keep the long bare petiole and blunt tips. Early leaves have broader lobes
+and fewer divisions. Later leaves form finer secondary fans. Within each
+leaf, the axis extends, the pinnae spread, and the blade relaxes from an
+upright folded posture. Render smooth corner normals from surface tangents.
+Overlapping surfaces at forks approximate continuous tissue.
+
+Run `PYTHONPATH=src python scripts/bench_poppy_leaves.py` for the matched
+comparison in `leaves.mp4`. Both leaves occupy the same nominal length for
+inspection. The meadow study in `poppy-growth.mp4` retains their actual
+relative size and staggered onset.

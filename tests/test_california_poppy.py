@@ -66,3 +66,26 @@ def test_overlapping_flowers_share_a_broad_crown():
         assert counts["calyptra"] >= 1
         leaves = np.concatenate([o.triangles for o in parts if o.name == "leaf"])
         assert np.ptp(leaves[..., 0]) > 180
+
+
+def test_leaf_divisions_and_unfolding():
+    from waxworks.environment.california_poppy import GREEN, divided_leaf
+
+    def leaf(maturity, pairs=4, detail=True):
+        return next(divided_leaf(np.zeros(3), 0, 100, GREEN, pairs, maturity, detail))
+
+    early, unfolding, mature = (leaf(m) for m in (0.1, 0.32, 1))
+    assert len(early.triangles) < len(unfolding.triangles) < len(mature.triangles)
+    assert len(leaf(1, 1).triangles) < len(mature.triangles)
+    assert len(leaf(1, 4, False).triangles) < len(mature.triangles)
+
+    def proportions(part):
+        x, y, z = np.ptp(part.triangles, axis=(0, 1))
+        return y / x, z / x
+
+    assert proportions(early)[0] < proportions(mature)[0]
+    assert proportions(early)[1] > proportions(mature)[1]
+    for part in [early, unfolding, mature]:
+        assert np.isfinite(part.triangles).all()
+        assert np.all(np.linalg.norm(part.normals.astype(float), axis=-1) > 124)
+        assert np.any(part.normals[:, 0] != part.normals[:, 1])
