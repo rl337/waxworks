@@ -55,6 +55,10 @@ class SnowBenchmark(ProductionCommand):
         super().add_args(parser)
         group = parser.add_mutually_exclusive_group()
         group.add_argument('--wide', action='store_true', help='Test 8, 16 and 32 sample lanes')
+        group.add_argument('--shadow-audit', action='store_true', help='Check rejected sunlight rays against actual traversal')
+        group.add_argument('--shadow-mask', action='store_true', help='Compare precomputed shadow reach masks')
+        group.add_argument('--shadow-grid', action='store_true', help='Compare conservative sunlight grids on instances')
+        group.add_argument('--expanded-grid', action='store_true', help='Compare conservative sunlight grids on expanded crystals')
         group.add_argument('--expanded-shader', action='store_true', help='Verify sample lanes against expanded crystal geometry')
         group.add_argument('--instances', action='store_true', help='Compare crystal geometry strategies')
         group.add_argument('--shadow-cost', action='store_true', help='Isolate volume and surface shadow costs')
@@ -64,7 +68,7 @@ class SnowBenchmark(ProductionCommand):
 
     def invocation(self):
         args = [self.args.job_id]
-        for option in ('instances', 'tlas', 'shader_cost', 'shadow_cost', 'shader', 'wide', 'expanded_shader'):
+        for option in ('instances', 'tlas', 'shader_cost', 'shadow_cost', 'shader', 'wide', 'expanded_shader', 'shadow_grid', 'expanded_grid', 'shadow_mask', 'shadow_audit'):
             if getattr(self.args, option):
                 args.append('--' + option.replace('_', '-'))
         return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
