@@ -82,11 +82,16 @@ def run(out: Path):
     row = []
     count = 0
     try:
-        for i, rgb in render_frames(gpu, tracks, radii, SIZE, lambda t: VIEW):
+        for i, rgb in render_frames(
+            gpu, tracks, radii, SIZE, lambda t: VIEW,
+            wetness=lambda frame, panel: float(panel != 0),
+        ):
             row.append(np.frombuffer(rgb, np.uint8).reshape(SIZE[1], SIZE[0], 3))
             if len(row) == 3:
-                if i == 0 and not all(np.array_equal(panel, row[0]) for panel in row):
-                    raise RuntimeError("First frames differ")
+                if i == 0 and np.array_equal(row[0], row[1]):
+                    raise RuntimeError("Dry and damp materials are indistinguishable")
+                if i == 0 and not np.array_equal(row[1], row[2]):
+                    raise RuntimeError("Damp and crust starting frames differ")
                 triptych = np.concatenate(row, axis=1)
                 triptych[:, [639, 640, 1279, 1280]] = [25, 30, 28]
                 writer.send(bar + triptych.tobytes())

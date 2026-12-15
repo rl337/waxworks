@@ -8,6 +8,13 @@ from emergence_study import FPS, N, axis, ease, leaves, meshes
 from soil_litter import litter
 from soil_rounding import refine, rounded
 
+from waxworks.environment.seed_bed import (
+    DAMP_SCALE,
+    FREQUENCIES,
+    SHADES,
+    dry_grains,
+    grain_finish,
+)
 from waxworks.production.checkpoints import atomic_json
 from waxworks.rendering.metal_motion import MetalMotionProbe
 from waxworks.rendering.moving_geometry import RayGeometry
@@ -127,16 +134,7 @@ def soil(r):
         * radii[:, None, None]
         / np.linalg.norm(verts[0])
     )
-    shades = np.array(
-        [
-            [0.115, 0.051, 0.021],
-            [0.065, 0.027, 0.012],
-            [0.21, 0.11, 0.05],
-            [0.33, 0.21, 0.105],
-            [0.046, 0.022, 0.014],
-        ]
-    )
-    colors = shades[rng.choice(len(shades), count, p=[0.34, 0.26, 0.19, 0.05, 0.16])]
+    colors = SHADES[rng.choice(len(SHADES), count, p=FREQUENCIES)]
     # Small crumbs adhere to each aggregate and move with it.
     pieces = [offsets[:, faces]]
     pigment = [np.repeat(colors[:, None, :], 20, axis=1)]
@@ -226,6 +224,7 @@ def render_frames(
     additional_view=None,
     rebuild=False,
     initial_centres=None,
+    wetness=None,
 ):
     """Yield each treatment at a shared instant before advancing the shoot."""
     outer, offsets, colors = soil(r)
@@ -235,7 +234,8 @@ def render_frames(
     )
     refined, normals, parent = refine(np.vstack((initial, outer)), offsets)
     clod_ids = parent // offsets.shape[1]
-    colors = colors[parent] * 0.69
+    colors = colors[parent] * DAMP_SCALE
+    dry_colors=dry_grains(colors) if wetness is not None else None
     # Litter begins with the sand tetrahedra, followed by the larger debris.
     end = 4 * counts["sand"]
     grit, grit_normals = rounded(fragments[:end].reshape(-1, 4, 3, 3), 1)
@@ -266,7 +266,7 @@ def render_frames(
             bumps = 0
         else:
             shoot, rgb, plant_normals, bumps = plant_packet(t)
-        for track in tracks:
+        for treatment,track in enumerate(tracks):
             p = track[i]
             centres = np.vstack((p, outer))
             triangles = (refined + centres.astype("<f4")[clod_ids, None, :]) * 0.001
@@ -284,7 +284,8 @@ def render_frames(
             if hasattr(shoot, "blade_coordinates"):
                 packed[:len(shoot.blade_coordinates),:3] = shoot.blade_coordinates
             debris = ((fragments + centres[owners, None, :]) * 0.001).astype("<f4")
-            palette = np.vstack((rgb, colors, tints)).astype("<f4")
+            pigment=colors if wetness is None else grain_finish(dry_colors,colors,wetness(i,treatment))
+            palette = np.vstack((rgb, pigment, tints)).astype("<f4")
             pose = SimpleNamespace(
                 vertices=shoot.vertices + triangles.tobytes() + debris.tobytes(),
                 order=range(len(palette)),

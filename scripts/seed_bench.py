@@ -47,12 +47,14 @@ def layers():
 
     from waxworks.environment.dry_soil import dust, weathered_coat
     from waxworks.environment.grassland import Grassland
-    from waxworks.environment.seed_bed import GrainBed
+    from waxworks.environment.seed_bed import DUST_RGB, GrainBed, mineral_pigment
 
     g = Grassland()
     patch = g.crevice()
     _, seed = g.landmarks(patch)
-    bed = GrainBed.scatter(patch)
+    x0, y0, z0 = seed.reshape(-1, 3).T
+    k = np.argmin(z0 - patch.sample(x0, y0)[0])
+    bed = GrainBed.scatter(patch, anchor=(x0[k], y0[k]))
     print(len(bed.centers), "grains", flush=True)
     np.savez_compressed(OUT / "grains.npz", **asdict(bed))
     pitch = 0.018 / 1920
@@ -61,22 +63,79 @@ def layers():
     material = dust(x, y, pitch, g.seed).with_clay(clay)
     h += material.height
     rgb = material.albedo.copy()
+    damp = (rgb / DUST_RGB) ** 2
+    damp = np.array(damp) * (1 - clay[..., None]) + rgb * 0.39 * clay[..., None]
     from soil_rounding import rounded
 
     smooth, _ = rounded(bed.vertices[:, bed.faces], 1)
     triangles = smooth.reshape(-1, 3, 3)
-    colors = np.repeat(bed.albedo, smooth.shape[1], axis=0)
+    colors = np.repeat(np.hstack((bed.albedo, bed.damp)), smooth.shape[1], axis=0)
+    pair = np.concatenate((rgb, damp), axis=-1)
     grain = raster(
-        h, triangles, pitch, np.broadcast_to(colors[:, None, :], triangles.shape), rgb
+        h,
+        triangles,
+        pitch,
+        np.broadcast_to(colors[:, None, :], (len(colors), 3, 6)),
+        pair,
     )
+    rgb, damp = pair[:, :, :3], pair[:, :, 3:]
+    # Powder softens dry clods and is removed when the original damp colours return.
+    variation = material.albedo[grain] / mineral_pigment(np.array(0.0))
+    rgb[grain] *= np.clip(0.56 + 0.44 * variation, 0.65, 1.38)
+    h[grain] += material.height[grain] * 0.13
+    # The underside is the upper envelope after reversing Z.
+    underside = np.full_like(h, -np.inf)
+    reflected = seed * [1, 1, -1]
+    footprint = raster(underside, reflected, pitch)
+    gap = -underside - h
+    support = np.unravel_index(np.argmin(gap), gap.shape)
+    lift = -gap[support]
+    seed[:, :, 2] += lift
+    print(
+        "support",
+        grain[support],
+        "lift um",
+        lift * 1e6,
+        "underlying grain pixels",
+        np.sum(grain & footprint),
+        flush=True,
+    )
+    if not grain[support]:
+        raise RuntimeError("The seed landed on continuous terrain")
+    np.savez_compressed(
+        OUT / "seat.npz",
+        seed=seed,
+        footprint=footprint,
+        grain=grain,
+        support=support,
+        clearance=gap[footprint] + lift,
+    )
+    from PIL import Image, ImageDraw
+
+    dy, dx = np.gradient(h, pitch)
+    light = np.clip((0.81 + 0.51 * dx - 0.3 * dy) / np.sqrt(1 + dx**2 + dy**2), 0, 1)
+    proof = rgb * (0.22 + light)[..., None]
+    boundary = footprint & ~np.logical_and.reduce(
+        [np.roll(footprint, k, axis=a) for k in [-1, 1] for a in [0, 1]]
+    )
+    proof[boundary] = [1, 0.92, 0.63]
+    detail = Image.fromarray(
+        np.uint8(255 * np.clip(proof[420:660, 720:1200], 0, 1) ** (1 / 2.2))
+    ).resize((960, 480))
+    row, col = support
+    cx, cy = (col - 720) * 2 + 1, (row - 420) * 2 + 1
+    ImageDraw.Draw(detail).ellipse(
+        (cx - 9, cy - 9, cx + 9, cy + 9), outline="#7cf5ee", width=2
+    )
+    detail.save(OUT / "under.png")
     attrs = np.empty((*h.shape, 7))
     mask = raster(h, seed, pitch, coat_attributes(seed, patch), attrs)
     v = attrs[mask]
     testa = weathered_coat(v[:, :3], v[:, 3:6], v[:, 6], pitch, g.seed)
     rgb[mask] = testa.albedo
     h[mask] += testa.height
-    washed = rgb.copy()
-    washed[mask] = v[:, 3:6] * [1.48, 1.78, 1.35]
+    washed = damp.copy()
+    washed[mask] = v[:, 3:6] * [1.48, 1.78, 1.35] * 0.39
     np.savez(
         OUT / "surface.npz",
         surface=np.dstack((h, rgb, washed, clay, grain, mask)).astype("f"),
@@ -87,7 +146,7 @@ def preview():
     import imageio_ffmpeg as ff
     from PIL import Image
 
-    from waxworks.environment.seed_bed import mesh_weight, moisture
+    from waxworks.environment.seed_bed import grain_finish, mesh_weight, moisture
 
     rain = foreground_rain()
     data = np.load(OUT / "surface.npz")["surface"]
@@ -149,8 +208,9 @@ def preview():
         h = p[:, :, 0]
         dose = rain[min(len(rain) - 1, round(t * 24))]
         wet, wash = moisture(dose, p[:, :, 7], h + 0.013)
-        pigment = p[:, :, 1:4] + wash[..., None] * (p[:, :, 4:7] - p[:, :, 1:4])
-        pigment *= 1 - 0.61 * wet[..., None]
+        # Fully saturated grains recover the original damp simulation palette.
+        blend = np.minimum(1, wet / 0.95) * (1 - p[:, :, 9]) + wash * p[:, :, 9]
+        pigment = grain_finish(p[:, :, 1:4], p[:, :, 4:7], blend)
         dy, dx = np.gradient(h, pitch)
         inv = 1 / np.sqrt(1 + dx * dx + dy * dy)
         direct = np.clip((0.81 + 0.51 * dx - 0.3 * dy) * inv, 0, 1)

@@ -6,6 +6,39 @@ import numpy as np
 
 from waxworks.environment.river_stones import topology
 
+# Original physical soil study in linear RGB, including its exposure scale.
+SHADES = np.array(
+    [
+        [0.115, 0.051, 0.021],
+        [0.065, 0.027, 0.012],
+        [0.21, 0.11, 0.05],
+        [0.33, 0.21, 0.105],
+        [0.046, 0.022, 0.014],
+    ]
+)
+FREQUENCIES = [0.34, 0.26, 0.19, 0.05, 0.16]
+DAMP_SCALE = 0.69
+
+
+DUST_RGB = np.array([1.48, 1.44, 1.31])
+
+
+def dry_grains(damp):
+    """Mineral dust coats the darker aggregates, preserving their variation."""
+    return np.minimum(0.94, np.sqrt(np.maximum(0, damp)) * DUST_RGB)
+
+
+def grain_finish(dry, damp, wetness):
+    """One continuous linear-light transition for meshes and texture samples."""
+    w = np.clip(np.asarray(wetness), 0, 1)[..., None]
+    return dry * (1 - w) + damp * w
+
+
+def mineral_pigment(tint):
+    """Centre filtered dust on the area-average dry aggregate palette."""
+    mean = np.average(dry_grains(SHADES * DAMP_SCALE), axis=0, weights=FREQUENCIES)
+    return np.clip(mean * (1 + tint[..., None]), 0.015, 0.92)
+
 
 @dataclass(frozen=True)
 class GrainBed:
@@ -13,9 +46,10 @@ class GrainBed:
     vertices: np.ndarray
     faces: np.ndarray
     albedo: np.ndarray
+    damp: np.ndarray
 
     @classmethod
-    def scatter(cls, patch, seed=246):
+    def scatter(cls, patch, seed=246, *, anchor=None):
         """Metre-scale coordinates. Taper density near the macro patch boundary."""
         rng = np.random.default_rng(seed)
         x, y = rng.uniform(-1, 1, (2, 3400))
@@ -24,9 +58,21 @@ class GrainBed:
         z, clay = patch.sample(x, y)
         radii = 0.000026 + 0.000154 * rng.random(len(x)) ** 3
         fade = np.clip((1 - np.hypot(x / 0.009, y / 0.005)) * 4, 0, 1)
-        keep = (rng.random(len(x)) < fade * (1 - 0.93 * clay)) & (
-            np.hypot(x + 0.00024, y) > 0.00081 + radii
-        )
+        keep = rng.random(len(x)) < fade * (1 - 0.93 * clay)
+        if anchor is not None:
+            # Place the first aggregate at the former clay support point.
+            x[0], y[0] = anchor
+            z[0] = patch.sample(x[0], y[0])[0]
+            radii[0] = 0.000147
+            keep[0] = True
+        # Finer particles collect on the floor and thin out along the lips.
+        fine = np.random.default_rng([seed, 42])
+        u, v = fine.uniform(-0.0016, 0.0016, (2, 1400))
+        floor, hard = patch.sample(u, v)
+        density = np.clip(1 - np.hypot(u, v) / 0.0016, 0, 1) * (1 - hard) ** 2
+        keep = np.r_[keep, fine.random(len(u)) < density]
+        x, y, z = np.r_[x, u], np.r_[y, v], np.r_[z, floor]
+        radii = np.r_[radii, fine.uniform(0.000021, 0.000061, len(u))]
         chosen = []
         for k in np.flatnonzero(keep):
             if chosen:
@@ -48,8 +94,8 @@ class GrainBed:
         local[:, :, 0] = np.cos(angle) * a - np.sin(angle) * b
         local[:, :, 1] = np.sin(angle) * a + np.cos(angle) * b
         vertices = centers[:, None, :] + local
-        albedo = np.array([0.38, 0.251, 0.148]) * rng.uniform(0.34, 1.56, (n, 1))
-        return cls(centers, vertices, np.asarray(faces), albedo)
+        damp = SHADES[rng.choice(len(SHADES), n, p=FREQUENCIES)] * DAMP_SCALE
+        return cls(centers, vertices, np.asarray(faces), dry_grains(damp), damp)
 
 
 def moisture(dose, clay, relief):

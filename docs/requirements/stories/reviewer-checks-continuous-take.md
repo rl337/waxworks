@@ -126,3 +126,7 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   grains at the same coordinates. Check the edge fade, coat wash and damp
   ground against the foreground rain history. Keep the dry frame unchanged
   until the first contact, including after seeking.
+- Check the dry granular simulation and the texture proxy against the same
+  mineral colours. Rain must recover the original damp palette without a
+  geometry change. Hide the shell to verify grains under its footprint and
+  measure which surface supports it before the rain.

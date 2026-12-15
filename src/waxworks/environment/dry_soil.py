@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from waxworks.environment.grassland import field
+from waxworks.environment.seed_bed import mineral_pigment
 
 
 @dataclass(frozen=True)
@@ -19,7 +20,7 @@ class MineralSurface:
         """Blend compact exposed earth into loose mineral dust via vertex paint."""
         w = np.clip(weight, 0, 1)
         packed = np.array([0.245, 0.127, 0.061]) + 0.22 * (
-            self.albedo - [0.42, 0.273, 0.158]
+            self.albedo - mineral_pigment(np.array(0.0))
         )
         return MineralSurface(
             self.height * (1 - 0.94 * w),
@@ -124,9 +125,7 @@ def dust(x, y, footprint, seed=246):
         height += dome * radius * scale * (0.26 + 0.46 * rand(7))
         tint += dome**0.5 * (1.46 * rand(8) - 0.71)
         grit += dome
-    albedo = np.clip(
-        np.array([0.42, 0.273, 0.158]) * (1 + tint[..., None]), 0.015, 0.92
-    )
+    albedo = mineral_pigment(tint)
     return MineralSurface(
         height, albedo, np.clip(0.94 - 0.14 * grit + 0.035 * clay, 0.55, 1)
     )

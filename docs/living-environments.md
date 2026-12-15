@@ -828,3 +828,21 @@ because the painted storm foreground has no surveyed world correspondence.
 Wetting darkens grit and clay at different rates and reveals the coat's
 underlying pigment. The shallow water level, ring normals and drainage
 are illustrative. No sediment transport or germination runs in this pass.
+
+### Soil material continuity and support
+
+The simulation and inspection patch share the five original clod colours.
+The dry endpoint adds pale mineral dust. The procedural material uses
+the frequency-weighted dry mean. The fully damp mesh endpoint restores
+the original linear palette with its 0.69 scale. The comparison panels
+now start from identical positions with distinct dry and damp colours.
+The storm trace drives the blend in the bench preview. The physical
+renderer can receive a wetness callback per frame and treatment.
+
+Scatter finer grains along the fork floor and place one aggregate under
+the former clay contact. The preview raises the intact coat to first
+contact against the upper envelope of the rounded grains and terrain
+at 9.375 micrometre sample spacing. Check `under.png` for the projected
+footprint and support ring and `seat.npz` for sampled clearance. This
+is vertical placement at a fixed orientation. Dynamic rolling, grain
+displacement and moisture-dependent bonding remain separate steps.
