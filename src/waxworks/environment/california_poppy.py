@@ -35,7 +35,7 @@ class Peduncle:
     def rigidity(self):
         return self.modulus_pa * pi * (self.radius_mm * 0.001) ** 4 / 4
 
-    def response(self, t):
+    def response(self, t, start=16.1, stop=21.1):
         # First-mode approximation with an effective moving floral mass.
         w = sqrt(
             3
@@ -51,23 +51,27 @@ class Peduncle:
                 cos(b * u) + self.damping * w / b * sin(b * u)
             )
 
-        return step(t - 16.1) - step(t - 21.1)
+        return step(t - start) - step(t - stop)
 
-    def frame(self, t, tip):
+    def frame(self, t, tip, contacts=None):
         # Euler-Bernoulli slope for tip force and moment. Integrate unit
         # tangents so the arc cannot stretch as the corolla descends.
         length = self.length_mm * 0.001
-        force = self.mass_kg * 9.81 * self.response(t)
+        # Each contact is (weight on, weight off, signed offset in mm).
+        if contacts is None:
+            contacts = ((16.1, 21.1, self.eccentricity_mm),)
+        loads = [
+            (self.mass_kg * 9.81 * self.response(t, start, stop), offset)
+            for start, stop, offset in contacts
+        ]
+        force = sum(f for f, _ in loads)
+        moment = sum(f * offset * 0.001 for f, offset in loads)
 
         def angle(u):
             return (
-                force
-                * length
+                length
                 / self.rigidity
-                * (
-                    sin(self.lean) * length * u * (1 - u / 2)
-                    + self.eccentricity_mm * 0.001 * u
-                )
+                * (force * sin(self.lean) * length * u * (1 - u / 2) + moment * u)
             )
 
         u = (np.arange(48) + 0.5) / 48

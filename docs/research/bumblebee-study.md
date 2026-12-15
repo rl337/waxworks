@@ -212,4 +212,16 @@ wings quiet. Sum forces and signed moments at the two contact points. Opposite
 landings can partly cancel the turning moment while increasing total weight.
 Keep the feet attached to the moving cup until release. After one departure
 the stem settles under the remaining bee. After both it rebounds freely.
-These are proposed animation controls. The current board ends at the reveal.
+The extended board applies signed offsets and superposes damped loads on
+each stem. The offsets approximate the two centres of pressure. Foot
+placement and the push are choreographed, so check rim penetration and
+slipping before using these poses for close production shots.
+
+Run `PYTHONPATH=src python scripts/bench_bee_patch.py --step 2` for a
+70-second board at 12 fps under `build/productions/reed-bed/take/bee-patch/`.
+Omit the step for 24 fps. Local 0 corresponds to 2:08 in the film.
+The two visits occupy the first 21 seconds. The camera starts catching up
+at 23.2 seconds. Review the diversion at 31–33, the second landing at 42,
+the shove at 44–45 and the two releases at 53.6 and 53.73. The camera
+returns to the pimpernel by 68. The return uses the first flower rig at
+rest. The orange-tinted visitors and distant silhouettes are staging aids.

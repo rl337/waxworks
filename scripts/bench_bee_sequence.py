@@ -46,7 +46,7 @@ def small_bee(stroke):
         )
 
 
-def field():
+def field(clearings=()):
     rng = np.random.default_rng(41)
     chunks = []
 
@@ -105,7 +105,11 @@ def field():
             (b[:, None, None, :] + np.stack([ring(-0.4), ring(0.4), ring(0) * 0], 1)),
             [0.92, 0.054, 0.013] if scarlet else [0.86, 0.84, 0.75],
         )
-    for points, color in batches(stand(floor), 141.87, 1):
+    roots, vectors = stand(floor)
+    for point in clearings:
+        keep = np.linalg.norm((roots + vectors - point)[:, :2], axis=1) > 76
+        roots, vectors = roots[keep], vectors[keep]
+    for points, color in batches((roots, vectors), 141.87, 1):
         add(points, color)
     return tuple(np.concatenate(x) for x in zip(*chunks))
 
@@ -113,10 +117,12 @@ def field():
 class Board(Route):
     draw = Take.draw
 
+    clearings = ()
+
     def __init__(self):
         super().__init__()
         self.n = native()
-        self.field = field()
+        self.field = field(self.clearings)
         self.gold = pack(Poppy.sample(1).flower())
         self.extras = [pack(small_bee(i)) for i in [-2, 1, 3]]
         self.rng = np.random.default_rng(90)
@@ -167,7 +173,9 @@ class Board(Route):
             *pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])])
         )
         self.draw(self.gold[0] @ tilt + path[-1], self.gold[1], 0.59)
-        if t < 26:
+        if self.clearings and t >= 21.2:
+            self.encounters(t, pose, rot, pos, eye)
+        elif t < 26:
             body, col = pack(self.bee.mesh(pose), 1000)
             self.draw(body @ rot.astype("f") + pos.astype("f"), col, 0.14)
         else:

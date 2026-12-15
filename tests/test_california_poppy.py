@@ -89,3 +89,19 @@ def test_leaf_divisions_and_unfolding():
         assert np.isfinite(part.triangles).all()
         assert np.all(np.linalg.norm(part.normals.astype(float), axis=-1) > 124)
         assert np.any(part.normals[:, 0] != part.normals[:, 1])
+
+
+def test_two_visitors_load_release_and_rebound():
+    stem = Peduncle(length_mm=174, radius_mm=1.23, damping=0.29)
+    tip = np.array([0.0, 0.0, 210.0])
+    pair = ((0, 7, 7), (2, 5, -7))
+
+    def drop(t, contacts=pair):
+        return tip[2] - stem.frame(t, tip, contacts)[0][-1, 2]
+
+    assert drop(3.5) > drop(1.9) > 0
+    assert drop(3.5) < drop(3.5, ((0, 7, 7), (2, 5, 7)))
+    assert abs(drop(6.9) - drop(1.9)) < 0.1
+    assert min(drop(t) for t in np.linspace(7, 8, 80)) < 0
+    assert abs(drop(11)) < 0.001
+    assert abs(drop(3, ())) < 1e-8
