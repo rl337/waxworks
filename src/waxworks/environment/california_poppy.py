@@ -278,14 +278,54 @@ class Poppy:
                         "seed", pos, [0.79, 0.75, 0.8], [0.048, 0.029, 0.018], detail=3
                     )
 
+    def stem_color(self, day):
+        dry = ramp(day - self.bloom_day, 12, 38)
+        return GREEN * (1 - dry) + np.array([0.46, 0.26, 0.071]) * dry
+
+    def foliage(self, organs, day, index, anchor):
+        """Dry, droop and shed individual leaves while the supporting axis stands."""
+        onset = self.bloom_day + 18 + ((index * 11 + self.seed * 3) % 15)
+        age = day - onset
+        if age >= 6:
+            return
+        if age <= 0:
+            yield from organs
+            return
+        for organ in organs:
+            xyz = organ.triangles.copy()
+            reach = np.linalg.norm(xyz[..., :2] - anchor[:2], axis=-1)
+            xyz[..., 2] = np.maximum(0.1, xyz[..., 2] - 0.63 * reach * ramp(age, 2, 6))
+            normals = organ.normals
+            if age > 2:
+                # Transform normals by the inverse transpose of the droop shear.
+                normal = normals.astype(float)
+                slope = (
+                    0.63
+                    * ramp(age, 2, 6)
+                    * (xyz[..., :2] - anchor[:2])
+                    / np.maximum(reach[..., None], 1e-9)
+                )
+                normal[..., :2] += normal[..., 2:] * slope
+                normal[xyz[..., 2] <= 0.1] = UP
+                normals = (
+                    127
+                    * normal
+                    / np.maximum(np.linalg.norm(normal, axis=-1, keepdims=True), 1e-9)
+                ).astype("i1")
+            dry = ramp(age, 0, 3)
+            yield organ._replace(
+                triangles=xyz,
+                normals=normals,
+                colors=organ.colors * (1 - dry) + dry * np.array([0.39, 0.21, 0.055]),
+            )
+
     def plant(self, day, light=1.0, detail=True):
         """A spring cohort measured from wetting, with overlapping lateral shoots."""
         age = day - self.bloom_day
         emerge = ramp(day, 5, 12)
         if not emerge:
             return
-        dry = ramp(age, 12, 38)
-        green = GREEN * (1 - dry) + np.array([0.46, 0.26, 0.071]) * dry
+        green = self.stem_color(day)
         scale = emerge * (1 - ramp(day, 22, 45))
         yield tube("hypocotyl", [-UP * 1.8, UP * 2 * emerge], 0.43 * emerge, green, 6)
         if scale > 0:
@@ -317,14 +357,19 @@ class Poppy:
             size = 19 + min(i, 11) * 9
             size *= (0.73 + 0.27 * vigor) * (0.92 + 0.12 * sin(i * 3.74))
             if maturity > 0.001:
-                yield from divided_leaf(
+                yield from self.foliage(
+                    divided_leaf(
+                        UP * emerge * 2,
+                        i * 2.4 + self.seed,
+                        size,
+                        green * (0.83 + 0.22 * sin(i * 1.64) + 0.16 * i / 28),
+                        1 + min(i // 3, 3),
+                        maturity,
+                        detail,
+                    ),
+                    day,
+                    i,
                     UP * emerge * 2,
-                    i * 2.4 + self.seed,
-                    size,
-                    green * (0.83 + 0.22 * sin(i * 1.64) + 0.16 * i / 28),
-                    1 + min(i // 3, 3),
-                    maturity,
-                    detail,
                 )
         bolt = ramp(age, -55, -2)
         if bolt <= 0:
@@ -332,14 +377,19 @@ class Poppy:
         tip = np.array([9, 0, 128]) * bolt
         yield tube("stem", [np.zeros(3), tip * 0.4, tip], 0.92 * bolt, green, 9)
         for i in range(4):
-            yield from divided_leaf(
+            yield from self.foliage(
+                divided_leaf(
+                    tip * (0.12 + 0.105 * i),
+                    i * 2.4,
+                    47 - i * 6,
+                    green,
+                    4 - i // 2,
+                    bolt,
+                    detail,
+                ),
+                day,
+                28 + i,
                 tip * (0.12 + 0.105 * i),
-                i * 2.4,
-                47 - i * 6,
-                green,
-                4 - i // 2,
-                bolt,
-                detail,
             )
         # Lateral shoots share a crown but reach anthesis independently.
         delays = [0, 0.86, 1.82, 2.29 if vigor > 0.85 else 5.8, 7, 16]
@@ -370,14 +420,19 @@ class Poppy:
                 )
                 yield tube("branch", path, 0.7 * extension, green, 8)
                 for j in range(3):
-                    yield from divided_leaf(
+                    yield from self.foliage(
+                        divided_leaf(
+                            path[2 + j],
+                            angle + (-1) ** j * 1.2 + j * 0.5,
+                            58 - j * 8,
+                            green * (0.92 + 0.09 * j),
+                            4,
+                            extension,
+                            detail,
+                        ),
+                        day,
+                        32 + 3 * i + j,
                         path[2 + j],
-                        angle + (-1) ** j * 1.2 + j * 0.5,
-                        58 - j * 8,
-                        green * (0.92 + 0.09 * j),
-                        4,
-                        extension,
-                        detail,
                     )
             bloom = self if not i else Poppy.sample(self.seed + 71 * i)
             for part in bloom.flower(local, light, detail):

@@ -9,12 +9,12 @@ from bench_bee_sequence import pack
 from bench_take import FPS, OUT, H, Take, W
 from bench_timing import clock
 
-from waxworks.environment.california_poppy import Poppy
 from waxworks.environment.pimpernel import ramp
+from waxworks.environment.plant_age import Plant
 
 
 class Emergence(Take):
-    plant = Poppy.sample(1)
+    plant = Plant("poppy", age_days=0, seed=1)
 
     def framing(self, t, flower, landing):
         day = clock(t)
@@ -35,7 +35,7 @@ class Emergence(Take):
         return 0.88, np.array([-0.48, -0.36, 0.8])
 
     def planting(self, t, grid):
-        parts = list(self.plant.plant(clock(t)))
+        parts = self.plant.at(clock(t) - 5).parts()
         if parts:
             return pack(parts)
 

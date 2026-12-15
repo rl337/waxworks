@@ -259,6 +259,17 @@ class Grassland:
         )
         return np.clip(soil + 0.45 * basin + 0.46 * channel, 0, 1)
 
+    def poppy_probability(self, x, y):
+        """Recruit on lean soil, with fewer survivors on depleted or saturated sites."""
+        richness = self.fertility(x, y)
+        water, _ = self.habitat(x, y)
+        return (
+            _smooth((richness - 0.04) / 0.11)
+            * _smooth((0.43 - richness) / 0.20)
+            * _smooth((water - 0.10) / 0.24)
+            * _smooth((0.95 - water) / 0.21)
+        )
+
     def plants(self, i, j):
         """Half-open metre tile with stable candidate IDs even after thinning."""
         rng = np.random.default_rng([self.seed, i % 2**32, j % 2**32])

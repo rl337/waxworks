@@ -51,7 +51,7 @@ of sustained saturation and potential establishment benefits from nitrate.
 Treat establishment, leaf growth and flowering separately. Favour open sunny
 gaps with drainage and adequate winter moisture. Keep a possible high-fertility
 flowering penalty modest. There is no calibrated local dose response here.
-The present study uses seeded clusters independent of soil fertility.
+The stand thins uniform candidates with the fertility and retention fields. Recruitment peaks at fertility 0.15–0.23 and tails off by 0.43. The featured landing and emergence specimens retain their staged positions.
 
 ## Landing mechanics
 

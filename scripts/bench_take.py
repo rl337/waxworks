@@ -314,7 +314,9 @@ class Take:
             np.vstack([sites, margin_grass(self.g, rocks)]), rocks
         )
         self.sites = sites[np.argsort(np.linalg.norm(sites[:, :2], axis=1))]
-        self.poppies = stand(lambda x, y: self.g.height(x / 1000, y / 1000) * 1000 + 13)
+        self.poppies = stand(
+            lambda x, y: self.g.height(x / 1000, y / 1000) * 1000 + 13, self.g
+        )
         self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
 
     def draw(self, points, colors, trans=0):

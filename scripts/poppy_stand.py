@@ -3,17 +3,18 @@
 import numpy as np
 
 from waxworks.environment.california_poppy import GREEN, UP, Poppy, divided_leaf
+from waxworks.environment.grassland import Grassland
 from waxworks.environment.pimpernel import ramp
 
 
-def stand(floor):
-    rng = np.random.default_rng(448)
-    centers = rng.uniform([-900, 230], [2900, 3100], (61, 2))
-    xy = np.vstack(
-        [rng.normal(c, [128, 95], (23, 2)) for c in centers]
-        + [rng.uniform([-280, 90], [850, 370], (39, 2))]
+def stand(floor, land=Grassland()):
+    rng = np.random.default_rng([448, land.seed])
+    xy = rng.uniform([-900, 85], [2900, 3100], (5800, 2))
+    chance = land.poppy_probability(*(xy.T / 1000))
+    keep = (rng.random(len(xy)) < chance) & (
+        np.linalg.norm(xy - [465, 53], axis=1) > 85
     )
-    x, y = xy[(xy[:, 1] > 85) & (np.linalg.norm(xy - [465, 53], axis=1) > 85)].T
+    x, y = xy[keep].T
     base = np.c_[x, y, floor(x, y)]
     return base, rng.uniform([-26, -16, 90], [26, 22, 194], base.shape)
 
@@ -46,7 +47,10 @@ def batches(layout, day, light):
                 rgb, (len(pos), 1)
             )
 
-        yield instances(parts, base)
+        for i, part in enumerate(parts):
+            foliage = list(p.foliage([part], day, i, UP * 0.4))
+            if foliage:
+                yield instances(foliage, base)
         bolt = ramp(age, -55, -2)
         if not bolt:
             continue
@@ -56,7 +60,7 @@ def batches(layout, day, light):
             np.stack(
                 [base - w, base + w, tips - w, tips - w, tips + w, base + w], 1
             ).reshape(-1, 3, 3),
-            GREEN,
+            p.stem_color(day),
         )
         organs = list(p.flower(age, light, False))
         if organs:

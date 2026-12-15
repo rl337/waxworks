@@ -962,3 +962,28 @@ the study. No grass contact or final optical shading is evaluated here.
 
 The [California poppy study](research/california-poppy.md) covers growth,
 variation, reference photographs and the stem comparison.
+
+### Specimens by age
+
+Use fractional days since emergence, the same convention as PlantSite.age.
+A negative age returns no above-ground geometry. The poppy rig counts from
+wetting internally, so the adapter adds its five-day emergence offset.
+
+```python
+from waxworks.environment.plant_age import Plant
+
+plant = Plant("poppy", age_days=137, seed=1)
+flowering = plant.parts()
+dry = plant.at(180).parts()
+```
+
+Choose poppy, pimpernel, draba, poa or aira. The same seed retains plant
+identity when sampling out of order. Parts retain each rig's native surface
+attributes and local millimetre coordinates. The age curves are staging
+estimates. Existing study rigs hold their final pose beyond their last
+keyframe. A poppy loses individual leaves over six days each, with staggered
+onsets 18–32 days after first bloom. The stems persist through the dry season.
+The inspection camera and bee landing still use their own shot clocks.
+
+Run `PYTHONPATH=src python scripts/bench_poppy_age.py` to inspect the
+fertility mask, selected sites and the same plant at six ages.
