@@ -31,6 +31,7 @@ from waxworks.actions import (
     InfoActions,
     OperatorActions,
     ProjectActions,
+    RenderActions,
     SceneActions,
 )
 from waxworks.asset_pack.pack_builder import AssetPackBuilder
@@ -49,7 +50,23 @@ from waxworks.production.handoffs import ProductionHandoffs
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
+from waxworks.rendering.devices import (
+    Discovery,
+    Execution,
+    LocalExecution,
+    NvidiaAdapter,
+)
 from waxworks.rendering.metal_renderer import MetalRenderer
+from waxworks.rendering.nvidia import JobTransport, NvidiaExecution
+from waxworks.rendering.optical_batch import OpticalExecution
+from waxworks.rendering.python_renderer import PythonRenderer
+from waxworks.rendering.ray_query import (
+    ExactReplay,
+    GeometryBuilder,
+    MotionSampler,
+    RayResolver,
+    Traversal,
+)
 from waxworks.rendering.render_contract import Renderer, RenderService
 from waxworks.repository_tasks import RepositoryTasks
 
@@ -116,6 +133,46 @@ class WaxworksConfig(SettingsConfig):
         """Select the curated asset-pack builder implementation for injection."""
         return AssetPackBuilder
 
+    def get_discovery_class(self) -> type[Discovery]:
+        """Select the discovery implementation for this host."""
+        return Discovery
+
+    def get_optical_execution_class(self) -> type[OpticalExecution]:
+        """Select the optical batch execution service."""
+        return OpticalExecution
+
+    def get_nvidia_adapter_class(self) -> type[NvidiaAdapter]:
+        """Bind the CUDA and OptiX inspection adapter."""
+        return NvidiaExecution
+
+    def get_job_transport_class(self) -> type[JobTransport]:
+        """Select the transport for explicitly requested NVIDIA jobs."""
+        return JobTransport
+
+    def get_execution_class(self) -> type[Execution]:
+        """Select the execution implementation for this host."""
+        return LocalExecution
+
+    def get_motion_sampler_class(self) -> type[MotionSampler]:
+        """Select the motion sampler implementation for this host."""
+        return MotionSampler
+
+    def get_geometry_builder_class(self) -> type[GeometryBuilder]:
+        """Select the geometry builder implementation for this host."""
+        return GeometryBuilder
+
+    def get_traversal_class(self) -> type[Traversal]:
+        """Select the traversal implementation for this host."""
+        return Traversal
+
+    def get_replay_class(self) -> type[ExactReplay]:
+        """Select the replay implementation for this host."""
+        return ExactReplay
+
+    def get_render_actions_class(self) -> type[RenderActions]:
+        """Select the render actions implementation for this host."""
+        return RenderActions
+
     def get_renderer_class(self) -> type[Renderer]:
         """Prefer native Metal; override with PythonRenderer for explicit CPU/reference use.
 
@@ -177,6 +234,18 @@ class WaxworksConfig(SettingsConfig):
         self.register(AssetPackBuilder, self.get_asset_pack_builder_class())
         self.register(Renderer, self.get_renderer_class())
         self.register(RenderService, RenderService)
+        self.register(PythonRenderer, PythonRenderer)
+        self.register(RayResolver, RayResolver)
+        self.register(Discovery, self.get_discovery_class())
+        self.register(JobTransport, self.get_job_transport_class())
+        self.register(OpticalExecution, self.get_optical_execution_class())
+        self.register(NvidiaAdapter, self.get_nvidia_adapter_class())
+        self.register(Execution, self.get_execution_class())
+        self.register(MotionSampler, self.get_motion_sampler_class())
+        self.register(GeometryBuilder, self.get_geometry_builder_class())
+        self.register(Traversal, self.get_traversal_class())
+        self.register(ExactReplay, self.get_replay_class())
+        self.register(RenderActions, self.get_render_actions_class())
         self.register(RepositoryTasks, self.get_repository_tasks_class())
         self.register_instance(ProductionWorkspace, self.get_production_workspace())
         self.register(ProductionManager, self.get_production_manager_class())

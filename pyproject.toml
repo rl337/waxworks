@@ -42,7 +42,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 waxworks = ["py.typed"]
-"waxworks.rendering" = ["*.metal"]
+"waxworks.rendering" = ["*.metal", "*.cu", "*.cuh"]
 "waxworks.mesh_preview" = ["*.html", "*.js"]
 "waxworks.asset_pack" = ["LICENSE", "*.md"]
 
