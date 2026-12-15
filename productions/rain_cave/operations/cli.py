@@ -50,7 +50,11 @@ class SnowBenchmark(ProductionCommand):
     def get_name(cls):return 'snow-benchmark'
     @classmethod
     def get_description(cls):return 'Compare Metal variants on the Snowdrift v1 vortex'
-    def invocation(self):return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py',[self.args.job_id]
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--instances',action='store_true')
+    def invocation(self):return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py',[self.args.job_id]+(['--instances'] if self.args.instances else [])
 
 class Preflight(ProductionCommand):
     @classmethod
