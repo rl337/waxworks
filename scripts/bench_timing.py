@@ -13,8 +13,16 @@ def clock(t):
     if t <= 38:
         return t * 40 / 86400
     sunset = 38 * 40 / 86400
+    if t <= 43:
+        return sunset
     if t < 46:
-        return sunset + 0.46 * ((t - 38) / 8) ** 2
+        # Let the last puddles leave frame before advancing into night.
+        u = t - 43
+        return (
+            sunset
+            + 0.06 * (u - 0.25 + 0.25 * max(0, 1 - 2 * u) ** 2)
+            + 0.295 * max(0, u - 2) ** 2
+        )
     if t <= 92:
         return np.interp(
             t, [46, 74, 80, 90, 92], [sunset + 0.46, 6.86, 7.86, 9.86, 10.12]

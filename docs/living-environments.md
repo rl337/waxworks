@@ -906,3 +906,14 @@ two passes side by side at quarter speed. Black areas in the left pass are
 outside the source image. The mean absolute RGB difference covers only
 shared foreground rays in source rows 281–321. It excludes the sky, the
 distant horizon and any pixels beyond the image bounds.
+
+The solar clock holds the storm's last sun direction through second 43.
+Once the camera has passed the water, twilight gives way to the first night.
+The puddle shader uses a broad warm sky lobe, a narrower reflected solar
+highlight and a Schlick approximation for the water surface. The sky lobe
+is art-directed. The first week's seven nights remain unchanged in count.
+
+In wide views the depth buffer recovers each terrain sample's world position
+for three scales of clay cracks. Their contrast falls with pixel footprint,
+vegetation cover and highlights. These shaded seams supplement the geometric
+fissures and sediment at the seed. They have no collision geometry.

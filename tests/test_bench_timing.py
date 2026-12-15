@@ -46,3 +46,12 @@ def test_storm_tilt_is_a_single_pivot():
     # Top ray clears the source image and its ground feather before translation.
     angle = tilt - camera(38)[2]
     assert f * np.tan(angle - np.arctan(9 / 32 / f)) > 9 / 32 + 23 / 576
+
+
+def test_sun_waits_until_the_camera_clears_the_pools():
+    o = StormOpening()
+    times = np.arange(38 * 24, 43 * 24 + 1) / 24
+    rays = np.array([o.solar.direction(o.initial, clock(t) * 86400) for t in times])
+    assert np.allclose(rays, rays[0])
+    assert rays[0, 2] > 0
+    assert o.solar.direction(o.initial, clock(45) * 86400)[2] < 0

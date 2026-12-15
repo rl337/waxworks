@@ -37,7 +37,7 @@ P = ct.c_void_p
 class View(ct.Structure):
     _fields_ = (
         [("w", ct.c_int), ("h", ct.c_int)]
-        + [(k, V) for k in ("eye", "right", "up", "front", "sun")]
+        + [(k, V) for k in ("eye", "right", "up", "front", "sun", "solar")]
         + [(k, ct.c_float) for k in ("f", "day", "wet", "pool", "age", "time")]
         + [("rgb", P), ("depth", P)]
     )
@@ -350,11 +350,21 @@ class Take:
         right = normalize(np.cross(front, [0, 0, 1]))
         up = np.cross(right, front)
         eye = target - d * front
-        days = clock(38 + (t - 38) * ramp(t, 40.4, 42))
+        days = clock(t)
         raw = np.array(self.opening.solar.direction(self.opening.initial, days * 86400))
         day, sun = exposure(t, raw)
+        if 43 < t < 46:
+            # Hold the indirect key through the compressed first night.
+            # A moving below-horizon key otherwise sweeps a false highlight
+            # across the wet sediment just before the first dawn.
+            morning = self.opening.solar.direction(
+                self.opening.initial, clock(46) * 86400
+            )
+            _, fill = exposure(46, morning)
+            blend = ramp(t, 43.5, 45.2)
+            sun = normalize((1 - blend) * sun + blend * fill)
         wet = 1 - 0.30 * ramp(t, 43, 74)
-        pool = 1 - ramp(t, 40.4, 47)
+        pool = 1 - ramp(t, 43, 47)
         rgb = np.zeros((H, W, 3), "f")
         depth = np.full((H, W), 1e8, "f")
         self.view = View(
@@ -365,6 +375,7 @@ class Take:
             V(*up),
             V(*front),
             V(*sun),
+            V(*raw),
             f,
             day,
             wet,
@@ -467,9 +478,9 @@ class Take:
         if blur.max() > 0:
             out = cv2.GaussianBlur(frame, (13, 13), 2.6)
             frame = np.uint8(frame * (1 - blur[..., None]) + out * blur[..., None])
-        if t < 42:
+        if t < 46:
             # Keep the sunset reflection warm until the pool is behind us.
-            warmth = 1 - ramp(t, 40.4, 42)
+            warmth = ramp(raw[2], -0.33, 0.2)
             oblique = np.clip((0.48 + height) / 0.38, 0, 1)
             gain = 1 - 0.22 * warmth * oblique
             frame = np.uint8(

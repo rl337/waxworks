@@ -147,3 +147,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   live terrain at matching angles. Track one horizon and the same pools
   until the wide texture clears the frame. Check for a stationary double
   image and a brightness step before starting the descent.
+- Follow gold reflections through the last visible puddle and delay the
+  first sunset until the seed fills the shot. Check for continuous clay
+  fractures in the wide foreground and mid-distance during the tilt.

@@ -12,7 +12,7 @@ typedef struct {
 } Vertex;
 typedef struct {
   int w, h;
-  Vec eye, right, up, front, sun;
+  Vec eye, right, up, front, sun, solar;
   float f, day, wet, pool, age, time;
   Vec *rgb;
   float *depth;
@@ -88,6 +88,67 @@ typedef struct {
   Vec p, rgb, n;
   float cover, pool;
 } Ground;
+// Resolve fractures in world space even where the mesh is too coarse
+// to represent their depth. Filter narrow seams by projected pixel size.
+static float jitter(uint32_t v) {
+  v ^= v >> 16;
+  v *= 0x7feb352du;
+  v ^= v >> 15;
+  v *= 0x846ca68bu;
+  v ^= v >> 16;
+  return (v & 65535) / 65535.f;
+}
+static float fissure(float x, float y, float pitch, float scale, float width) {
+  float u = x / scale, v = y / scale;
+  float a = u + .42f + .094f * sinf(6 * v) + .026f * sinf(23 * v + 13 * u) +
+            .009f * sinf(61 * v - 37 * u);
+  float b = v + .54f + .092f * sinf(7 * u) + .024f * sinf(17 * v - 21 * u) +
+            .007f * sinf(56 * u + 42 * v);
+  int i = floorf(a), j = floorf(b);
+  float near = 10, second = 10;
+  for (int m = i - 1; m <= i + 1; m++)
+    for (int n = j - 1; n <= j + 1; n++) {
+      uint32_t h = (uint32_t)m * 73856093u ^ (uint32_t)n * 19349663u;
+      float dx = a - m - .13f - .74f * jitter(h + 73),
+            dy = b - n - .13f - .74f * jitter(h + 89);
+      float d = dx * dx + dy * dy;
+      second = fminf(second, fmaxf(d, near));
+      near = fminf(near, d);
+    }
+  float gap = (sqrtf(second) - sqrtf(near)) * scale;
+  float w =
+      width * (.96f + .33f * sinf(7 * u + 9 * v) + .2f * sinf(27 * u - 14 * v));
+  float blur = fmaxf(w, 1.45f * pitch);
+  return (1 - smooth(gap / blur)) * w / blur;
+}
+static void clay_detail(View *v) {
+  float bare = 1 - smooth((v->age - 1) / 5);
+  if (bare <= 0)
+    return;
+  for (int j = 0; j < v->h; j++)
+    for (int i = 0; i < v->w; i++) {
+      int k = j * v->w + i;
+      float d = v->depth[k];
+      if (d > 90000 || d < 45)
+        continue;
+      Vec ray = add(v->front, add(mul(v->right, (i + .5f - v->w * .5f) / v->f),
+                                  mul(v->up, (v->h * .5f - j - .5f) / v->f)));
+      Vec p = add(v->eye, mul(ray, d));
+      float pitch = d / v->f / sqrtf(fmaxf(.11f, -ray.z));
+      float r = hypotf(p.x, p.y);
+      float line = fissure(p.x, p.y, pitch, 650, 18) * smooth((r - 65) / 185);
+      if (r > 350)
+        line = fmaxf(line, .93f * fissure(p.x, p.y, pitch, 2650, 61) *
+                               smooth((r - 350) / 900));
+      if (r < 4000)
+        line =
+            fmaxf(line, .82f * fissure(p.x, p.y, pitch, 155, 4) *
+                            smooth((r - 80) / 180) * smooth((4000 - r) / 2200));
+      float exposed = 1 - smooth((v->rgb[k].x - .14f) / .27f);
+      v->rgb[k] = mul(v->rgb[k], 1 - .91f * bare * exposed * line *
+                                         smooth((90000 - d) / 47000));
+    }
+}
 void terrain(View *v, int nx, int ny, Ground *g) {
   Vertex *lines = malloc(2 * nx * sizeof(Vertex));
   for (int j = 0; j < ny; j++) {
@@ -108,15 +169,18 @@ void terrain(View *v, int nx, int ny, Ground *g) {
       float sheen = powf(sat(dot(unit(add(ray, v->sun)), g->n)), 24);
       base = add(base, mul((Vec){.12, .136, .15}, v->wet * sheen));
       float puddle = water * smooth(v->pool);
-      float evening = smooth((42 - v->time) / 1.6f);
-      float grazing = smooth((-ray.y - .55f) * 3) * evening;
-      base = mul(base, 1 - .38f * grazing);
       if (puddle > 0) {
-        float gold = grazing * v->day;
-        puddle *= 1 - .33f * grazing;
-        Vec reflection =
-            mix((Vec){.103, .145, .194}, (Vec){.76, .49, .225}, gold);
-        base = mix(base, reflection, puddle * .83f);
+        // Warm sky spans a broad arc. Only the tight glint tracks the sun.
+        Vec reflected = {-ray.x, -ray.y, ray.z};
+        float facing = sat(dot(reflected, v->solar));
+        float fresnel = .0204f + .9796f * powf(1 - sat(ray.z), 5);
+        float glint = powf(facing, 110);
+        Vec sky = mix((Vec){.43, .265, .125}, (Vec){.86, .535, .23}, facing);
+        Vec reflection = add(mul(sky, .52f + .66f * fresnel),
+                             mul((Vec){1, .82, .49}, glint * .88f));
+        reflection = mix((Vec){.103, .145, .194}, reflection,
+                         smooth((v->solar.z + .32f) / .52f));
+        base = mix(base, reflection, puddle * .81f);
       }
       if (d > 500) {
         float drift =
@@ -136,6 +200,7 @@ void terrain(View *v, int nx, int ny, Ground *g) {
     }
   }
   free(lines);
+  clay_detail(v);
 }
 
 typedef struct {
