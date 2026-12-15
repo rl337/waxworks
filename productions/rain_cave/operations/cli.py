@@ -54,26 +54,36 @@ class SnowBenchmark(ProductionCommand):
     def add_args(cls,parser):
         super().add_args(parser)
         group = parser.add_mutually_exclusive_group()
-        group.add_argument('--wide', action='store_true', help='Test 8, 16 and 32 sample lanes')
-        group.add_argument('--shadow-audit', action='store_true', help='Check rejected sunlight rays against actual traversal')
-        group.add_argument('--compact-layout', action='store_true', help='Compare per-pixel haze queue layouts')
-        group.add_argument('--compact', action='store_true', help='Pack haze rays across five steps per pixel')
-        group.add_argument('--expanded-compact', action='store_true', help='Verify haze queues with expanded crystal geometry')
-        group.add_argument('--shadow-mask', action='store_true', help='Compare precomputed shadow reach masks')
-        group.add_argument('--shadow-grid', action='store_true', help='Compare conservative sunlight grids on instances')
-        group.add_argument('--expanded-grid', action='store_true', help='Compare conservative sunlight grids on expanded crystals')
-        group.add_argument('--expanded-shader', action='store_true', help='Verify sample lanes against expanded crystal geometry')
-        group.add_argument('--instances', action='store_true', help='Compare crystal geometry strategies')
-        group.add_argument('--shadow-cost', action='store_true', help='Isolate volume and surface shadow costs')
-        group.add_argument('--shader-cost', action='store_true', help='Measure Snowdrift effects with diagnostic omissions')
-        group.add_argument('--shader', action='store_true', help='Test full-quality Snowdrift shading')
-        group.add_argument('--tlas', action='store_true', help='Compare periodic and per-frame instance tree builds')
+        for option, description in (
+            ("--wide", "Test 8, 16 and 32 sample lanes"),
+            ("--shadow-audit", "Check rejected sunlight rays against actual traversal"),
+            ("--pressure-large", "Test 256 through 1024 threads against a single SIMD group"),
+            ("--pressure-groups", "Sweep actual threadgroup sizes on expanded crystals"),
+            ("--pressure-split", "Separate snow specialisation and deferred normals"),
+            ("--pressure-expanded", "Verify specialisation against the expanded reference"),
+            ("--pressure-retest", "Compare specialised direct, grid and packed traversal"),
+            ("--pressure", "Profile Snowdrift shader resource pressure"),
+            ("--pressure-grid", "Profile resource pressure with sunlight rejection"),
+            ("--pressure-queue", "Profile resource pressure with compacted rays"),
+            ("--compact-layout", "Compare per-pixel haze queue layouts"),
+            ("--compact", "Pack haze rays across five steps per pixel"),
+            ("--expanded-compact", "Verify haze queues with expanded crystal geometry"),
+            ("--shadow-mask", "Compare precomputed shadow reach masks"),
+            ("--shadow-grid", "Compare conservative sunlight grids on instances"),
+            ("--expanded-grid", "Compare conservative sunlight grids on expanded crystals"),
+            ("--expanded-shader", "Verify sample lanes against expanded crystal geometry"),
+            ("--instances", "Compare crystal geometry strategies"),
+            ("--shadow-cost", "Isolate volume and surface shadow costs"),
+            ("--shader-cost", "Measure Snowdrift effects with diagnostic omissions"),
+            ("--shader", "Test full-quality Snowdrift shading"),
+            ("--tlas", "Compare periodic and per-frame instance tree builds"),
+        ):
+            group.add_argument(option, dest="suite", action="store_const", const=option, help=description)
 
     def invocation(self):
         args = [self.args.job_id]
-        for option in ('instances', 'tlas', 'shader_cost', 'shadow_cost', 'shader', 'wide', 'expanded_shader', 'shadow_grid', 'expanded_grid', 'shadow_mask', 'shadow_audit', 'compact', 'expanded_compact', 'compact_layout'):
-            if getattr(self.args, option):
-                args.append('--' + option.replace('_', '-'))
+        if self.args.suite:
+            args.append(self.args.suite)
         return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
 
 class Preflight(ProductionCommand):
