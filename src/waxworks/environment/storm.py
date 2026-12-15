@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import asdict, dataclass, replace
-from math import isfinite
+from math import cos, isfinite, radians, sin, sqrt, tau
 
 
 @dataclass(frozen=True)
@@ -214,12 +214,52 @@ class StormApproach:
 
 
 @dataclass(frozen=True)
+class SolarCycle:
+    """Rotate the initial west-facing camera ray about Earth's polar axis."""
+
+    latitude: float = 39.8
+
+    def direction(self, cell, elapsed):
+        """Unit vector in north, west, up coordinates at elapsed weather seconds."""
+        lat = radians(self.latitude)
+        a, b = cos(lat), sin(lat)
+        x, z = cell.sun_x, cell.sun_z
+        length = sqrt(1 + x * x + z * z)
+        phase = tau * (elapsed % 86400) / 86400
+        c, s = cos(phase), sin(phase)
+        axial = a * x + b * z
+        return (
+            (x * c + b * s + a * axial * (1 - c)) / length,
+            (c + (a * z - b * x) * s) / length,
+            (z * c - a * s + b * axial * (1 - c)) / length,
+        )
+
+    def lighting(self, cell, elapsed):
+        """Return projected evening light and a separate diffuse daylight weight."""
+        x, y, z = self.direction(cell, elapsed)
+
+        def smooth(v):
+            u = max(0, min(1, v))
+            return u * u * (3 - 2 * u)
+
+        daylight = smooth((z + 0.22) / 0.46)
+        beam = smooth(z / 0.16) * smooth(y / 0.5)
+        return replace(
+            cell,
+            sun_x=max(-1, min(1, x / max(0.1, y))),
+            sun_z=max(0.001, min(1, z / max(0.1, y))),
+            sun_strength=cell.sun_strength * beam,
+        ), daylight
+
+
+@dataclass(frozen=True)
 class StormOpening:
     """Wide shot in screen seconds, before the zoom into the wet hollow."""
 
     initial: StormCell = StormApproach().initial
     duration: int = 38
     rate: int = 40
+    solar: SolarCycle = SolarCycle()
 
     def sample(self, seconds):
         if not 0 <= seconds <= self.duration:
@@ -235,7 +275,7 @@ class StormOpening:
             distance_km=26 - 20 * ramp(0, 30),
             haze=self.initial.haze * cover,
         )
-        return cell
+        return self.solar.lighting(cell, seconds * self.rate)[0]
 
 
 @dataclass(frozen=True)

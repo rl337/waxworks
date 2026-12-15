@@ -347,6 +347,7 @@ def run(
     approach=None,
     cluster=False,
     charged=False,
+    cycle=False,
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
@@ -456,7 +457,7 @@ def run(
     data = np.empty((height, width, 3), "uint8")
     with ThreadPoolExecutor(12) as pool:
 
-        def render(t):
+        def render(t, solar_time=None):
             source = None
             if opening:
                 index = round(t * 24 / opening.rate)
@@ -471,8 +472,12 @@ def run(
                         break
             if opening:
                 current = opening.sample(t / opening.rate)
+                if solar_time is not None:
+                    current, daylight = opening.solar.lighting(
+                        opening.initial, solar_time
+                    )
                 water = history.sample(index, grid)
-                for key in ("distance_km", "haze"):
+                for key in ("distance_km", "haze", "sun_x", "sun_z", "sun_strength"):
                     block[list(values).index(key)] = getattr(current, key)
             elif approach:
                 block[list(values).index("distance_km")] = approach.sample(
@@ -530,7 +535,22 @@ def run(
                 )
                 if source is not None and (not charged or flash.grounded):
                     result = strike_light(result, flash, energy)
-                return wet_bench(result, elevation, water) if opening else result
+                if opening:
+                    result = wet_bench(result, elevation, water)
+                if solar_time is not None:
+                    # Fixed exposure floor preserves detail through blue hour.
+                    night = np.array([0.22, 0.39, 0.74], dtype="f")
+                    rgb = np.asarray(result) * (night + (1 - night) * daylight)
+                    altitude = opening.solar.direction(opening.initial, solar_time)[2]
+                    noon = np.clip((altitude - 0.14) / 0.47, 0, 1)
+                    noon = noon * noon * (3 - 2 * noon)
+                    # Cool the warm colour key most in the sky and bright reflections.
+                    mix = noon * np.clip(rgb[:, :, 0:1] / 200, 0, 1)
+                    rgb += mix * (
+                        rgb[:, :, 0:1] * np.array([0.69, 0.91, 1.05], dtype="f") - rgb
+                    )
+                    result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
+                return result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
 
@@ -578,13 +598,20 @@ def run(
         if opening:
             frames = opening.duration * 24
             rate = opening.rate
+        if cycle:
+            frames = 24 * 24
+            path = OUTPUT / "solar-cycle.mp4"
         writer = ff.write_frames(
             str(path), (width, height), fps=24, quality=9, macro_block_size=1
         )
         writer.send(None)
         try:
             for i in range(frames):
-                frame = render(rate * i / 24)
+                if cycle:
+                    end = opening.duration * opening.rate
+                    frame = render(end, end + 86400 * i / frames)
+                else:
+                    frame = render(rate * i / 24)
                 if timelapse and not backlit and i in (0, 72, 144, 216, 288, 359):
                     frame.save(OUTPUT / f"timelapse-{i:03}.jpg", quality=95)
                 if i % 48 == 0:
@@ -605,6 +632,7 @@ if __name__ == "__main__":
     source.add_argument(
         "--opening", dest="cluster", action="store_const", const="opening"
     )
+    source.add_argument("--cycle", action="store_true")
     source.add_argument("--charged", action="store_true")
     source.add_argument("--cluster", choices=("tight", "wide"))
     source.add_argument("--approach", action="store_true")
@@ -612,7 +640,9 @@ if __name__ == "__main__":
     source.add_argument("--preset", choices=presets())
     source.add_argument("--recipe", type=Path)
     args = parser.parse_args()
-    if args.charged:
+    if args.cycle:
+        args.timelapse = True
+    if args.charged or args.cycle:
         args.cluster = "opening"
     name = args.preset or "sunlight"
     cell = presets()[name] if args.preset or args.sun else None
@@ -636,4 +666,5 @@ if __name__ == "__main__":
         approach,
         args.cluster,
         args.charged,
+        args.cycle,
     )

@@ -304,3 +304,18 @@ def test_particle_discharge_endpoints_and_replay(tmp_path, monkeypatch):
     bright = patch(source) - patch(None)
     grid[24:38, 35:47, 110:130] = 1
     assert bright > 50 and patch(source) - patch(None) < bright * 0.2
+
+
+def test_solar_motion_and_loop():
+    opening = StormOpening()
+    sun = opening.solar
+    cell = opening.initial
+    end = opening.sample(38)
+    assert end.sun_x > cell.sun_x and end.sun_z < cell.sun_z
+    assert end == opening.sample(38)
+    assert sun.direction(cell, 0) == sun.direction(cell, 86400)
+    samples = [sun.lighting(cell, i * 150) for i in range(577)]
+    assert samples[0] == samples[-1]
+    assert min(d for _, d in samples) == 0
+    assert max(abs(a[1] - b[1]) for a, b in zip(samples, samples[1:])) < 0.04
+    assert all(c.sun_strength == 0 for c, d in samples if d == 0)

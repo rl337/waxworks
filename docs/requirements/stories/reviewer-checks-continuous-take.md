@@ -76,3 +76,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   patch receives rain. Resolve nearby falling drops from the local rain
   volume. Only actual contacts may start splashes or ripples. Existing
   waves may decay after the rain stops. Wet soil alone cannot emit impacts.
+- Verify the sun follows elapsed weather time and seeking preserves its
+  direction. Review a lightning-free cycle with gradual twilight, readable
+  night shadows and no exposure jump at the loop boundary.

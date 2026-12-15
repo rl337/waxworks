@@ -326,7 +326,7 @@ cells at full development.
 
 Run `python scripts/storm_study.py --opening --timelapse` for 912 frames
 at 24 fps. Omit the last flag for ten stills including the exact endpoint.
-The 38-second study holds the camera and sun fixed. Each second advances
+The 38-second study holds the camera fixed as the sun descends. Each second advances
 40 seconds of weather. The central tower builds from low particles first.
 Two flanks follow, with staggered onset and erosion. The last fragments
 drift right and clear before the camera moves. Rain samples earlier
@@ -398,3 +398,24 @@ along the perturbed channel. At each cloud sample estimate attenuation
 toward each active point, then weight scattered light by remaining
 transmission toward the lens. Neutral cloud particles participate in
 both paths. No foreground glow is composited for internal lightning.
+
+
+### Solar motion and viewing rhythm
+
+The opening assumes a west-facing view at 39.8 degrees north. The initial
+art-directed sun direction fixes the seasonal angle. Rotate it once per
+86,400 weather seconds. The storm advances 1,520 seconds, so its light
+moves through 6.33 degrees of hour angle. Use the full direction for
+future plant shadows. The storm shader projects only forward sunlight.
+
+Run `python scripts/storm_study.py --cycle` for a silent 24-second loop
+over the final wet bench. Hold storm geometry and accumulated water fixed
+while advancing the sun. Diffuse twilight fades across a wider interval
+than direct sun, with a blue night exposure floor. Noon uses a colour
+correction on the painted landscape. This study excludes lightning.
+
+For rapid growth spanning many days, keep visible lighting on a slower
+clock. Show a few representative sunsets and use changing shadow direction
+between them. Ease into real time for pollinators without resetting solar
+phase. Check the decoded loop seam and local highlights as well as frame
+averages before choosing the final cadence.
