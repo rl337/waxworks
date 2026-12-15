@@ -78,8 +78,8 @@ def flight(t):
 class Patch(Board):
     clearings = (A, B, C)
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
         self.cups = [pack(Poppy.sample(k).flower()) for k in [1, 5, 1]]
         self.home = pack(self.first.flower(0), 1000)
         self.visits = np.array(

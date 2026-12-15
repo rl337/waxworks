@@ -20,6 +20,8 @@ class Budget:
 
 
 class StormCuda:
+    uhd = False
+
     def __init__(self, graph, host, morning=False, mist=False, air_study=False):
         self.air_study = air_study
         self.mist = mist or morning or air_study
@@ -41,7 +43,7 @@ class StormCuda:
                 + coverage.tobytes()
                 + (bow_table().tobytes() if self.morning else b"")
             )
-        if len(self.records) >= 12:
+        if len(self.records) >= (2 if self.uhd else 12):
             raise ValueError("At most twelve storm frames")
         record = struct.pack("<fii", t, samples, int(source is not None)) + bytes(block)
         if source is not None:
@@ -61,7 +63,8 @@ class StormCuda:
         entries = {
             "scene": scene,
             "storm_air.cuh": (root / "storm_air.cuh").read_bytes(),
-            "inspection_host.cu": (b"#define AIR_STUDY 1\n" if self.air_study else b"")
+            "inspection_host.cu": (b"#define UHD 1\n" if self.uhd else b"")
+            + (b"#define AIR_STUDY 1\n" if self.air_study else b"")
             + (b"#define MIST 1\n" if self.mist else b"")
             + (b"#define MORNING 1\n" if self.morning else b"")
             + (root / "storm_cuda.cu").read_bytes(),
@@ -81,7 +84,7 @@ class StormCuda:
             batch_size=len(keys),
         )
         print(common, flush=True)
-        self.results = decode(data, keys, common, self.morning, self.mist)
+        self.results = decode(data, keys, common, self.morning, self.mist, self.uhd)
 
     def __call__(self, grid, lut, block, source, t, samples, coverage, *outputs):
         self.stats, raw = self.results[t]
@@ -93,16 +96,19 @@ class StormCuda:
 FRAME_BYTES = 576 * 324 * 3 + 144 * 81 * 4
 
 
-def decode(data, keys, common, morning=False, mist=False):
+def decode(data, keys, common, morning=False, mist=False, uhd=False):
     size = (
         FRAME_BYTES + (288 * 162 * 4 if mist else 0) + (576 * 324 * 3 if morning else 0)
     )
+    if uhd:
+        size = 3840 * 2160 * 17 // 4
+    passes = 1 if uhd else 5
     results = {}
     for key in keys:
-        *times, data = data.split(b"\n", 5)
+        *times, data = data.split(b"\n", passes)
         times = list(map(float, times))
         if (
-            len(times) != 5
+            len(times) != passes
             or not all(np.isfinite(t) and t >= 0 for t in times)
             or len(data) < size
         ):

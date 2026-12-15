@@ -50,11 +50,28 @@ template<class T> T *buffer(size_t n,bool upload=true){
     }
     return device;
 }
+#ifdef UHD
+__global__ void resolve(const uint8_t* src,uint8_t* dst){
+    int i=blockIdx.x*blockDim.x+threadIdx.x,j=blockIdx.y*blockDim.y+threadIdx.y;
+    if(i>=3840||j>=2160)return;
+    for(int c=0;c<3;c++){
+        int k=(2*j*7680+2*i)*3+c;
+        int sum=src[k]+src[k+3]+src[k+23040]+src[k+23043];
+        dst[(j*3840+i)*3+c]=(sum+2)/4;
+    }
+}
+#endif
 int main(){
     static_assert(sizeof(Storm)==24*sizeof(float));
-    constexpr int w=576,h=324,low=w*h/16,bytes=w*h*3+low*4;
+#ifdef UHD
+    constexpr int w=3840,h=2160,passes=1,limit=2;
+    auto *sky=buffer<uint8_t>(w*h*12,false);
+#else
+    constexpr int w=576,h=324,passes=5,limit=12;
+#endif
+    constexpr int low=w*h/16,bytes=w*h*3+low*4;
     int count;
-    if(fread(&count,4,1,stdin)!=1||count<1||count>12)return 4;
+    if(fread(&count,4,1,stdin)!=1||count<1||count>limit)return 4;
     auto *lut=buffer<float>(128*128*128);
     auto *coverage=buffer<uint8_t>(low);
 #ifdef MORNING
@@ -64,7 +81,7 @@ int main(){
     constexpr int base=bytes;
 #endif
 #ifdef MIST
-    constexpr int size=base+288*162*4;
+    constexpr int size=base+w*h;
 #else
     constexpr int size=base;
 #endif
@@ -88,10 +105,16 @@ int main(){
         Storm *cfg=buffer<Storm>(1);
         auto *node=flash?buffer<float>(36):nullptr;
         auto *grid=buffer<float>(NX*NY*NZ);
-        for(int pass=0;pass<5;pass++){
+        for(int pass=0;pass<passes;pass++){
             dim3 block(32,WW_BLOCK_SIZE/32);
             check(cudaEventRecord(a));
+#ifdef UHD
+            sunset<<<dim3(240,(2*h+block.y-1)/block.y),block>>>(grid,lut,cfg,sky,2*w,0,2*h,t,samples,node);
+            check(cudaGetLastError());
+            resolve<<<dim3(120,(h+block.y-1)/block.y),block>>>(sky,rgb);
+#else
             sunset<<<dim3((w+31)/32,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb,w,0,h,t,samples,node);
+#endif
             check(cudaGetLastError());
             illuminate<<<dim3((w/4+31)/32,(h/4+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+w*h*3,rgb+w*h*3+low*3,coverage,w/4,0,h/4,t);
             check(cudaGetLastError());
@@ -100,7 +123,7 @@ int main(){
             check(cudaGetLastError());
 #endif
 #ifdef MIST
-            air<<<dim3(9,(162+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+base,coverage,t,stage);
+            air<<<dim3((w/2+31)/32,(h/2+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+base,coverage,t,stage,w/2,h/2);
             check(cudaGetLastError());
 #endif
             check(cudaEventRecord(b));check(cudaEventSynchronize(b));

@@ -47,12 +47,14 @@ def second(t):
 
 
 class Route:
-    def __init__(self, stem=STEM):
+    def __init__(self, stem=STEM, *, density=0.32):
         self.stem = stem
         self.first = ArchedVisit()
         self.next = FlowerLoad()
         assets = build_injector(WaxworksConfig()).inject(AssetActions)
-        self.bee = assets.bumblebee(length_m=0.016, density=0.32, pollen=0.28, seed=41)
+        self.bee = assets.bumblebee(
+            length_m=0.016, density=density, pollen=0.28, seed=41
+        )
 
     def worker(self, t, phase):
         if t <= 11:

@@ -56,7 +56,9 @@ class View(ct.Structure):
 
 def native():
     OUT.mkdir(exist_ok=True, parents=True)
-    lib = OUT / "bench.so"
+    import os
+
+    lib = OUT / f"bench-{os.getpid()}.so"
     subprocess.run(
         [
             "clang",
@@ -74,6 +76,7 @@ def native():
         check=True,
     )
     n = ct.CDLL(str(lib.resolve()))
+    lib.unlink()
     n.objects.argtypes = [P, ct.c_int, P, P, ct.c_float]
     n.terrain.argtypes = [P, ct.c_int, ct.c_int, P]
     n.shadows.argtypes = [P, P]
@@ -158,12 +161,21 @@ def sky_plate():
 
 
 class Take:
-    def __init__(self, *, plate_factory=sky_plate):
+    def __init__(self, *, plate_factory=sky_plate, size=(W, H), ss=1):
+        self.size = size
+        self.ss = ss
+        W, H = size
+        self.scale = W / 576
         self.n = native()
         self.g = Grassland()
         self.air = Airflow(self.g.seed)
         self.opening = StormOpening()
-        if not (ROOT / "bench/grains.npz").is_file():
+        grains = ROOT / "bench/grains.npz"
+        rebuild = not grains.is_file()
+        if not rebuild:
+            with np.load(grains) as cached:
+                rebuild = "damp" not in cached.files
+        if rebuild:
             import seed_bench
 
             seed_bench.OUT.mkdir(parents=True, exist_ok=True)
@@ -196,7 +208,7 @@ class Take:
         if self.plate is None:
             return
         self.foreground = self.frame(38, ground_only=True)
-        self.wide_mask = np.clip((self.j - 230) / 49, 0, 1)
+        self.wide_mask = np.clip((self.j / self.scale - 230) / 49, 0, 1)
         self.wide_mask = (self.wide_mask**2 * (3 - 2 * self.wide_mask))[..., None]
         self.wide = self.wide_frame(-1)
 
@@ -207,7 +219,8 @@ class Take:
         final = self.plate[-1]
         # Preserve the storm's ambient exposure and transient rain detail
         # without importing its painted puddle boundaries into the terrain.
-        light = storm[255:].mean((0, 1)) / final[255:].mean((0, 1))
+        horizon = round(255 * self.scale)
+        light = storm[horizon:].mean((0, 1)) / final[horizon:].mean((0, 1))
         difference = storm.astype("f") - final
         transient = difference - cv2.GaussianBlur(difference, (7, 7), 1.35)
         ground = self.foreground * light + 0.64 * transient
@@ -372,6 +385,7 @@ class Take:
     def frame(self, t, *, layers=None, ground_only=False, wind_time=None):
         if t < 38:
             return self.wide_frame(round((t - 29) * FPS))
+        W, H = self.size
         age = spring(t)
         stem, bolt, stretch = dr.scape(
             53, np.random.default_rng(22).uniform(-6, 6), age, 1.4 * dr.UP
@@ -401,19 +415,19 @@ class Take:
             sun = normalize((1 - blend) * sun + blend * fill)
         wet = 1 - 0.30 * ramp(t, 43, 74)
         pool = 1 - ramp(t, 43, 47)
-        rgb = np.zeros((H, W, 3), "f")
-        depth = np.full((H, W), 1e8, "f")
+        rgb = np.zeros((H * self.ss, W * self.ss, 3), "f")
+        depth = np.full(rgb.shape[:2], 1e8, "f")
         wind = self.air.grid(t if wind_time is None else wind_time) if t > 48 else None
         self.view = View(
-            W,
-            H,
+            W * self.ss,
+            H * self.ss,
             V(*eye),
             V(*right),
             V(*up),
             V(*front),
             V(*sun),
             V(*raw),
-            f,
+            f * self.ss,
             day,
             wet,
             pool,
@@ -464,7 +478,9 @@ class Take:
         if plant is not None:
             self.draw(*plant, 0.4)
         if t >= 94:
-            organs = list(dr.draba(np.random.default_rng(22), 53, age, sparse=True))
+            organs = list(
+                dr.draba(np.random.default_rng(22), 53, age, sparse=self.ss == 1)
+            )
             stem_air = V()
             self.n.sample_air(ct.byref(self.view), V(*self.draba), stem_air)
             points = np.concatenate([o[1] for o in organs]) + self.draba
@@ -486,8 +502,21 @@ class Take:
                 self.sites.ctypes.data,
                 self.contacts.ctypes.data,
             )
+        if self.ss > 1:
+            # Resolve linear triangle coverage before tone mapping. Preserve
+            # nearest depth for shadow and focus queries at silhouette edges.
+            uncovered = cv2.resize(
+                (depth > 1e7).astype("f"), self.size, interpolation=cv2.INTER_AREA
+            )
+            rgb = cv2.resize(rgb, self.size, interpolation=cv2.INTER_AREA)
+            depth = depth.reshape(H, self.ss, W, self.ss).min(axis=(1, 3))
+            self.view.w = W
+            self.view.h = H
+            self.view.f = f
+            self.view.rgb = rgb.ctypes.data
+            self.view.depth = depth.ctypes.data
         height = front[2] + (H / 2 - self.j) * up[2] / f
-        sky = depth > 1e7
+        sky = depth > 1e7 if self.ss == 1 else uncovered > 0
         # Maintain a readable floor in moonlight.
         twilight = 4 * day * (1 - day)
         occlusion = np.zeros((H, W), "f")
@@ -517,7 +546,10 @@ class Take:
                         + np.clip((0.011 - radius) * 530, 0, 1) * 3
                     )
                     color += strength * glow[:, None] * (1 - ramp(t, 89.5, 92))
-            rgb[sky] = color
+            if self.ss > 1:
+                rgb[sky] += color * uncovered[sky, None]
+            else:
+                rgb[sky] = color
         tint = (
             np.array([0.44, 0.62, 0.93]) * (1 - day)
             + day * np.array([1.04, 1, 0.89])
@@ -529,7 +561,7 @@ class Take:
         light -= np.maximum(light - 0.54, 0) ** 2 / (np.maximum(light - 0.54, 0) + 0.52)
         frame = np.clip(light, 0, 1) ** 0.455
         frame = np.uint8(255 * np.clip(frame + self.noise[:, :, None], 0, 1))
-        if d > 40:
+        if d > 40 and self.ss == 1:
             frame = cv2.GaussianBlur(frame, (3, 3), 0.56)
         # Depth-dependent defocus keeps attention on the focus plane.
         blur = np.clip(
@@ -566,10 +598,11 @@ class Take:
             if layers is not None:
                 layers(t, self.wide, frame, u0, v0)
             # Only crossfade where both images already see the same geometry.
+            v0 = v0 / self.scale
             a = np.clip((v0 - 281) / 40, 0, 1) * ramp(t, 38, 38.5)
             a = np.maximum(a, np.clip((v0 - 321) / 2, 0, 1))
             # At the sides, leave the texture before reaching its last texel.
-            side = np.clip((14 - np.minimum(u0, W - 1 - u0)) / 14, 0, 1)
+            side = np.clip((14 - np.minimum(u0, W - 1 - u0) / self.scale) / 14, 0, 1)
             a = np.maximum(a, side * np.clip((v0 - 256) / 25, 0, 1) * ramp(t, 38, 38.5))
             a = (a * a * (3 - 2 * a))[..., None]
             frame = np.uint8(np.rint(prior * (1 - a) + frame * a))

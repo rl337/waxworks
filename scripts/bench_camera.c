@@ -470,6 +470,11 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
   float late = smooth(days / timing.fill);
   float length = s.size * (fine ? 11 : 8.5f) * (1 + .46f * late) *
                  (1 + .54f * edge * late);
+  // Contact solving depends on angular size, not the supersampling grid.
+  float contactPixels = pixels * 576.f / v->w;
+  // Retain extra geometric detail for UHD without promoting every blade
+  // in a distant field to the full macro tessellation.
+  pixels *= sqrtf(576.f / v->w);
   int shoots = pixels < 2 ? 1 : pixels < 4 ? 2 : fine ? 8 : 7;
   int rows = pixels > 90 ? 24 : pixels > 30 ? 13 : pixels > 5 ? 6 : 2;
   int strips = pixels > 180  ? (fine ? 6 : 16)
@@ -561,7 +566,7 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
       last = collar;
       Vec path[25], offset = {0};
       float radii[25];
-      float contact = canopy ? smooth((pixels - 38) / 26) : 0;
+      float contact = canopy ? smooth((contactPixels - 38) / 26) : 0;
       Vertex prev[17], cur[17];
       float opening =
           leaf * (1 - .225f * k) * (.92f + .17f * sinf(phase + 2 * k));

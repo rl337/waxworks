@@ -46,7 +46,7 @@ def small_bee(stroke):
         )
 
 
-def field(clearings=()):
+def field(clearings=(), detailed=False):
     rng = np.random.default_rng(41)
     chunks = []
 
@@ -84,7 +84,40 @@ def field(clearings=()):
         b = a + rng.uniform([-16, -12, 9], [16, 12, 34], (count, 3))
         b[(x < 130) & (abs(y) < 120), 2] *= 0.36
         c = rng.uniform(0.46, 1.4, (count, 1)) * [0.12, 0.249, 0.036]
-        add(np.stack([a - [2, 1, 0], a + [2, 1, 0], b], 1), c)
+        if detailed:
+            # Taper, fold and twist blades continuously from collar to tip.
+            theta = np.arctan2(b[:, 1] - y, b[:, 0] - x)
+            reach = b - a
+
+            def section(u):
+                angle = theta + 0.55 * u
+                half = (1.85 + 0.65 * np.sin(theta * 3)) * (1 - u**2)
+                side = (
+                    np.c_[-np.sin(angle), np.cos(angle), np.zeros_like(x)]
+                    * half[:, None]
+                )
+                mid = a + reach * [u**1.55, u**1.55, u + 0.24 * np.sin(np.pi * u)]
+                ridge = mid.copy()
+                ridge[:, 2] += 0.26 * half
+                return mid - side, ridge, mid + side
+
+            previous = section(0)
+            for step in range(1, 7):
+                u = step / 6
+                current = section(u)
+                for k in (0, 1):
+                    lo, hi = previous[k : k + 2]
+                    left, right = current[k : k + 2]
+                    tint = (
+                        c * (0.37 + 0.69 * u) * (0.9 + 0.17 * k) * [1 + 0.18 * u, 1, 1]
+                    )
+                    add(
+                        np.stack((lo, hi, left, left, hi, right), 1),
+                        np.repeat(tint, 2, axis=0),
+                    )
+                previous = current
+        else:
+            add(np.stack([a - [2, 1, 0], a + [2, 1, 0], b], 1), c)
     for scarlet in (True, False):
         x, y = rng.uniform([-400, -55], [1900, 1900], (5300, 2)).T
         ok = (y > 85) | (x > 510) | ((x > 185) & (y > 46))
@@ -119,10 +152,12 @@ class Board(Route):
 
     clearings = ()
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, *, size=(W, H), density=0.32):
+        super().__init__(density=density)
+        self.size = size
+        W, H = size
         self.n = native()
-        self.field = field(self.clearings)
+        self.field = field(self.clearings, detailed=W > 1536)
         self.gold = pack(Poppy.sample(1).flower())
         self.extras = [pack(small_bee(i)) for i in [-2, 1, 3]]
         self.rng = np.random.default_rng(90)
@@ -134,6 +169,7 @@ class Board(Route):
         )
 
     def render(self, t):
+        W, H = self.size
         phase = (t * 169.35) % 1
         pose, rot, pos = self.worker(t, phase)
         center = pos + rot[2] * 5.5
@@ -191,8 +227,23 @@ class Board(Route):
         blur = np.clip((abs(1 - focus / np.maximum(depth, 1)) - 0.135) * 2.3, 0, 1) * (
             1 - 0.67 * ramp(t, 22, 28)
         )
-        im = np.uint8(255 * np.clip(rgb * 1.36, 0, 1) ** 0.455)
-        im = cv2.resize(im, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+        if W > 1536:
+            import ctypes as ct
+
+            rgb = cv2.resize(rgb, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+            depth = depth[::2, ::2].copy()
+            mask = np.zeros_like(depth)
+            self.view.w = W // 2
+            self.view.h = H // 2
+            self.view.f *= 0.5
+            self.view.depth = depth.ctypes.data
+            self.view.rgb = rgb.ctypes.data
+            self.n.shadows(ct.byref(self.view), mask.ctypes.data)
+            rgb *= 1 - 0.38 * cv2.GaussianBlur(mask, (9, 9), 1.8)[:, :, None]
+            im = np.uint8(255 * np.clip(rgb * 1.36, 0, 1) ** 0.455)
+        else:
+            im = np.uint8(255 * np.clip(rgb * 1.36, 0, 1) ** 0.455)
+            im = cv2.resize(im, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
         blur = cv2.resize(blur, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
         soft = cv2.GaussianBlur(im, (19, 19), 3.3)
         return np.uint8(im * (1 - blur[:, :, None]) + soft * blur[:, :, None])

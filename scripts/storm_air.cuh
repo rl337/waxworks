@@ -32,16 +32,16 @@ __device__ float mineral(const float *p,float x,float y,float z,float t,float wi
     return lifted*(.055f*expf(-z/.55f)+.51f*plume*expf(-z/.105f));
 }
 __global__ void air(const float *grid,const float *p,const Storm *cfg,uint8_t *out,
-                    const uint8_t *mask,float t,int stage){
+                    const uint8_t *mask,float t,int stage,int w,int h){
     int i=blockIdx.x*blockDim.x+threadIdx.x,j=blockIdx.y*blockDim.y+threadIdx.y;
-    if(i>=288||j>=162)return;
+    if(i>=w||j>=h)return;
 #ifdef MORNING
     int facing=-1;
 #else
     int facing=1;
 #endif
-    float u=((i+.5f)/288-.5f)*1.62f,v=(.72f-(j+.5f)/162)*.91125f;
-    float ground=.12f+12.88f*expf(-35*fmaxf(0,-v)),land=mask[(j/2)*144+i/2]/255.f;
+    float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)/h)*.91125f;
+    float ground=.12f+12.88f*expf(-35*fmaxf(0,-v)),land=mask[(j/2)*(w/2)+i/2]/255.f;
     float mu=(facing+u*cfg->sun_x+v*cfg->sun_z)/sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
     float phase=.78f+1.95f/(1+28*(1-mu));
     float wake=ease(sat((t-470)/530))*(1-.52f*ease(sat((t-1210)/360)));
@@ -71,7 +71,7 @@ __global__ void air(const float *grid,const float *p,const Storm *cfg,uint8_t *o
     direct*=phase*cfg->sun_strength;
     dustLight*=cfg->sun_strength*(.67f+1.42f/(1+13*(1-mu)));
     float waterWeight=fmaxf(0,1-tr-dustWeight);
-    int idx=4*(j*288+i);
+    int idx=4*(j*w+i);
     out[idx]=255*sat(.26f*waterWeight+.81f*direct+.37f*dustWeight+.78f*dustLight);
     out[idx+1]=255*sat(.36f*waterWeight+.66f*direct+.30f*dustWeight+.52f*dustLight);
     out[idx+2]=255*sat(.46f*waterWeight+.44f*direct+.24f*dustWeight+.29f*dustLight);

@@ -72,3 +72,25 @@ def test_storm_batch_preserves_binary_boundaries(morning, mist):
     for invalid in (body[:-1], body + b"x", body.replace(b"1.2", b"nan", 1)):
         with pytest.raises(ValueError):
             decode(invalid, [19, 4], {}, morning, mist)
+
+
+def test_draft_readback_includes_resolved_sky_lighting_and_mist():
+    from scripts.storm_cuda import decode
+
+    pixels = 3840 * 2160
+    size = 3 * pixels + 4 * (pixels // 16) + 4 * (pixels // 4)
+    assert 2 * size < 104_000_000 < 3 * size
+    with pytest.raises(ValueError):
+        decode(b"245.2\nshort", [397], {}, mist=True, uhd=True)
+    stats, image = decode(b"245.2\n" + bytes(size), [397], {}, mist=True, uhd=True)[397]
+    assert stats["kernel_ms"] == [245.2]
+    assert len(image) == size
+
+
+def test_draft_accepts_only_complete_uhd_frames(tmp_path, monkeypatch):
+    from scripts import reed_draft
+
+    monkeypatch.setattr(reed_draft, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="Bad UHD frame"):
+        reed_draft.encode(12, [np.zeros((324, 576, 3), dtype=np.uint8)])
+    assert not reed_draft.segment(12).exists()

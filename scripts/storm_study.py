@@ -410,8 +410,11 @@ def foreground_rain(frame, plan, index, pool, air=None):
                     color = (212, 225, 232)
                     gain = 1.0
                     if air is not None:
-                        row = min(161, max(0, int((y - a) * 162 / h)))
-                        col = min(287, max(0, int((x - a * drift) * 288 / w)))
+                        row = min(len(air) - 1, max(0, int((y - a) * len(air) / h)))
+                        col = min(
+                            air.shape[1] - 1,
+                            max(0, int((x - a * drift) * air.shape[1] / w)),
+                        )
                         # Scattered light along this line of sight is a proxy
                         # for the local illumination of a foreground streak.
                         warm = min(
@@ -524,6 +527,7 @@ def run(
     cycle=False,
     detail=False,
     schedule=None,
+    uhd=False,
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
@@ -613,6 +617,8 @@ def run(
         (OUTPUT / f"{study}.json").write_text(
             json.dumps(asdict(opening or approach), indent=2)
         )
+    if uhd:
+        width = 3840
     land = landscape(width)
     if approach:
         # Keep the horizon fixed while lowering the apparent relief of
@@ -623,16 +629,35 @@ def run(
         land.paste(ridge, (0, half - ridge.height))
     height = land.height
     if opening:
-        history = RainHistory(native, lut, block, opening, width, height)
+        history = RainHistory(
+            native, lut, block, opening, 576 if uhd else width, 324 if uhd else height
+        )
         elevation = np.asarray(Image.fromarray(noise(246, 7, 3.6)).resize(land.size))
     replay = (
-        RainHistory(native, lut, block, opening, width, height) if schedule else None
+        RainHistory(native, lut, block, opening, width, height)
+        if schedule and not uhd
+        else None
     )
     drops = (
-        plan_drops(history, grid, elevation, checkpoint=schedule is not None)
+        plan_drops(
+            history,
+            grid,
+            np.asarray(Image.fromarray(elevation).resize((576, 324)))
+            if uhd
+            else elevation,
+            checkpoint=schedule is not None,
+        )
         if opening and not cycle
         else None
     )
+    if uhd:
+        drops = {
+            i: [
+                (round(x * width / 576), round(y * height / 324), size, wet, phase)
+                for x, y, size, wet, phase in rows
+            ]
+            for i, rows in drops.items()
+        }
     terrain = Image.new("L", land.size)
     terrain.paste(land.getchannel("A"), (0, round(height * 0.22)))
     coverage = np.asarray(
@@ -707,7 +732,7 @@ def run(
                 if morning:
                     bow = np.empty_like(data)
                 if device.mist:
-                    air = np.empty((162, 288, 4), "uint8")
+                    air = np.empty((height // 2, width // 2, 4), "uint8")
                 device(
                     grid,
                     lut,
@@ -790,6 +815,13 @@ def run(
                     moonlight(rgb, np.asarray(terrain), opening, solar_time)
                     result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
                 if opening:
+                    if uhd:
+                        water = np.asarray(
+                            Image.fromarray(water).resize(
+                                (width, height - round(0.72 * height)),
+                                Image.Resampling.BILINEAR,
+                            )
+                        )
                     result = wet_bench(
                         result,
                         elevation,

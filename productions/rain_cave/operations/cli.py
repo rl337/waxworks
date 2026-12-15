@@ -28,7 +28,7 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if script not in (ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script not in (ROOT/"scripts/reed_draft.py",ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
@@ -83,6 +83,17 @@ class TimelineRender(ProductionCommand):
         return self.injector.inject(TimelineProjects).invocation(
             self.args.project, self.args.job_id, frames, benchmark=self.args.benchmark)
 
+
+class ReedDraft(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'reed-draft'
+    @classmethod
+    def get_description(cls):return 'Render the authored Reed Bed 4K draft'
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        parser.add_argument('--mode',choices=('sky','film','proof','cycle'),required=True)
+    def invocation(self):return ROOT/'scripts/reed_draft.py',['--mode',self.args.mode]
 
 class ReedVolume(TimelineRender):
     """Bounded CUDA comparison using the private project's configured target."""
@@ -466,7 +477,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,ReedVolume,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,ReedDraft,ReedVolume,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

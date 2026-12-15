@@ -1057,3 +1057,37 @@ RGB scattering and a painted terrain depth approximation. It does not solve
 humidity, condensation or erosion. For the seasonal shot drive those weights
 from retained soil water, local plant cover and wind before matching the
 opening silhouette.
+
+### 4K draft
+
+The cycle job renders 228 seconds including the return to dry soil. The
+film job renders the first 198 seconds through the bee departure. Mount the private project in the watcher checkout. For fresh proofs
+run sky before proof. Cycle and film can run independently.
+
+```sh
+python -m waxworks.cli production watch -- --submit reed-draft -- --mode sky
+python -m waxworks.cli production watch -- --submit reed-draft -- --mode proof
+python -m waxworks.cli production watch -- --submit reed-draft -- --mode cycle
+```
+
+Each completed second in the quality build directory has 24 frames. The
+encoder checks its frame count before renaming it. Repeating film resumes
+an interrupted run. Use a fresh quality directory after changing the scene,
+renderer or quality settings. The film job joins the 198 sections in order,
+checks all 4,752 frames and publishes reed-bed-4k.mp4. It is silent.
+
+- The cloud renderer integrates 432 samples on each of four sky rays per
+  pixel. Two frames including the 960 × 540 illumination and 1920 × 1080
+  mist passes fit the transport ceiling. The painted ridge and precipitation
+  history retain their study resolution. The film uses the west-facing
+  sunset pass, with the morning bow reserved for a separate shot.
+- Local plant and pollinator passes rasterise 7680 × 4320 and average
+  coverage before display conversion. Screen-space contact shading and
+  defocus run at output resolution. The hero bee uses full coat density.
+  Distant bees and flowers still use simplified geometry.
+- Cycle continues the visited pimpernel through abscission, fruit set,
+  opening and the slowed seed fall. The last 30 seconds use a cleared
+  seed bed and a colour transition to straw. The last six seconds blend
+  the pullback into the first frame. This is a draft transition. The final
+  output reed-bed-cycle-4k.mp4 must decode to 5,472 frames at 24 fps.
+  The separate board command retains its 198-second timeline.
