@@ -12,6 +12,7 @@ import cv2
 import imageio_ffmpeg as ff
 import numpy as np
 from bench_contact import Bed, Shell, weather
+from bench_scree import clear_stones, scatter, stone_bounds
 from bench_timing import (
     camera,
     clock,
@@ -285,26 +286,31 @@ class Take:
                         )
                     )
         sites = np.array(sites, "f")
+        self.scree = []
+        bounds = [stone_bounds(self.stone[None])]
+        xy, size = scatter(self.g.seed)
+        h = self.g.height(*(xy.T / 1000)) * 1000 + 13
+        for k in range(5):
+            mesh, _ = pebble(k, 1, 1)
+            tri = np.array(mesh.vertices)[mesh.triangles]
+            tri -= tri.mean((0, 1))
+            centers = np.c_[xy, h][k::5]
+            xyz = (
+                tri[None] * size[k::5, None, None, None] + centers[:, None, None, :]
+            ).astype("f")
+            bounds.append(stone_bounds(xyz))
+            radius = np.linalg.norm(tri, axis=-1).max() * size[k::5]
+            self.scree.append(
+                (
+                    centers,
+                    radius,
+                    xyz,
+                    np.array([0.115, 0.084, 0.054]) * (0.62 + 0.25 * k),
+                )
+            )
+        sites = clear_stones(sites, np.concatenate(bounds))
         self.sites = sites[np.argsort(np.linalg.norm(sites[:, :2], axis=1))]
         self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
-        # Stones of several sizes bridge the physical grain patch and field.
-        self.scree = []
-        for span in [15, 60, 240, 960]:
-            xy = self.rng.uniform(-span, span, (230, 2))
-            xy = xy[np.linalg.norm(xy, axis=1) > 0.23 * span]
-            h = self.g.height(*(xy.T / 1000)) * 1000 + 13
-            size = self.rng.uniform(0.002, 0.017, len(xy)) * span
-            for k in range(5):
-                mesh, _ = pebble(k, 1, 1)
-                tri = np.array(mesh.vertices)[mesh.triangles]
-                tri -= tri.mean((0, 1))
-                xyz = (
-                    tri[None] * size[k::5, None, None, None]
-                    + np.c_[xy, h][k::5, None, None, :]
-                )
-                self.scree.append(
-                    (span, xyz, np.array([0.115, 0.084, 0.054]) * (0.62 + 0.25 * k))
-                )
 
     def draw(self, points, colors, trans=0):
         xyz = np.ascontiguousarray(points, "f").reshape(-1, 3, 3)
@@ -431,9 +437,16 @@ class Take:
                 self.grains[pick] + delta[pick, None, None, :],
                 np.repeat(self.grain_rgb[pick], self.grains.shape[1], axis=0),
             )
-        for span, xyz, color in self.scree:
-            if d > span * 0.10:
-                self.draw(xyz, color)
+        for centers, radius, xyz, color in self.scree:
+            rel = centers - eye
+            z = rel @ front
+            visible = (
+                (z > radius)
+                & (radius * f > 0.45 * z)
+                & (abs(rel @ right) < z * W / (2 * f) + 2 * radius)
+                & (abs(rel @ up) < z * H / (2 * f) + 2 * radius)
+            )
+            self.draw(xyz[visible], color)
         if plant is not None:
             self.draw(*plant, 0.4)
         if t >= 94:
