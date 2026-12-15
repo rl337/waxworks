@@ -268,6 +268,32 @@ def test_particle_discharge_endpoints_and_replay(tmp_path, monkeypatch):
     assert np.array_equal(late, history.sample(911, grid))
     assert np.array_equal(mid, history.sample(504, grid))
     assert np.array_equal(arrivals, history.arrivals)
+    elevation = np.zeros((90, 160), "f")
+    plan = storm_study.plan_drops(history, grid, elevation)
+    assert plan == storm_study.plan_drops(history, grid, elevation)
+    kinds = set()
+    for f, drops in plan.items():
+        history.sample(f, grid)
+        for x, y, _, wet, _ in drops:
+            assert history.arrivals[y - history.top, x] > 0
+            kinds.add(bool(wet))
+    assert kinds == {True, False}
+    from PIL import Image
+
+    background = Image.new("RGB", (160, 90), (90, 90, 90))
+    rings = {10: [(80, 80, 1, True, 0)]}
+    mask = np.ones_like(mid)
+    mask[:, :80] = 0
+    draw = storm_study.foreground_rain
+    assert draw(background, rings, 9, mask).tobytes() != background.tobytes()
+    wave = np.asarray(draw(background, rings, 18, mask))
+    assert (wave[:, :80] == 90).all() and (wave[:, 80:] != 90).any()
+    assert draw(background, rings, 28, mask).tobytes() == background.tobytes()
+    edge = {10: [(159, 89, 1, True, 0)]}
+    assert draw(background, edge, 18, mask).size == background.size
+    dirt = {10: [(80, 80, 1, False, 0)]}
+    assert draw(background, dirt, 10, mask).tobytes() != background.tobytes()
+    assert draw(background, dirt, 14, mask).tobytes() == background.tobytes()
     lut.fill(-0.5)
     neutral_events, neutral_channels = storm_study.discharge_plan(
         native, lut, block, opening

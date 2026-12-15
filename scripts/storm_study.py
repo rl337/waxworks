@@ -333,9 +333,122 @@ def moonlight(rgb, terrain, opening, elapsed):
         patch += alpha[:, :, None] * np.maximum(0, [247, 249, 255] - patch) / 5
 
 
-def wet_bench(frame, elevation, water):
+def pool_mask(water, relief, depth):
+    return (
+        np.clip((water - 0.94 - relief * 0.27) * 10, 0, 1)
+        * depth
+        * np.minimum(1, water**2 * 2)
+    )
+
+
+def plan_drops(history, grid, elevation):
+    """Sample contact endpoints first so visible streaks always land in rain."""
+    h, w = elevation.shape
+    top = history.top
+    plan = {}
+    for f in range(history.opening.duration * 24 + 1):
+        water = history.sample(f, grid)
+        if not history.arrivals.any():
+            continue
+        rng = np.random.default_rng(93171 + f)
+        x = rng.integers(0, w, 72)
+        y = rng.integers(top, h, len(x))
+        depth = (y - top) / (h - top)
+        keep = (depth > 0.28) & (
+            rng.random(len(x)) < 1 - np.exp(-16 * history.arrivals[y - top, x])
+        )
+        x, y, depth = x[keep], y[keep], depth[keep]
+        pool = pool_mask(
+            1 - np.exp(-water[y - top, x]),
+            elevation[y, x],
+            np.clip((y - top) * 14 / h, 0, 1),
+        )
+        size = depth * rng.uniform(0.58, 1.3, len(x))
+        plan[f] = list(
+            zip(
+                x.tolist(),
+                y.tolist(),
+                size.tolist(),
+                (pool > 0.45).tolist(),
+                rng.uniform(0, 6.28, len(x)).tolist(),
+            )
+        )
+    return plan
+
+
+def foreground_rain(frame, plan, index, pool):
+    """Resolve a short shutter and ballistic ejecta in presentation time."""
+    w, h = frame.size
+    top = h - len(pool)
+    scale = w / 576
+    rgb = np.array(frame, dtype="f")
+    streaks = Image.new("RGBA", frame.size)
+    pen = ImageDraw.Draw(streaks)
+    for f in range(index - 17, index + 13):
+        age = index - f
+        for x, y, size, wet, phase in plan.get(f, ()):
+            s = size * scale
+            if age < 0:
+                speed = (17 + 22 * size) * scale
+                distance = (-age - 0.5) * speed
+                drift = 0.105 + 0.028 * np.sin(phase)
+                for k in range(3):
+                    a = distance + k * 0.14 * speed
+                    b = a + 0.14 * speed
+                    pen.line(
+                        (x - a * drift, y - a, x - b * drift, y - b),
+                        (212, 225, 232, int((0.24 + 0.76 * size) * (36, 78, 48)[k])),
+                        max(1, round(s)),
+                    )
+                continue
+            if wet:
+                r = s * (1 + 1.23 * age)
+                region = np.s_[
+                    max(top, y - int(r) - 3) : min(h, y + int(r) + 4),
+                    max(0, x - int(r) - 3) : min(w, x + int(r) + 4),
+                ]
+                j, i = np.ogrid[region]
+                d = np.hypot(i - x, (j - y) / 0.34)
+                slope = np.exp(-(((d - r) / (1.2 * scale)) ** 2)) - 0.88 * np.exp(
+                    -(((d - r + 2 * scale) / (1.3 * scale)) ** 2)
+                )
+                rgb[region] += (
+                    slope * pool[j - top, i] * 55 * size * (1 - age / 18) ** 2
+                )[:, :, None]
+            life = 7 if wet else 4
+            if age >= life:
+                continue
+            t = (age + 0.5) / life
+            for k in range(6 if wet else 4):
+                a = phase + k * 2.4
+                dx = s * t * (3 + 1.2 * k) * np.cos(a)
+                dy = s * (
+                    0.3 * t * (3 + 1.2 * k) * np.sin(a)
+                    - (8 if wet else 4) * (1 + 0.4 * np.sin(3 * a)) * 4 * t * (1 - t)
+                )
+                color = (
+                    (220, 235, 243)
+                    if wet
+                    else ((55, 36, 21) if k % 2 else (190, 148, 104))
+                )
+                pen.line(
+                    (x + dx, y + dy, x + dx, y + dy + s),
+                    (*color, int(160 * (1 - t) * size)),
+                    max(1, round(s)),
+                )
+            if not wet:
+                pen.ellipse(
+                    (x - 3 * s, y - s, x + 3 * s, y + s),
+                    fill=(30, 24, 18, int(100 * (1 - t))),
+                )
+    result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
+    result.paste(streaks, mask=streaks.getchannel("A"))
+    return result
+
+
+def wet_bench(frame, elevation, water, plan=None, index=0):
     """Preview water retained in shallow hollows of the painted foreground."""
-    if not water.any():
+    if not water.any() and not plan:
         return frame
     width, height = frame.size
     top = round(0.72 * height)
@@ -346,11 +459,7 @@ def wet_bench(frame, elevation, water):
     relief = elevation[top:]
     wet = np.clip(2.2 * water - 0.24 * relief, 0, 1) * depth * np.minimum(1, water * 6)
     dark = soil * (1 - 0.48 * wet[:, :, None])
-    pool = (
-        np.clip((water - 0.94 - relief * 0.27) * 10, 0, 1)
-        * depth
-        * np.minimum(1, water**2 * 2)
-    )
+    pool = pool_mask(water, relief, depth)
     # Mirror the current sky across the horizon, broken up by surface ripples.
     row = np.clip((0.70 * height - y + 3 * relief).astype(int), 0, height - 1)
     reflected = np.asarray(frame)[row, x.astype(int)]
@@ -358,6 +467,8 @@ def wet_bench(frame, elevation, water):
     frame.paste(
         Image.fromarray((dark * (1 - mix) + reflected * mix).astype("uint8")), (0, top)
     )
+    if plan and any(plan.get(f) for f in range(index - 17, index + 13)):
+        return foreground_rain(frame, plan, index, pool)
     return frame
 
 
@@ -371,11 +482,12 @@ def run(
     cluster=False,
     charged=False,
     cycle=False,
+    detail=False,
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
     if opening:
-        study = "opening-charged" if charged else "opening-lightning"
+        study = "rain-contacts" if charged else "opening-lightning"
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -456,7 +568,7 @@ def run(
     if approach:
         width = 896 if movie else 1280
         if opening:
-            width = 576 if movie else 960
+            width = 576 if movie and not detail else 960
         (OUTPUT / f"{study}.json").write_text(
             json.dumps(asdict(opening or approach), indent=2)
         )
@@ -472,6 +584,7 @@ def run(
     if opening:
         history = RainHistory(native, lut, block, opening, width, height)
         elevation = np.asarray(Image.fromarray(noise(246, 7, 3.6)).resize(land.size))
+    drops = plan_drops(history, grid, elevation) if opening and not cycle else None
     terrain = Image.new("L", land.size)
     terrain.paste(land.getchannel("A"), (0, round(height * 0.22)))
     coverage = np.asarray(
@@ -575,7 +688,7 @@ def run(
                     moonlight(rgb, np.asarray(terrain), opening, solar_time)
                     result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
                 if opening:
-                    result = wet_bench(result, elevation, water)
+                    result = wet_bench(result, elevation, water, drops, index)
                 return result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame
@@ -627,13 +740,24 @@ def run(
         if cycle:
             frames = 24 * 24
             path = OUTPUT / "full-moon-cycle.mp4"
+        if detail:
+            frames = 10 * 24
+            path = OUTPUT / "rain-detail.mp4"
         writer = ff.write_frames(
-            str(path), (width, height), fps=24, quality=9, macro_block_size=1
+            str(path),
+            (width, 240 if detail else height),
+            fps=24,
+            quality=9,
+            macro_block_size=1,
         )
         writer.send(None)
         try:
             for i in range(frames):
-                if cycle:
+                if detail:
+                    frame = render(rate * (24 + i / 24)).crop(
+                        (0, height - 240, width, height)
+                    )
+                elif cycle:
                     end = opening.duration * opening.rate
                     frame = render(end, end + 86400 * i / frames)
                 else:
@@ -658,6 +782,7 @@ if __name__ == "__main__":
     source.add_argument(
         "--opening", dest="cluster", action="store_const", const="opening"
     )
+    source.add_argument("--contacts", action="store_true")
     source.add_argument("--cycle", action="store_true")
     source.add_argument("--charged", action="store_true")
     source.add_argument("--cluster", choices=("tight", "wide"))
@@ -666,6 +791,9 @@ if __name__ == "__main__":
     source.add_argument("--preset", choices=presets())
     source.add_argument("--recipe", type=Path)
     args = parser.parse_args()
+    if args.contacts:
+        args.charged = True
+        args.timelapse = True
     if args.cycle:
         args.timelapse = True
     if args.charged or args.cycle:
@@ -693,4 +821,5 @@ if __name__ == "__main__":
         args.cluster,
         args.charged,
         args.cycle,
+        args.contacts,
     )

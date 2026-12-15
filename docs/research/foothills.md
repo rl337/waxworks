@@ -426,3 +426,21 @@ night fill with a residual sky contribution. The clear-sky disc is about
 twice apparent size for readability. Five shutter samples soften motion
 before the ridge mask and wet-ground reflection. This approximation omits
 orbital drift, lunar phases and directional moon shadows.
+
+### Foreground rain contacts
+
+Use `python scripts/storm_study.py --charged --timelapse` for
+`rain-contacts.mp4` and `python scripts/storm_study.py --contacts` for
+`rain-detail.mp4`, the lower 240 rows at 960 pixels wide from 24 to 34
+seconds. The detail study resamples the terrain at higher resolution.
+
+Plan sparse visible drops by sampling local arrival mass at the impact
+frame. Trace short wind-slanted streaks backwards from those contacts.
+Distant rain stays volumetric. The same relief and water mask that drive
+reflections select soil ejecta or a water splash. Rings fade over 18 frames
+and are masked to standing water. A dry patch can still receive a drop
+as it begins to rain. Retained water alone never initiates an impact.
+
+This wide-shot approximation uses projected distance and presentation
+time for legibility during accelerated weather. It does not solve a fluid
+surface or track individual drops from the cloud to the macro camera.

@@ -81,3 +81,6 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   night shadows and no exposure jump at the loop boundary.
 - Check full moon opposition, continuous night fill, ridge occlusion and
   moonlight in retained pools during the west-facing pre-dawn passage.
+- Track a foreground streak to its exact contact. Check short soil ejecta
+  on dirt and expanding rings clipped to pool boundaries on standing water.
+  Seeking to the same frame must reproduce the same impacts.
