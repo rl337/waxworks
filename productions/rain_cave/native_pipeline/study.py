@@ -14,7 +14,7 @@ from PIL import Image
 from convergence import TileConvergence,image_error
 from shader_options import hardware_intersections,surface_cache
 from gpu_shader import extend
-from gpu_backend import optimized_backend
+from waxworks.di import ProjectConfigs, TimelineRenderer, build_injector
 
 HERE=Path(__file__).resolve().parent
 PRODUCTION=HERE.parent/'native'
@@ -258,7 +258,9 @@ def main():
     namespace={};exec(compile(source,str(snapshot_dir/'metal_scene.py'),'exec'),namespace)
     StudyScene.render=namespace['MetalScene'].render
     subprocess.Popen(['/usr/bin/caffeinate','-i','-w',str(os.getpid())])
-    setup_start=time.monotonic();backend=optimized_backend(StudyScene,args)(package);setup_seconds=time.monotonic()-setup_start
+    graph=build_injector().inject(ProjectConfigs).injector('riverbed-resonance')
+    factory=graph.inject(TimelineRenderer)
+    setup_start=time.monotonic();backend=factory.create(StudyScene,args,package);setup_seconds=time.monotonic()-setup_start
     if args.benchmark_frames:
         from sequence import benchmark_frames
         benchmark_frames(backend,args,hashes)

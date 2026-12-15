@@ -75,3 +75,12 @@ Evidence: `tests/test_production_build_policy.py` through shared ProjectActions.
 
 PROD-STORY-10 (PROD-12) also requires cold validation without rendered audio.
 Reject audio files in public production sources and rebuild sound in Submediant.
+
+## Check project injection
+
+As Mina I can run `waxworks projects status` for trusted projects or select a
+single ID. Each row reports whether pyiv resolves that project's own config.
+Broken or missing modules have an error and leave the remaining rows visible.
+An injectable project may have no timeline. Listing remains metadata-only.
+The CLI accepts repeated `--project-dir` options before the command and restores
+the caller's import path afterwards. See `tests/test_project_config.py`.

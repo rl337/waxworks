@@ -152,5 +152,6 @@ at 128 samples, before overnight parity checks and fallback selection. Snowdrift
 requires the local private take and uses its Metal port. Only frames 96–103 have
 pinned OptiX references. Other vortex frames check repeatability and control parity.
 The public metadata format alone does not specify how to evaluate a scene.
-To add a project, bind its real absolute-frame callable through the injected
-`FrameActions.benchmark` API and register its trusted launcher with the watcher.
+To add a project, declare its timeline renderer in the project's
+`project_config.py` and use the injected `FrameActions.benchmark` API.
+The watcher still enforces its trusted worker paths.

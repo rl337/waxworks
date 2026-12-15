@@ -224,6 +224,16 @@
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
     },
     {
+      "action": "ProjectActions.status",
+      "stories": [
+        "librarian_manages_production_sources"
+      ],
+      "evidence": [
+        "tests/test_project_config.py"
+      ],
+      "limits": "Resolves the selected project config in pyiv without testing GPU availability."
+    },
+    {
       "action": "ProjectActions.list",
       "stories": [
         "librarian_manages_production_sources"

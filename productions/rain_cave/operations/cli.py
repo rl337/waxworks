@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import sys
 from pyiv.command import CLICommand, CommandRunner
-from waxworks.di import WaxworksConfig, build_injector
+from waxworks.di import ProjectConfig, ProjectConfigs, TimelineRenderer, WaxworksConfig, build_injector
 
 ROOT=repo_root()
 PRODUCTION=ProductionManager(ProductionWorkspace(ROOT)).source('riverbed-resonance')
@@ -32,36 +32,21 @@ class LocalProcess:
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
-def _snowdrift(job, frames):
-    return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', [
-        job, '--optimized', '--frames', *map(str,frames)]
-
-
-def _riverbed(job, frames):
-    output = ROOT/'build/productions/riverbed-resonance/benchmarks'/job
-    return 'native_pipeline/study.py', [
-        '--output', str(output), '--samples', '128', '--no-adaptive',
-        '--fast-rays','--draw-lists','--surface-cache','--gpu-debris','--inflight','1',
-        '--benchmark-frames', *map(str,frames)]
-
-
 class TimelineProjects:
-    """Bind stable project IDs to frame counts and trusted production launchers.
+    """Select a project's injected timeline without a per-film command table."""
 
-    Override get_timeline_projects_class on ProductionConfig to supply another
-    catalogue. Each launcher receives a validated job ID and ordered absolute
-    frames and returns the fixed entry point and argument vector. LocalProcess
-    still checks the executable. Never accept executable paths from queue data.
-    """
-    projects = {'snowdrift': (216, _snowdrift), 'riverbed-resonance': (5184, _riverbed)}
+    def __init__(self, configs: ProjectConfigs):
+        self.configs = configs
 
     def invocation(self, project, job, frames):
-        if project not in self.projects:
-            raise ValueError(f'No registered timeline renderer for {project}')
-        limit, launch = self.projects[project]
+        graph = self.configs.injector(project)
+        if graph.inject(ProjectConfig).get_timeline_renderer_class() is None:
+            raise ValueError(f'{project} has no timeline renderer')
+        renderer = graph.inject(TimelineRenderer)
+        limit = renderer.frame_count
         if not frames or len(set(frames)) != len(frames) or not all(0 <= f < limit for f in frames):
             raise ValueError(f'Expected distinct frames in 0..{limit-1}')
-        return launch(job, frames)
+        return renderer.benchmark(job, frames)
 
 
 class ProductionConfig(WaxworksConfig):

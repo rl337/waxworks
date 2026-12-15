@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from pathlib import Path
 
 from waxworks.production.handoff_model import (
@@ -13,10 +14,20 @@ from waxworks.production.handoffs import ProductionHandoffs
 from waxworks.production.manager import ProductionManager
 
 
+class ProjectInjectionStatus(ABC):
+    """Allow project actions to probe injection without importing the host config."""
+
+    @abstractmethod
+    def status(self, ident: str) -> dict:
+        """Report whether the project config resolves in its own graph."""
+
+
 class ProjectActions:
     """Shared project workflows; CLI presentation and parsing are caller-owned."""
 
-    def __init__(self, manager: ProductionManager, handoffs: ProductionHandoffs):
+    def __init__(self, manager: ProductionManager, handoffs: ProductionHandoffs,
+                 injection: ProjectInjectionStatus):
+        self.injection = injection
         self.manager = manager
         self.handoffs = handoffs
 
@@ -26,6 +37,20 @@ class ProjectActions:
             {k: v for k, v in row.items() if k != "manifest"}
             for row in self.manager.discover()
         ]
+
+    def status(self, ident: str | None = None) -> list[dict]:
+        """Probe trusted configs independently, keeping ordinary inventory code-free.
+
+        A successful probe verifies pyiv can resolve the selected config. It
+        does not require an available GPU, working assets or a film timeline.
+        """
+        rows = self.list() if ident is None else [{"id": ident}]
+        for row in rows:
+            if row["id"]:
+                row.update(self.injection.status(row["id"]))
+            else:
+                row.update(injectable=False, injection_error=row.get("error", "Missing manifest"))
+        return rows
 
     def show(self, ident: str) -> dict:
         """Return one unique manifest/location; invalid or missing IDs raise ValueError."""

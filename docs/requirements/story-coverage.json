@@ -113,6 +113,7 @@
       "evidence": [
         "tests/test_operator_commands.py",
         "tests/test_production_management.py",
+        "tests/test_project_config.py",
         "tests/test_action_acceptance.py",
         "tests/test_production_build_policy.py"
       ],

@@ -38,6 +38,27 @@ class ProjectsList(_ProjectAction):
         return manager.list(), 0
 
 
+class ProjectsStatus(_ProjectAction):
+    """Resolve trusted project configs and report injection independently of hardware."""
+
+    @classmethod
+    def get_name(cls):
+        return "status"
+
+    @classmethod
+    def get_description(cls):
+        return "Check pyiv injection for one or all trusted projects (loads Python code)"
+
+    @classmethod
+    def add_args(cls, parser):
+        parser.add_argument("id", nargs="?")
+
+    def action(self, manager):
+        rows = manager.status(self.args.id)
+        failed = any(not row["injectable"] for row in rows)
+        return (rows[0] if self.args.id else rows), int(failed)
+
+
 class ProjectsShow(_ProjectAction):
     """Inspect one production by its permanent ID."""
 
@@ -268,6 +289,7 @@ class ProjectsCommand(Command):
         """Return the explicitly registered management actions."""
         return [
             ProjectsList,
+            ProjectsStatus,
             ProjectsShow,
             ProjectsValidate,
             ProjectsInit,

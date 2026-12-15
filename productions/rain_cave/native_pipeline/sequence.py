@@ -9,13 +9,18 @@ from PIL import Image
 from convergence import image_error
 from delivery import audio_identity,deliver
 from waxworks.actions.frames import FrameActions
-from waxworks.di import build_injector
+from waxworks.di import ProjectConfigs, build_injector
 from waxworks.production.checkpoints import atomic_json,file_digest
 from waxworks.production.measurements import summarize
 
 
 def gate(error):
     return error['p99']<=2/255 and error['p999']<=8/255 and error['maximum']<=32/255
+
+
+def _frame_actions():
+    configs = build_injector().inject(ProjectConfigs)
+    return configs.injector('riverbed-resonance').inject(FrameActions)
 
 
 def _production_frame(backend, args, frame, progress):
@@ -47,7 +52,7 @@ def benchmark_frames(backend, args, hashes):
     identity = dict(project='riverbed-resonance',fps=24,source_hashes=hashes,
                     width=backend.width,height=backend.height,
                     options={k:str(v) for k,v in vars(args).items() if k!='output'})
-    rows = build_injector().inject(FrameActions).benchmark(
+    rows = _frame_actions().benchmark(
         args.output/'timeline',identity,_validator(backend),{'normal':render},
         args.benchmark_frames,frame_count=5184,
         observe=lambda name:dict(stages=backend.frame_metrics))
@@ -86,7 +91,7 @@ def render_sequence(backend,args,hashes):
                   'source_hashes':hashes,'scene_sha256':references['source_sha256'],
                   'options':{k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items() if k not in excluded},
                   'references':{str(p):file_digest(p) for _,p in tests},'audio':audio_record}
-        session=build_injector().inject(FrameActions).open(
+        session=_frame_actions().open(
             output/'checkpoint',identity,_validator(backend),resume=getattr(args,'resume',False))
         store=session.checkpoints
         atomic_json(output/'manifest.json',dict(identity,visual_acceptance='pending'))

@@ -7,7 +7,13 @@ injector-agnostic when practical.
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
+import inspect
 import os
+import sys
+import threading
+from abc import ABC, abstractmethod
 from pathlib import Path
 
 from mechaharness.config import Settings
@@ -34,6 +40,7 @@ from waxworks.actions import (
     RenderActions,
     SceneActions,
 )
+from waxworks.actions.projects import ProjectInjectionStatus
 from waxworks.asset_pack.pack_builder import AssetPackBuilder
 from waxworks.assets.asset_catalog import AssetCatalog
 from waxworks.assets.builtin_catalog import builtin_catalog
@@ -199,6 +206,10 @@ class WaxworksConfig(SettingsConfig):
         """Select the checkout containing managed public/private production roots."""
         return ProductionWorkspace(self._workspace)
 
+    def get_project_configs_class(self) -> type[ProjectConfigs]:
+        """Choose the project config resolver for the current workspace."""
+        return ProjectConfigs
+
     def get_production_manager_class(self) -> type[ProductionManager]:
         """Bind production management; override for a host-specific implementation."""
         return ProductionManager
@@ -260,6 +271,8 @@ class WaxworksConfig(SettingsConfig):
         self.register(RepositoryTasks, self.get_repository_tasks_class())
         self.register_instance(ProductionWorkspace, self.get_production_workspace())
         self.register(ProductionManager, self.get_production_manager_class())
+        self.register(ProjectConfigs, self.get_project_configs_class())
+        self.register(ProjectInjectionStatus, self.get_project_configs_class())
         self.register(ProductionHandoffs, self.get_production_handoffs_class())
         self.register(AssetActions, self.get_asset_actions_class())
         self.register(GeneratorActions, self.get_generator_actions_class())
@@ -268,6 +281,144 @@ class WaxworksConfig(SettingsConfig):
         self.register(ProjectActions, self.get_project_actions_class())
         self.register(SceneActions, self.get_scene_actions_class())
         self.register(FrameActions, self.get_frame_actions_class())
+
+
+class TimelineRenderer(ABC):
+    """Project-specific production entry point for the local frame watcher.
+
+    Keep GPU construction in the worker. The injected object owns the film's
+    timing bounds and production invocation. A still project can bind the
+    normal Renderer without advertising a timeline.
+    """
+
+    frame_count: int
+
+    @abstractmethod
+    def benchmark(self, job: str, frames: list[int]) -> tuple[Path, list[str]]:
+        """Return the fixed worker script and arguments for the selected frames."""
+
+
+class ProjectConfig(WaxworksConfig, ABC):
+    """One project's pyiv configuration, exported as ProjectConfig in project_config.py.
+
+    The manifest owns identity and location. The module owns bindings. Inherit
+    the host services, override get_renderer_class and optionally supply a
+    TimelineRenderer for films. Override configure for additional dependencies,
+    calling super first. Constructors must accept workspace as a keyword.
+
+    Resolve through ProjectConfigs so two projects can select different
+    implementations in one process. Inject ProjectConfig to receive the same
+    instance that configured the active graph. No device is required to load it.
+    """
+
+    @abstractmethod
+    def get_renderer_class(self) -> type[Renderer]:
+        """Choose the implementation injected into RenderService."""
+
+    def get_timeline_renderer_class(self) -> type[TimelineRenderer] | None:
+        """Return the production timeline adapter when the project has one."""
+        return None
+
+    def configure(self) -> None:
+        """Bind the selected config and optional timeline in this graph only."""
+        super().configure()
+        self.register_instance(ProjectConfig, self)
+        timeline = self.get_timeline_renderer_class()
+        if timeline is not None:
+            if not isinstance(timeline, type) or not issubclass(timeline, TimelineRenderer) or inspect.isabstract(timeline):
+                raise TypeError("Expected a concrete TimelineRenderer")
+            self.register(TimelineRenderer, timeline)
+
+
+class ProjectConfigs(ProjectInjectionStatus):
+    """Discover manifests without running code, then load one trusted local module.
+
+    Each collection package is keyed by its absolute path so identical public and
+    private folder names and non-identifier names work with relative imports.
+    Reuse Python's module cache for stable class identity. Restart a long-lived
+    client after editing package code. A fresh injector owns each render job.
+    Only load trusted project checkouts. Importing a config executes Python.
+    """
+
+    def __init__(self, manager: ProductionManager):
+        self.manager = manager
+
+    def discover(self) -> list[str]:
+        """List registered IDs with a config module, without importing it."""
+        return sorted(
+            row["id"] for row in self.manager.discover()
+            if row["state"] == "registered" and (Path(row["path"]) / "project_config.py").is_file()
+        )
+
+    def load(self, ident: str) -> ProjectConfig:
+        """Validate identity and resolve an exported concrete config by manifest ID."""
+        entry = self.manager.source(ident, "project_config.py")
+        root = entry.parent.parent
+        package = "_waxworks_projects_" + hashlib.sha256(str(root).encode()).hexdigest()
+        with _project_lock:
+            parent = _load_module(package, root / "__init__.py")
+            key = ident.replace("-", "_")
+            module = _load_module(package + "." + key, entry)
+            setattr(parent, key, module)
+        cls = getattr(module, "ProjectConfig", None)
+        if not isinstance(cls, type) or not issubclass(cls, ProjectConfig) or inspect.isabstract(cls):
+            raise TypeError(f"{ident} must export a concrete ProjectConfig")
+        config = cls(workspace=self.manager.workspace.root)
+        renderer = config.get_renderer_class()
+        if not isinstance(renderer, type) or not issubclass(renderer, Renderer) or inspect.isabstract(renderer):
+            raise TypeError(f"{ident} must declare a concrete Renderer")
+        return config
+
+    def status(self, ident: str) -> dict:
+        """Check real pyiv resolution without allocating a device or rendering.
+
+        Loading a module or finding a manifest cannot show that configure()
+        registered the project. Resolve the interface and verify that pyiv
+        returns the same instance. Keep exceptions local to this project so
+        one incomplete checkout does not hide other projects.
+        """
+        try:
+            config = self.load(ident)
+            graph = build_injector(config)
+            if graph.inject(ProjectConfig) is not config:
+                raise ValueError("ProjectConfig binding does not match the selected config")
+            timeline = config.get_timeline_renderer_class()
+            return {
+                "injectable": True,
+                "renderer": config.get_renderer_class().__name__,
+                "timeline_renderer": timeline.__name__ if timeline else None,
+            }
+        except (Exception, SystemExit) as exc:
+            return {"injectable": False, "injection_error": f"{type(exc).__name__}: {exc}"}
+
+    def injector(self, ident: str) -> Injector:
+        """Build an independent pyiv graph with the project's renderer bindings."""
+        return build_injector(self.load(ident))
+
+
+_project_lock = threading.RLock()
+
+
+def _load_module(name, path):
+    """Use ordinary relative imports without emitting bytecode into source inventories."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Expected a regular project module at {path}")
+    if name in sys.modules:
+        module = sys.modules[name]
+        if module.__file__ != str(path):
+            raise ImportError(f"Conflicting project module {name}")
+        return module
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None:
+        raise ImportError(str(path))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        exec(compile(path.read_bytes(), str(path), "exec", dont_inherit=True), module.__dict__)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
 
 
 def _env_workspace() -> Path:
@@ -295,6 +446,9 @@ def build_generator(config: WaxworksConfig | None = None) -> DurableGraphGenerat
 
 
 __all__ = [
+    "ProjectConfig",
+    "ProjectConfigs",
+    "TimelineRenderer",
     "RepoRoot",
     "WaxworksConfig",
     "WorkspaceRoot",

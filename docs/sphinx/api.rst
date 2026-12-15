@@ -53,6 +53,15 @@ meta-object docstrings describe units, defaults and examples.
 .. autoclass:: waxworks.assets.scene_composition.SceneComposition
    :members:
 
+.. autoclass:: waxworks.di.ProjectConfig
+   :members:
+
+.. autoclass:: waxworks.di.ProjectConfigs
+   :members:
+
+.. autoclass:: waxworks.di.TimelineRenderer
+   :members:
+
 .. autoclass:: waxworks.di.WaxworksConfig
    :members:
 

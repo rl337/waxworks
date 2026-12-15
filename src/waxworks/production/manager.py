@@ -27,6 +27,28 @@ _FORBIDDEN = {
 _SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".pyc"}
 
 
+_DEFAULT_CONFIG = '''"""Project-local renderer bindings."""
+
+from waxworks.di import ProjectConfig as BaseProjectConfig
+from waxworks.rendering.metal_renderer import MetalRenderer
+
+
+class ProjectConfig(BaseProjectConfig):
+    """Override renderer selection here for this production."""
+
+    def get_renderer_class(self):
+        return MetalRenderer
+'''
+
+
+def _ensure_collection(directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    entry = directory / "__init__.py"
+    if not entry.exists():
+        with entry.open("x") as stream:
+            stream.write('"""Waxworks project collection."""\n')
+
+
 def _safe(path: Path, boundary: Path) -> Path:
     """Reject every symlink component, including a nonexistent path's parents."""
     if not path.is_relative_to(boundary):
@@ -97,12 +119,16 @@ class ProductionManager:
     def discover(self) -> list[dict]:
         """List both roots, including unregistered or malformed directories."""
         rows = []
-        for visibility in ("public", "private"):
-            root = _safe(self.workspace.directory(visibility), self.workspace.root)
+        roots = {self.workspace.directory(v): v for v in ("public", "private")}
+        for item in os.environ.get("WAXWORKS_PROJECT_DIRS", "").split(os.pathsep):
+            if item:
+                roots.setdefault(Path(item).resolve(), "external")
+        for root, visibility in roots.items():
+            _safe(root, root if visibility == "external" else self.workspace.root)
             if not root.exists():
                 continue
             for path in sorted(root.iterdir()):
-                if not path.is_dir() and not path.is_symlink():
+                if path.name == "__pycache__" or (not path.is_dir() and not path.is_symlink()):
                     continue
                 row = {
                     "path": str(path),
@@ -111,10 +137,10 @@ class ProductionManager:
                     "state": "unregistered",
                 }
                 try:
-                    _safe(path, self.workspace.root)
+                    _safe(path, root)
                     manifest = path / "production.json"
                     if manifest.exists():
-                        _safe(manifest, self.workspace.root)
+                        _safe(manifest, root)
                         data = ProductionManifest.parse(
                             json.loads(manifest.read_text())
                         ).data
@@ -146,7 +172,7 @@ class ProductionManager:
         """
         root = Path(self.get(ident)["path"])
         path = root / relative_path(relative) if relative else root
-        _safe(path, self.workspace.root)
+        _safe(path, root)
         if not path.exists():
             raise ValueError(f"Missing production source: {path}")
         return path
@@ -180,7 +206,7 @@ class ProductionManager:
             raise ValueError(f"Undeclared dependency: {scope}:{target}")
         if scope == "production":
             dependency = self.get(target)
-            if row["visibility"] == "public" and dependency["visibility"] == "private":
+            if row["visibility"] == "public" and dependency["visibility"] != "public":
                 raise ValueError("Public production depends on private source")
             return self.source(target, relative)
         if scope not in ("workspace", "private"):
@@ -321,7 +347,7 @@ class ProductionManager:
                         other = self.get(target)
                         if (
                             current["visibility"] == "public"
-                            and other["visibility"] == "private"
+                            and other["visibility"] != "public"
                         ):
                             errors.append(
                                 f"Public production {current['id']} depends on private production {target}"
@@ -381,7 +407,7 @@ class ProductionManager:
         """Create a standard empty source package; default private, no Git changes.
 
         The scaffold is source/, assets/, notes/, scores/, editions/, README.md
-        and production.json. Only original scaffold content is rights-reviewed;
+        project_config.py and production.json. Only original scaffold content is rights-reviewed;
         authors must update that declaration when adding third-party material.
         """
         production_id(ident)
@@ -415,7 +441,7 @@ class ProductionManager:
             path = _safe(
                 self.workspace.directory(visibility) / ident, self.workspace.root
             )
-            path.parent.mkdir(parents=True, exist_ok=True)
+            _ensure_collection(path.parent)
             path.mkdir()  # Never overwrite a directory, including an unregistered one.
             try:
                 for folder in data["paths"]:
@@ -426,6 +452,7 @@ class ProductionManager:
                 (path / "README.md").write_text(
                     f"# {title}\n\nProduction ID: `{ident}`.\n\nGenerated outputs: `build/productions/{ident}/`. Git is managed manually.\n"
                 )
+                (path / "project_config.py").write_text(_DEFAULT_CONFIG)
                 (path / "production.json").write_text(json.dumps(data, indent=2) + "\n")
             except BaseException:
                 # Preserve partial sources for diagnosis; never recursively delete user files.
@@ -454,6 +481,8 @@ class ProductionManager:
 
     def _move(self, ident, visibility, apply, expected_digest):
         row = self.get(ident)
+        if row["visibility"] == "external":
+            raise ValueError("External project roots are read-only")
         source = Path(row["path"])
         target = _safe(
             self.workspace.directory(visibility) / source.name, self.workspace.root
@@ -483,7 +512,7 @@ class ProductionManager:
                 try:
                     private = dep["scope"] == "private" or (
                         dep["scope"] == "production"
-                        and self.get(dep["target"])["visibility"] == "private"
+                        and self.get(dep["target"])["visibility"] != "public"
                     )
                     if private:
                         errors.append(
@@ -527,7 +556,7 @@ class ProductionManager:
         if apply:
             if errors:
                 raise ValueError("; ".join(errors))
-            target.parent.mkdir(parents=True, exist_ok=True)
+            _ensure_collection(target.parent)
             if source.stat().st_dev != target.parent.stat().st_dev:
                 raise ValueError("Cross-filesystem move refused; source is unchanged")
             target.mkdir()  # Exclusive reservation: never replace an existing empty directory.

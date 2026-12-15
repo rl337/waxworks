@@ -28,7 +28,7 @@ class OperationsTests(unittest.TestCase):
         _,args=self.run_command(['render-film'])
         self.assertEqual(args[args.index('--samples')+1],'128')
     def test_timeline_selection(self):
-        for project,flag in [('snowdrift','--frames'),('riverbed-resonance','--benchmark-frames')]:
+        for project,flag in [('riverbed-resonance','--benchmark-frames')]:
             prefix=['timeline-benchmark','--project',project,'--frames']
             script,args=self.run_command([*prefix,'103','0','96'])
             self.assertEqual(args[args.index(flag)+1:],['103','0','96'])
@@ -38,7 +38,9 @@ class OperationsTests(unittest.TestCase):
 
     def test_injected_project(self):
         class Projects(cli.TimelineProjects):
-            projects={'another-film':(300,lambda job,frames:('example.py',frames))}
+            def invocation(self, project, job, frames):
+                assert project == 'another-film'
+                return 'example.py', frames
         class Config(TestConfig):
             def get_timeline_projects_class(self):return Projects
         self.assertEqual(cli.main(['timeline-benchmark','--project','another-film',
