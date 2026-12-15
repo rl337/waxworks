@@ -159,11 +159,11 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 | 1:30–1:48 | Time-lapse | Slip between grass blades. Follow successive rosettes and rising flower stalks through the intervening weeks. Use the canopy to frame moving patches of light. Find a single draba cluster. |
 | 1:48–2:00 | Time-lapse | Stay with one developing bud as its cupped sepals part and the folded white petals straighten. Other buds remain closed. Ease into real time in morning light before the first visit. |
 | 2:00–2:08 | Real | Pull back from the white draba, cross the mixed canopy and settle on the scarlet pimpernel grown from our opening seed. |
-| 2:08–2:10 | Real | Hear a worker approach the scarlet bloom before she enters the frame. |
-| 2:10–2:22 | Real | She rises to inspect a bloom, circles a little too far and brakes back to its rim. As her wings stop, the stem bows. She tucks tight, rides the bounce and relaxes to gather pollen. |
-| 2:22–2:40 | Real | She lifts off and the flower springs back. Race her over the flower tops, lose her briefly behind a blade and catch up as she dips under a crossing worker. Keep the horizon steady through her little course corrections. |
-| 2:40–2:56 | Real | Pick up the crossing worker with full pollen baskets. Glide in beside her for a quiet landing on a stiffer stem. Stay close as she combs pollen from her fur, then lift with her. |
-| 2:56–3:18 | Real | Follow her low to a scarlet pimpernel by the worn stone. On takeoff start to follow, then let her fly out of focus. Stay on the exact flower as it rocks to rest. |
+| 2:08–2:18 | Real | A single worker inspects the pimpernel. Widen for the full swing, then come close as she relaxes and brushes pollen. |
+| 2:18–2:24 | Real | Trail the same worker closely across the low canopy towards a golden California poppy. |
+| 2:24–2:29 | Real | She lands inside the cup, which gives slightly and rebounds. Stay with her as she works the anthers. |
+| 2:29–2:38 | Real | Stop travelling, pan after her, then rise above the cup to reveal a field of workers moving among patches of gold. |
+| 2:38–3:18 | Real | Provisional space for the meadow and the return to a pimpernel for fruit formation. Retime after reviewing the two visits. |
 | 3:18–3:38 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
 | 3:38–3:48 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
 | 3:48–3:53 | Time-lapse | Rise past the newly emptied capsule. Pull back through a patchwork of straw and lingering green. Recover the opening camera position, orientation and lens while colour still remains. |
@@ -946,3 +946,16 @@ For a fixed view with only the air clock advancing, run
 ```sh
 PYTHONPATH=src python scripts/bench_take.py --hold-scene 103.6 --start 72 --end 84 --name gusts
 ```
+
+
+### Worker and poppy blocking
+
+Run `PYTHONPATH=src python scripts/bench_bee_sequence.py` with the continuous
+study dependencies. The silent 30-second board starts at the working cut's
+2:08 mark. It is a standalone staging study. Keep the arch rig for the first
+contact, but match its stem height and camera to the opening seed's plant
+before joining the shots. The second stop reuses the pollen gesture with a
+provisional foot placement and damped stem response. Its dip is an artistic
+estimate. Flight paths, clustered poppies, low foliage and background
+workers are blocking geometry. The flower and bee clocks here are local to
+the study. No grass contact or final optical shading is evaluated here.

@@ -443,3 +443,22 @@ as it begins to rain. Retained water alone never initiates an impact.
 This wide-shot approximation uses projected distance and presentation
 time for legibility during accelerated weather. It does not solve a fluid
 surface or track individual drops from the cloud to the macro camera.
+
+## Third bloom for the second landing
+
+Use California poppy (*Eschscholzia californica*) in drifts above the
+shorter species. The [Upper Bidwell Park inventory, page 37](https://chico.ca.us/documents/Community/Maps%20and%20Docs/Park%20Dept.%20Docs%20page/Bidwell%20Park%20Documents%20and%20Information/upperbidwellparkresourceinventory.pdf#page=37)
+records it locally. [Oregon State](https://extension.oregonstate.edu/catalog/em-9491-eschscholzia-californica-california-poppy)
+describes four petals, blue-green divided leaves, spring flowering and
+bumblebee visits. Use bright daylight so the cups are open. The
+[California Department of Fish and Wildlife](https://wildlife.ca.gov/Conservation/Plants/California-Poppy)
+gives additional native range context.
+
+Stage late March to early April provisionally. Compare
+[California scarlet pimpernel observations](https://lloydwphoto.com/wildflowers/species/scarlet-pimpernel/california/)
+and [spring draba phenology](https://weedid.cals.vt.edu/profile/641/).
+These are regional or broader windows. No simultaneous census at the
+fictional bench or measured poppy stiffness is implied. Keep the bee's
+weight over the central stamens. The board uses a roughly 46 mm open cup
+with 4.6 mm settled displacement, compared with about 49 mm on the first
+visit. Check foot placement against the detailed anthers in the next pass.
