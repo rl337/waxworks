@@ -14,7 +14,7 @@ of centre to recognise the same ground across the three seasons.
   lists 49 Anagallis arvensis (scarlet pimpernel), 272 Draba verna,
   683 Poa annua and 29 Aira caryophyllea in Upper North and Upper South.
   These are area records, not proof of co-flowering in one patch. Use
-  silver hairgrass as the local reference. Our Aira praecox mesh remains
+  silver hairgrass as the local reference. The [continuous study](meadow-grasses.md) now uses Aira caryophyllea. The older Aira praecox mesh remains
   a related stand-in pending review.
 - [UC ANR, Annual Range Forage Production](https://ucanr.edu/sites/default/files/2018-10/293487.pdf)
   informs the seasonal sequence. Autumn rain triggers emergence, cooler

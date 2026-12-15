@@ -374,6 +374,183 @@ static Vec drape(Vec point, Site s, Rock *rocks, float segment) {
   return point;
 }
 
+// Vegetative tillers. Dimensions in mm, age in simulated days since emergence.
+static Vertex fibre(View *v, Vec p, Vec n, Vec tangent, Vec pigment) {
+  Vec view = unit(sub(v->eye, p));
+  if (dot(view, n) < 0)
+    n = mul(n, -1);
+  float light = dot(n, v->sun);
+  Vec h = unit(add(view, v->sun));
+  float along = dot(h, tangent);
+  float shine = powf(sat(dot(n, h)), 12) * expf(-64 * along * along);
+  Vec lit =
+      mul(pigment, .44f + .74f * (sat(light) + .58f * sat(-light)) + .1f * n.z);
+  return (Vertex){
+      project(v, p),
+      add(lit, mul((Vec){.86f, 1, .81f}, (.085f + .16f * v->wet) * shine))};
+}
+
+// Art-directed intervals in days. The field supplies each seed's emergence
+// date.
+typedef struct {
+  float expansion, leafInterval, firstTiller, tillerInterval, fill;
+} GrassTiming;
+static const GrassTiming silver = {6, 3.4f, 6, 2.5f, 100},
+                         blue = {4, 2.3f, 4, 1.65f, 63};
+
+static void tuft(View *v, Site s, Rock *rocks, Vec air, float pixels, float age,
+                 float edge, float pale) {
+  int fine = s.kind == 2;
+  GrassTiming timing = fine ? silver : blue;
+  float speed = (.83f + .26f * s.fertility + .09f * cosf(3 * s.angle));
+  float days = age * speed;
+  float late = smooth(days / timing.fill);
+  float length = s.size * (fine ? 11 : 8.5f) * (1 + .46f * late) *
+                 (1 + .54f * edge * late);
+  int shoots = pixels < 2 ? 1 : pixels < 4 ? 2 : fine ? 8 : 7;
+  int rows = pixels > 90 ? 24 : pixels > 30 ? 13 : pixels > 5 ? 6 : 2;
+  int strips = pixels > 180  ? (fine ? 6 : 16)
+               : pixels > 45 ? (fine ? 3 : 6)
+               : pixels > 10 ? 2
+                             : 1;
+  Vec up = {0, 0, 1};
+  Vec green = fine ? (Vec){.079, .186, .046} : (Vec){.145, .295, .044};
+  green = mix(green, (Vec){.33, .295, .064}, pale * .75f);
+  for (int b = 0; b < shoots; b++) {
+    float phase = s.angle + 2.39996f * b;
+    float t = days - (b ? timing.firstTiller + b * timing.tillerInterval +
+                              1.2f * sinf(phase)
+                        : 0);
+    if (t <= 0)
+      continue;
+    float growth = smooth(t / timing.expansion);
+    float span = length * (b ? .79f + .16f * cosf(phase * 3) : 1);
+    Vec axis = {cosf(phase), sinf(phase), 0};
+    Vec root = s.base;
+    if (b)
+      root = add(root, mul(axis, span * growth * .026f));
+    if (s.count)
+      root = drape(root, s, rocks, 64);
+    float lean = b ? (fine ? .31f : 1.35f) * growth : .07f;
+    Vec shoot = add(up, add(mul(axis, lean), mul(air, .07f)));
+    Vec base =
+        mix((fine ? (Vec){.38, .29, .15} : (Vec){.25, .35, .066}),
+            (Vec){.29, .041, .034}, fine ? .76f + .22f * sinf(phase) : .06f);
+    Vec last = root;
+    for (int k = 0; k < 4; k++) {
+      float since = t - k * timing.leafInterval;
+      if (since <= 0)
+        break;
+      float leaf = smooth(since / timing.expansion);
+      float height = span * (k ? .085f : .09f) * leaf;
+      Vec collar = add(last, mul(shoot, height));
+      if (s.count)
+        collar = drape(collar, s, rocks, 64);
+      float a = phase + k * 3.141593f + .32f * sinf(phase + k);
+      Vec out = {cosf(a), sinf(a), 0}, side = {-out.y, out.x, 0};
+      float width =
+          span * (fine ? .013f : .064f) * (.55f + .45f * leaf) * (1 - .07f * k);
+      float len = span * leaf * (.84f + .14f * sinf(phase + 1.7f * k));
+      Vec pigment = mul(green, .82f + .14f * cosf(phase + k) + .06f * k);
+      pigment = mix(pigment, (Vec){.045, .153, .043},
+                    (fine ? .12f : .53f) * (1 - k / 3.f));
+      Vec neck = mix(base, pigment, .09f + .22f * k);
+      if (pixels > 5) {
+        // Flattened sheaths surround the shoot below each collar.
+        float radius = span * (fine ? .017f : .031f) * (1 - .10f * k) * growth;
+        if (pixels > 45) {
+          Vec lo = {0}, hi = {0};
+          for (int l = 0; l <= 8; l++) {
+            float angle = a + .13f + l * .75f;
+            Vec r = mul((Vec){cosf(angle), sinf(angle), 0}, radius);
+            Vec x = add(last, r), y = add(collar, mul(r, .94f));
+            if (l) {
+              Vec tint = mix(neck, pigment, .059f * l);
+              face(v, lo, hi, x, tint, .4f);
+              face(v, x, hi, y, tint, .4f);
+            }
+            lo = x;
+            hi = y;
+          }
+        } else {
+          Vec w = mul(v->right, radius);
+          face(v, sub(last, w), add(last, w), sub(collar, w), neck, .35);
+          face(v, add(last, w), add(collar, w), sub(collar, w), neck, .35);
+        }
+        if (pixels > 70) {
+          // Membranous ligule on the inner side of the blade.
+          Vec rim = mul(side, width * (fine ? .58f : .44f));
+          Vec middle =
+              add(collar, mul(shoot, span * leaf * (fine ? .053f : .049f)));
+          Vec lip = mix(collar, middle, .72f);
+          Vec left = sub(collar, rim), right = add(collar, rim);
+          Vec ivory = {.52f, .58f, .31f};
+          face(v, left, right, middle, ivory, .8f);
+          face(v, left, middle, sub(lip, mul(rim, .78f)), ivory, .8f);
+          face(v, middle, right, add(lip, mul(rim, .78f)), ivory, .8f);
+        }
+      }
+      last = collar;
+      Vertex prev[17], cur[17];
+      float opening =
+          leaf * (1 - .225f * k) * (.92f + .17f * sinf(phase + 2 * k));
+      float dry = smooth((t - 36 - 17 * k) / 70) * (.47f + .48f * pale);
+      for (int j = 0; j <= rows; j++) {
+        float u = (float)j / rows;
+        float across = opening * (fine ? .58f : 1.13f) + .23f * edge * late;
+        float arch = (fine ? .33f : .68f) * opening - .25f * edge;
+        float ripple = (!fine && rows > 10)
+                           ? .009f * sinf(45 * u + phase) *
+                                 expf(-65 * (u - .52f) * (u - .52f))
+                           : 0;
+        Vec m = add(collar, mul(out, len * u * across * (.32f + .68f * u)));
+        m.z += len * (u * (1 - arch * u) + ripple);
+        m = add(m, mul(air, len * u * u * (fine ? .42f : .32f)));
+        Vec tangent = unit(add(add(mul(out, across * (.32f + 1.36f * u)),
+                                   mul(up, 1 - 2 * arch * u)),
+                               mul(air, u * (fine ? .84f : .64f))));
+        Vec normal = unit(cross(tangent, side));
+        Vec lateral = unit(cross(normal, tangent));
+        float twist = .43f * u * sinf(phase * 3 + k);
+        lateral = unit(add(lateral, mul(normal, twist)));
+        normal = unit(cross(tangent, lateral));
+        float boat = fine ? 0 : smooth((u - .87f) / .13f);
+        float fold = fine ? .88f : .17f + .72f * boat + .29f * (1 - leaf);
+        m.z += boat * .018f * len;
+        float half = width * (.53f + .47f * smooth(u * 8)) *
+                     (fine ? 1 - .94f * u * u : 1 - .08f * u - .88f * boat);
+        Vec col = mix(neck, pigment, smooth(u * 5));
+        col = mul(col, .82f + .28f * u);
+        col = mix(col, (Vec){.44, .25, .073}, dry * smooth((u - .68f) * 3.2f));
+        for (int h = 0; h <= strips; h++) {
+          float x = 2.f * h / strips - 1;
+          float ridge = fine ? x * x : fabsf(x);
+          float groove = (!fine && strips >= 6 &&
+                          (h == strips / 2 - 1 || h == strips / 2 + 1))
+                             ? 1
+                             : 0;
+          Vec p = add(m, mul(lateral, x * half));
+          p = add(p, mul(normal, half * (fold * ridge - .035f * groove)));
+          if (s.count)
+            p = drape(p, s, rocks, 1.5f * len / rows + .1f);
+          float rib = strips >= 6 ? .13f * sinf(17 * x) : 0;
+          Vec n = unit(
+              add(normal, mul(lateral, -fold * x * (fine ? 2 : 1.6f) + rib)));
+          cur[h] =
+              fibre(v, p, n, tangent,
+                    mul(col, 1 - .24f * groove + .09f * ridge + rib * .4f));
+          if (j && h) {
+            triangle(v, prev[h - 1], prev[h], cur[h - 1]);
+            triangle(v, cur[h - 1], prev[h], cur[h]);
+          }
+        }
+        for (int h = 0; h <= strips; h++)
+          prev[h] = cur[h];
+      }
+    }
+  }
+}
+
 void meadow(View *v, int n, Site *sites, Rock *rocks) {
   for (int i = 0; i < n; i++) {
     Site s = sites[i];
@@ -412,42 +589,27 @@ void meadow(View *v, int n, Site *sites, Rock *rocks) {
     if (grass)
       for (int k = 0; k < (int)s.count; k++)
         edge = fmaxf(edge, smooth((14 - nearby[k].gap) / 10));
-    length *= 1 + .27f * edge * late;
-    int blades = pixels < 2 ? 4 : (grass ? (pixels > 4 ? 19 : 9) : 9);
+    if (grass) {
+      tuft(v, s, nearby, air, pixels, age, edge, pale);
+      continue;
+    }
+    int blades = pixels < 2 ? 4 : 9;
     for (int b = 0; b < blades; b++) {
       float theta = s.angle + 2.4 * b;
       Vec out = {cosf(theta), sinf(theta), 0}, side = {-out.y, out.x, .05};
       float len = length * (.72 + .28 * cosf(.67 * b + s.angle));
-      // Tillers spread laterally. New blades stay in the low herb layer.
       Vec root = s.base;
-      if (grass && b >= 5) {
-        float spread = length * (.4f + .59f * ((b - 5) / 5) / 3.f);
-        float axis = s.angle + 2.4f * ((b - 5) / 5);
-        root.x += spread * cosf(axis);
-        root.y += spread * sinf(axis);
-        len *= .82f;
-      }
-
-      if (s.count)
-        root = drape(root, s, nearby, 64);
       Vec a = root, c = root;
       a.z -= .08;
       c.z -= .08;
       for (int j = 0; j <= steps; j++) {
         float u = (float)j / steps;
-        Vec m = add(root, mul(out, len * u * (grass ? .27 + .65 * u : 1)));
-        m.z += len * u *
-                   (grass ? .98 - .46 * u + edge * (.24f + .13f * late)
-                          : .55 - .3 * u) +
-               .025;
-        float bend =
-            len * u * u * (grass ? .49f : .12f) * (.84f + .16f * cosf(theta));
+        Vec m = add(root, mul(out, len * u));
+        m.z += len * u * (.55 - .3 * u) + .025;
+        float bend = len * u * u * .12f * (.84f + .16f * cosf(theta));
         m = add(m, mul(air, bend));
         m.z -= bend * .32f * dot(air, air);
-        float width =
-            length * (grass ? (.052 + .026 * edge * late) * (1.01 - u * u)
-                            : .176 * (.015 + sinf(u * 3.14)));
-
+        float width = length * .176 * (.015 + sinf(u * 3.14));
         Vec x = add(m, mul(side, width)), y = sub(m, mul(side, width));
         if (s.count) {
           float segment = 1.42f * len / steps + .1f;
