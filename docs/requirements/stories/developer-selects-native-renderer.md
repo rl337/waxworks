@@ -118,3 +118,15 @@ shading and host pixel readback. Exclude setup, image checks, encoding and
 transport. Report wall seconds per completed frame and pass variation. Require
 the reference residual gate and exact Metal A/B pixels for traversal changes
 that preserve the mathematical result. Retain a separate reference pipeline.
+
+## PERF-08, PERF-11, PERF-12 • Select a measured Metal plan
+
+As Fangore, rendering integration developer, I can replace the optimisation
+policy through WaxworksConfig without changing a renderer or importing Metal
+on a CPU worker. Inspection keeps its bounded dispatch. For Snowdrift v1
+select direct expanded triangles, preserve the rebuild schedule, specialise
+only known plant-free frames and cap dispatch at the compiled pipeline limit.
+Unknown hardware and unsupported workloads retain a conservative plan.
+Compare the selected path to the original control by exact hashes and to the
+OptiX receipt by residuals. Keep failed experiments opt-in. Record timing
+scope, provenance, negative results and counter limitations in Python help.

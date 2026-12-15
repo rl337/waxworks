@@ -55,6 +55,7 @@ class SnowBenchmark(ProductionCommand):
         super().add_args(parser)
         group = parser.add_mutually_exclusive_group()
         for option, description in (
+            ("--optimized", "Check the injected renderer against the original expanded reference"),
             ("--wide", "Test 8, 16 and 32 sample lanes"),
             ("--shadow-audit", "Check rejected sunlight rays against actual traversal"),
             ("--pressure-large", "Test 256 through 1024 threads against a single SIMD group"),

@@ -65,6 +65,7 @@
         "tests/test_render_actions.py",
         "tests/test_nvidia_execution.py",
         "tests/test_optical_batch.py",
+        "tests/test_metal_optimization.py",
         "tests/test_native_rendering.py",
         "tests/test_action_acceptance.py"
       ],

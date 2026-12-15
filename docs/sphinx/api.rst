@@ -175,6 +175,12 @@ Native rendering
 .. autoclass:: waxworks.rendering.python_renderer.PythonRenderer
    :members:
 
+.. autoclass:: waxworks.rendering.metal_optimization.MetalPlan
+   :members:
+
+.. autoclass:: waxworks.rendering.metal_optimization.MetalOptimizationPolicy
+   :members:
+
 .. autoclass:: waxworks.rendering.metal_renderer.MetalRenderer
    :members:
 

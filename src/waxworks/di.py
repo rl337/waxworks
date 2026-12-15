@@ -56,6 +56,7 @@ from waxworks.rendering.devices import (
     LocalExecution,
     NvidiaAdapter,
 )
+from waxworks.rendering.metal_optimization import MetalOptimizationPolicy
 from waxworks.rendering.metal_renderer import MetalRenderer
 from waxworks.rendering.nvidia import JobTransport, NvidiaExecution
 from waxworks.rendering.optical_batch import OpticalExecution
@@ -173,6 +174,15 @@ class WaxworksConfig(SettingsConfig):
         """Select the render actions implementation for this host."""
         return RenderActions
 
+    def get_metal_optimization_class(self) -> type[MetalOptimizationPolicy]:
+        """Supply Metal plan selection for inspection and production renderers.
+
+        Override with a MetalOptimizationPolicy subclass to run a reference
+        or device experiment. Binding performs no compilation or GPU queries.
+        See the policy pydoc for timings, rejected paths and parity limits.
+        """
+        return MetalOptimizationPolicy
+
     def get_renderer_class(self) -> type[Renderer]:
         """Prefer native Metal; override with PythonRenderer for explicit CPU/reference use.
 
@@ -232,6 +242,7 @@ class WaxworksConfig(SettingsConfig):
         self.register_instance(WorkspaceRoot, WorkspaceRoot(self._workspace))
         self.register_instance(AssetCatalog, self.get_asset_catalog())
         self.register(AssetPackBuilder, self.get_asset_pack_builder_class())
+        self.register(MetalOptimizationPolicy, self.get_metal_optimization_class())
         self.register(Renderer, self.get_renderer_class())
         self.register(RenderService, RenderService)
         self.register(PythonRenderer, PythonRenderer)

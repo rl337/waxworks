@@ -57,6 +57,8 @@
   "waxworks.rendering.render_contract.RenderUnavailable",
   "waxworks.rendering.render_contract.RenderStopped",
   "waxworks.rendering.python_renderer.PythonRenderer",
+  "waxworks.rendering.metal_optimization.MetalPlan",
+  "waxworks.rendering.metal_optimization.MetalOptimizationPolicy",
   "waxworks.rendering.metal_renderer.MetalRenderer",
   "waxworks.models.lathe_profile.RadialProfile",
   "waxworks.models.lathe_profile.BezierProfile",
