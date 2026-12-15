@@ -54,15 +54,19 @@ class SnowBenchmark(ProductionCommand):
     def add_args(cls,parser):
         super().add_args(parser)
         group = parser.add_mutually_exclusive_group()
+        group.add_argument('--wide', action='store_true', help='Test 8, 16 and 32 sample lanes')
+        group.add_argument('--expanded-shader', action='store_true', help='Verify sample lanes against expanded crystal geometry')
         group.add_argument('--instances', action='store_true', help='Compare crystal geometry strategies')
+        group.add_argument('--shadow-cost', action='store_true', help='Isolate volume and surface shadow costs')
+        group.add_argument('--shader-cost', action='store_true', help='Measure Snowdrift effects with diagnostic omissions')
+        group.add_argument('--shader', action='store_true', help='Test full-quality Snowdrift shading')
         group.add_argument('--tlas', action='store_true', help='Compare periodic and per-frame instance tree builds')
 
     def invocation(self):
         args = [self.args.job_id]
-        if self.args.instances:
-            args.append('--instances')
-        elif self.args.tlas:
-            args.append('--tlas')
+        for option in ('instances', 'tlas', 'shader_cost', 'shadow_cost', 'shader', 'wide', 'expanded_shader'):
+            if getattr(self.args, option):
+                args.append('--' + option.replace('_', '-'))
         return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
 
 class Preflight(ProductionCommand):
