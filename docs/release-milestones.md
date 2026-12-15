@@ -36,7 +36,7 @@ RF-01–03 are not fully closed by adding recovery alone.
 [Story sequence, render experiments and production gates](living-environments.md)
 
 **Demonstration:** *Reed Bed* (working title), one 3–4 minute camera move.
-The [3:30 treatment](living-environments.md) travels from a dry plain through
+The [4:00 treatment](living-environments.md) travels from a dry plain through
 a storm, one drop's impact, mass germination, a flowering meadow and many
 pollinators. Follow one flower through seed release and pull back to match
 the opening landscape with a field of dry plants.

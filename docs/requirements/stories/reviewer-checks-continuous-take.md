@@ -7,7 +7,7 @@ As Quinn, I want to review a complete uninterrupted season before committing to 
 
 ## Acceptance
 
-- Identify the two time modes with sound muted. Check the formation and dispersal of three overlapping cells, cumulative flooding, the dawn zoom, mass emergence and spring bolting, visitor handoffs and the same flower through seed release. Match the opening and closing horizons. Recognise the same shapes in last year’s broken stems and this year’s standing crop.
+- Identify the two time modes with sound muted. Check the formation and dispersal of three overlapping cells, cumulative flooding, the descent through the first night, mass emergence and spring bolting, visitor handoffs and the same flower through seed release. Match the opening and closing horizons. Recognise the same shapes in last year’s broken stems and this year’s standing crop.
 - LIVE-08 — Review the entire low-resolution take for focus, time continuity, scale, identity and endpoint composition. Record timestamped failures.
 - Verify duration, decoded frame count, silent gaps, soundtrack sync and resume equivalence. Require a Submediant rebuild for missing sound. Preserve visual review, edition and credits separately from caches.
 
@@ -84,3 +84,14 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
 - Track a foreground streak to its exact contact. Check short soil ejecta
   on dirt and expanding rings clipped to pool boundaries on standing water.
   Seeking to the same frame must reproduce the same impacts.
+
+### First green reveal
+
+- Count seven approximate solar cycles from wetting to the leaf-stage
+  review. Check the root and two or three leaf stages on one seedling.
+  Neighbours must already be growing before the camera rises.
+- Match the dry saddle on the first wide reveal. Hold long enough to
+  recognise the transformation before panning for two more solar cycles.
+- Follow the descent through the canopy, then track one bud continuously
+  through opening. Check for a smooth return to real wind and daylight
+  before the first close bee. Review muted for abrupt exposure changes.

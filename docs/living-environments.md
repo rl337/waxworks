@@ -1,6 +1,6 @@
 # Living Environments · path to a continuous take
 
-The working cut lasts 210 seconds at 24 fps (5,040 frames, numbered 0–5,039).
+The working cut lasts 240 seconds at 24 fps (5,760 frames, numbered 0–5,759).
 A cluster of storms crosses last year’s stubble. One uninterrupted camera moves
 from the flooded plain to a germinating seed, through spring bloom and
 visiting bees, then back out across this year’s dry stand. Keep a distinctive fork in a
@@ -120,6 +120,22 @@ daylight before a bee enters close focus. Resume the light sweep after
 the last visitor clears the chosen flower. Keep sound on presentation
 time. Review the changes muted before adding audio.
 
+### The first green reveal
+
+Let the audience discover how many seeds germinated together only when the
+camera clears the first leaves. Preserve each neighbour’s age and position
+through the lift. Match the opening ridge, stone and camera bearing before
+starting the pan. Give this view the longest still moment of the growth
+sequence. Save mass flowering for later.
+
+Use elapsed biological time for solar phase. The first week is a blocking
+estimate. If the leaf pairs need longer, advance the clock and show the
+extra days. Never force bloom on day nine. During the passage through
+winter, integrate fast daylight cycles over the shutter when individual
+days become unreadable. Keep the seasonal tilt and advancing growth visible.
+Return to countable sunrises around bud formation. Maintain the same time
+and lighting across the transition to real speed.
+
 ### Working cut
 
 Times are start-inclusive and end-exclusive. The camera never cuts.
@@ -130,18 +146,22 @@ Times are start-inclusive and end-exclusive. The camera never cuts.
 | 0:10–0:19 | Time-lapse | Two flanking cells build alongside the first as it crosses the far ridge. Bursts of light spread inside different clouds. A fork briefly connects the bank to the bench. Scattered dark spots join along the cracks. |
 | 0:19–0:29 | Time-lapse | A sliver of sunlight catches the wet seams. Overlapping cells fill almost the entire sky. Local glows overlap the rain rhythm. A closer fork lights the wet bench. Sheet flow carries loose chaff downhill and gathers in shallow pools on either side of the stone. |
 | 0:29–0:38 | Time-lapse | The downpour joins the pools and bows the brittle stems. Sunlight returns through widening gaps. One last muffled flash lights the retreating cloud. The last wisps drift away. Hold the clear sky and its reflection on the wet ground. |
-| 0:38–0:46 | Time-lapse | Zoom into the reflected sky as night passes and dawn breaks. Follow the reflection down to the stone. Rack focus to a seed lodged in the fork of the crack as the water recedes. |
-| 0:46–1:08 | Time-lapse | The coat splits and the root turns into wet soil. Ease back as seedlings emerge in waves through flattened litter. Short winter days pass over low grass and draba rosettes. |
-| 1:08–1:30 | Time-lapse | Lengthening spring light catches the first draba stalk shooting above the rosette. A wave of bolting crosses the field. White clusters open at staggered heights among branching scarlet pimpernels. Settle into steady daylight. |
-| 1:30–1:52 | Real | Bring in many visitors at different depths. Pick one out of the crowd and descend with it to a swinging flower. |
-| 1:52–2:26 | Real | Follow the worker from bloom to bloom. Trade focus with a crossing bee, contrasting a deep brace with a quiet landing. Vary flight paths, pollen loads and visit durations. |
-| 2:26–2:48 | Real | Follow a last worker to a scarlet pimpernel. Let the bee leave and stay on that exact flower as the stem recovers. |
-| 2:48–3:08 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
-| 3:08–3:18 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
-| 3:18–3:30 | Time-lapse easing to real | Pull back past dry capsules to a vast brown stand. Return to the opening saddle and stone. A fresh stand of empty cups, silvery partitions and straw fills the old gaps. One stem bends into the familiar forked silhouette in a final real-time gust. |
+| 0:38–0:46 | Time-lapse | Follow the last drips into the reflected sky. Descend to the worn stone as the first night falls. Find one scarlet pimpernel seed wedged against the fork in the crack. |
+| 0:46–0:58 | Time-lapse | Through the first dawn and into day three, keep the seed sharp. Watch the coat part and the root turn into the soil. Let neighbouring shoots move at the edge of focus. |
+| 0:58–1:14 | Time-lapse | Track the same stem upward. Read the cotyledons and the next one or two pairs of leaves. Keep the horizon hidden behind the rising leaves until roughly day seven. |
+| 1:14–1:20 | Time-lapse | Lift past a leaf edge into the light. Pull back to the opening saddle. Hold the matched view for two seconds as the eye finds a green plain broken by puddles and bare clay. |
+| 1:20–1:30 | Time-lapse | Pan across the plain through two complete days. Let long shadows travel along the slopes and young grass bend in waves. Begin descending at the second morning. |
+| 1:30–1:48 | Time-lapse | Slip between grass blades. Follow successive rosettes and rising flower stalks through the intervening weeks. Use the canopy to frame moving patches of light. Find a single draba cluster. |
+| 1:48–2:00 | Time-lapse | Stay with one developing bud as its cupped sepals part and the folded white petals straighten. Other buds remain closed. Ease into real time in morning light before the first visit. |
+| 2:00–2:22 | Real | Bring in many visitors at different depths. Pick one out of the crowd and descend with it to a swinging flower. |
+| 2:22–2:56 | Real | Follow the worker from bloom to bloom. Trade focus with a crossing bee, contrasting a deep brace with a quiet landing. Vary flight paths, pollen loads and visit durations. |
+| 2:56–3:18 | Real | Follow a last worker to a scarlet pimpernel. Let the bee leave and stay on that exact flower as the stem recovers. |
+| 3:18–3:38 | Time-lapse | The corolla drops, the stalk bows and the capsule swells and ripens. Preserve the nearby draba and grasses as they age. |
+| 3:38–3:48 | Time-lapse | The lid opens. Hold a readable seed trajectory to soil contact within the accelerated sequence. The parent browns. |
+| 3:48–4:00 | Time-lapse easing to real | Pull back past dry capsules to a vast brown stand. Return to the opening saddle and stone. A fresh stand of empty cups, silvery partitions and straw fills the old gaps. One stem bends into the familiar forked silhouette in a final real-time gust. |
 
 Review a full low-resolution silent cut before locking sound cues. Build sound
-from Submediant sources into the shared build tree. After F, verify the 210 s
+from Submediant sources into the shared build tree. After F, verify the 240 s
 mix, run matching-quality hero samples and agree the wall-time budget. Render
 in recoverable ranges, decode the assembled film, inspect transitions and the
 last frame, then record provenance and review outcomes. Publication is separate.
@@ -345,7 +365,7 @@ excluded. Sphere overlap is reported separately as a solver limitation.
 ### Scarlet pimpernel · seed to first true leaves
 
 The first single-plant study compresses the opening into 15 seconds
-at 24 fps. It leaves the 210-second film plan unchanged. With the Metal
+at 24 fps. It leaves the 240-second film plan unchanged. With the Metal
 watcher running, submit the following from the checkout.
 
 ```sh

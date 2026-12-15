@@ -3,12 +3,16 @@ start_s,end_s,start_frame,end_frame_exclusive,mode,picture,submediant_direction
 10,19,240,456,timelapse,Flanking cells gather and rain darkens the cracks,Introduce distant rolls under the rain. Follow reed-bed-lightning.csv.
 19,29,456,696,timelapse,Overlapping cells fill the sky,Layer delayed rolls and two distinct strikes per reed-bed-lightning.csv. Peak with rain on water.
 29,38,696,912,timelapse,Clouds disperse above connected pools,Let the last rolls and downpour recede to individual drips before the zoom.
-38,46,912,1104,timelapse,Dawn zoom from reflection to seed,Narrow the sound field to water draining past the stone and isolated drips from old stems.
-46,68,1104,1632,timelapse,Emergence and winter rosettes,Let drips yield to soft rustling through flattened straw. Space gusts across the winter light cycles.
-68,90,1632,2160,timelapse,Spring bolt and field in flower,Build a rolling wave of foliage across the field. Resolve to natural wind before near flight.
-90,112,2160,2688,real,First visitors,Separate distant pollinators from one approaching wingbeat. Fade that worker as its feet take the load.
-112,146,2688,3504,real,Worker handoff,Pan passing flights with the camera. Give each landing a distinct pause and departure.
-146,168,3504,4032,real,Last pimpernel visit,Let the final worker recede while the stem rebounds. Keep the distant field audible.
-168,188,4032,4512,timelapse,Corolla falls and fruit ripens,Return to the compressed wind rhythm. Gradually dry out the leaf texture.
-188,198,4512,4752,timelapse,Lid and seed release,Clear room for the lid and individual seed impacts. Sync to rendered contacts.
-198,210,4752,5040,timelapse,Dry panorama easing to real time,Return to the opening wind perspective. Repeat the two-beat rattle in a fuller stand. End on one natural gust.
+38,46,912,1104,timelapse,Follow the last drips into the reflected sky. Descend to the worn stone as the first night falls. Find one scarlet pimpernel seed wedged against the fork in the crack.,Narrow the field to individual drips and water draining past the stone.
+46,58,1104,1392,timelapse,"Through the first dawn and into day three, keep the seed sharp. Watch the coat part and the root turn into the soil. Let neighbouring shoots move at the edge of focus.",Let water recede. Keep the nearest grains and root movement intimate.
+58,74,1392,1776,timelapse,Track the same stem upward. Read the cotyledons and the next one or two pairs of leaves. Keep the horizon hidden behind the rising leaves until roughly day seven.,Introduce layers of rustling beyond the frame without revealing the scale.
+74,80,1776,1920,timelapse,Lift past a leaf edge into the light. Pull back to the opening saddle. Hold the matched view for two seconds as the eye finds a green plain broken by puddles and bare clay.,Open the stereo field with the lift. Let the first wide view breathe.
+80,90,1920,2160,timelapse,Pan across the plain through two complete days. Let long shadows travel along the slopes and young grass bend in waves. Begin descending at the second morning.,Carry two broad sweeps of wind across the panorama.
+90,108,2160,2592,timelapse,Slip between grass blades. Follow successive rosettes and rising flower stalks through the intervening weeks. Use the canopy to frame moving patches of light. Find a single draba cluster.,Pass close stems across the stereo field. Let the gust rhythm ease.
+108,120,2592,2880,timelapse,Stay with one developing bud as its cupped sepals part and the folded white petals straighten. Other buds remain closed. Ease into real time in morning light before the first visit.,Resolve the fast rustle into one natural breeze. Leave space for the approaching wings.
+120,142,2880,3408,real,First visitors,Separate distant pollinators from one approaching wingbeat. Fade that worker as its feet take the load.
+142,176,3408,4224,real,Worker handoff,Pan passing flights with the camera. Give each landing a distinct pause and departure.
+176,198,4224,4752,real,Last pimpernel visit,Let the final worker recede while the stem rebounds. Keep the distant field audible.
+198,218,4752,5232,timelapse,Corolla falls and fruit ripens,Return to the compressed wind rhythm. Gradually dry out the leaf texture.
+218,228,5232,5472,timelapse,Lid and seed release,Clear room for the lid and individual seed impacts. Sync to rendered contacts.
+228,240,5472,5760,timelapse,Dry panorama easing to real time,Return to the opening wind perspective. Repeat the two-beat rattle in a fuller stand. End on one natural gust.

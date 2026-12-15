@@ -414,11 +414,10 @@ while advancing the sun. Diffuse twilight fades across a wider interval
 than direct sun, with a blue night exposure floor. Noon uses a colour
 correction on the painted landscape. This study excludes lightning.
 
-For rapid growth spanning many days, keep visible lighting on a slower
-clock. Show a few representative sunsets and use changing shadow direction
-between them. Ease into real time for pollinators without resetting solar
-phase. Check the decoded loop seam and local highlights as well as frame
-averages before choosing the final cadence.
+Use the biological clock for solar motion. Keep roughly seven cycles
+readable through the first leaf stages and two more through the wide pan.
+Average daylight over the shutter during faster seasonal travel. Ease back
+to individual cycles before flowering and real time for pollinators.
 
 The cycle now writes `full-moon-cycle.mp4`. Assume full phase for this
 single day and reverse the solar direction. Elevation weights the cool
