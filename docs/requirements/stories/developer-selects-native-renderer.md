@@ -103,3 +103,18 @@ scene, revisit a failed frame and inspect numerical repairs before encoding.
    and changed decisions. Compare matching CUDA and OptiX outputs at 4K.
 3. Verify returned frames, checkpoint locally, resume only matching inputs
    and preserve frame IDs. Keep the production look and motion gaps explicit.
+
+## PERF-08 and PERF-12 • Cross-platform frame benchmark
+
+Fangore compares identical dynamic frames after a warm-up. Use Snowdrift v1
+where its private sources and verified reference are installed. The registered
+`snow-benchmark` watcher command accepts a job ID and no executable or scene
+path. Missing private inputs must fail explicitly. Public CI cannot claim GPU
+evidence. Keep the full protocol and scene code in the private production.
+
+Measure four passes of frames 96–103, rebuilding every fourth frame, at
+1280 × 720 and 64 samples per pixel. Include animation, acceleration updates,
+shading and host pixel readback. Exclude setup, image checks, encoding and
+transport. Report wall seconds per completed frame and pass variation. Require
+the reference residual gate and exact Metal A/B pixels for traversal changes
+that preserve the mathematical result. Retain a separate reference pipeline.

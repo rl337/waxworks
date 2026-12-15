@@ -27,6 +27,10 @@ class OperationsTests(unittest.TestCase):
     def test_default_normal(self):
         _,args=self.run_command(['render-film'])
         self.assertEqual(args[args.index('--samples')+1],'128')
+    def test_snow_benchmark_dispatch(self):
+        script,args=self.run_command(["snow-benchmark","--job-id","trial-1"])
+        self.assertEqual(script,cli.ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py")
+        self.assertEqual(args,["trial-1"])
     def test_benchmark_dispatch(self):
         script,args=self.run_command(['benchmark','--variant','hardware-rays','--frames','1'])
         self.assertEqual(script,cli.PRODUCTION/'native_experiments/run_suite.py')
