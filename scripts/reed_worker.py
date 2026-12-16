@@ -9,7 +9,7 @@ from itertools import groupby
 from pathlib import Path
 
 
-def render(frames, folder, *, local_cuda, references=None):
+def render(frames, folder, *, local_cuda, references=None, shutter_workers=None):
     """Keep geometry, motion integration and encoding in a single process.
 
     Only the volumes use CUDA. The production native CPU routines still
@@ -112,12 +112,14 @@ def render(frames, folder, *, local_cuda, references=None):
         return dict(
             segments=clips,
             prepared=prepared,
+            shutter_workers=getattr(cycle, "shutter_workers", shutter_workers),
             elapsed=time.perf_counter() - start,
             rows=rows,
             inputs=cycle.inputs,
         )
 
-    return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda)
+    options = {} if shutter_workers is None else {"workers": shutter_workers}
+    return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda, **options)
 
 
 if __name__ == "__main__":
@@ -137,7 +139,9 @@ if __name__ == "__main__":
         encode(frames[0] // 24, [image], path=Path("clip.mp4"), expected=1)
         report = {"rows": [stats]}
     else:
-        report = render(frames, Path("."), local_cuda=True)
+        option = Path("shutter-workers")
+        count = int(option.read_text()) if option.exists() else None
+        report = render(frames, Path("."), local_cuda=True, shutter_workers=count)
         # The transport hashes one envelope. Concatenate only for transport,
         # then split by the recorded byte lengths before playback.
         with Path("clip.mp4").open("wb") as output:

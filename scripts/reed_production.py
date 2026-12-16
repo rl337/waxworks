@@ -12,7 +12,26 @@ FRAMES = 228 * FPS
 WIDE, GROWTH, VISITS, RETURN, BLEND = (s * FPS for s in (29, 38, 128, 198, 222))
 
 
-def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene()):
+def delivery_workers(frames, default):
+    """Select CPU concurrency for a recognised SparkStation production shot.
+
+    On GB10, four to eight lanes took 29.54 to 23.75 seconds across the
+    corrected meadow and entry excerpts, and 10.28 to 6.83 on the dry
+    return. Bee visits regressed from 24.26 to 27.84. These are encoded
+    segment times, excluding remote setup. Keep mixed jobs, storm blends,
+    serial overrides and unknown devices on their normal host budget.
+    """
+    if default != 4 or not (
+        GROWTH <= min(frames) and max(frames) < VISITS
+        or RETURN <= min(frames) and max(frames) < BLEND
+    ):
+        return default
+    from waxworks.rendering.devices import Backend, Discovery
+
+    return 8 if Discovery().probe(Backend.CUDA).profile == "gb10" else default
+
+
+def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene(),workers=None):
     """Prepare only the requested scenes, keeping the storm pool alive during work."""
     if len(levels) != FRAMES or not frames or any(not 0 <= f < FRAMES for f in frames):
         raise ValueError("Invalid production schedule")
@@ -23,13 +42,17 @@ def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=M
 
         from reed_samples import lanes, samples
 
+        if workers is not None and (workers not in (4, 8) or lanes() < 4):
+            raise ValueError("Expected a supported parallel host and four or eight workers")
+        budget = workers or delivery_workers(frames, lanes())
+        cycle.shutter_workers = budget
         with ExitStack() as stack:
             if any(GROWTH <= f < VISITS for f in frames):
                 from reed_growth import acceleration, delivery_passes
 
-                stack.enter_context(acceleration(cycle.take, delivery_passes()))
+                stack.enter_context(acceleration(cycle.take, delivery_passes(), workers=budget))
             if any(f >= VISITS for f in frames):
-                stack.enter_context(samples(cycle, lanes()))
+                stack.enter_context(samples(cycle, budget))
             return work(cycle)
 
     if (
@@ -168,6 +191,19 @@ class Approach:
         self.basis = take.rot.T @ np.stack([x, y, z], axis=1) @ rotation
         self.tip = stem[-1] * 1000
         self.patch = patch
+
+    def prepare(self):
+        """Reuse the first pose through the blend. Camera and focus still move.
+
+        The incoming board always sees time zero while the outgoing meadow
+        advances. Only cache world-space flower geometry. Compute projection,
+        screen-dependent detail, wings, shading and depth for each shutter.
+        """
+        from copy import copy
+
+        self.patch = copy(self.patch)
+        self.patch.fast_field = True
+        self.patch.entry_geometry = tuple(self.patch.flower_geometry(0))
 
     def optics(self, take, t):
         import numpy as np

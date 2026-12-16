@@ -134,6 +134,9 @@ def native(*, coverage=False, growth=False, strand_lanes=1):
     n.wildflowers.argtypes = [P, ct.c_int, P, ct.c_int, ct.c_float]
     n.wildflowers.restype = None
     n.objects.argtypes = [P, ct.c_int, P, P, ct.c_float]
+    if not coverage:
+        n.field_objects.argtypes = n.objects.argtypes
+        n.field_objects.restype = None
     n.seed_mesh.argtypes = [P, ct.c_int, P]
     n.seed_mesh.restype = None
     n.pebbles.argtypes = [P, ct.c_int, ct.c_int, P, P, P]
@@ -422,12 +425,13 @@ class Take:
         )
         self.ranges = np.linalg.norm(self.sites[:, :2], axis=1)
 
-    def draw(self, points, colors, trans=0):
+    def draw(self, points, colors, trans=0, *, field=False):
         xyz = np.ascontiguousarray(points, "f").reshape(-1, 3, 3)
         if not len(xyz):
             return
         colors = np.ascontiguousarray(np.broadcast_to(colors, (len(xyz), 3)), "f")
-        self.n.objects(
+        raster = self.n.field_objects if field else self.n.objects
+        raster(
             ct.byref(self.view), len(xyz), xyz.ctypes.data, colors.ctypes.data, trans
         )
 

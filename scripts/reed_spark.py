@@ -8,6 +8,10 @@ uploads count towards wall time. The worker uses them to measure the
 raw RGB difference before H.264 compression. An unequal image is useful
 diagnostic evidence and must never enter the delivery cache.
 
+Use --mode spark --seconds 126 --shutter-workers 4 or 8 to isolate
+CPU scheduling on the same corrected geometry. Compare raw frame hashes
+and both segment and wall times. Omit the override for production policy.
+
 Use --mode spark-resident --seconds 0 16 to compare the standard and
 persistent local CUDA path inside two separate SparkStation jobs. This
 mode checks every uncompressed RGB hash and the number of compilations.
@@ -129,6 +133,7 @@ def run(
     profile=False,
     flags=(),
     resident=False,
+    shutter_workers=None,
 ):
     from reed_draft import ROOT
     from reed_exposure import PLAN, detect
@@ -193,6 +198,10 @@ def run(
         files.append(ROOT / "000911.png")
     entries = {str(p): p.read_bytes() for p in files}
     entries["frames.json"] = json.dumps(frames).encode()
+    if shutter_workers is not None:
+        if shutter_workers not in (4, 8) or min(frames) < 38 * 24 or profile or temporal or segment:
+            raise ValueError("Worker overrides require CPU scene frame trials")
+        entries["shutter-workers"] = str(shutter_workers).encode()
     if resident:
         if frames[-1] >= 38 * 24 or segment or profile or temporal or reference:
             raise ValueError(

@@ -182,7 +182,10 @@ class Board(Route):
             self.landing.draw(self)
 
     def draw_plants(self, t):
-        self.draw(*self.field, 0.38)
+        if getattr(self, "fast_field", False):
+            self.draw(*self.field, 0.38, field=True)
+        else:
+            self.draw(*self.field, 0.38)
         for points,color in batches(self.poppies,141.87+20*getattr(self,"senescence",0),1,view=self.view,role=self.scene.poppies,foliage=False):
             self.draw(points,color,.38)
         for centers, scarlet in self.flowers:
@@ -193,13 +196,17 @@ class Board(Route):
                 scarlet,
                 getattr(self, "senescence", 0.0),
             )
+        draws = getattr(self, "entry_geometry", None) if t == 0 else None
+        for points, colors, translucency in draws or self.flower_geometry(t):
+            self.draw(points, colors, translucency)
+
+    def flower_geometry(self, t):
+        """Only the fixed entry pose can reuse these world-space arrays."""
         if t < 13:
-            self.draw(*pack(self.first.flower(clock(t)), 1000), 0.42)
+            yield (*pack(self.first.flower(clock(t)), 1000), 0.42)
         path, tilt = self.stem.frame(t, CUP)
-        self.draw(
-            *pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])])
-        )
-        self.draw(self.gold[0] @ tilt + path[-1], self.gold[1], 0.59)
+        yield (*pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])]), 0)
+        yield self.gold[0] @ tilt + path[-1], self.gold[1], 0.59
 
     def render(self, t, *, optics=None):
         self.strands = StrandPass(self.n, self.strand_grid)
@@ -278,13 +285,20 @@ class Board(Route):
         focus = np.linalg.norm(eye - target)
         size = max(1, W // 2), max(1, H // 2)
         rgb = cv2.resize(rgb, size, interpolation=cv2.INTER_AREA)
-        depth = resolve_depth(depth, size)
+        post = getattr(self, "post", None)
+        if post and depth.shape == (2 * size[1], 2 * size[0]):
+            depth = post.depth(depth)
+        else:
+            depth = resolve_depth(depth, size)
         self.view.w, self.view.h = size
         self.view.f = size[0] * focal
         self.view.depth = depth.ctypes.data
         self.view.rgb = rgb.ctypes.data
         mask = np.zeros_like(depth)
-        self.n.shadows(ct.byref(self.view), mask.ctypes.data)
+        if post:
+            post.shadows(self.view, mask, depth)
+        else:
+            self.n.shadows(ct.byref(self.view), mask.ctypes.data)
         from reed_lens import shadow_filter, tone_map
 
         rgb *= 1 - 0.38 * shadow_filter(mask, 1.8)[:, :, None]

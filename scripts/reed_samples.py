@@ -2,7 +2,7 @@
 
 import os
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from copy import copy
 
 
@@ -15,22 +15,47 @@ def lanes():
 
 @contextmanager
 def samples(cycle, workers):
-    """Own a separate pool for a shot. Release every job, including failed seeks."""
+    """Bound parallel work for a shot and release it even on failed seeks.
+
+    Preserve the original shutter sequence, 4x4 strand coverage and lens.
+    The high-core visit path rejects offscreen field faces before lighting
+    and rejects tiles behind opaque depth. At frames 3996 and 4020 this
+    saved about 59 and 34 ms on a single fur pass with identical buffers.
+
+    Reuse the growth renderer's nearest-depth reduction and shadow rows.
+    Separate executors prevent an exposure waiting for its own worker.
+    Dry clay uses up to four Apple dispatch bands, divided across active
+    shutter samples. This helps the single-exposure return most. Eight
+    simultaneous samples already saturate the available CPU budget.
+    """
     if workers not in (1, 2, 3, 4, 8):
         raise ValueError("Expected one to four or eight shutter lanes")
     if workers == 1:
         yield
         return
-    # Preserve the measured three native tile lanes per exposure. The
-    # eight-worker trial included this nested parallelism on Apple Silicon.
-    patch = getattr(cycle, "patch", None)
-    original = None
-    if patch is not None and (os.cpu_count() or 1) >= 16:
-        from bench_take import native
+    from reed_growth import acceleration
 
-        original = patch.n
-        patch.n = native(strand_lanes=3)
-    with ThreadPoolExecutor(max_workers=workers) as pool:
+    with ExitStack() as stack:
+        # Use shot-local boards so failures cannot leak native handles or
+        # closed executors into subsequent serial seeks.
+        for name in ("patch", "closing"):
+            original = getattr(cycle, name, None)
+            if original is None or not hasattr(original, "n"):
+                continue
+            board = copy(original)
+            stack.callback(setattr, cycle, name, original)
+            setattr(cycle, name, board)
+            if name == "closing":
+                board.terrain_workers = min(workers, 4)
+            elif (os.cpu_count() or 1) >= 16:
+                from bench_take import native
+
+                board.fast_field = True
+                board.n = native(strand_lanes=3)
+            stack.enter_context(acceleration(board, ("shadow", "post")))
+            board.post = board.growth
+        # Drain every exposure before closing the shared post-processing pool.
+        pool = stack.enter_context(ThreadPoolExecutor(max_workers=workers))
         cycle.sample_pool = pool
         cycle.sample_workers = workers
         try:
@@ -38,8 +63,6 @@ def samples(cycle, workers):
         finally:
             cycle.sample_pool = None
             cycle.sample_workers = 0
-            if original is not None:
-                patch.n = original
 
 
 def parallel_frame(cycle, f, level, board, offset, closing=False):
@@ -57,6 +80,7 @@ def parallel_frame(cycle, f, level, board, offset, closing=False):
     def render(t):
         local = copy(board)
         if closing:
+            local.terrain_workers = max(1, getattr(board, "terrain_workers", 1) // len(times))
             return local.shot(t - offset, cycle.opening)
         local.body_cache = {}
         return local.render(t - offset)

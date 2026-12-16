@@ -101,3 +101,29 @@ def test_slender_diagonals_match_exhaustive_tiles(camera, grid):
             assert strands.resolve(view) > 0
             images.append(rgb.copy())
         np.testing.assert_array_equal(*images)
+
+
+def test_field_culling_preserves_depth_and_colour(camera):
+    """Include offscreen, near-plane, crossing and subpixel faces in draw order."""
+    from types import SimpleNamespace
+
+    from bench_take import Take
+
+    native, view, rgb, depth = camera
+    board = SimpleNamespace(n=native, view=view)
+    rng = np.random.default_rng(123)
+    points = rng.uniform(-40, 40, (300, 3, 3))
+    points[:, :, 2] = rng.uniform(2, 18, (300, 3))
+    points[::9, 0, 2] = -1
+    points[::3, :, 0] += 90
+    points[1] = [[-17.5, 0, 10], [-16.5, 0, 10], [-17.5, 1, 10]]
+    colours = rng.random((300, 3))
+    images = []
+    for fast in (False, True):
+        rgb.fill(0)
+        depth.fill(20)
+        Take.draw(board, points[::-1], colours[::-1], 0.38, field=fast)
+        assert rgb.any()
+        images.append((rgb.copy(), depth.copy()))
+    for before, after in zip(*images):
+        np.testing.assert_array_equal(before, after)

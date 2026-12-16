@@ -265,7 +265,10 @@ if __name__ == "__main__":
     )
     parser.add_argument("--reference")
     parser.add_argument("--passes", nargs="+")
+    parser.add_argument("--shutter-workers", type=int, choices=(4, 8))
     args = parser.parse_args()
+    if args.shutter_workers is not None and args.mode != "spark":
+        parser.error("--shutter-workers requires --mode spark")
     if args.mode in (
         "growth-mac",
         "growth-spark",
@@ -327,6 +330,7 @@ if __name__ == "__main__":
             args.seconds,
             args.reference,
             segment=args.mode == "spark-segment",
+            shutter_workers=args.shutter_workers,
         )
     if args.mode == "trial":
         from reed_trials import run

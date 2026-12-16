@@ -18,7 +18,8 @@ def shutter_workers():
     runs matched serial RGB. Peak process memory reached 10.6 GiB. Reserve
     additional headroom for concurrent hybrid delivery and native buffers.
 
-    Linux ARM keeps its four-worker limit pending equivalent measurements.
+    Linux ARM defaults to four. The production cycle can raise this for
+    measured shots on a verified GB10 host.
     Unsupported hosts and unknown memory sizes use serial rendering. Set
     WAXWORKS_REED_SERIAL=1 to reproduce the reference on any host.
     """
@@ -204,6 +205,13 @@ def acceleration(take, flags, *, workers=None):
         if sys.platform == "darwin" and "parallel" in flags:
             take.sand_bands = 4
         try:
+            if "parallel" in flags and getattr(take, "approach", None) is not None:
+                from copy import copy
+
+                stack.callback(setattr, take, "approach", take.approach)
+                take.approach = copy(take.approach)
+                take.approach.prepare()
+                take.approach.patch.post = take.growth
             yield
         finally:
             take.sand_bands = previous_bands

@@ -214,7 +214,11 @@ class Landing(FullDetailObject):
                 bed[..., 3:6] *= (1 - 0.76 * np.exp(-r2 / 0.25 - 4 * max(height, 0)))[
                     ..., None
                 ]
-        patch.n.terrain(ct.byref(local), w, h, bed.ctypes.data)
+        bands = getattr(patch, "terrain_workers", 1)
+        if plain is not None and bands > 1:
+            patch.n.terrain_bands(ct.byref(local), w, h, bed.ctypes.data, bands)
+        else:
+            patch.n.terrain(ct.byref(local), w, h, bed.ctypes.data)
         if np.linalg.norm(local.eye) < 340:
             Take.draw_pebbles(patch, self.sand, self.normals, self.pigment)
 

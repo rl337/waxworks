@@ -340,3 +340,42 @@ def test_eight_shutters_use_independent_views(modules, monkeypatch):
             DELIVERY.expose(lambda t: pixel(t - 198), 5268, 3),
         )
     assert take.view is None and cycle.sample_pool is None
+
+
+def test_shot_worker_policy(modules, monkeypatch):
+    from reed_production import BLEND, GROWTH, RETURN, VISITS, delivery_workers
+
+    from waxworks.rendering.devices import Device, Discovery
+
+    for name, expected in (("NVIDIA GB10", 8), ("NVIDIA RTX 4090", 4)):
+        monkeypatch.setattr(
+            Discovery, "probe", lambda self, api: Device(api, True, name)
+        )
+        for frames in ([GROWTH, VISITS - 1], [RETURN, BLEND - 1]):
+            assert delivery_workers(frames, 4) == expected
+            assert delivery_workers(frames, 1) == 1
+            assert delivery_workers(frames, 8) == 8
+        for frames in ([VISITS], [BLEND], [GROWTH, RETURN], [GROWTH - 1]):
+            assert delivery_workers(frames, 4) == 4
+
+
+def test_shot_restores_boards_on_error(modules, monkeypatch):
+    import bench_take
+
+    monkeypatch.setattr(modules.os, "cpu_count", lambda: 16)
+    monkeypatch.setattr(
+        bench_take, "native", lambda **kw: SimpleNamespace(
+            shadow_rows=SimpleNamespace(), depth2=SimpleNamespace()
+        )
+    )
+    patch = SimpleNamespace(n=object())
+    closing = SimpleNamespace(n=object())
+    cycle = SimpleNamespace(patch=patch, closing=closing)
+    with pytest.raises(RuntimeError, match="failed seek"), modules.samples(cycle, 8):
+        assert cycle.patch.fast_field
+        assert cycle.closing.terrain_workers == 4
+        assert cycle.closing.post is cycle.closing.growth
+        raise RuntimeError("failed seek")
+    assert cycle.patch is patch and cycle.closing is closing
+    assert cycle.sample_pool is None
+    assert not hasattr(patch, "post") and not hasattr(closing, "terrain_workers")

@@ -29,7 +29,7 @@ BOARD = (
     ("for rotation,", "wings"),
     ("focus = np.linalg.norm", "focus_map"),
     ("size = max(1, W // 2)", "downsample"),
-    ("self.n.shadows(", "shadows"),
+    ("if post:", "shadows"),
     ("rgb *= 1 - 0.38", "shadow_blend_and_tone"),
     ("rgb = defocus(", "defocus"),
 )

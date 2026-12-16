@@ -189,6 +189,17 @@ void objects(View *v, int count, Vec *points, Vec *colors, float trans) {
   for (int i = 0; i < count; i++, points += 3)
     face(v, points[0], points[1], points[2], colors[i], trans);
 }
+// Entry and visit cameras share a large static field. Reject only faces
+// whose projected bounding box cannot cover the raster. Keep draw order.
+void field_objects(View *v, int count, Vec *points, Vec *colors, float trans) {
+  for (int i=0; i<count; ++i, points+=3) {
+    Vec a=project(v,points[0]), b=project(v,points[1]), c=project(v,points[2]);
+    if (a.z<.001f || b.z<.001f || c.z<.001f) continue;
+    if (fmaxf(a.x,fmaxf(b.x,c.x)) < -1 || fminf(a.x,fminf(b.x,c.x)) > v->w ||
+        fmaxf(a.y,fmaxf(b.y,c.y)) < -1 || fminf(a.y,fminf(b.y,c.y)) > v->h) continue;
+    face(v,points[0],points[1],points[2],colors[i],trans);
+  }
+}
 typedef struct {
   Vec p, rgb, n;
   float cover, pool, fertility;
@@ -488,11 +499,14 @@ static float fissure(float x, float y, float pitch, float scale, float width) {
   float blur = fmaxf(w, 1.45f * pitch);
   return (1 - smooth(gap / blur)) * w / blur;
 }
-static void clay_detail(View *v) {
+static void clay_rows(void *context, size_t index) {
+  SandBands *bands = context;
+  View *v = bands->view;
   float bare = 1 - smooth((v->age - 1) / 5);
   if (bare <= 0)
     return;
-  for (int j = 0; j < v->h; j++)
+  int end = v->h*(index+1)/bands->count;
+  for (int j = v->h*index/bands->count; j < end; j++)
     for (int i = 0; i < v->w; i++) {
       int k = j * v->w + i;
       float d = v->depth[k];
@@ -629,7 +643,14 @@ void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
   end_queue();
 #endif
   free(lines);
-  clay_detail(v);
+  SandBands clay = {v, 0, 1};
+#ifdef __APPLE__
+  if (v->dry_plain && bands > 1 && bands <= 4) {
+    clay.count = bands;
+    dispatch_apply_f(bands, dispatch_get_global_queue(0, 0), &clay, clay_rows);
+  } else
+#endif
+    clay_rows(&clay, 0);
   sand_detail(v, bands);
 }
 

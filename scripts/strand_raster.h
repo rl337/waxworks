@@ -30,8 +30,16 @@ static inline int resolve_tiles(const StrandBatch *batch,int start,int end) {
     int x0=k%cols*TILE,y0=k/cols*TILE;
     int width=fminf(TILE,v->w-x0),height=fminf(TILE,v->h-y0);
     touched+=width*height;
+#ifdef WW_STRAND_LANES
+    // A ribbon behind even the furthest opaque pixel cannot contribute
+    // to this tile. Still resolve untouched pixels in the original order.
+    float farthest=0;
+#endif
     for(int y=0;y<height;y++) for(int x=0;x<width;x++){
       int p=(y+y0)*v->w+x+x0, base=(y*TILE+x)*samples;
+#ifdef WW_STRAND_LANES
+      farthest=fmaxf(farthest,v->depth[p]);
+#endif
       for(int s=0;s<samples;s++){
         depth[base+s]=v->depth[p];
         rgb[base+s]=v->rgb[p];
@@ -39,6 +47,9 @@ static inline int resolve_tiles(const StrandBatch *batch,int start,int end) {
     }
     for(size_t j=offset[k];j<offset[k+1];j++){
       StrandFace f=faces[ids[j]];
+#ifdef WW_STRAND_LANES
+      if(f.a.z>=farthest && f.b.z>=farthest && f.c.z>=farthest) continue;
+#endif
       Vec a=f.a,b=f.b,c=f.c,u=sub(b,a),w=sub(c,a);
       float det=u.x*w.y-u.y*w.x;
       if(fabsf(det)*samples<1e-6f) continue;
@@ -57,6 +68,16 @@ static inline int resolve_tiles(const StrandBatch *batch,int start,int end) {
       float um=.375f*(fabsf(w.x)+fabsf(w.y))+pad;
       float un=.375f*(fabsf(u.x)+fabsf(u.y))+pad;
       float us=.375f*(fabsf(w.x-u.x)+fabsf(w.y-u.y))+pad+fabsf(det);
+      // Reject a whole clipped tile when every centre fails the same
+      // edge test. Linear edge extrema occur at rectangle corners.
+      if(grid==4 && r-l>=4 && bot-t>=4) {
+        float hx=.5f*(r-l),hy=.5f*(bot-t);
+        float cx=l-a.x+hx+.5f,cy=t-a.y+hy+.5f;
+        float m=sign*(cx*w.y-cy*w.x),n=sign*(cy*u.x-cx*u.y);
+        if(m < -um-hx*fabsf(w.y)-hy*fabsf(w.x) ||
+           n < -un-hx*fabsf(u.y)-hy*fabsf(u.x) ||
+           m+n > us+hx*fabsf(w.y-u.y)+hy*fabsf(w.x-u.x)) continue;
+      }
 #endif
       for(int y=t;y<=bot;y++) for(int x=l;x<=r;x++){
         if (near>=v->depth[y*v->w+x]) continue;
