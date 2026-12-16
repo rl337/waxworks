@@ -72,7 +72,6 @@ class MetalMotionProbe:
         if self.macro is None:
             raise RuntimeError(str(error))
         self.structure = self.topology = None
-        self._positions = self._vertices = None
 
     def trace(self, pose, paths):
         """Return packed float32 (triangle ID, distance) per XYZ origin/direction."""
@@ -244,43 +243,37 @@ class MetalMotionProbe:
                 data, len(data), M.MTLResourceStorageModeShared
             )
 
+        geo = M.MTLAccelerationStructureTriangleGeometryDescriptor.descriptor()
+        vertices = upload(pose.vertices)
+        geo.setVertexBuffer_(vertices)
+        geo.setVertexStride_(12)
+        geo.setVertexFormat_(M.MTLAttributeFormatFloat3)
+        geo.setTriangleCount_(len(pose.order))
+        geo.setOpaque_(True)
+        desc = M.MTLPrimitiveAccelerationStructureDescriptor.descriptor()
+        desc.setGeometryDescriptors_([geo])
+        desc.setUsage_(M.MTLAccelerationStructureUsageRefit)
+        sizes = d.accelerationStructureSizesWithDescriptor_(desc)
+        dest = d.newAccelerationStructureWithSize_(sizes.accelerationStructureSize)
+        refit = not rebuild and self.topology == pose.topology
+        size = sizes.refitScratchBufferSize if refit else sizes.buildScratchBufferSize
+        scratch = d.newBufferWithLength_options_(
+            max(1, size), M.MTLResourceStorageModePrivate
+        )
         result = d.newBufferWithLength_options_(
             size_bytes, M.MTLResourceStorageModeShared
         )
         cmd = self.queue.commandBuffer()
-        refit = not rebuild and self.topology == pose.topology
-        # Per probe, retain one immutable position stream and its device copy
-        # (64 MiB each at most). Rays and shading inputs are always fresh.
-        reuse = refit and self._positions is not None and self._positions == pose.vertices
-        if reuse:
-            vertices, dest = self._vertices, self.structure
-        else:
-            geo = M.MTLAccelerationStructureTriangleGeometryDescriptor.descriptor()
-            vertices = upload(pose.vertices)
-            geo.setVertexBuffer_(vertices)
-            geo.setVertexStride_(12)
-            geo.setVertexFormat_(M.MTLAttributeFormatFloat3)
-            geo.setTriangleCount_(len(pose.order))
-            geo.setOpaque_(True)
-            desc = M.MTLPrimitiveAccelerationStructureDescriptor.descriptor()
-            desc.setGeometryDescriptors_([geo])
-            desc.setUsage_(M.MTLAccelerationStructureUsageRefit)
-            sizes = d.accelerationStructureSizesWithDescriptor_(desc)
-            dest = d.newAccelerationStructureWithSize_(sizes.accelerationStructureSize)
-            size = sizes.refitScratchBufferSize if refit else sizes.buildScratchBufferSize
-            scratch = d.newBufferWithLength_options_(
-                max(1, size), M.MTLResourceStorageModePrivate
+        encoder = cmd.accelerationStructureCommandEncoder()
+        if refit:
+            encoder.refitAccelerationStructure_descriptor_destination_scratchBuffer_scratchBufferOffset_(
+                self.structure, desc, dest, scratch, 0
             )
-            encoder = cmd.accelerationStructureCommandEncoder()
-            if refit:
-                encoder.refitAccelerationStructure_descriptor_destination_scratchBuffer_scratchBufferOffset_(
-                    self.structure, desc, dest, scratch, 0
-                )
-            else:
-                encoder.buildAccelerationStructure_descriptor_scratchBuffer_scratchBufferOffset_(
-                    dest, desc, scratch, 0
-                )
-            encoder.endEncoding()
+        else:
+            encoder.buildAccelerationStructure_descriptor_scratchBuffer_scratchBufferOffset_(
+                dest, desc, scratch, 0
+            )
+        encoder.endEncoding()
         compute = cmd.computeCommandEncoder()
         compute.setComputePipelineState_(pipeline)
         compute.setBuffer_offset_atIndex_(upload(paths), 0, 0)
@@ -305,21 +298,13 @@ class MetalMotionProbe:
         compute.endEncoding()
         cmd.commit()
         deadline = monotonic() + 20
-        # Short ray batches can finish well within a millisecond. Yield
-        # early, then back off for longer renders without spinning.
-        delay = 0.00005
-        while (status := cmd.status()) != M.MTLCommandBufferStatusCompleted:
-            if status == M.MTLCommandBufferStatusError:
+        while cmd.status() != M.MTLCommandBufferStatusCompleted:
+            if cmd.status() == M.MTLCommandBufferStatusError:
                 raise RuntimeError(str(cmd.error()))
             if monotonic() > deadline:
                 raise TimeoutError("Metal ray probe timed out")
-            sleep(delay)
-            delay = min(delay * 2, 0.001)
-        self.last_update = "reuse" if reuse else "refit" if refit else "build"
-        if isinstance(pose.vertices, bytes) and len(pose.vertices) <= 64 * 1024**2:
-            self._positions, self._vertices = pose.vertices, vertices
-        else:
-            self._positions = self._vertices = None
+            sleep(0.001)
+        self.last_update = "refit" if refit else "build"
         self.last_gpu_seconds = cmd.GPUEndTime() - cmd.GPUStartTime()
         self.structure, self.topology = dest, pose.topology
         return bytes(result.contents().as_buffer(size_bytes))

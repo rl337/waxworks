@@ -1,0 +1,206 @@
+"""Shared UHD renderer for absolute timeline requests and motion delivery."""
+
+from hashlib import sha256
+
+from reed_draft import ROOT, SIZE, plate, still, with_weather
+from reed_exposure import DELIVERY, expose, integrate, wings
+
+from waxworks.environment.meadow_scene import MeadowScene
+
+FPS = DELIVERY.output_fps
+FRAMES = 228 * FPS
+WIDE, GROWTH, VISITS, RETURN, BLEND = (s * FPS for s in (29, 38, 128, 198, 222))
+
+
+def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene()):
+    """Prepare only the requested scenes, keeping the storm pool alive during work."""
+    if len(levels) != FRAMES or not frames or any(not 0 <= f < FRAMES for f in frames):
+        raise ValueError("Invalid production schedule")
+
+    def run(weather):
+        cycle = Cycle(levels, frames, weather,scene=scene)
+        from contextlib import ExitStack
+
+        from reed_samples import lanes, samples
+
+        with ExitStack() as stack:
+            if any(GROWTH <= f < VISITS for f in frames):
+                from reed_growth import acceleration, delivery_passes
+
+                stack.enter_context(acceleration(cycle.take, delivery_passes()))
+            if any(f >= VISITS for f in frames):
+                stack.enter_context(samples(cycle, lanes()))
+            return work(cycle)
+
+    if (
+        min(frames) < GROWTH
+        or max(frames) >= BLEND
+        or (
+            any(WIDE <= f < VISITS for f in frames)
+            and not (ROOT / "000911.png").exists()
+        )
+    ):
+        return with_weather(run, session_size=session_size, local_cuda=local_cuda)
+    return run(None)
+
+
+def visit_board(size,scene=MeadowScene()):
+    """Match field topology, smooth camera, fur and the seed clearing on every board."""
+    from bee_motion import stabilise
+    from bench_bee_patch import Patch
+    from reed_return import Landing
+
+    patch = Patch(size=tuple(2 * x for x in size), density=2.0, strand_grid=4,scene=scene)
+    patch.landing = Landing(patch)
+    stabilise(patch)
+    return patch
+
+
+class Cycle:
+    def __init__(self, levels, frames, weather,*,scene=MeadowScene()):
+        self.levels = tuple(levels)
+        self.weather = weather
+        self.stats = {}
+        self.inputs = {}
+        self.opening = None
+        if any(WIDE <= f < VISITS for f in frames):
+            from bench_take import Take
+
+            path = ROOT / "000911.png"
+            if not path.exists():
+                ROOT.mkdir(parents=True, exist_ok=True)
+                weather([911 / FPS], lambda _, rgb: still(911, rgb))
+            self.inputs["plate_sha256"] = sha256(path.read_bytes()).hexdigest()
+            self.take = Take(plate_factory=plate, size=SIZE, ss=2,scene=scene)
+            # The exact float64 implementation is the delivery path. Compile
+            # once for the whole growth section, including arbitrary seeks.
+            # Explicit device trials replace this binding within their own cycle.
+            from functools import partial
+
+            from waxworks.environment.draba_temporal import DrabaLeaves
+
+            blades = DrabaLeaves()
+            self.take.temporal_leaves = partial(
+                blades.generate, blades.transform.evaluate
+            )
+        if any(VISITS - 2 * FPS <= f < RETURN for f in frames):
+            self.patch = visit_board(SIZE,scene)
+            if any(VISITS - 2 * FPS <= f < VISITS for f in frames):
+                self.take.approach = Approach(self.take, self.patch)
+        if max(frames) >= RETURN:
+            from reed_return import Return
+
+            self.closing = Return(size=tuple(2 * x for x in SIZE),scene=scene)
+        if max(frames) >= BLEND:
+            # Same uncompressed first pose for a random seek and the movie.
+            self.opening = self.storm_frames([0])[0]
+            self.inputs["opening_sha256"] = sha256(self.opening.tobytes()).hexdigest()
+
+    def storm_frames(self, frames):
+        """Use the identical CUDA sampler in single-frame and paired delivery jobs."""
+        times = [t for f in frames for t in DELIVERY.times(f, self.levels[f])]
+        images = []
+        pending = []
+
+        def collect(_, image):
+            f = frames[len(images)]
+            pending.append(self.take.composite_wide(image) if f >= WIDE else image)
+            count = 1 << self.levels[f]
+            if len(pending) == count:
+                images.append(integrate(pending, count))
+                pending.clear()
+
+        batches = self.weather(times, collect)
+        if pending or len(images) != len(frames):
+            raise ValueError("Missing CUDA shutter samples")
+        self.stats["cuda_batches"] = batches
+        return images
+
+    def frame(self, f):
+        """Render one absolute frame, including each shutter sample and readback."""
+        level = self.levels[f]
+        self.stats = dict(scene_samples=1 << level, backend="native-cpu")
+        if f < GROWTH:
+            self.stats.update(section="storm", backend="cuda-volume+native-cpu")
+            return self.storm_frames([f])[0]
+        if f < VISITS:
+            self.stats["section"] = "growth"
+            fast = getattr(self.take, "growth", None)
+            if fast:
+                self.stats["growth_passes"] = list(fast.flags)
+            if fast and "parallel" in fast.flags and level:
+                return fast.expose(f, level)
+            self.take.organ_cache = {} if level else None
+            try:
+                return expose(self.take.frame, f, level)
+            finally:
+                self.take.organ_cache = None
+        from reed_samples import parallel_frame
+
+        concurrent = level and getattr(self, "sample_pool", None)
+        if f < RETURN:
+            self.stats.update(section="pollinators", wing_samples=1 << (4 - level))
+            wings(self.patch, level)
+            if concurrent:
+                return parallel_frame(self, f, level, self.patch, 128)
+            self.patch.body_cache = {} if level else None
+            try:
+                return expose(lambda t: self.patch.render(t - 128), f, level)
+            finally:
+                self.patch.body_cache = None
+        self.stats["section"] = "return"
+        if concurrent:
+            return parallel_frame(self, f, level, self.closing, 198, closing=True)
+        return expose(lambda t: self.closing.shot(t - 198, self.opening), f, level)
+
+
+class Approach:
+    """Express the growth camera in the loaded flower's local coordinates."""
+
+    def __init__(self, take, patch):
+        import numpy as np
+
+        from waxworks.environment.pimpernel_fruit import flower_frame
+
+        path, x, y, z = flower_frame(1, 5)
+        stem, rotation = patch.first.frame(0)
+        self.origin = take.rooted(path[-1])
+        self.basis = take.rot.T @ np.stack([x, y, z], axis=1) @ rotation
+        self.tip = stem[-1] * 1000
+        self.patch = patch
+
+    def optics(self, take, t):
+        import numpy as np
+        from bee_route import UP, mix
+        from bench_take import rotation
+
+        from waxworks.environment.pimpernel import ramp
+
+        target, d, tilt, yaw, focal = take.framing(t, take.draba, take.landing)
+        front = np.array([0, np.cos(tilt), -np.sin(tilt)]) @ rotation(yaw)
+        target = self.tip + (target - self.origin) @ self.basis
+        eye = target - d * (front @ self.basis)
+        dest, look = self.patch.camera(0, np.zeros(3))
+        w = ramp(t, 126.85, 128)
+        return (
+            mix(eye, dest, w),
+            mix(target, look, w),
+            mix(UP @ self.basis, UP, w),
+            mix(focal, 1.12, w),
+        )
+
+    def render(self, take, t, growth=None):
+        from copy import copy
+
+        import cv2
+
+        from waxworks.environment.pimpernel import ramp
+
+        # Isolate depth, view and wing state for each concurrent shutter.
+        patch = copy(self.patch)
+        wings(patch, 0)
+        visit = patch.render(0, optics=self.optics(take, t))
+        weight = ramp(t, 126, 126.85)
+        if growth is None:
+            return visit
+        return cv2.addWeighted(growth, 1 - weight, visit, weight, 0)

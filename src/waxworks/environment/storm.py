@@ -4,9 +4,11 @@ import json
 from dataclasses import asdict, dataclass, replace
 from math import cos, isfinite, radians, sin, sqrt, tau
 
+from waxworks.models.detail import FullDetailObject
+
 
 @dataclass(frozen=True)
-class StormCell:
+class StormCell(FullDetailObject):
     """Controls for a tilted updraft, its outflow and optical environment.
 
     The sun coordinates are projected slopes relative to forward distance.
@@ -258,7 +260,7 @@ class SolarCycle:
 
 
 @dataclass(frozen=True)
-class StormOpening:
+class StormOpening(FullDetailObject):
     """Wide shot in screen seconds, before the zoom into the wet hollow."""
 
     initial: StormCell = StormApproach().initial
@@ -284,7 +286,7 @@ class StormOpening:
 
 
 @dataclass(frozen=True)
-class LightningFlash:
+class LightningFlash(FullDetailObject):
     """A fixed source in camera-space km with an authored exposure envelope."""
 
     frame: int

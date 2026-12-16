@@ -12,28 +12,58 @@ SIZE = (3840, 2160)
 
 
 def weather(frames, consume):
+    weather_seconds(
+        [f / 24 for f in frames], lambda t, image: consume(round(t * 24), image)
+    )
+
+
+def weather_seconds(times, consume):
+    """Batch absolute presentation times without quantising them to video frames."""
+    return with_weather(lambda sample: sample(times, consume))
+
+
+def with_weather(work, session_size=2, *, local_cuda=False):
+    """Keep the CUDA worker interface and storm history live for one schedule."""
     from storm_cuda import StormCuda
     from storm_study import StormApproach, run
 
     from waxworks.di import ProjectConfigs, TimelineRenderer, build_injector
 
-    graph = build_injector().inject(ProjectConfigs).injector("reed-bed")
-    device = StormCuda(graph, graph.inject(TimelineRenderer).spark_host, mist=True)
+    graph = build_injector()
+    if not local_cuda:
+        graph = graph.inject(ProjectConfigs).injector("reed-bed")
+    host = None if local_cuda else graph.inject(TimelineRenderer).spark_host
+    device = StormCuda(graph, host, mist=True, local_cuda=local_cuda)
     device.uhd = True
+    device.session_size = session_size
 
     def schedule(render, rate):
-        for start in range(0, len(frames), 2):
-            batch = frames[start : start + 2]
-            for f in batch:
-                render(f * rate / 24, samples=432, seek=True, capture=device.capture)
-            device.submit()
-            for f in batch:
-                pic = render(f * rate / 24, samples=432, seek=True, device=device)
-                print(f, device.stats, flush=True)
-                consume(f, np.asarray(pic))
+        def sample(times, consume):
+            batches = []
+            for batch in device.session.groups(times, session_size):
+                for t in batch:
+                    render(t * rate, samples=432, seek=True, capture=device.capture)
+                device.submit()
+                stats = []
+                for t in batch:
+                    pic = render(t * rate, samples=432, seek=True, device=device)
+                    stats.append(device.stats)
+                    consume(t, np.asarray(pic))
+                batches.append(
+                    dict(stats[0], kernel_ms=[row["kernel_ms"] for row in stats])
+                )
+            return batches
+
+        if local_cuda and Path("resident-storm").is_file():
+            from storm_session import resident
+
+            with resident(device) as stream:
+                sample.guard = stream.guard
+                return work(sample)
+        return work(sample)
 
     approach = StormApproach()
-    run(
+    return run(
         True,
         True,
         approach.initial,
@@ -53,24 +83,22 @@ def still(f, rgb):
 
 
 def proof():
-    from bench_bee_patch import Patch
-    from bench_take import Take
+    from reed_production import FRAMES, with_cycle
 
-    plate = np.asarray(Image.open(ROOT / "000911.png"))
-    take = Take(plate_factory=lambda: [plate], size=SIZE, ss=2)
-    for f in [912, 1120, 2352, 2990]:
-        still(f, take.frame(f / 24))
-    del take
-    bees = Patch(size=(7680, 4320), density=1.0)
-    for f in [3180, 4104, 4751]:
-        still(f, bees.render((f - 3072) / 24))
+    frames = [912, 1120, 2352, 2990, 3180, 4104, 4751]
+
+    def sample(cycle):
+        for f in frames:
+            still(f, cycle.frame(f))
+
+    with_cycle([0] * FRAMES, frames, sample)
 
 
 def segment(second):
     return ROOT / f"take-{second:03d}.mp4"
 
 
-def encode(second, images, *, path=None):
+def encode(second, images, *, path=None, expected=24):
     import subprocess
 
     import imageio_ffmpeg as ff
@@ -123,9 +151,9 @@ def encode(second, images, *, path=None):
             proc.stdin.write(np.ascontiguousarray(img).data)
             count += 1
         proc.stdin.close()
-        if proc.wait() or count != 24:
+        if proc.wait() or count != expected:
             raise RuntimeError(f"Incomplete second {second}")
-    if ff.count_frames_and_secs(str(tmp))[0] != 24:
+    if ff.count_frames_and_secs(str(tmp))[0] != expected:
         raise RuntimeError("Segment failed readback")
     tmp.replace(path)
     print("Finished", path, round(time.monotonic() - start, 2), flush=True)
@@ -136,28 +164,22 @@ def plate():
 
 
 def local():
-    from bench_bee_patch import Patch
-    from bench_take import Take
+    from reed_production import FRAMES, with_cycle
 
-    # Prioritise representative seconds for early review.
+    # Keep motion detection instantaneous while using the same cameras,
+    # geometry, optics and acceleration as a single production sample.
+    def render(cycle):
+        for second in missing:
+            encode(
+                second, (cycle.frame(f) for f in range(second * 24, (second + 1) * 24))
+            )
+
     for start, stop, priority in [(128, 198, [171, 132]), (38, 128, [46, 124, 38])]:
         order = [*priority, *(s for s in range(start, stop) if s not in priority)]
         missing = [s for s in order if not segment(s).exists()]
-        if not missing:
-            continue
-        scene = (
-            Patch(size=(7680, 4320), density=1.0)
-            if start == 128
-            else Take(plate_factory=plate, size=SIZE, ss=2)
-        )
-        for s in missing:
-            if start == 128:
-                encode(
-                    s, (scene.render(f / 24 - 128) for f in range(s * 24, (s + 1) * 24))
-                )
-            else:
-                encode(s, (scene.frame(f / 24) for f in range(s * 24, (s + 1) * 24)))
-        del scene
+        if missing:
+            frames = [s * 24 + i for s in missing for i in range(24)]
+            with_cycle([0] * FRAMES, frames, render)
 
 
 def skies():
@@ -179,14 +201,14 @@ def skies():
     weather(frames, collect)
 
 
-def join(seconds, name):
+def join(seconds, name, *, folder=ROOT):
     import subprocess
 
     import imageio_ffmpeg as ff
 
-    listing = ROOT / (name + ".txt")
+    listing = folder / (name + ".txt")
     listing.write_text("".join(f"file '{segment(i).name}'\n" for i in seconds))
-    tmp = ROOT / (name + ".part.mp4")
+    tmp = folder / (name + ".part.mp4")
     subprocess.run(
         [
             ff.get_ffmpeg_exe(),
@@ -209,7 +231,7 @@ def join(seconds, name):
     )
     if ff.count_frames_and_secs(str(tmp))[0] != len(seconds) * 24:
         raise RuntimeError("Final frame count mismatch")
-    tmp.replace(ROOT / (name + ".mp4"))
+    tmp.replace(folder / (name + ".mp4"))
 
 
 def film():
@@ -238,7 +260,89 @@ def film():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", required=True)
+    parser.add_argument(
+        "--seconds", type=int, nargs="+", choices=range(228), metavar="SECOND"
+    )
+    parser.add_argument("--reference")
+    parser.add_argument("--passes", nargs="+")
     args = parser.parse_args()
+    if args.mode in (
+        "growth-mac",
+        "growth-spark",
+        "profile-mac",
+        "profile-spark",
+        "profile-native",
+    ):
+        if (
+            args.mode == "profile-mac"
+            and args.seconds
+            and (len(args.seconds) > 1 or args.seconds[0] >= 128)
+        ):
+            from reed_study import study
+
+            study(args.seconds)
+            raise SystemExit(0)
+        flags = args.passes or (["delivery"] if args.mode.startswith("growth-") else [])
+        if (
+            not args.seconds
+            or len(args.seconds) != 1
+            or not 38 <= args.seconds[0] < 128
+        ):
+            raise ValueError("Select one growth second")
+        if args.mode == "profile-native":
+            from reed_profile import native_sample
+
+            native_sample(args.seconds[0] * 24 + 12)
+        elif args.mode in ("profile-mac", "growth-mac"):
+            from reed_profile import profile
+
+            profile(args.seconds[0] * 24 + 12, flags)
+        else:
+            from reed_spark import run as spark_run
+
+            spark_run(args.seconds, profile=True, flags=flags)
+    if args.mode.startswith("temporal-"):
+        if (
+            not args.seconds
+            or len(args.seconds) != 1
+            or not 94 <= args.seconds[0] < 128
+        ):
+            raise ValueError("Select a single Draba second")
+        if args.mode == "temporal-cuda":
+            from reed_spark import run as spark_run
+
+            spark_run(args.seconds, temporal=True)
+        else:
+            from reed_temporal import compare
+
+            compare(args.seconds[0] * 24 + 12, args.mode.split("-")[1])
+    if args.mode == "spark-resident":
+        from reed_spark import compare_resident
+
+        compare_resident(args.seconds)
+    if args.mode in ("spark", "spark-segment"):
+        from reed_spark import run as spark_run
+
+        spark_run(
+            args.seconds,
+            args.reference,
+            segment=args.mode == "spark-segment",
+        )
+    if args.mode == "trial":
+        from reed_trials import run
+
+        run(args.seconds)
+    if args.mode in ("motion", "hybrid"):
+        from reed_exposure import motion
+
+        seconds = args.seconds or range(228)
+        if args.reference:
+            from reed_review import baseline, compare
+
+            baseline(args.reference, seconds)
+        folder = motion(seconds, hybrid=args.mode == "hybrid")
+        if args.reference:
+            compare(args.reference, seconds, folder)
     ROOT.mkdir(parents=True, exist_ok=True)
     if args.mode == "cycle":
         from reed_return import closing

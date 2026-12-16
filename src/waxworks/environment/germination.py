@@ -8,6 +8,7 @@ import numpy as np
 
 from waxworks.environment.pimpernel import UP, ramp, surface
 from waxworks.environment.pimpernel_growth import direction, tube
+from waxworks.models.detail import FullDetailObject
 
 
 def seating_height(terrain, grain):
@@ -39,7 +40,7 @@ def seating_height(terrain, grain):
 
 
 @dataclass(frozen=True)
-class Grain:
+class Grain(FullDetailObject):
     """Half dimensions and resting heading and elevation in radians."""
 
     length: float = 0.27

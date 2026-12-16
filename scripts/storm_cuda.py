@@ -8,6 +8,7 @@ from threading import Event
 
 import numpy as np
 
+from waxworks.rendering.cuda_session import CudaSession
 from waxworks.rendering.devices import Backend, NvidiaTarget, Selection
 from waxworks.rendering.nvidia import JobTransport, _archive, _verified
 from waxworks.rendering.nvidia_optimization import NvidiaPolicies
@@ -16,19 +17,34 @@ from waxworks.rendering.nvidia_optimization import NvidiaPolicies
 @dataclass
 class Budget:
     max_seconds: float = 150.0
+    max_output_bytes: int = 104_000_000
     cancellation: Event = field(default_factory=Event)
 
 
 class StormCuda:
     uhd = False
+    session_size = 2
+    stream = None
 
-    def __init__(self, graph, host, morning=False, mist=False, air_study=False):
+    def __init__(
+        self,
+        graph,
+        host,
+        morning=False,
+        mist=False,
+        air_study=False,
+        *,
+        local_cuda=False,
+    ):
         self.air_study = air_study
         self.mist = mist or morning or air_study
         self.morning = morning
-        if not host:
+        if local_cuda and host:
+            raise ValueError("Local CUDA cannot use SSH")
+        if not host and not local_cuda:
             raise ValueError("Configure the private project's SparkStation target")
         self.policy = Selection(Backend.CUDA, target=NvidiaTarget(host))
+        self.session = graph.inject(CudaSession)
         self.policies = graph.inject(NvidiaPolicies)
         self.transport = graph.inject(JobTransport)
         self.stats = {}
@@ -43,8 +59,12 @@ class StormCuda:
                 + coverage.tobytes()
                 + (bow_table().tobytes() if self.morning else b"")
             )
-        if len(self.records) >= (2 if self.uhd else 12):
-            raise ValueError("At most twelve storm frames")
+        if self.session_size not in (2, 4, 6, 8):
+            raise ValueError("Invalid storm session size")
+        if t in self.records:
+            raise ValueError("Duplicate shutter time in session")
+        if len(self.records) >= (self.session_size if self.uhd else 12):
+            raise ValueError("Storm session full")
         record = struct.pack("<fii", t, samples, int(source is not None)) + bytes(block)
         if source is not None:
             record += bytes(source).ljust(144, b"\0")
@@ -53,15 +73,10 @@ class StormCuda:
     def submit(self):
         begin = time.perf_counter()
         root = Path(__file__).parent
-        scene = (
-            struct.pack("<i", len(self.records))
-            + self.shared
-            + b"".join(self.records.values())
-        )
         keys = list(self.records)
+        records = list(self.records.values())
         self.records.clear()
         entries = {
-            "scene": scene,
             "storm_air.cuh": (root / "storm_air.cuh").read_bytes(),
             "inspection_host.cu": (b"#define UHD 1\n" if self.uhd else b"")
             + (b"#define AIR_STUDY 1\n" if self.air_study else b"")
@@ -70,16 +85,46 @@ class StormCuda:
             + (root / "storm_cuda.cu").read_bytes(),
             "storm_volume.c": (root / "storm_volume.c").read_bytes(),
         }
-        job = _archive(entries, self.policy, None, self.policies)
-        data = _verified(
-            self.transport.run(self.policy.target.host, job, Budget(), begin)
-        )
-        compile_ns, device, data = data.split(b"\n", 2)
+        budget = Budget()
+        if self.uhd:
+            budget.max_output_bytes = self.session.reply_budget(
+                len(keys), 3840 * 2160 * 17 // 4
+            )
+        if self.stream is not None:
+            if self.policy.target.host or not self.uhd or not self.mist or self.morning:
+                raise ValueError(
+                    "Resident worker requires local production volume settings"
+                )
+            compiled, device, data = self.stream.submit(
+                entries,
+                self.policies.defines(self.policy.backend, False),
+                self.shared,
+                records,
+                budget.max_output_bytes,
+            )
+            transferred = (
+                sum(map(len, records))
+                + 4
+                + (len(self.shared) if self.stream.groups == 1 else 0)
+            )
+        else:
+            entries["scene"] = (
+                struct.pack("<i", len(keys)) + self.shared + b"".join(records)
+            )
+            job = _archive(entries, self.policy, None, self.policies)
+            data = _verified(
+                self.transport.run(self.policy.target.host, job, budget, begin)
+            )
+            compile_ns, device, data = data.split(b"\n", 2)
+            device = device.decode()
+            compiled = int(compile_ns) * 1e-9
+            transferred = len(job)
         duration = time.perf_counter() - begin
         common = dict(
-            device=device.decode(),
-            compile_seconds=int(compile_ns) * 1e-9,
-            transfer_bytes=len(job),
+            device=device,
+            compile_seconds=compiled,
+            transfer_bytes=transferred,
+            resident=self.stream is not None,
             job_seconds=duration,
             batch_size=len(keys),
         )

@@ -293,7 +293,11 @@ def _reserve_profile(sign):
     v = np.arange(32) * pi / 16
     angle = sign * np.arccos(np.cos(v))
     r, _ = seed_profile(u, angle, 0)
-    return np.cos(u), r * np.cos(v), r * np.maximum(0, np.sin(v))
+    # Round the shoulders where the two inner faces meet. A smooth
+    # positive part avoids a crease at the edge of the folded reserve.
+    y = np.sin(v)
+    rounded = (y + np.sqrt(y * y + 0.075)) / (1 + np.sqrt(1.075))
+    return np.cos(u), r * np.cos(v), r * rounded
 
 
 def blade(
@@ -440,7 +444,9 @@ def cotyledon(t, node, sign, *, pitch=SEED_PITCH):
     fall = ramp(t, 22.6 + 0.55 * sign, 23.8 + 0.55 * sign)
     u = np.linspace(0.001, 0.999, 41)[:, None]
     v = np.arange(32) * pi / 16
-    span = np.sin(pi * u) ** (0.54 + 0.14 * expand)
+    # Cluster samples at both rounded poles of the opening lobes.
+    u = 0.5 - 0.5 * np.cos(pi * u)
+    span = np.sin(pi * u) ** (0.50 - 0.045 * expand)
     turn = 0.94 + (pi if sign < 0 else 0)
     x, z, y = _reserve_profile(sign)
     flatten = ramp(t, 6.35, 7.6)
@@ -481,12 +487,12 @@ def cotyledon(t, node, sign, *, pitch=SEED_PITCH):
     leaf += (length * u * sin(angle) + curl + 0.09 * span * np.cos(v) ** 2)[
         :, :, None
     ] * UP
-    leaf += ((0.126 - 0.085 * expand) * span * np.sin(v))[:, :, None] * outward
+    leaf += ((0.138 - 0.070 * expand) * span * np.sin(v))[:, :, None] * outward
     blend = ramp(t, 6.95, 8.35)
     points = (1 - blend) * packed + blend * leaf
-    green = ramp(t, 4.2, 8.1)
-    color = (1 - green) * np.array([0.64, 0.55, 0.235]) + green * np.array(
-        [0.137, 0.322, 0.023]
+    green = ramp(t, 2.8, 6.25)
+    color = (1 - green) * np.array([0.45, 0.50, 0.14]) + green * np.array(
+        [0.073, 0.236, 0.019]
     )
     color = (1 - dry) * color + dry * np.array([0.22, 0.098, 0.021])
     rib = np.exp(-75 * np.cos(v) ** 2)

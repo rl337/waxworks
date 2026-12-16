@@ -1,4 +1,4 @@
-"""Absolute frames for the authored Reed Bed board, at 24 fps."""
+"""Production UHD frames at 24 fps, with explicit low-resolution study modes."""
 
 import argparse
 import os
@@ -19,15 +19,20 @@ STORM = 29 * FPS
 VISITS = 128 * FPS
 
 
-def validate(path):
+def validate(path, size=(576, 324)):
     with Image.open(path) as image:
-        if image.mode != "RGB" or image.size != (576, 324) or image.format != "PNG":
-            raise ValueError("Expected a 576 by 324 RGB board frame")
+        if image.mode != "RGB" or image.size != size or image.format != "PNG":
+            raise ValueError(f"Expected a {size[0]} by {size[1]} RGB frame")
         image.load()
 
 
 def render(args):
+    from reed_exposure import detect, expose, wings
+
     start = time.perf_counter()
+    production = not (args.board or args.instant or args.cuda)
+    adaptive = not (args.instant or args.cuda)
+    levels = detect() if adaptive else None
     graph = build_injector().inject(ProjectConfigs).injector("reed-bed")
     timeline = graph.inject(TimelineRenderer)
     frames = args.selected_frames
@@ -52,12 +57,19 @@ def render(args):
     paths = [
         *root.glob("scripts/*.py"),
         *root.glob("scripts/*.c"),
+        root / "scripts/strand_raster.h",
+        root / "scripts/growth_raster.h",
+        root / "src/waxworks/rendering/strand_sampling.py",
+        *root.glob("src/waxworks/rendering/temporal*.py"),
         *root.glob("scripts/*.cu"),
         *root.glob("scripts/*.cuh"),
         *root.glob("src/waxworks/environment/*.py"),
+        root / "src/waxworks/models/detail.py",
+        root / "src/waxworks/rendering/macro_lens.py",
         timeline.manager.source("reed-bed", "project_config.py"),
     ]
     identity = dict(
+        exposure=sha256(bytes(levels)).hexdigest() if adaptive else "instant",
         morning=args.morning,
         mist=args.mist or args.morning or args.air_study,
         air_study=args.air_study,
@@ -72,10 +84,53 @@ def render(args):
         },
     )
 
-    if any(f >= VISITS for f in frames):
-        from bench_bee_patch import Patch
+    if production:
+        from reed_production import FRAMES, SIZE, with_cycle
 
-        patch = Patch()
+        if timeline.frame_count != FRAMES or args.samples is not None:
+            raise ValueError(
+                "Production requires the full 228-second timeline and fixed storm quality"
+            )
+        identity.update(
+            size=SIZE,
+            frame_count=FRAMES,
+            samples=432,
+            mist=True,
+            sky_rays=4,
+            backend="hybrid",
+            spatial_grid=2,
+            strand_grid=4,
+            density=2.0,
+            shutter_degrees=144,
+            stabilised=True,
+            wing_poses=16,
+            sample_counts={str(f): 1 << levels[f] for f in frames},
+        )
+
+        def deliver(cycle):
+            identity.update(cycle.inputs)
+            scene = FrameScene(
+                identity,
+                FRAMES,
+                lambda path: validate(path, SIZE),
+                {"selected": lambda f: Image.fromarray(cycle.frame(f))},
+                "selected",
+                lambda _: cycle.stats,
+            )
+            print("Prepared production in", time.perf_counter() - start, flush=True)
+            return graph.inject(FrameActions).render(
+                args.output / "timeline", scene, frames, benchmark=args.benchmark
+            )
+
+        return with_cycle(levels, frames, deliver)
+
+    if any(f >= 198 * FPS for f in frames):
+        raise ValueError("The diagnostic board ends at 198 seconds")
+    if any(f >= VISITS - 2 * FPS for f in frames):
+        from reed_production import visit_board
+
+        patch = visit_board((576, 324))
+        wings(patch, 0)
 
     def schedule(storm=None, rate=None):
         if any(limit <= f < VISITS for f in frames):
@@ -86,27 +141,38 @@ def render(args):
             def last_plate():
                 return [np.asarray(storm(911 * rate / FPS, samples=samples, seek=True))]
 
-            take = Take(plate_factory=last_plate if storm else None)
+            take = Take(plate_factory=last_plate if storm else None, ss=2)
+            if any(VISITS - 2 * FPS <= f < VISITS for f in frames):
+                from reed_production import Approach
 
-        def picture(f, seek=True):
-            if f < limit:
+                take.approach = Approach(take, patch)
+
+        def sample(t, seek=True):
+            if t < limit / FPS:
                 return storm(
-                    f * rate / FPS,
+                    t * rate,
                     samples=samples,
                     seek=seek,
                     device=cuda if seek else None,
                 ).convert("RGB")
-            if f < 38 * FPS:
+            if t < 38:
                 return Image.fromarray(
                     take.composite_wide(
-                        np.asarray(storm(f * rate / FPS, samples=samples, seek=seek))
+                        np.asarray(storm(t * rate, samples=samples, seek=seek))
                     )
                 )
-            if f < VISITS:
-                return Image.fromarray(take.frame(f / FPS))
-            return Image.fromarray(patch.render((f - VISITS) / FPS)).resize(
+            if t < VISITS / FPS:
+                return Image.fromarray(take.frame(t))
+            return Image.fromarray(patch.render(t - VISITS / FPS)).resize(
                 (576, 324), Image.Resampling.LANCZOS
             )
+
+        def picture(f, seek=True):
+            if not adaptive:
+                return sample(f / FPS, seek)
+            if f >= VISITS:
+                wings(patch, levels[f])
+            return Image.fromarray(expose(lambda t: sample(t, seek), f, levels[f]))
 
         if cuda:
             if (
@@ -116,7 +182,9 @@ def render(args):
             ):
                 raise ValueError("Choose up to twelve opening frames")
             for f in frames:
-                storm(f * rate / FPS, samples=samples, seek=True, capture=cuda.capture)
+                storm(
+                    (f / FPS) * rate, samples=samples, seek=True, capture=cuda.capture
+                )
             cuda.submit()
         methods = {"selected": picture}
         if storm is not None:
@@ -140,7 +208,7 @@ def render(args):
             args.output / "timeline", scene, frames, benchmark=args.benchmark
         )
 
-    if min(frames) < 40.4 * FPS:
+    if min(frames) < 40.4 * FPS + (0.2 if adaptive else 0):
         from storm_study import StormApproach, run
 
         approach = StormApproach()
@@ -159,6 +227,8 @@ def render(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--board", action="store_true")
+    parser.add_argument("--instant", action="store_true")
     parser.add_argument("--air-study", action="store_true")
     parser.add_argument("--mist", action="store_true")
     parser.add_argument("--morning", action="store_true")

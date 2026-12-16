@@ -23,6 +23,7 @@ from waxworks.environment.storm import (
     StormOpening,
     presets,
 )
+from waxworks.models.detail import FullDetailObject
 
 OUTPUT = OUT / "storm-volume"
 
@@ -269,7 +270,7 @@ def strike_light(frame, flash, energy):
     return ImageChops.screen(frame, light)
 
 
-class RainHistory:
+class RainHistory(FullDetailObject):
     """Accumulate actual rain contacts at 24 fps, replaying skipped samples."""
 
     def __init__(self, native, lut, block, opening, width, height):

@@ -7,6 +7,12 @@ import numpy as np
 
 from waxworks.environment.bumblebee import oval, pitch, sheet, tube
 from waxworks.environment.pimpernel import ramp
+from waxworks.models.detail import (
+    AdaptableDetailObject,
+    DetailLevel,
+    DetailProfile,
+    FullDetailObject,
+)
 
 UP = np.array([0.0, 0.0, 1.0])
 GREEN = np.array([0.071, 0.205, 0.115])
@@ -14,7 +20,7 @@ GOLD = np.array([1.0, 0.32, 0.007])
 
 
 @dataclass(frozen=True)
-class Peduncle:
+class Peduncle(FullDetailObject):
     length_mm: float = 136.3
     radius_mm: float = 1.14
     lean: float = 0.35
@@ -83,7 +89,7 @@ class Peduncle:
 
 
 @dataclass(frozen=True)
-class Poppy:
+class Poppy(AdaptableDetailObject):
     seed: int
     length: float
     breadth: float
@@ -92,6 +98,8 @@ class Poppy:
     patch: float
     stamens: int
     bloom_day: float
+
+    detail_profile = DetailProfile(((0,DetailLevel.DISTANT),(14,DetailLevel.MEDIUM),(64,DetailLevel.CLOSE),(240,DetailLevel.FULL)))
 
     @classmethod
     def sample(cls, seed):
@@ -109,6 +117,9 @@ class Poppy:
 
     def flower(self, age=1.0, light=1.0, detail=True):
         """Age relative to first opening. The cap drops before the daily cycles."""
+        level = detail if isinstance(detail, DetailLevel) else (DetailLevel.FULL if detail else DetailLevel.DISTANT)
+        rows, columns = ((5,10),(9,17),(16,31),(30,57))[level]
+        detail = level == DetailLevel.FULL
         rng = np.random.default_rng(self.seed)
         ripen = ramp(age, 10, 28)
         split = ramp(age, 30, 30.3)
@@ -146,8 +157,8 @@ class Poppy:
             opening = ramp(age, 0.055, 0.49) * (0.04 + 0.96 * ramp(light, 0.13, 0.82))
             for i in range(4):
                 inner = i % 2
-                u = np.linspace(0.001, 1, 30 if detail else 5)[:, None]
-                w = np.linspace(-1, 1, 57 if detail else 10)[None, :]
+                u = np.linspace(0.001, 1, rows)[:, None]
+                w = np.linspace(-1, 1, columns)[None, :]
                 drop = ramp(age, 4.4 + 0.16 * i, 4.9 + 0.16 * i)
                 theta = i * pi / 2 + 0.28 + rng.uniform(-0.065, 0.065)
                 a = (
@@ -234,6 +245,13 @@ class Poppy:
                     "capsule", [UP * 0, UP * (5 + 49 * ramp(age, 4, 19))], 1.2, green, 5
                 )
                 return
+            if level >= DetailLevel.MEDIUM:
+                for j in range(10 if level==DetailLevel.MEDIUM else 18):
+                    a = j*2.39996
+                    radial = np.array([cos(a),sin(a),0])
+                    end = radial*(1.9+.6*sin(4*a))+UP*(3.4+.65*sin(7*a))
+                    yield tube("filament",[radial,end],.16,GOLD,4)
+                    yield oval("anther",end,[.38,.38,.91],GOLD,detail=3)
             yield oval("heart", UP * 1.5, [3, 3, 2], GOLD, detail=3)
             return
         height = 5 + 49 * ramp(age, 4, 19)

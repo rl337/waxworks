@@ -16,9 +16,13 @@ from waxworks.environment.pimpernel import ramp
 A, B, C = np.array([[922.0, 917, 207], [1125, 1000, 210], [1304, 1114, 220]])
 HOME = np.array([-7.0, 0, 81])
 STEM = Peduncle(length_mm=174, radius_mm=1.23, damping=0.29)
+BUMP = 44.68
+RELEASE = 44.76
+TAKEOVER = 45.05
+INBOUND = -0.63
 LOADS = (
     ((20, 36, -6),),
-    ((37.6, 44.8, 5), (42.05, 47.5, 13)),
+    ((37.6, RELEASE, 5), (TAKEOVER, 47.5, 13)),
     ((40, 53.6, 7), (49, 53.73, -7)),
 )
 
@@ -133,15 +137,56 @@ class Patch(Board):
         if t < 27:
             _, old, pos = super().worker(t, phase)
             center = mix(pos + old[2] * 5.5, center, ramp(t, 25, 27))
-        if 37 <= t <= 45.35:
-            shove = ramp(t, 44.22, 44.8)
-            pose, r, pos = self.seated(
-                t, 1, 37.6, 44.8, 0, np.array([4 * shove, 0, 0]), phase
+        if 37 <= t <= 45.5:
+            pose, seated, pos = self.seated(t, 1, 37.6, RELEASE, 0, np.zeros(3), phase)
+            # A glancing strike pushes her towards the camera, off the rim.
+            kick = curve(
+                t,
+                [
+                    (BUMP, np.zeros(3)),
+                    (44.80, np.array([6.0, -7, 2])),
+                    (44.94, np.array([12.0, -17, 1])),
+                    (45.07, np.array([15.0, -21, 7])),
+                    (45.32, np.array([21.0, -23, 20])),
+                ],
             )
-            hold = ramp(t, 37, 37.6) * (1 - ramp(t, 44.8, 45.35))
-            center = mix(center, pos + r[2] * 5.5, hold)
-            r = r @ pitch(-0.66 * sin(pi * ramp(t, 44.8, 45.35)))
+            hold = ramp(t, 37, 37.6) * (1 - ramp(t, 44.96, 45.5))
+            center = mix(center, pos + seated[2] * 5.5 + kick, hold)
+            tip = sin(pi * ramp(t, BUMP, 45.15))
+            bank = 0.72 * tip
+            roll = np.array(
+                [[1, 0, 0], [0, cos(bank), sin(bank)], [0, -sin(bank), cos(bank)]]
+            )
+            # Both headings are zero at the handoff, then turn into flight.
+            recovery = ramp(t, 45.02, 45.5)
+            elevation = np.arctan2(-seated[0, 2], seated[0, 0])
+            r = (
+                roll
+                @ pitch(mix(elevation, -0.18 * sin(t * 4), recovery) + 0.42 * tip)
+                @ yaw(a * recovery - 0.4 * tip)
+            )
         return pose, r, center - 5.5 * r[2]
+
+    def challenger(self, t, phase):
+        # Arrive from the far side of the stem, behind the resident's left flank.
+        angle = INBOUND * (1 - ramp(t, BUMP, 45.5))
+        pose, r, o = self.seated(t, 1, TAKEOVER, 47.5, angle, np.zeros(3), phase)
+        if t < TAKEOVER:
+            path, tilt = frame(1, t)
+            center = curve(
+                t,
+                [
+                    (40.0, np.array([-420.0, 280, 130])),
+                    (43.0, np.array([-144.0, 127, 69])),
+                    (44.0, np.array([-66.0, 59, 29])),
+                    (44.42, np.array([-38.0, 31, 32])),
+                    (BUMP, np.array([-17.7, 7.3, 12.6])),
+                    (44.80, np.array([-13.9, 4.7, 13.8])),
+                    (TAKEOVER, np.array([-6.99, 0, 12.07])),
+                ],
+            )
+            o = mix(path[-1] + center @ tilt - 5.5 * r[2], o, ramp(t, 44.85, TAKEOVER))
+        return pose, r, o
 
     def camera(self, t, bee):
         if t <= 23.2:
@@ -215,18 +260,8 @@ class Patch(Board):
         return mix(eye0, focus - front * span * 1.12, start), mix(look, focus, start)
 
     def encounters(self, t, pose, rot, pos, eye):
-        def drawbee(pose, r, o, guest=False):
-            if np.linalg.norm(o - eye) > 340:
-                tri, col = self.extras[int(t * 24) % 3]
-                self.draw(tri @ r + o + r[2] * 5.5, col)
-                return
-            sweep = not guest and self.wing_blur is not None
-            if sweep:
-                self.wing_transform = r, o
-            tri, col = pack(self.bee.mesh(pose, include_wings=not sweep), 1000)
-            if guest:
-                col = col * [1, 0.73, 0.52]
-            self.draw(tri @ r + o, col, 0.14)
+        def drawbee(pose, r, o, sampler=None):
+            self.draw_visible_worker(pose, r, o, int(t * 24), sampler, self.wing_blur is not None)
 
         drawbee(pose, rot, pos)
         if t > 60:
@@ -236,20 +271,26 @@ class Patch(Board):
             self.draw(*pack([tube("stem", path, 1.23, [0.065, 0.21, 0.09])]))
             self.draw(tri @ r + path[-1], col, 0.4)
         for j, (i, start, end, a) in enumerate(
-            [(0, 20, 36, pi), (1, 42.05, 47.5, 0), (2, 40, 53.6, 0), (2, 49, 53.73, pi)]
+            [
+                (0, 20, 36, pi),
+                (1, TAKEOVER, 47.5, 0),
+                (2, 40, 53.6, 0),
+                (2, 49, 53.73, pi),
+            ]
         ):
             if t < start - 4 or t > end + 3:
                 continue
             phase = (t * (166.8 + j) + 0.25 * j) % 1
             offset = np.zeros(3)
-            if i == 1:
-                offset = np.array(
-                    [
-                        -12 + 5 * ramp(t, 44, 44.86) + 7 * ramp(t, 44.86, 45.47),
-                        -2,
-                        8 * (1 - ramp(t, 44.5, 45.47)),
-                    ]
-                )
+
+            # Bind the individual beat and pose before the loop advances.
+            def sample(s, i=i, start=start, end=end, a=a, j=j):
+                phase = (s * (166.8 + j) + 0.25 * j) % 1
+                return self.seated(t, i, start, end, a, np.zeros(3), phase)[0]
+
+            if i == 1 and t <= end:
+                drawbee(*self.challenger(t, phase), sample)
+                continue
             if i == 2:
                 offset[0] = (-1 if j == 2 else 1) * (2.4 - 2 * ramp(t, 52, 53.5))
             p, r, o = self.seated(t, i, start, end, a, offset, phase)
@@ -268,7 +309,7 @@ class Patch(Board):
                     turn = yaw(pi * ramp(d, 0, 0.68))
                     o += 5.5 * (r[2] - (r @ turn)[2])
                     r = r @ turn
-            drawbee(p, r, o, True)
+            drawbee(p, r, o, sample)
 
 
 if __name__ == "__main__":

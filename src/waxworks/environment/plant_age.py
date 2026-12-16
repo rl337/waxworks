@@ -12,16 +12,26 @@ from waxworks.environment import (
     spring_draba,
 )
 from waxworks.environment.california_poppy import Poppy
+from waxworks.environment.plant_detail import MeadowPlant
 from waxworks.environment.plant_patch import grass, patch_seed
+from waxworks.models.detail import AdaptableDetailObject
 
 
 @dataclass(frozen=True)
-class Plant:
+class Plant(AdaptableDetailObject):
     """Days since emergence, matching PlantSite.age. Negative ages have no shoot."""
 
     species: str
     age_days: float
     seed: int = 1
+
+    @property
+    def detail_profile(self):
+        if self.species == "poppy":
+            from waxworks.environment.california_poppy import Poppy
+
+            return Poppy.detail_profile
+        return MeadowPlant.detail_profile
 
     def __post_init__(self):
         if self.species not in ("poppy", "pimpernel", "draba", "poa", "aira"):

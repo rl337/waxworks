@@ -488,10 +488,26 @@ def leaf_hairs(j, points, grow, along, side, elevation, dry):
     )
 
 
-def draba(rng, height, t, *, sparse=False, seed=Grain()):
+def draba(rng, height, t, *, sparse=False, seed=Grain(), leaves=None):
     yield seed.shell()
     organs, crown = seed.growth(t)
     yield from organs
+    yield from (leaves or _procedural_leaves)(t, crown)
+    reach = rng.uniform(-6, 6)
+    path, bolt, stretch = scape(height, reach, t, crown)
+    yield tube(
+        "scape",
+        path,
+        bolt * np.linspace(0.23, 0.114, len(path)),
+        mix(mix(GREEN, WINE, 0.66), [0.54, 0.33, 0.09], ramp(t, 14, 21)),
+    )
+    for j in range(FLOWERS):
+        base, age = attachment(j, t, path, bolt, stretch, height)
+        yield from flower(j, base, age, stretch, height, reach, sparse=sparse)
+
+
+
+def _procedural_leaves(t, crown):
     u = np.linspace(0, 1, BLADE_ROWS + 1)[:, None]
     v = np.linspace(-1, 1, BLADE_COLS + 1)[None, :]
     for j in range(-2, ROSETTE_LEAVES):
@@ -534,14 +550,3 @@ def draba(rng, height, t, *, sparse=False, seed=Grain()):
         )
         if not first:
             yield leaf_hairs(j, points, grow, along, side, elevation, dry)
-    reach = rng.uniform(-6, 6)
-    path, bolt, stretch = scape(height, reach, t, crown)
-    yield tube(
-        "scape",
-        path,
-        bolt * np.linspace(0.23, 0.114, len(path)),
-        mix(mix(GREEN, WINE, 0.66), [0.54, 0.33, 0.09], ramp(t, 14, 21)),
-    )
-    for j in range(FLOWERS):
-        base, age = attachment(j, t, path, bolt, stretch, height)
-        yield from flower(j, base, age, stretch, height, reach, sparse=sparse)

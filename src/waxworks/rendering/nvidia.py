@@ -24,7 +24,7 @@ from waxworks.rendering.render_contract import (
 )
 
 _HEADER_HASH = "069a5860040ea611e7eb6317f8e3bb0f0d54a5acac744568f7290d7cb8711c05"
-_WORKER = r"""
+_WORKSPACE = r"""
 set -euo pipefail
 d=$(mktemp -d /tmp/waxworks-inspect.XXXXXXXX)
 trap 'cd /; rm -rf -- "$d"; test ! -e "$d" && echo cleaned >&2' EXIT
@@ -46,7 +46,8 @@ set -euo pipefail
   test "$(nvidia-smi -i 0 --query-gpu=utilization.gpu --format=csv,noheader,nounits)" -lt 5 || { echo "GPU busy" >&2; exit 8; }
 GUARD
 bash guard
-start=$(date +%s%N)
+"""
+_WORKER = _WORKSPACE + r"""start=$(date +%s%N)
 arch=$(nvidia-smi -i 0 --query-gpu=compute_cap --format=csv,noheader | tr -d .)
 [[ "$arch" =~ ^[0-9]+$ ]]
 compiler=(timeout 80 nice -n 15 /usr/local/cuda/bin/nvcc -std=c++17 -arch=sm_"$arch" -O3 --fmad=false)
@@ -83,7 +84,7 @@ def _payload(request, policy, start, policies):
     return _archive(entries, policy, "inspection_optix.cu", policies)
 
 
-def _archive(entries, policy, ray, policies):
+def _archive(entries, policy, ray, policies, *, compresslevel=9):
     optical = "optical_host.cu" in entries
     host = "optical_host.cu" if optical else "inspection_host.cu"
     entries[host] = policies.defines(policy.backend, optical) + entries[host]
@@ -107,25 +108,56 @@ def _archive(entries, policy, ray, policies):
                         item
                     ).read()
         entries[ray] = root.joinpath(ray).read_bytes()
-    entries["inputs"] = "".join(
-        f"{hashlib.sha256(value).hexdigest()}  {name}\n"
-        for name, value in entries.items()
-    ).encode()
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-        for name, value in entries.items():
-            item = tarfile.TarInfo(name)
-            item.size = len(value)
-            tar.addfile(item, io.BytesIO(value))
-    return buf.getvalue()
+    return JobTransport.pack(entries, compresslevel=compresslevel)
 
 
 class JobTransport:
     """Send a self-contained job to a single process. Never retry on a different host."""
 
+    # Production programs share the verified temporary workspace, idle-device
+    # guard and teardown with standalone CUDA jobs. Only the program differs.
+    workspace = _WORKSPACE
+    worker = _WORKER
+
+    @staticmethod
+    def pack(entries: dict[str, bytes], *, compresslevel: int = 1) -> bytes:
+        """Archive regular project inputs under the temporary worker root.
+
+        Reuse the CUDA manifest for complete production jobs. Reject relative
+        traversal, absolute paths and names that could change manifest parsing.
+        Never include credentials or an entire checkout in the entry list.
+        """
+        if not entries or "inputs" in entries:
+            raise ValueError("Expected worker inputs without a manifest")
+        for name in entries:
+            if (
+                name.startswith("-")
+                or any(part in ("", ".", "..") for part in name.split("/"))
+                or not name.isprintable()
+                or chr(92) in name
+            ):
+                raise ValueError("Unsafe worker input name")
+        entries = entries.copy()
+        entries["inputs"] = "".join(
+            f"{hashlib.sha256(value).hexdigest()}  {name}\n"
+            for name, value in entries.items()
+        ).encode()
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=compresslevel) as tar:
+            for name, value in entries.items():
+                item = tarfile.TarInfo(name)
+                item.size = len(value)
+                tar.addfile(item, io.BytesIO(value))
+        return buf.getvalue()
+
     def run(self, host, payload, request, start):
         """Return verified-cleanup worker stdout. Poll cancellation while waiting."""
-        command = ["bash", "-c", _WORKER]
+        # A bounded production session may return several UHD frames.
+        # Leave the inspection budget intact and reject truncation explicitly.
+        limit = getattr(request, "max_output_bytes", 104_000_000)
+        if type(limit) is not int or not 0 < limit <= 300_000_000:
+            raise ValueError("Invalid NVIDIA output budget")
+        command = ["bash", "-c", self.worker]
         if host:
             command = [
                 "ssh",
@@ -176,7 +208,9 @@ class JobTransport:
                         raise
                 received.seek(0)
                 log.seek(0)
-                output = received.read(104_000_000)
+                output = received.read(limit + 1)
+                if len(output) > limit:
+                    raise RenderUnavailable("NVIDIA output exceeds request budget")
                 errors = log.read(1_000_000)
         except OSError as exc:
             raise RenderUnavailable(str(exc)) from exc

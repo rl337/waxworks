@@ -37,7 +37,6 @@ from waxworks.actions import (
     InfoActions,
     OperatorActions,
     ProjectActions,
-    RenderActions,
     SceneActions,
 )
 from waxworks.actions.projects import ProjectInjectionStatus
@@ -63,6 +62,8 @@ from waxworks.rendering.backends import (
     InspectionDefaults,
     LocalExecution,
 )
+from waxworks.rendering.coverage import CudaCoverage
+from waxworks.rendering.cuda_session import CudaSession
 from waxworks.rendering.devices import (
     Backend,
     Discovery,
@@ -81,14 +82,9 @@ from waxworks.rendering.nvidia_optimization import (
 from waxworks.rendering.opengl_renderer import OpenGLRenderer
 from waxworks.rendering.optical_batch import OpticalExecution
 from waxworks.rendering.python_renderer import PythonRenderer
-from waxworks.rendering.ray_query import (
-    ExactReplay,
-    GeometryBuilder,
-    MotionSampler,
-    RayResolver,
-    Traversal,
-)
 from waxworks.rendering.render_contract import Renderer, RenderService
+from waxworks.rendering.resident import ResidentGeometry
+from waxworks.rendering.temporal import TemporalCompiler
 from waxworks.repository_tasks import RepositoryTasks
 
 
@@ -194,6 +190,22 @@ class WaxworksConfig(SettingsConfig):
         """Bind the CUDA and OptiX inspection adapter."""
         return NvidiaExecution
 
+    def get_cuda_session_class(self) -> type[CudaSession]:
+        """Choose grouping for bounded batches of production shutter samples."""
+        return CudaSession
+
+    def get_temporal_compiler_class(self) -> type[TemporalCompiler]:
+        """Select the local temporal surface compiler."""
+        return TemporalCompiler
+
+    def get_resident_geometry_class(self) -> type[ResidentGeometry]:
+        """Select the opt-in device geometry trial."""
+        return ResidentGeometry
+
+    def get_cuda_coverage_class(self) -> type[CudaCoverage]:
+        """Choose the experimental projected triangle coverage worker."""
+        return CudaCoverage
+
     def get_job_transport_class(self) -> type[JobTransport]:
         """Select the transport for explicitly requested NVIDIA jobs."""
         return JobTransport
@@ -201,26 +213,6 @@ class WaxworksConfig(SettingsConfig):
     def get_execution_class(self) -> type[Execution]:
         """Select the execution implementation for this host."""
         return LocalExecution
-
-    def get_motion_sampler_class(self) -> type[MotionSampler]:
-        """Select the motion sampler implementation for this host."""
-        return MotionSampler
-
-    def get_geometry_builder_class(self) -> type[GeometryBuilder]:
-        """Select the geometry builder implementation for this host."""
-        return GeometryBuilder
-
-    def get_traversal_class(self) -> type[Traversal]:
-        """Select the traversal implementation for this host."""
-        return Traversal
-
-    def get_replay_class(self) -> type[ExactReplay]:
-        """Select the replay implementation for this host."""
-        return ExactReplay
-
-    def get_render_actions_class(self) -> type[RenderActions]:
-        """Select the render actions implementation for this host."""
-        return RenderActions
 
     def get_metal_optimization_class(self) -> type[MetalOptimizationPolicy]:
         """Supply Metal plan selection for inspection and production renderers.
@@ -310,7 +302,6 @@ class WaxworksConfig(SettingsConfig):
                 defaults = InspectionDefaults(apis)
         self.register_instance(InspectionDefaults, defaults)
         self.register(RenderService, RenderService)
-        self.register(RayResolver, RayResolver)
         self.register(BackendFactory, _InjectedBackends)
         self.register(BackendChain, self.get_backend_chain_class())
         self.register(CudaPolicy, self.get_cuda_policy_class())
@@ -320,14 +311,13 @@ class WaxworksConfig(SettingsConfig):
         self.register(NvidiaPolicies, NvidiaPolicies)
         self.register(Discovery, self.get_discovery_class())
         self.register(JobTransport, self.get_job_transport_class())
+        self.register(TemporalCompiler, self.get_temporal_compiler_class())
+        self.register(ResidentGeometry, self.get_resident_geometry_class())
+        self.register(CudaCoverage, self.get_cuda_coverage_class())
+        self.register(CudaSession, self.get_cuda_session_class())
         self.register(OpticalExecution, self.get_optical_execution_class())
         self.register(NvidiaAdapter, self.get_nvidia_adapter_class())
         self.register(Execution, self.get_execution_class())
-        self.register(MotionSampler, self.get_motion_sampler_class())
-        self.register(GeometryBuilder, self.get_geometry_builder_class())
-        self.register(Traversal, self.get_traversal_class())
-        self.register(ExactReplay, self.get_replay_class())
-        self.register(RenderActions, self.get_render_actions_class())
         self.register(RepositoryTasks, self.get_repository_tasks_class())
         self.register_instance(ProductionWorkspace, self.get_production_workspace())
         self.register(ProductionManager, self.get_production_manager_class())

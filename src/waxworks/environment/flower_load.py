@@ -10,6 +10,7 @@ from waxworks.environment.bumblebee import BeePose, Part, pitch
 from waxworks.environment.pimpernel import ramp
 from waxworks.environment.pimpernel_fruit import flower_frame, reproductive
 from waxworks.environment.pimpernel_growth import tube
+from waxworks.models.detail import FullDetailObject
 
 TOUCH = 1.25
 LIFT = 3.72
@@ -22,7 +23,7 @@ HEADING = np.array([[cos(0.48), sin(0.48), 0], [-sin(0.48), cos(0.48), 0], [0, 0
 
 
 @dataclass(frozen=True)
-class FlowerLoad:
+class FlowerLoad(FullDetailObject):
     """A frozen pimpernel on a bending stalk with a unilateral ground stop.
 
     Force is the portion of the visitor weight no longer carried by flight.

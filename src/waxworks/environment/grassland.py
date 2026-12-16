@@ -4,6 +4,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from waxworks.environment.plant_detail import MeadowPlant
+from waxworks.models.detail import AdaptableDetailObject, FullDetailObject
+
 
 def _smooth(t):
     t = np.clip(t, 0, 1)
@@ -55,7 +58,7 @@ def seams(x, y, scale):
 
 
 @dataclass(frozen=True)
-class CreviceMesh:
+class CreviceMesh(FullDetailObject):
     """Rectilinear Z-up triangle patch with a paintable hard-clay channel."""
 
     vertices: np.ndarray
@@ -94,7 +97,7 @@ class CreviceMesh:
 
 
 @dataclass(frozen=True)
-class PlantSite:
+class PlantSite(AdaptableDetailObject):
     identity: str
     species: str
     xyz: tuple[float, float, float]
@@ -103,13 +106,21 @@ class PlantSite:
     scale: float
     fertility: float = 0.5
 
+    @property
+    def detail_profile(self):
+        if self.species == "poppy":
+            from waxworks.environment.california_poppy import Poppy
+
+            return Poppy.detail_profile
+        return MeadowPlant.detail_profile
+
     def age(self, day):
         """Days relative to emergence, including the pre-emergence interval."""
         return day - self.emergence_day
 
 
 @dataclass(frozen=True)
-class Grassland:
+class Grassland(FullDetailObject):
     """Fictional foothill bench with an explicit seed and a fork in the clay."""
 
     seed: int = 246

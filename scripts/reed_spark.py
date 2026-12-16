@@ -1,0 +1,292 @@
+"""Run a bounded Reed Bed production slice on the SparkStation.
+
+Through the watcher submit reed-draft with --mode spark --seconds 16
+for the first four storm frames of that second. Later sections sample
+the middle two frames. Use --reference local for a fresh standard run,
+or a timeline watcher job ID containing all corresponding PNGs. Reference
+uploads count towards wall time. The worker uses them to measure the
+raw RGB difference before H.264 compression. An unequal image is useful
+diagnostic evidence and must never enter the delivery cache.
+
+Use --mode spark-resident --seconds 0 16 to compare the standard and
+persistent local CUDA path inside two separate SparkStation jobs. This
+mode checks every uncompressed RGB hash and the number of compilations.
+It does not change the default hybrid SSH volume transport.
+
+Use --mode spark-segment --seconds 0 for all 24 frames without references.
+For residency use --mode spark --seconds 62 70 for two excerpts, or
+--mode spark-segment --seconds 62 70 for two whole seconds. The worker
+loads the scene once, retains its allocations through the final encode
+and exits. No permanent service or remote files survive. Keep a batch
+in one section with at most 48 shutter samples. Full segments cover
+storm and growth. Other sections support sampled excerpts.
+
+The production worker installs binary dependencies in a temporary
+workspace, uses the timeline cycle and FFmpeg settings, and returns
+checksummed clips with one report. The wall
+timer includes provisioning, package transfer and remote cleanup. It
+excludes watcher queue time, exposure planning and reference generation.
+"""
+
+import hashlib
+import io
+import json
+from pathlib import Path
+from time import perf_counter
+
+from waxworks.di import ProjectConfigs, TimelineRenderer, build_injector
+from waxworks.rendering.coverage import CoverageBudget
+from waxworks.rendering.devices import NvidiaTarget
+from waxworks.rendering.nvidia import JobTransport, _verified
+
+
+class SparkJob(JobTransport):
+    worker = (
+        JobTransport.workspace
+        + """
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+timeout 100 python3 -m pip --isolated install --disable-pip-version-check --no-cache-dir --only-binary=:all: --retries 1 --target "$d/deps" -q numpy==2.5.5 opencv-python-headless==5.1.0.95 imageio-ffmpeg==0.8.2 mechaharness==0.18.0 pyiv==1.1.1 Pillow==13.0.0 >&2
+export PYTHONPATH="$d/deps:$d/src"
+bash guard
+timeout 270 nice -n 10 python3 scripts/reed_worker.py >&2
+cat stats clip.mp4 > output
+sha256sum output
+cat output
+"""
+    )
+
+
+def schedule(second, levels, segment=False):
+    """Select a bounded, consecutive sample wholly within a production section."""
+    if type(second) is not int or not 0 <= second < 228:
+        raise ValueError("Choose one production second")
+    first = 24 * second
+    if segment:
+        frames = list(range(first, first + 24))
+        if second >= 128 or sum(1 << levels[f] for f in frames) > 48:
+            raise ValueError(
+                "Full trial requires a storm or growth second with at most 48 exposures"
+            )
+        return frames
+    return list(range(first, first + 4)) if second < 38 else [first + 12, first + 13]
+
+
+def batch(seconds, levels, segment=False):
+    """Share setup only within one scene, in the requested seek order.
+
+    The input archive pins the source, motion plan and any opening plate.
+    Reuse lasts for this invocation only. Grouping by second keeps a new
+    seek from being encoded as a continuation of an unrelated excerpt.
+    Limit the sum of adaptive exposures, including all the requested
+    seconds, to the same work budget as the original single-segment job.
+    """
+    if not seconds or len(set(seconds)) != len(seconds):
+        raise ValueError("Select distinct seconds")
+    frames = [f for second in seconds for f in schedule(second, levels, segment)]
+    sections = {sum(s >= edge for edge in (38, 128, 198)) for s in seconds}
+    if len(sections) != 1 or sum(1 << levels[f] for f in frames) > 48:
+        raise ValueError("One scene and at most 48 shutter samples per job")
+    return frames
+
+
+def unpack(stats, blob, frames):
+    """Validate every advertised boundary before writing any excerpt."""
+    from itertools import groupby
+
+    groups = [(s, len(list(g))) for s, g in groupby(frames, key=lambda f: f // 24)]
+    if [r["frame"] for r in stats["rows"]] != frames:
+        raise ValueError("Unexpected frame order")
+    parts = stats.get("segments")
+    if parts is None:
+        parts = [dict(second=frames[0] // 24, count=len(frames), bytes=len(blob))]
+    if [(p["second"], p["count"]) for p in parts] != groups:
+        raise ValueError("Unexpected segment order")
+    result = {}
+    offset = 0
+    for p in parts:
+        n = p["bytes"]
+        if (
+            type(n) is not int
+            or n < 8
+            or offset + n > len(blob)
+            or blob[offset + 4 : offset + 8] != b"ftyp"
+        ):
+            raise ValueError("Invalid clip boundary")
+        name = "trial.mp4" if len(parts) == 1 else f"take-{p['second']:03d}.mp4"
+        result[name] = memoryview(blob)[offset : offset + n]
+        offset += n
+    if offset != len(blob):
+        raise ValueError("Unexpected trailing data")
+    return result
+
+
+def run(
+    seconds,
+    reference=None,
+    *,
+    segment=False,
+    temporal=False,
+    profile=False,
+    flags=(),
+    resident=False,
+):
+    from reed_draft import ROOT
+    from reed_exposure import PLAN, detect
+
+    if not seconds or ((profile or temporal) and len(seconds) != 1):
+        raise ValueError("Choose one production second")
+    graph = build_injector().inject(ProjectConfigs).injector("reed-bed")
+
+    host = NvidiaTarget(graph.inject(TimelineRenderer).spark_host).host
+    if not host:
+        raise ValueError("Missing SparkStation")
+    levels = detect()
+    if segment and reference:
+        raise ValueError("Full trial does not accept reference images")
+    frames = batch(seconds, levels, segment)
+    if temporal or profile:
+        frames = frames[:1]
+    mac = None
+    refs = {}
+    if reference == "local":
+        from tempfile import TemporaryDirectory
+
+        from PIL import Image
+        from reed_worker import render
+
+        images = {}
+        with TemporaryDirectory() as tmp:
+            mac = render(frames, Path(tmp), local_cuda=False, references=images)
+        print("Reference", mac, flush=True)
+        for frame, image in images.items():
+            data = io.BytesIO()
+            Image.fromarray(image).save(data, format="PNG", compress_level=1)
+            refs[f"ref-{frame}.png"] = data.getvalue()
+    start = perf_counter()
+    files = list(Path("src/waxworks").rglob("*.py"))
+    import ast
+
+    pending = ["reed_worker", "storm_study"]
+    while pending:
+        path = Path("scripts") / (pending.pop() + ".py")
+        if not path.is_file() or path in files:
+            continue
+        files.append(path)
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                pending.append(node.module.split(".")[0])
+            elif isinstance(node, ast.Import):
+                pending.extend(alias.name.split(".")[0] for alias in node.names)
+    files.extend(
+        Path("scripts") / name
+        for name in (
+            "bench_camera.c",
+            "strand_raster.h",
+            "growth_raster.h",
+            "storm_air.cuh",
+            "storm_cuda.cu",
+            "storm_volume.c",
+        )
+    )
+    files.append(PLAN)
+    if any(29 * 24 <= f < 3072 for f in frames):
+        files.append(ROOT / "000911.png")
+    entries = {str(p): p.read_bytes() for p in files}
+    entries["frames.json"] = json.dumps(frames).encode()
+    if resident:
+        if frames[-1] >= 38 * 24 or segment or profile or temporal or reference:
+            raise ValueError(
+                "Resident CUDA trial requires storm excerpts without reference uploads"
+            )
+        entries["resident-storm"] = b"1"
+    entries.update(refs)
+    if reference and reference != "local":
+        import re
+
+        if not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[a-f0-9]{8}", reference):
+            raise ValueError("Expected an existing watcher job ID")
+        for frame in frames:
+            path = (
+                ROOT.parent
+                / "renders"
+                / reference
+                / "timeline/selected/frames"
+                / f"{frame:06}.png"
+            )
+            entries[f"ref-{frame}.png"] = path.read_bytes()
+    if temporal:
+        entries["temporal"] = b"1"
+    if profile:
+        entries["profile"] = json.dumps(flags).encode()
+    payload = SparkJob.pack(entries)
+    result = _verified(
+        SparkJob().run(host, payload, CoverageBudget(max_seconds=390), start)
+    )
+    meta, clip = result.split(b"\n", 1)
+    stats = json.loads(meta)
+    stats.update(
+        upload_bytes=len(payload),
+        clip_bytes=len(clip),
+        wall=perf_counter() - start,
+        reference=reference,
+    )
+    if mac:
+        stats["mac"] = mac
+    if reference:
+        stats["exact"] = all(row["changed"] == 0 for row in stats["rows"])
+    print(stats, flush=True)
+    clips = unpack(stats, clip, frames)
+    folder = ROOT.parent / "spark-trials" / hashlib.sha256(result).hexdigest()[:16]
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, data in clips.items():
+        (folder / name).write_bytes(data)
+    (folder / "report.json").write_text(json.dumps(stats, indent=2))
+    print(folder)
+    return folder, stats
+
+
+def compare_resident(seconds):
+    """Run two independent temporary deployments with identical absolute frames.
+
+    Include setup and transfer in both wall measurements. Warm groups within
+    the second deployment must reuse the original compiled CUDA context.
+    A failed parity check leaves trial reports available and fails the job.
+    Neither deployment is published to the movie cache.
+    """
+    if not seconds or len(seconds) < 2 or not all(0 <= s < 38 for s in seconds):
+        raise ValueError("Select at least two storm seconds")
+    baseline, original = run(seconds)
+    folder, trial = run(seconds, resident=True)
+    result = compare_stats(original, trial)
+    result["control"] = str(baseline)
+    (folder / "comparison.json").write_text(json.dumps(result, indent=2))
+    print("Resident comparison", result, flush=True)
+    if not result["exact"] or not result["reuse"]:
+        raise RuntimeError("CUDA reuse or parity check failed")
+
+
+def compare_stats(original, trial):
+    """Verify all decoded raw frame hashes and each batch's compilation status."""
+
+    def identity(report):
+        return [(r["frame"], r["samples"], r["sha"]) for r in report["rows"]]
+
+    def groups(report):
+        return [batch for s in report["segments"] for batch in s["cuda_batches"]]
+
+    base, warm = groups(original), groups(trial)
+    return dict(
+        exact=bool(original["rows"])
+        and original["inputs"] == trial["inputs"]
+        and identity(original) == identity(trial),
+        reuse=len(warm) >= 2
+        and [b["batch_size"] for b in base] == [b["batch_size"] for b in warm]
+        and all(b["resident"] for b in warm)
+        and warm[0]["compile_seconds"] > 0
+        and all(b["compile_seconds"] == 0 for b in warm[1:]),
+        wall_seconds=[r["wall"] for r in (original, trial)],
+        compile_seconds=[sum(b["compile_seconds"] for b in g) for g in (base, warm)],
+        kernel_ms=[
+            sum(sum(sum(t) for t in b["kernel_ms"]) for b in g) for g in (base, warm)
+        ],
+    )

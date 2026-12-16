@@ -13,6 +13,7 @@ import numpy as np
 
 from waxworks.assets.asset_instance import AssetInstance
 from waxworks.environment.pimpernel import surface
+from waxworks.models.detail import AdaptableDetailObject, DetailLevel, DetailProfile
 
 X, Y, Z = np.eye(3)
 BLACK = np.array([0.013, 0.009, 0.008])
@@ -639,7 +640,7 @@ def leg(pair, sign, pose, p):
 
 
 @dataclass(frozen=True)
-class Bumblebee:
+class Bumblebee(AdaptableDetailObject):
     """A bound female bee. Reuse an instance to pose without resampling the coat."""
 
     instance: AssetInstance
@@ -651,6 +652,28 @@ class Bumblebee:
             if isinstance(v, float)
         ):
             raise ValueError("Expected finite bumblebee parameters")
+
+    detail_profile = DetailProfile(((0,DetailLevel.DISTANT),(52,DetailLevel.FULL)))
+
+    @staticmethod
+    def distant_mesh(stroke):
+        """Flying silhouette centred on the thorax, in meadow millimetres."""
+        for x, z, r, c in [
+            (-4, -1, 4, [0.019, 0.012, 0.008]),
+            (-3, -0.6, 3.7, [0.98, 0.52, 0.028]),
+            (0, 0, 3.9, [0.98, 0.62, 0.033]),
+            (1, 0, 3.65, [0.03, 0.024, 0.018]),
+            (4, -0.6, 2.7, [0.018, 0.012, 0.009]),
+        ]:
+            yield oval("body", np.array([x, 0, z]), [r * 0.94, r, r], c, detail=4)
+        for side in [-1, 1]:
+            yield oval(
+                "wing",
+                np.array([-2, side * 5, 2 + stroke]),
+                [2.4, 5.8, 0.22],
+                [0.65, 0.59, 0.44],
+                detail=4,
+            )
 
     @cached_property
     def body(self):
@@ -686,8 +709,14 @@ class Bumblebee:
             for part in wings(sign, pose, p):
                 yield part._replace(triangles=part.triangles * (p["length_m"] / 16))
 
-    def mesh(self, pose=BeePose(), *, include_wings=True):
-        """Yield named triangle batches in metres, with signed byte normals."""
+    def mesh(self, pose=BeePose(), *, include_wings=True, body_cache=None):
+        """Reuse only identical body articulations inside the caller's shutter.
+
+        The cache holds at most one result per body part. Comparing source
+        identity avoids aliasing different bees. Keep the original order of
+        rotation, scaling and world placement for exact subpixel coverage.
+        Dynamic legs, tongue, antennae and wings are always evaluated.
+        """
         p = self.instance.parameters
         scale = p["length_m"] / 16
 
@@ -712,9 +741,22 @@ class Bumblebee:
                 for pair in range(3):
                     yield from leg(pair, sign, pose, p)
 
-        for part in parts():
+        for index, part in enumerate(parts()):
+            cacheable = body_cache is not None and index < len(self.body)
+            if cacheable:
+                angle = (pose.curl if part.name.startswith("abdomen") else
+                         pose.nod if part.name.startswith("head") else 0)
+                key = (scale, angle)
+                previous = body_cache.get(index)
+                if previous and previous[0] is part and previous[1] == key:
+                    yield previous[2]
+                    continue
+                source = part
             if part.name.startswith("abdomen"):
                 part = articulate(part, -2.5 * X + 5.1 * Z, -pose.curl)
             elif part.name.startswith("head") or part.name == "proboscis":
                 part = articulate(part, 2.48 * X + 4.99 * Z, pose.nod)
-            yield part._replace(triangles=part.triangles * scale)
+            scaled = part._replace(triangles=part.triangles * scale)
+            if cacheable:
+                body_cache[index] = (source, key, scaled)
+            yield scaled

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from waxworks.environment.river_stones import topology
+from waxworks.models.detail import FullDetailObject
 
 # Original physical soil study in linear RGB, including its exposure scale.
 SHADES = np.array(
@@ -41,7 +42,7 @@ def mineral_pigment(tint):
 
 
 @dataclass(frozen=True)
-class GrainBed:
+class GrainBed(FullDetailObject):
     centers: np.ndarray
     vertices: np.ndarray
     faces: np.ndarray

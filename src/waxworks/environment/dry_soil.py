@@ -6,10 +6,11 @@ import numpy as np
 
 from waxworks.environment.grassland import field
 from waxworks.environment.seed_bed import mineral_pigment
+from waxworks.models.detail import FullDetailObject
 
 
 @dataclass(frozen=True)
-class MineralSurface:
+class MineralSurface(FullDetailObject):
     """Unlit linear reflectance, roughness and filtered bump height."""
 
     height: np.ndarray

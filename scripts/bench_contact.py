@@ -3,6 +3,7 @@
 import numpy as np
 
 from waxworks.environment.grassland import field, seams
+from waxworks.models.detail import FullDetailObject
 
 
 def smooth(x):
@@ -44,7 +45,7 @@ def weather(x, y, z, pitch):
     return shade, smooth((r - 123) / 170)
 
 
-class Bed:
+class Bed(FullDetailObject):
     """Piecewise planar terrain plus a fine local height map of mineral grains."""
 
     def __init__(self, grid):
@@ -87,7 +88,7 @@ def rotate(w):
     return np.eye(3) + np.sin(angle) * k + (1 - np.cos(angle)) * (k @ k)
 
 
-class Shell:
+class Shell(FullDetailObject):
     """Unit mass thin shell with low restitution and Coulomb friction on wet grit."""
 
     dt = 0.00032

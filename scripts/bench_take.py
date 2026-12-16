@@ -13,6 +13,7 @@ import imageio_ffmpeg as ff
 import numpy as np
 from bench_contact import Bed, Shell, weather
 from bench_scree import clear_stones, margin_grass, scatter, stone_bounds
+from bench_seed import seed_surfaces
 from bench_timing import (
     camera,
     clock,
@@ -23,6 +24,7 @@ from bench_timing import (
     stage,
 )
 from poppy_stand import batches, stand
+from reed_lens import defocus, pupil_radius, shadow_filter, tone_map
 from soil_bonds import Bonds
 from soil_macro import resolve_contacts
 from soil_rounding import rounded
@@ -32,9 +34,11 @@ from waxworks.environment import spring_draba as dr
 from waxworks.environment.airflow import Airflow
 from waxworks.environment.dry_soil import dust
 from waxworks.environment.grassland import Grassland
+from waxworks.environment.meadow_scene import MeadowScene
 from waxworks.environment.pimpernel import ramp
 from waxworks.environment.river_stones import pebble
 from waxworks.environment.storm import StormOpening
+from waxworks.models.detail import SceneRole
 
 ROOT = Path("build/productions/reed-bed")
 OUT = ROOT / "take"
@@ -50,25 +54,50 @@ class View(ct.Structure):
         [("w", ct.c_int), ("h", ct.c_int)]
         + [(k, V) for k in ("eye", "right", "up", "front", "sun", "solar")]
         + [(k, ct.c_float) for k in ("f", "day", "wet", "pool", "age", "time")]
-        + [("rgb", P), ("depth", P), ("wind", P), ("cells", ct.c_int), ("scales", V)]
+        + [
+            ("rgb", P),
+            ("depth", P),
+            ("wind", P),
+            ("cells", ct.c_int),
+            ("scales", V),
+            ("focus", ct.c_float),
+            ("pupil", ct.c_float),
+            ("dry_plain", ct.c_int),
+            ("flower_role",ct.c_int),("grass_role",ct.c_int),
+        ]
     )
 
 
-def native():
+def native(*, coverage=False, growth=False, strand_lanes=1):
+    if strand_lanes not in (1, 2, 3, 4):
+        raise ValueError("Unsupported strand lanes")
     OUT.mkdir(exist_ok=True, parents=True)
     import os
 
-    lib = OUT / f"bench-{os.getpid()}.so"
+    lib = (
+        OUT
+        / f"bench-{os.getpid()}{f'-fur{strand_lanes}' if strand_lanes > 1 else '-tiles' if coverage else '-growth' if growth else ''}.so"
+    )
     subprocess.run(
         [
             "clang",
+            *(["-DWW_GROWTH", "-pthread"] if growth else []),
+            *(
+                [f"-DWW_STRAND_LANES={strand_lanes}", "-pthread"]
+                if strand_lanes > 1
+                else []
+            ),
             "-O3",
             "-ffast-math",
             "-Wall",
             "-Werror",
             "-shared",
             "-fPIC",
-            str(Path(__file__).with_name("bench_camera.c")),
+            str(
+                Path(__file__).with_name(
+                    "coverage_tiles.c" if coverage else "bench_camera.c"
+                )
+            ),
             "-o",
             str(lib),
             "-lm",
@@ -77,14 +106,52 @@ def native():
     )
     n = ct.CDLL(str(lib.resolve()))
     lib.unlink()
+    from waxworks.environment.plant_detail import MeadowPlant
+
+    n.plant_level.argtypes=[ct.c_int,ct.c_int,ct.c_float,ct.c_int,ct.c_int,ct.c_int,P]
+    n.plant_level.restype=None
+    n.plant_meshes=[]
+    for scarlet,species in enumerate(("draba","pimpernel")):
+        plant=MeadowPlant(species)
+        for minimum,level in plant.detail_profile.levels:
+            mesh=plant.bloom(level)
+            n.plant_meshes.append(mesh)
+            n.plant_level(scarlet,level,minimum,plant.leaf_rows[level],plant.stem_sides[level],len(mesh),mesh.ctypes.data)
+    n.lens_layer.argtypes = [ct.c_int, P, P, ct.c_float, P]
+    n.lens_level.argtypes = [
+        ct.c_int,
+        ct.c_int,
+        P,
+        P,
+        ct.c_int,
+        ct.c_int,
+        P,
+        ct.c_float,
+        ct.c_float,
+        ct.c_float,
+    ]
+    n.lens_layer.restype = n.lens_level.restype = None
+    n.wildflowers.argtypes = [P, ct.c_int, P, ct.c_int, ct.c_float]
+    n.wildflowers.restype = None
     n.objects.argtypes = [P, ct.c_int, P, P, ct.c_float]
+    n.seed_mesh.argtypes = [P, ct.c_int, P]
+    n.seed_mesh.restype = None
+    n.pebbles.argtypes = [P, ct.c_int, ct.c_int, P, P, P]
+    n.pebbles.restype = None
     n.terrain.argtypes = [P, ct.c_int, ct.c_int, P]
-    n.shadows.argtypes = [P, P]
-    n.shadows.restype = None
+    if not coverage:
+        n.terrain_bands.argtypes = [*n.terrain.argtypes, ct.c_int]
+        n.terrain_bands.restype = None
+    if not growth:
+        n.shadows.argtypes = [P, P]
+        n.shadows.restype = None
     n.sample_air.argtypes = [P, P, P]
     n.sample_air.restype = None
     n.meadow.argtypes = [P, ct.c_int, P, P]
     n.meadow.restype = None
+    if not growth and not coverage:
+        n.meadow_spans.argtypes = n.meadow.argtypes
+        n.meadow_spans.restype = None
     n.objects.restype = n.terrain.restype = None
     return n
 
@@ -160,8 +227,23 @@ def sky_plate():
     return plate
 
 
+def grain_cache():
+    grains = ROOT / "bench/grains.npz"
+    rebuild = not grains.is_file()
+    if not rebuild:
+        with np.load(grains) as cached:
+            rebuild = "damp" not in cached.files
+    if rebuild:
+        import seed_bench
+
+        seed_bench.OUT.mkdir(parents=True, exist_ok=True)
+        seed_bench.layers()
+    return grains
+
+
 class Take:
-    def __init__(self, *, plate_factory=sky_plate, size=(W, H), ss=1):
+    def __init__(self, *, plate_factory=sky_plate, size=(W, H), ss=1,scene=MeadowScene()):
+        self.scene=scene
         self.size = size
         self.ss = ss
         W, H = size
@@ -170,17 +252,12 @@ class Take:
         self.g = Grassland()
         self.air = Airflow(self.g.seed)
         self.opening = StormOpening()
-        grains = ROOT / "bench/grains.npz"
-        rebuild = not grains.is_file()
-        if not rebuild:
-            with np.load(grains) as cached:
-                rebuild = "damp" not in cached.files
-        if rebuild:
-            import seed_bench
-
-            seed_bench.OUT.mkdir(parents=True, exist_ok=True)
-            seed_bench.layers()
+        grains = grain_cache()
         self.plate = plate_factory() if plate_factory else None
+        if self.plate is not None and self.plate[0].shape[:2] != (H, W):
+            self.plate = [
+                cv2.resize(im, size, interpolation=cv2.INTER_AREA) for im in self.plate
+            ]
         self.ground = ground(self.g)
         patch = self.g.crevice()
         stone, _ = self.g.landmarks(patch)
@@ -188,10 +265,11 @@ class Take:
         self.contact = Bed(self.ground)
         self.rot = rotation(0.37)
         self.shift = np.array([0.0, 0.0, -0.195])
-        bed = np.load(ROOT / "bench/grains.npz")
+        bed = np.load(grains)
         self.centers = bed["centers"] * 1000 + [0, 0, 13]
         tri = bed["vertices"][:, bed["faces"]]
-        self.grains = rounded(tri, 1)[0] * 1000 + [0, 0, 13]
+        grains, self.grain_normals = rounded(tri, 1)
+        self.grains = grains * 1000 + [0, 0, 13]
         # Re-seat the seeded grains on the washed-in bank.
         near = np.linalg.norm(self.centers[:, :2], axis=1) < 2.6
         h = self.contact.floor(self.centers[near, :2])
@@ -199,6 +277,7 @@ class Take:
         self.centers[near, 2] += dz
         self.grains[near] += dz[:, None, None, None] * [0, 0, 1]
         self.grain_rgb = bed["damp"]
+        bed.close()
         self.j, self.i = np.mgrid[:H, :W].astype("f")
         self.rng = np.random.default_rng(981)
         self.noise = self.rng.normal(0, 0.004, (H, W)).astype("f")
@@ -312,6 +391,12 @@ class Take:
             mesh, _ = pebble(k, 1, 1)
             tri = np.array(mesh.vertices)[mesh.triangles]
             tri -= tri.mean((0, 1))
+            faces = np.asarray(mesh.triangles)
+            shared = np.zeros_like(mesh.vertices, dtype=float)
+            normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+            np.add.at(shared, faces, normal[:, None])
+            shared /= np.linalg.norm(shared, axis=1, keepdims=True)
+            normals = np.rint(127 * shared[faces]).astype("i1")
             centers = np.c_[xy, h][k::5]
             xyz = (
                 tri[None] * size[k::5, None, None, None] + centers[:, None, None, :]
@@ -323,6 +408,7 @@ class Take:
                     centers,
                     radius,
                     xyz,
+                    normals,
                     np.array([0.115, 0.084, 0.054]) * (0.62 + 0.25 * k),
                 )
             )
@@ -343,6 +429,21 @@ class Take:
         colors = np.ascontiguousarray(np.broadcast_to(colors, (len(xyz), 3)), "f")
         self.n.objects(
             ct.byref(self.view), len(xyz), xyz.ctypes.data, colors.ctypes.data, trans
+        )
+
+    def draw_pebbles(self, points, normals, colors):
+        if not len(points):
+            return
+        xyz = np.ascontiguousarray(points, "f")
+        normals = np.ascontiguousarray(np.broadcast_to(normals, xyz.shape), "i1")
+        colors = np.ascontiguousarray(np.broadcast_to(colors, (len(xyz), 3)), "f")
+        self.n.pebbles(
+            ct.byref(self.view),
+            len(xyz),
+            xyz.shape[1],
+            xyz.ctypes.data,
+            normals.ctypes.data,
+            colors.ctypes.data,
         )
 
     def planting(self, t, grid):
@@ -376,6 +477,16 @@ class Take:
                         r2 = (x - px) ** 2 + (y - py) ** 2 + np.maximum(0, pz - z) ** 2
                         shadow = np.minimum(shadow, r2)
                     patch[:, :, 3:6] *= (1 - 0.64 * np.exp(-shadow / 0.082))[:, :, None]
+            if age == 0:
+                return seed_surfaces(
+                    organs,
+                    tri,
+                    np.array(self.view.sun),
+                    stage(t),
+                    self.distance,
+                    self.rot,
+                    self.shift,
+                )
             return tri, np.concatenate([o[2] for o in organs])
         return None
 
@@ -383,9 +494,29 @@ class Take:
     illumination = staticmethod(exposure)
 
     def frame(self, t, *, layers=None, ground_only=False, wind_time=None):
+        """Render one exposure, preserving site order and blade contacts.
+
+        Parallel growth selects meadow_spans on the ordinary native camera.
+        The serial path retains exhaustive bounding boxes. The experimental
+        grass queue owns a separate rasteriser and remains independent.
+
+        At 123.5 seconds, sampling the native stack located the biggest
+        grass cost in triangle coverage. Grouping contact segments changed
+        depth, so the production path still solves even off-screen contacts.
+        For wide blades, a strip parallel to the longest vertical edge
+        conservatively bounds each row before the same barycentric tests.
+        Never remove a blade just because its base is outside the view.
+        """
         if t < 38:
             return self.wide_frame(round((t - 29) * FPS))
         W, H = self.size
+        approach = (
+            getattr(self, "approach", None)
+            if (t > 126 and layers is None and not ground_only and wind_time is None)
+            else None
+        )
+        if approach and t >= 126.85:
+            return approach.render(self, t)
         age = spring(t)
         stem, bolt, stretch = dr.scape(
             53, np.random.default_rng(22).uniform(-6, 6), age, 1.4 * dr.UP
@@ -439,6 +570,12 @@ class Take:
             self.air.cells,
             V(*self.air.scales),
         )
+        self.view.focus = d
+        # The wide transfer holds the meadow in focus between macro subjects.
+        stop = ramp(t,120,122.75)*(1-ramp(t,124,126))
+        self.view.pupil = pupil_radius(d)*(1-stop)
+        self.view.flower_role=self.scene.flowers
+        self.view.grass_role=self.scene.grass
         # Skip invisible distant rings for the close shots.
         grid = self.ground
         mid = len(grid) // 2
@@ -452,20 +589,27 @@ class Take:
         if d < 35 and np.shares_memory(grid, self.ground):
             grid = grid.copy()
         plant = self.planting(t, grid)
-        self.n.terrain(
-            ct.byref(self.view), grid.shape[1], grid.shape[0], grid.ctypes.data
-        )
+        fast = getattr(self, "growth", None)
+        flags = fast.flags if fast else ()
+        terrain = fast.n if "terrain" in flags else self.n
+        args = (ct.byref(self.view), grid.shape[1], grid.shape[0], grid.ctypes.data)
+        bands = getattr(self, "sand_bands", 1)
+        if bands > 1:
+            terrain.terrain_bands(*args, bands)
+        else:
+            terrain.terrain(*args)
         self.draw(self.stone, [0.156, 0.131, 0.108])
         if d < 340:
             pick = np.linalg.norm(self.centers - target, axis=1) < d * 1.65
             u = stage(t) * 10
             k = min(int(u), 149)
             delta = self.motion[k] + (u - k) * (self.motion[k + 1] - self.motion[k])
-            self.draw(
+            self.draw_pebbles(
                 self.grains[pick] + delta[pick, None, None, :],
-                np.repeat(self.grain_rgb[pick], self.grains.shape[1], axis=0),
+                self.grain_normals[pick],
+                self.grain_rgb[pick],
             )
-        for centers, radius, xyz, color in self.scree:
+        for centers, radius, xyz, normals, color in self.scree:
             rel = centers - eye
             z = rel @ front
             visible = (
@@ -474,29 +618,58 @@ class Take:
                 & (abs(rel @ right) < z * W / (2 * f) + 2 * radius)
                 & (abs(rel @ up) < z * H / (2 * f) + 2 * radius)
             )
-            self.draw(xyz[visible], color)
+            self.draw_pebbles(xyz[visible], normals, color)
         if plant is not None:
-            self.draw(*plant, 0.4)
+            if isinstance(plant, tuple):
+                self.draw(*plant, 0.4)
+            else:
+                for surface in plant:
+                    vertices = np.ascontiguousarray(surface, "f")
+                    self.n.seed_mesh(
+                        ct.byref(self.view), len(vertices), vertices.ctypes.data
+                    )
         if t >= 94:
-            organs = list(
-                dr.draba(np.random.default_rng(22), 53, age, sparse=self.ss == 1)
-            )
+            sparse=self.scene.subject in (SceneRole.DISTANT,SceneRole.BACKGROUND)
+            key = (float(age), sparse)
+            cache = getattr(self, "organ_cache", None)
+            if cache is not None and key in cache:
+                organs = cache[key]
+            else:
+                organs = list(
+                    dr.draba(
+                        np.random.default_rng(22),
+                        53,
+                        age,
+                        sparse=sparse,
+                        leaves=getattr(self, "temporal_leaves", None),
+                    )
+                )
+                if cache is not None:
+                    cache.clear()
+                    cache[key] = organs
             stem_air = V()
             self.n.sample_air(ct.byref(self.view), V(*self.draba), stem_air)
             points = np.concatenate([o[1] for o in organs]) + self.draba
+            if getattr(self, "resident", None) is not None:
+                self.resident.plant(points, self.draba, stem_air)
             # Pin the crown and let the stalk respond progressively with height.
             weight = np.clip((points[..., 2] - self.draba[2]) / 53, 0, 1) ** 2
             points += weight[..., None] * np.array(stem_air) * 1.35
-            self.draw(
-                points,
-                np.concatenate([o[2] for o in organs]),
-                0.44,
-            )
+            if getattr(self, "resident", None) is not None:
+                points = self.resident.resolve(points)
+            colors = np.concatenate([o[2] for o in organs])
+            if getattr(self, "coverage", None) is None:
+                self.draw(points, colors, 0.44)
+            else:
+                self.coverage(self.view, points, colors, trans=0.44)
         if t > 48:
-            for points, color in batches(self.poppies, days, day):
+            for points, color in batches(self.poppies, days, day,view=self.view,role=self.scene.poppies):
                 self.draw(points, color, 0.38)
             count = np.searchsorted(self.ranges, 300 + 30 * d)
-            self.n.meadow(
+            meadow = fast.meadow if "grass" in flags else self.n.meadow
+            if "parallel" in flags:
+                meadow = self.n.meadow_spans
+            meadow(
                 ct.byref(self.view),
                 count,
                 self.sites.ctypes.data,
@@ -509,7 +682,11 @@ class Take:
                 (depth > 1e7).astype("f"), self.size, interpolation=cv2.INTER_AREA
             )
             rgb = cv2.resize(rgb, self.size, interpolation=cv2.INTER_AREA)
-            depth = depth.reshape(H, self.ss, W, self.ss).min(axis=(1, 3))
+            depth = (
+                fast.depth(depth)
+                if "post" in flags and self.ss == 2
+                else depth.reshape(H, self.ss, W, self.ss).min(axis=(1, 3))
+            )
             self.view.w = W
             self.view.h = H
             self.view.f = f
@@ -520,11 +697,11 @@ class Take:
         # Maintain a readable floor in moonlight.
         twilight = 4 * day * (1 - day)
         occlusion = np.zeros((H, W), "f")
-        self.n.shadows(ct.byref(self.view), occlusion.ctypes.data)
-        rgb *= (
-            1
-            - (0.25 + 0.24 * day) * cv2.GaussianBlur(occlusion, (7, 7), 1.45)[..., None]
-        )
+        if "shadow" in flags:
+            fast.shadows(self.view, occlusion, depth)
+        else:
+            self.n.shadows(ct.byref(self.view), occlusion.ctypes.data)
+        rgb *= 1 - (0.25 + 0.24 * day) * shadow_filter(occlusion, 1.45)[..., None]
         if sky.any():
             altitude = np.clip(height[sky], 0, 1)
             horizon = np.exp(-altitude * 5)[:, None]
@@ -555,21 +732,15 @@ class Take:
             + day * np.array([1.04, 1, 0.89])
             + twilight * np.array([0.12, 0.014, -0.044])
         )
+        rgb = defocus(self.n, rgb, depth, d, f, pupil=self.view.pupil if stop else None)
         rgb *= tint.astype("f")
         # Soft shoulder preserves texture on white petals across the solar cycle.
-        light = rgb * 1.32
-        light -= np.maximum(light - 0.54, 0) ** 2 / (np.maximum(light - 0.54, 0) + 0.52)
-        frame = np.clip(light, 0, 1) ** 0.455
-        frame = np.uint8(255 * np.clip(frame + self.noise[:, :, None], 0, 1))
+        if "post" in flags:
+            frame = fast.tone(rgb, self.noise)
+        else:
+            frame = tone_map(rgb, self.noise)
         if d > 40 and self.ss == 1:
             frame = cv2.GaussianBlur(frame, (3, 3), 0.56)
-        # Depth-dependent defocus keeps attention on the focus plane.
-        blur = np.clip(
-            (np.abs(1 - d / np.maximum(depth, 0.001)) - 0.10) * 1.35, 0, 1
-        ) * ramp(110 - d, 0, 90)
-        if blur.max() > 0:
-            out = cv2.GaussianBlur(frame, (13, 13), 2.6)
-            frame = np.uint8(frame * (1 - blur[..., None]) + out * blur[..., None])
         if t < 46:
             # Keep the sunset reflection warm until the pool is behind us.
             warmth = ramp(raw[2], -0.33, 0.2)
@@ -606,6 +777,8 @@ class Take:
             a = np.maximum(a, side * np.clip((v0 - 256) / 25, 0, 1) * ramp(t, 38, 38.5))
             a = (a * a * (3 - 2 * a))[..., None]
             frame = np.uint8(np.rint(prior * (1 - a) + frame * a))
+        if approach:
+            return approach.render(self, t, frame)
         return frame
 
 

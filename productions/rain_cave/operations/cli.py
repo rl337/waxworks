@@ -92,8 +92,22 @@ class ReedDraft(ProductionCommand):
     @classmethod
     def add_args(cls,parser):
         ProductionCommand.add_args(parser)
-        parser.add_argument('--mode',choices=('sky','film','proof','cycle'),required=True)
-    def invocation(self):return ROOT/'scripts/reed_draft.py',['--mode',self.args.mode]
+        parser.add_argument('--mode',choices=('sky','film','proof','cycle','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'),required=True)
+        parser.add_argument('--seconds',type=int,nargs='+',choices=range(228),metavar='SECOND')
+        parser.add_argument('--reference')
+        parser.add_argument('--passes',nargs='+',choices=('grass','terrain','shadow','post','gpu','clock','compare','parallel'))
+    def invocation(self):
+        args=['--mode',self.args.mode]
+        if self.args.passes:
+            if not self.args.mode.startswith('growth-'):raise ValueError('Select growth mode')
+            args.extend(['--passes',*self.args.passes])
+        if self.args.reference:
+            if self.args.mode not in ('spark','hybrid'):raise ValueError('Reference requires spark or hybrid mode')
+            args.extend(['--reference',self.args.reference])
+        if self.args.seconds:
+            if self.args.mode not in ('motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'):raise ValueError('This mode does not accept seconds')
+            args.extend(['--seconds',*map(str,self.args.seconds)])
+        return ROOT/'scripts/reed_draft.py',args
 
 class ReedVolume(TimelineRender):
     """Bounded CUDA comparison using the private project's configured target."""
@@ -136,6 +150,8 @@ class SnowBenchmark(ProductionCommand):
         group = parser.add_mutually_exclusive_group()
         parser.add_argument("--frames", nargs="+", type=int, help="Absolute Snowdrift frames in render order (0..215)")
         for option, description in (
+            ("--pose-serial", "Time the injected plan with serial CPU geometry"),
+            ("--pose-ahead", "Prepare one future pose while rendering the current frame"),
             ("--optimized", "Check the injected renderer against the original expanded reference"),
             ("--wide", "Test 8, 16 and 32 sample lanes"),
             ("--shadow-audit", "Check rejected sunlight rays against actual traversal"),

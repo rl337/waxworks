@@ -5,17 +5,26 @@ import numpy as np
 from waxworks.rendering.macro_lens import MotionBlur
 
 
-def wing_exposure(board, rgb, depth, t, transform, origin, modifier, fps):
+def wing_exposure(
+    board, rgb, depth, t, transform, origin, modifier, fps, *, sampler=None, guest=False
+):
     from bench_bee_sequence import pack
 
     # Hold the root transform at this camera sample. Evaluate only wing articulation.
     times = modifier.times(t, fps)
-    poses = [board.worker(t, (s * 169.35) % 1)[0] for s in times]
+    if sampler is None:
+
+        def sampler(s):
+            return board.worker(t, (s * 169.35) % 1)[0]
+
+    poses = [sampler(s) for s in times]
     if all(p.stroke == poses[0].stroke and p.spread == poses[0].spread for p in poses):
         poses = poses[:1]
 
     def geometry(p):
         tri, color = pack(board.bee.wing_mesh(p), 1000)
+        if guest:
+            color = color * [1, 0.73, 0.52]
         return tri @ transform + origin, color
 
     if len(poses) == 1:

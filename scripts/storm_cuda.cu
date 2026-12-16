@@ -1,6 +1,7 @@
 // Reuse the noise lattice and terrain coverage across the batch. Keep CUDA setup outside the kernel timer.
 #include <cuda_runtime.h>
 #include <cstdio>
+#include <unistd.h>
 #include <cstdlib>
 #include "storm_volume.c"
 #ifdef MIST
@@ -64,7 +65,7 @@ __global__ void resolve(const uint8_t* src,uint8_t* dst){
 int main(){
     static_assert(sizeof(Storm)==24*sizeof(float));
 #ifdef UHD
-    constexpr int w=3840,h=2160,passes=1,limit=2;
+    constexpr int w=3840,h=2160,passes=1,limit=8;
     auto *sky=buffer<uint8_t>(w*h*12,false);
 #else
     constexpr int w=576,h=324,passes=5,limit=12;
@@ -92,7 +93,25 @@ int main(){
     cudaEvent_t a,b;
     check(cudaEventCreate(&a));check(cudaEventCreate(&b));
     auto *out=new uint8_t[size];
+#ifdef WW_STREAM
+    if(fflush(stdout))return 5;
+    for(;;){
+        alarm(150);
+#endif
     for(int frame=0;frame<count;frame++){
+#ifdef UHD
+        // Keep LUTs, CUDA context and output buffers for up to four pairs.
+        // A competing GPU job invalidates the entire unverified session.
+        #ifdef WW_STREAM
+        if(frame%2==0){
+#else
+        if(frame && frame%2==0){
+#endif
+            char guard[64];
+            snprintf(guard,sizeof guard,"bash guard %d",int(getpid()));
+            if(system(guard)!=0)return 8;
+        }
+#endif
         float t;
         int samples,flash;
         if(fread(&t,4,1,stdin)!=1||fread(&samples,4,1,stdin)!=1||fread(&flash,4,1,stdin)!=1||
@@ -137,6 +156,15 @@ int main(){
         check(cudaFree(grid));
         if(node)check(cudaFree(node));
         check(cudaFree(cfg));
+#ifdef WW_STREAM
+        if(fflush(stdout))return 5;
+#endif
     }
+#ifdef WW_STREAM
+        if(fread(&count,4,1,stdin)!=1)return feof(stdin)?0:4;
+        if(count<1||count>limit)return 4;
+    }
+#else
     return 0;
+#endif
 }
