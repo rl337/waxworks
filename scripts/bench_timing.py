@@ -1,0 +1,97 @@
+"""Absolute screen-time cues for the storm-to-flowering study."""
+
+import numpy as np
+
+from waxworks.environment.pimpernel import ramp
+
+
+def normalize(x):
+    return np.asarray(x) / np.linalg.norm(x)
+
+
+def clock(t):
+    if t <= 38:
+        return t * 40 / 86400
+    sunset = 38 * 40 / 86400
+    if t <= 43:
+        return sunset
+    if t < 46:
+        # Let the last puddles leave frame before advancing into night.
+        u = t - 43
+        return (
+            sunset
+            + 0.06 * (u - 0.25 + 0.25 * max(0, 1 - 2 * u) ** 2)
+            + 0.295 * max(0, u - 2) ** 2
+        )
+    if t <= 92:
+        return np.interp(
+            t, [46, 74, 80, 90, 92], [sunset + 0.46, 6.86, 7.86, 9.86, 10.12]
+        )
+    return 10.12 + 130 * ramp(t, 92, 106) + 1.75 * ramp(t, 106, 119)
+
+
+def exposure(t, raw):
+    integrated = ramp(t, 89.5, 92) * (1 - ramp(t, 106, 108))
+    # Extend civil twilight over a few extra frames on the broad reveal.
+    slope = 3.35 - 1.08 * ramp(t, 72, 78)
+    day = (1 - integrated) * (
+        0.5 + 0.5 * np.tanh((raw[2] + 0.06) * slope)
+    ) + integrated * (0.73 + 0.052 * np.sin(t * 1.5))
+    sun = normalize([raw[0] * 0.65 - 0.35, raw[1] * 0.56 + 0.14, 0.65 + 0.36 * raw[2]])
+    return day, normalize(
+        (1 - integrated) * sun + integrated * np.array([-0.54, 0.23, 0.81])
+    )
+
+
+def stage(t):
+    return np.interp(t, [46, 52, 58, 64, 74], [0, 3, 7, 10, 15])
+
+
+def spring(t):
+    return np.interp(t, [90, 100, 108, 118], [1, 4.55, 6.9, 9.15])
+
+
+def scarlet_stage(t):
+    # The same seedling continues through branching, bud formation and anthesis.
+    return np.interp(t, [90, 99, 104, 108, 117], [0, 12, 22, 24, 29])
+
+
+def camera(t, flower=None, visitor_target=None):
+    # Hold the optical centre until even the last foreground row clears.
+    # Ease in and out of a constant log-distance speed.
+    u = np.clip(t - 40.4, 0, 6.2)
+    zoom = (min(u, 1) ** 2 / 2 + max(0, u - 1) - max(0, u - 5.2) ** 2 / 2) / 5.2
+    rise = 0.64 * ramp(t, 54, 60) + 0.36 * ramp(t, 63, 71)
+    dist = 3250 * np.exp(np.log(3.85 / 3250) * zoom + np.log(12.5 / 3.85) * rise)
+    pitch = np.deg2rad(
+        -11 + 39 * ramp(t, 38, 40.4) + 31 * ramp(t, 40.4, 45.4) - 37 * ramp(t, 49, 64)
+    )
+    yaw = -0.32 * ramp(t, 40.4, 46) + 0.64 * ramp(t, 50, 74)
+    target = np.array([-0.26 + 0.32 * rise, -0.08, 0.4 + 2.46 * rise])
+    if t < 40.4:
+        # The seed lies on the centre ray at the end of the tilt.
+        finish = np.deg2rad(28)
+        target += dist * np.array(
+            [0, np.cos(pitch) - np.cos(finish), np.sin(finish) - np.sin(pitch)]
+        )
+    lift = ramp(t, 74, 80)
+    dist *= np.exp(np.log(3400 / 12.5) * lift)
+    pitch -= np.deg2rad(20) * lift
+    yaw += -0.78 * ramp(t, 74, 83) + 0.94 * ramp(t, 83, 94)
+    target[2] += 0.22 * dist * lift
+    if t > 90:
+        dip = ramp(t, 90, 106)
+        close = ramp(t, 104, 116)
+        dist *= np.exp(np.log(78 / 3400) * dip + np.log(11.6 / 78) * close)
+        pitch += 0.32 * dip + 0.56 * close
+        yaw -= 0.86 * ramp(t, 93, 117)
+        target = target * (1 - dip) + flower * dip
+    if t > 120:
+        depart = ramp(t, 120, 123.7)
+        travel = ramp(t, 121, 126)
+        approach = ramp(t, 123.7, 127.5)
+        target = target * (1 - travel) + visitor_target * travel
+        dist += 76 * depart - 65 * approach
+        pitch += 0.36 * depart - 0.42 * approach
+        yaw -= 0.4 * travel
+    return target, dist, pitch, yaw, 0.87

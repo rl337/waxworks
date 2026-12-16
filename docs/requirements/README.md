@@ -6,6 +6,7 @@ Durable product and technical constraints for agents and humans.
 
 | File | Topic |
 |------|-------|
+| [Living environments](living-environments.md) | Growth, macro camera, soil, pollinators and retimed delivery |
 | [`asset-workspaces.md`](./asset-workspaces.md) | Shared objects, local Git production sources, generated outputs |
 | [`rendering-performance.md`](./rendering-performance.md) | Python, C acceleration, GPU backends and comparison budgets |
 | [Renderer robustness](./renderer-robustness.md) | ROB-01 through ROB-05, backend drift and qualification |

@@ -32,6 +32,7 @@ class GenericRendererBackend(Execution):
     """Shared capability and output contract. The reference implementation is CPU."""
 
     api = Backend.CPU
+    temporal_engine = "cpu"
     local_optimizations: tuple[str, ...] = ()
 
     @classmethod
@@ -98,6 +99,7 @@ class MetalBackend(HardwareAcceleration):
     """Metal inspection and conservative shader selection for unmeasured devices."""
 
     api = Backend.METAL
+    temporal_engine = "metal"
     local_optimizations = (
         "metal-runtime",
         "metal-strips",
@@ -140,6 +142,7 @@ class CudaBackend(HardwareAcceleration):
     """Shared NVIDIA transport, device launch and checked readback."""
 
     api = Backend.CUDA
+    temporal_engine = "cuda"
     local_optimizations = (
         "optical-batch",
         "optical-resume",

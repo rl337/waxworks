@@ -63,6 +63,8 @@ from waxworks.rendering.backends import (
     InspectionDefaults,
     LocalExecution,
 )
+from waxworks.rendering.coverage import CudaCoverage
+from waxworks.rendering.cuda_session import CudaSession
 from waxworks.rendering.devices import (
     Backend,
     Discovery,
@@ -89,6 +91,8 @@ from waxworks.rendering.ray_query import (
     Traversal,
 )
 from waxworks.rendering.render_contract import Renderer, RenderService
+from waxworks.rendering.resident import ResidentGeometry
+from waxworks.rendering.temporal import TemporalCompiler
 from waxworks.repository_tasks import RepositoryTasks
 
 
@@ -193,6 +197,22 @@ class WaxworksConfig(SettingsConfig):
     def get_nvidia_adapter_class(self) -> type[NvidiaAdapter]:
         """Bind the CUDA and OptiX inspection adapter."""
         return NvidiaExecution
+
+    def get_cuda_session_class(self) -> type[CudaSession]:
+        """Choose grouping for bounded batches of production shutter samples."""
+        return CudaSession
+
+    def get_temporal_compiler_class(self) -> type[TemporalCompiler]:
+        """Select the local temporal surface compiler."""
+        return TemporalCompiler
+
+    def get_resident_geometry_class(self) -> type[ResidentGeometry]:
+        """Select the opt-in device geometry trial."""
+        return ResidentGeometry
+
+    def get_cuda_coverage_class(self) -> type[CudaCoverage]:
+        """Choose the experimental projected triangle coverage worker."""
+        return CudaCoverage
 
     def get_job_transport_class(self) -> type[JobTransport]:
         """Select the transport for explicitly requested NVIDIA jobs."""
@@ -320,6 +340,10 @@ class WaxworksConfig(SettingsConfig):
         self.register(NvidiaPolicies, NvidiaPolicies)
         self.register(Discovery, self.get_discovery_class())
         self.register(JobTransport, self.get_job_transport_class())
+        self.register(TemporalCompiler, self.get_temporal_compiler_class())
+        self.register(ResidentGeometry, self.get_resident_geometry_class())
+        self.register(CudaCoverage, self.get_cuda_coverage_class())
+        self.register(CudaSession, self.get_cuda_session_class())
         self.register(OpticalExecution, self.get_optical_execution_class())
         self.register(NvidiaAdapter, self.get_nvidia_adapter_class())
         self.register(Execution, self.get_execution_class())

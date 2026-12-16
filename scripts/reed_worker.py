@@ -1,0 +1,149 @@
+"""Execute the same UHD exposure schedule and encoder on either host."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import time
+from itertools import groupby
+from pathlib import Path
+
+
+def render(frames, folder, *, local_cuda, references=None):
+    """Keep geometry, motion integration and encoding in a single process.
+
+    Only the volumes use CUDA. The production native CPU routines still
+    resolve fur, vegetation and camera effects. A Mac reference retains the
+    lossless frames in memory just long enough for the comparison upload.
+    The Spark worker never publishes trial images to the delivery cache.
+
+    A single with_cycle context owns terrain, plant sites and native workers
+    across all requested seconds. Only absolute times and camera state
+    vary. Each encoder closes before the next seek. A failed segment
+    unwinds the same context and leaves no successful transport envelope.
+    Segment elapsed time includes guard checks, frame hashing, optional
+    reference comparisons and encoding. Frame time excludes those costs.
+    Never count the one-off prepared time twice when comparing sessions.
+    """
+    start = time.perf_counter()
+    from reed_draft import encode
+    from reed_exposure import load_plan
+    from reed_production import with_cycle
+
+    levels = load_plan()
+    rows = []
+
+    def excerpt(cycle, frames, target):
+        # Each excerpt gets an independent encoder, including non-adjacent
+        # seeks. Retain just one second of storm buffers at a time.
+        began = time.perf_counter()
+        storm = None
+        if frames[0] < 38 * 24:
+            t = time.perf_counter()
+            storm = cycle.storm_frames(frames)
+            batch = time.perf_counter() - t
+
+        def check():
+            guard = getattr(getattr(cycle, "weather", None), "guard", None)
+            if guard:
+                guard()
+            else:
+                subprocess.run(["bash", "guard"], check=True)
+
+        def rendered():
+            from reed_samples import ordered_frames
+
+            if storm is None:
+                yield from ordered_frames(
+                    cycle, frames, guard=check if local_cuda else None
+                )
+            else:
+                for i, f in enumerate(frames):
+                    if local_cuda:
+                        check()
+                    yield f, storm[i], batch / len(frames)
+
+        def images():
+            for f, image, elapsed in rendered():
+                rows.append(
+                    dict(
+                        frame=f,
+                        seconds=elapsed,
+                        sha=hashlib.sha256(image.tobytes()).hexdigest(),
+                        samples=1 << levels[f],
+                        growth_passes=cycle.stats.get("growth_passes", [])
+                        if storm is None
+                        else [],
+                    )
+                )
+                if references is not None:
+                    references[f] = image
+                ref = folder / f"ref-{f}.png"
+                if local_cuda and ref.exists():
+                    import numpy as np
+                    from PIL import Image
+
+                    diff = np.abs(
+                        np.asarray(Image.open(ref).convert("RGB"), dtype="i2") - image
+                    )
+                    rows[-1].update(
+                        changed=int(np.count_nonzero(diff.max(axis=2))),
+                        peak=int(diff.max()),
+                        mean=float(diff.mean()),
+                    )
+                yield image
+
+        encode(frames[0] // 24, images(), path=target, expected=len(frames))
+        return dict(
+            second=frames[0] // 24,
+            count=len(frames),
+            elapsed=time.perf_counter() - began,
+            cuda_batches=getattr(cycle, "stats", {}).get("cuda_batches", [])
+            if storm is not None
+            else [],
+        )
+
+    def deliver(cycle):
+        prepared = time.perf_counter() - start
+        clips = []
+        for second, group in groupby(frames, key=lambda f: f // 24):
+            target = folder / f"take-{second:03d}.mp4"
+            clips.append(excerpt(cycle, list(group), target))
+        return dict(
+            segments=clips,
+            prepared=prepared,
+            elapsed=time.perf_counter() - start,
+            rows=rows,
+            inputs=cycle.inputs,
+        )
+
+    return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda)
+
+
+if __name__ == "__main__":
+    frames = json.loads(Path("frames.json").read_text())
+    if Path("profile").exists():
+        from reed_draft import encode
+        from reed_profile import profile
+
+        stats, image = profile(frames[0], json.loads(Path("profile").read_text()))
+        encode(frames[0] // 24, [image], path=Path("clip.mp4"), expected=1)
+        report = {"rows": [stats]}
+    elif Path("temporal").exists():
+        from reed_draft import encode
+        from reed_temporal import compare
+
+        stats, image = compare(frames[0], "cuda")
+        encode(frames[0] // 24, [image], path=Path("clip.mp4"), expected=1)
+        report = {"rows": [stats]}
+    else:
+        report = render(frames, Path("."), local_cuda=True)
+        # The transport hashes one envelope. Concatenate only for transport,
+        # then split by the recorded byte lengths before playback.
+        with Path("clip.mp4").open("wb") as output:
+            for part in report["segments"]:
+                path = Path(f"take-{part['second']:03d}.mp4")
+                part["bytes"] = path.stat().st_size
+                with path.open("rb") as source:
+                    shutil.copyfileobj(source, output)
+    Path("stats").write_text(json.dumps(report) + "\n")

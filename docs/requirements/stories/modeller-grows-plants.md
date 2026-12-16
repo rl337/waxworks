@@ -1,0 +1,56 @@
+# Modeller grows plants
+
+- ID: `modeller_grows_plants`
+- Persona: `harlan_jessop` — botanical modeller
+
+As Harlan, I want to grow a patch from individual seeds without swapping visible meshes.
+
+## Acceptance
+
+- LIVE-03 — Keep root anchors and organ IDs stable through emergence, branching, flowering, fruit and drying. Distinguish species evidence from inferred transitions.
+- Test four growth habits, staggered neighbours, wind and an isolated plant. Compare fixed and moving views. Check that the same flower bears the final fruit and no attachment slides.
+
+See [the exploration plan](../../living-environments.md) for evidence and open work.
+
+### First animated mesh
+
+Sample an anchored stem and two folding leaves at frame and shutter times.
+Ensure names, material roles and triangle indices survive a seek. Reject
+incompatible topology before interpolation. Compare the exact vertices
+offered to inspection and ray geometry before attempting GPU acceleration.
+
+### Combined milestone · Seed to first true leaves
+
+- Render one scarlet pimpernel continuously from swelling through coat
+  rupture, root entry, shoot emergence, unfolding cotyledons and expansion
+  of the first true leaves. Show the next growth at the tip. An isolated
+  sprout clip alone leaves this milestone open.
+- Track the seed coat, root, stem, cotyledons and true leaves separately.
+  Preserve plant identity, the established root anchor and displaced soil
+  through changes in growth rate. Check for visible swaps or sliding.
+- Compare a fixed view and the macro pullback at matching biological ages.
+  Inspect buried root contact separately. Seek back across coat rupture
+  and leaf emergence and reproduce the same poses and attachments.
+- Record the reference basis for each transition, especially coat release.
+  Hand the rooted juvenile pose to maturation. Flowering and fruit remain
+  later acceptance checks for LIVE-03.
+
+### Curve deformation and vertex weights
+
+- Author one straight indexed mesh through the root and stalk. Keep shared
+  vertex IDs, normals and masks across the collar. Use face labels to
+  inspect the root and shoot separately without cutting the surface.
+- Drive bending and growth with a sampled path and independent cross-section
+  scales. Anchor roll and verify that replaying a pose preserves attachment
+  positions and orientation. Keep leaves attached as stem segments elongate.
+- Apply overlapping weights to deformation and material response. Verify
+  that a second operation preserves unrelated weights and connectivity.
+
+### Seed orientation and emergence
+
+- Seat each patch grain against the rendered soil. Inspect the opening from
+  the side for daylight and check the hidden pre-emergence organs.
+- Start a slender radicle in the seed's local direction and turn it down
+  without sliding the buried tip. Let the shoot turn up from the same seed.
+  Compare opposing orientations, including both grasses, and preserve the
+  established mature poses and organ topology when seeking.

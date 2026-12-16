@@ -218,6 +218,117 @@
         "tests/test_production_handoffs.py"
       ],
       "limits": "Action fixtures prove offline interchange, not audiovisual quality; real Riverbed interoperability is separately recorded."
+    },
+    {
+      "id": "animator_retimes_growth",
+      "persona": "peter_docteur",
+      "path": "docs/requirements/stories/animator-retimes-growth.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "scripts/seed_drop_study.py",
+        "tests/test_environment_retiming.py",
+        "scripts/reed_exposure.py",
+        "scripts/reed_timeline.py",
+        "tests/test_motion_blur.py",
+        "tests/test_reed_timeline.py"
+      ],
+      "limits": "Bounded shutter studies and selected frames. Full-cycle motion review, contact dynamics and GPU parity remain open."
+    },
+    {
+      "id": "artist_tracks_macro_focus",
+      "persona": "dace_tsutsuma",
+      "path": "docs/requirements/stories/artist-tracks-macro-focus.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "scripts/seed_drop_study.py",
+        "scripts/macro_camera_study.py",
+        "tests/test_macro_lens.py"
+      ],
+      "limits": "CPU lens calibration and analytic motion study only. Production camera action, full mesh sequence and GPU parity remain open."
+    },
+    {
+      "id": "modeller_grows_plants",
+      "persona": "harlan_jessop",
+      "path": "docs/requirements/stories/modeller-grows-plants.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "tests/test_mesh_motion.py",
+        "tests/test_pimpernel.py",
+        "tests/test_germination.py",
+        "scripts/fruit_study.py",
+        "tests/test_weighted_mesh.py",
+        "scripts/pimpernel_study.py",
+        "scripts/soil_macro.py",
+        "tests/test_soil_macro.py",
+        "scripts/emergence_study.py"
+      ],
+      "limits": "Four-species emergence studies use prescribed growth curves and sampled soil contact. The complete lifecycle action remains open."
+    },
+    {
+      "id": "modeller_displaces_soil",
+      "persona": "harlan_jessop",
+      "path": "docs/requirements/stories/modeller-displaces-soil.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "tests/test_mesh_motion.py",
+        "scripts/emergence_study.py"
+      ],
+      "limits": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
+    },
+    {
+      "id": "animator_directs_pollinator",
+      "persona": "peter_docteur",
+      "path": "docs/requirements/stories/animator-directs-pollinator.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "tests/test_bumblebee.py",
+        "scripts/bumblebee_study.py",
+        "scripts/bee_landing.py"
+      ],
+      "limits": "Female bee model and static GLB verified by action tests. The spring and Metal study does not establish live landing behaviour, pollen transfer or film acceptance."
+    },
+    {
+      "id": "animator_releases_seeds",
+      "persona": "peter_docteur",
+      "path": "docs/requirements/stories/animator-releases-seeds.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "scripts/seed_drop_study.py"
+      ],
+      "limits": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+    },
+    {
+      "id": "operator_budgets_living_scene",
+      "persona": "pete",
+      "path": "docs/requirements/stories/operator-budgets-living-scene.md",
+      "evidence": [
+        "docs/living-environments.md",
+        "tests/test_mesh_motion.py",
+        "tests/test_moving_geometry.py",
+        "tests/metal_trace_simulation.py",
+        "tests/test_mesh_animation.py",
+        "tests/test_soil_macro.py",
+        "scripts/soil_macro.py",
+        "scripts/mesh_delivery.py",
+        "scripts/moving_ray_study.py",
+        "scripts/emergence_study.py"
+      ],
+      "limits": "Checkpointed cutaway and local 3D soil study verified. Full-scene budget action and film-scale measurements pending."
+    },
+    {
+      "id": "reviewer_checks_continuous_take",
+      "persona": "quinn_avery",
+      "path": "docs/requirements/stories/reviewer-checks-continuous-take.md",
+      "evidence": [
+        "scripts/foothill_study.py",
+        "scripts/storm_study.py",
+        "scripts/storm_volume.c",
+        "src/waxworks/environment/storm.py",
+        "tests/test_storm_cell.py",
+        "docs/research/foothills.md",
+        "docs/living-environments.md"
+      ],
+      "limits": "Planned. Component experiments do not satisfy production acceptance."
     }
   ],
   "requirements": [
@@ -529,6 +640,29 @@
       ],
       "stories": [
         "librarian_exchanges_production_artifacts"
+      ]
+    },
+    {
+      "path": "docs/requirements/living-environments.md",
+      "ids": [
+        "LIVE-01",
+        "LIVE-02",
+        "LIVE-03",
+        "LIVE-04",
+        "LIVE-05",
+        "LIVE-06",
+        "LIVE-07",
+        "LIVE-08"
+      ],
+      "stories": [
+        "animator_retimes_growth",
+        "artist_tracks_macro_focus",
+        "modeller_grows_plants",
+        "modeller_displaces_soil",
+        "animator_directs_pollinator",
+        "animator_releases_seeds",
+        "operator_budgets_living_scene",
+        "reviewer_checks_continuous_take"
       ]
     }
   ],
