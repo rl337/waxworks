@@ -10,6 +10,8 @@ import struct
 import subprocess
 import tarfile
 import tempfile
+from contextlib import contextmanager
+from contextvars import ContextVar
 from importlib.resources import files
 from time import perf_counter
 
@@ -19,6 +21,7 @@ from waxworks.rendering.nvidia_optimization import NvidiaPolicies
 from waxworks.rendering.render_contract import (
     RenderCapabilities,
     RenderResult,
+    RenderStopped,
     RenderUnavailable,
     _checkpoint,
 )
@@ -111,6 +114,41 @@ def _archive(entries, policy, ray, policies, *, compresslevel=9):
     return JobTransport.pack(entries, compresslevel=compresslevel)
 
 
+_delivery_stop = ContextVar("nvidia_delivery_stop", default=None)
+
+
+@contextmanager
+def delivery_retries(stop):
+    """Allow same-host retries only in the remote production coordinator."""
+    token = _delivery_stop.set(stop)
+    try:
+        yield
+    finally:
+        _delivery_stop.reset(token)
+
+
+class _TransientJob(RenderUnavailable):
+    """Temporary admission or SSH failure on an isolated render job."""
+
+
+def _transient(code, errors):
+    """Require guard cleanup for busy workers. SSH loss may hide cleanup."""
+    if code == 8:
+        lines = errors.splitlines()
+        return b"cleaned" in lines and any(
+            line in (b"GPU busy", b"Queue busy or inaccessible") for line in lines
+        )
+    return code == 255 and any(
+        reason in errors.lower()
+        for reason in (
+            b"not responding", b"connection timed out", b"connection reset",
+            b"connection refused", b"broken pipe", b"no route to host",
+            b"network is unreachable", b"temporary failure in name resolution",
+            b"connection closed by",
+        )
+    )
+
+
 class JobTransport:
     """Send a self-contained job to a single process. Never retry on a different host."""
 
@@ -151,6 +189,38 @@ class JobTransport:
         return buf.getvalue()
 
     def run(self, host, payload, request, start):
+        """Replay the identical archive when production temporarily loses its GPU.
+
+        A busy queue or dropped SSH session used to stop the Mac as well.
+        Wait 30, 60, 120, 240 then 300 seconds between attempts, up to
+        two hours per batch. Each attempt has its own normal execution
+        budget and fresh temporary workspace. A dropped reply can repeat
+        computation, but only verified output is delivered. Never override
+        the device guard, switch hosts or retry a failed compilation.
+        """
+        stop = _delivery_stop.get()
+        if not host or stop is None:
+            return self._attempt(host, payload, request, start)
+        deadline = start + 7200
+        delay = 30
+        while True:
+            if stop.is_set() or request.cancellation.is_set():
+                raise RenderStopped("Delivery cancelled")
+            try:
+                return self._attempt(host, payload, request, start)
+            except _TransientJob as error:
+                if perf_counter() + delay >= deadline:
+                    raise
+                print(f"{error}\nRetrying NVIDIA batch in {delay}s", flush=True)
+                for _ in range(delay):
+                    if stop.wait(1) or request.cancellation.is_set():
+                        raise RenderStopped("Delivery cancelled") from error
+                start = perf_counter()
+                if start >= deadline:
+                    raise
+                delay = min(300, delay * 2)
+
+    def _attempt(self, host, payload, request, start):
         """Return verified-cleanup worker stdout. Poll cancellation while waiting."""
         # A bounded production session may return several UHD frames.
         # Leave the inspection budget intact and reject truncation explicitly.
@@ -215,7 +285,8 @@ class JobTransport:
         except OSError as exc:
             raise RenderUnavailable(str(exc)) from exc
         if proc.returncode or b"cleaned" not in errors.splitlines():
-            raise RenderUnavailable(
+            failure = _TransientJob if _transient(proc.returncode, errors) else RenderUnavailable
+            raise failure(
                 f"NVIDIA job failed ({proc.returncode}): {errors.decode(errors='replace')[-1500:]}"
             )
         return output
