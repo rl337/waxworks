@@ -116,3 +116,20 @@ Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.
 
 For rendering changes, start with the [backend consistency checklist](../renderer-robustness/SKILL.md) before implementation and repeat it before promotion.
+
+
+## Reviewing macro detail
+
+Use [pass 3](../parameterized-assets/SKILL.md#pass-3--macro-detailing) for the
+reference observations and expected feature sizes. Compare the previous
+authored level and automatic macro with identical camera, shutter, lighting,
+seed, backend, samples and delivery resolution. Include frames approaching,
+crossing and leaving focus, plus an offscreen or heavily defocused case.
+Check both a still at delivery scale and the moving sequence for popping,
+shimmer, colour shifts, sliding detail and changes to the underlying shape.
+
+Record the visible gain, activation counts, end-to-end time and peak memory
+when available. Report missing measurements explicitly. Selection counts
+alone cannot establish a speedup. Keep the cheaper representation where
+the difference disappears through the lens. Feed discrepancies back to the
+earliest affected reference pass.

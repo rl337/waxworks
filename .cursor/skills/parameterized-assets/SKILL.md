@@ -1,7 +1,8 @@
 ---
 name: parameterized-assets
 description: >-
-  Create parameterized assets and reusable meta objects (textures, shaders,
+  Research modelling references in three passes, apply them to meshes, motion,
+  materials and macro detail, and review the results. Create parameterized assets and reusable meta objects (textures, shaders,
   lights, cameras, worlds), instantiate them into scenes, and emit
   interactive game manifests. Use when adding an asset definition, a scene,
   a placement, a collision or interaction, a texture, shader, light, camera,
@@ -37,6 +38,77 @@ force-add the local workspace, add a GitHub remote, or relocate existing `projec
 work implicitly. Tests must not depend on private sources. Use matching `meshes/`, `shaders/`,
 `textures/`, `decals/` and `bundles/` directories for shared/private assets;
 reference common components explicitly instead of duplicating them.
+
+## Three reference passes
+
+For each modelled object, research and apply one pass at a time. Start a
+revision at the first pass affected by the change. Reuse sound earlier evidence
+and reopen it if a closer view contradicts the model. Research the whole object
+at each scale, including hidden supports, undersides, attachments and changes
+with age or use. Only build the detail justified by the intended views.
+
+Inspect the actual images, diagrams, measurements or footage. Match the
+species, product variant, life stage and conditions. Compare multiple views
+to distinguish perspective, lighting and individual variation from structure.
+Use a related subject only for a named analogy and record what cannot transfer.
+
+In the existing asset or production notes, keep a row per modelling decision.
+Link to stable reference IDs and record the date, view or timestamp, units
+and uncertainty. Separate measurements, visual observations, estimates and
+unknowns. Follow [production management](../production-management/SKILL.md)
+for manifest fields and media storage. Keep review results in the notes.
+
+| Pass and source | Observation | Model decision | Review and remaining gap |
+| --- | --- | --- | --- |
+| Shape, side view | Stalk bends under load | Anchor the base and bend the supporting path | Compare tip travel and recovery. Stiffness estimated |
+| Detail, measured views | Stalk narrows towards tip | Drive radius along the path from base and tip dimensions | Check thin and thick variants for gaps |
+| Macro, close views | Hairs confined to one region | Bind a density mask to that surface | Check backlight and a focus sweep. Density estimated |
+
+These rows illustrate the method. Replace them with evidence for the actual
+object. A collected link alone leaves the modelling decision open.
+
+### Pass 1 — General shape and behaviour
+
+Find overall proportions, silhouettes from several angles, contact points,
+resting poses and the sequence of movement or growth. Use motion references
+for timing, loads and recovery. Identify rigid parts and deforming regions.
+Build a simple mesh and movement study. Compare silhouettes at matched scale
+and camera angle, then compare key poses and transitions in motion. Correct
+the proportions and behaviour before refining surfaces.
+
+### Pass 2 — Details and parameterisation
+
+Research individual parts, joints, seams, thicknesses, surface boundaries
+and how they vary together across real examples. Translate those observations
+into mesh topology, attachments, material regions and controls. Give each
+control a unit where applicable, a default, useful bounds and dependencies.
+Keep fixed relationships derived. Mark artistic choices and inferred ranges.
+
+Review the default and meaningful extremes from several angles and through
+motion. Check contact, clearance, deformation, texture attachment and scale.
+If a parameter breaks a joint, fix the relationship before adding detail.
+
+### Pass 3 — Macro detailing
+
+Before authoring macro detail, make a fresh, focused reference search for
+each object. Survey all its regions, including smooth areas where adding
+texture would be wrong. Compare close photographs and microscopy with scale
+information. Check wet and dry states, grazing light and backlight where
+relevant. Distinguish visible relief from pigmentation and illumination.
+Keep unsupported features at the previous authored level.
+
+Estimate each feature's physical size and projected footprint in the intended
+shot. Use geometry for resolved silhouettes, contacts and fibres, bump or
+normal maps for shallow relief, and roughness or colour variation for finer
+structure. Evaluate transmission, subsurface scattering, specular response
+and caustics where the material warrants them. Record approximations.
+
+Keep macro optional per feature. Use final output pixels, axial depth, focus
+distance and aperture. Supersampling and a large blurred silhouette alone
+must never trigger macro. Fall back to the nearest lower authored level, or
+the lowest available. Record a skip when the shot cannot resolve the feature.
+Use [production rendering](../production-rendering/SKILL.md) to compare
+quality and cost before enabling it in delivery.
 
 ## Physical assets
 

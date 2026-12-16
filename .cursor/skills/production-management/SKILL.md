@@ -37,6 +37,11 @@ Read `docs/requirements/production-management.md` (PROD-01–10) and
 
 ## Reference media and portable paths
 
+Follow the [three reference passes](../parameterized-assets/SKILL.md#three-reference-passes)
+for modelling research. Reuse a source ID across passes when appropriate.
+Keep the dated observations, affected controls and review evidence in the
+object notes so the manifest stays within its supported schema.
+
 Apply PROD-09–10 whenever researching or rebinding production inputs. Record a
 reference's stable ID, permalink and specific modelling purpose in production.json.
 Keep downloads only at outer build/references/<production-id>/; record cache_path
