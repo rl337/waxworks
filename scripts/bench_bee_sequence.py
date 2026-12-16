@@ -8,6 +8,7 @@ import cv2
 import imageio_ffmpeg as ff
 import numpy as np
 from bee_route import CUP, DURATION, FPS, UP, Route, clock
+from bench_seed import bloom_surface
 from bench_take import OUT, Take, V, View, native, normalize
 from poppy_stand import batches, stand
 from reed_lens import defocus, pupil_radius, resolve_depth
@@ -20,6 +21,9 @@ from waxworks.models.detail import DetailContext, DetailLevel, SceneRole
 from waxworks.rendering.strand_sampling import StrandPass
 
 W, H = 1536, 864
+
+
+VISIT_KEY = normalize(np.array([-0.48, -0.36, 0.79]))
 
 
 def pack(parts, scale=1):
@@ -193,13 +197,29 @@ class Board(Route):
                 scarlet,
                 getattr(self, "senescence", 0.0),
             )
+        draws = getattr(self, "entry_geometry", None) if t == 0 else None
+        for points, colors, translucency in draws or self.flower_geometry(t):
+            if isinstance(translucency, str):
+                surface = bloom_surface(translucency, points, colors,
+                                        np.array(self.view.eye), np.array(self.view.sun), view=self.view, samples=2)
+                tri = np.ascontiguousarray(surface, "f")
+                self.n.seed_mesh(ct.byref(self.view), len(tri), tri.ctypes.data)
+            else:
+                self.draw(points, colors, translucency)
+
+    def flower_geometry(self, t):
+        """Only the fixed entry pose can reuse these world-space arrays."""
         if t < 13:
-            self.draw(*pack(self.first.flower(clock(t)), 1000), 0.42)
+            other = []
+            for part in self.first.flower(clock(t)):
+                if any(tag in part.name for tag in ("-lobe", "-anther", "-filament", "-hair", "-style", "-stigma")):
+                    yield part.triangles * 1000, part.colors, part.name
+                else:
+                    other.append(part)
+            yield (*pack(other, 1000), 0.42)
         path, tilt = self.stem.frame(t, CUP)
-        self.draw(
-            *pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])])
-        )
-        self.draw(self.gold[0] @ tilt + path[-1], self.gold[1], 0.59)
+        yield (*pack([tube("stem", path, self.stem.radius_mm, [0.069, 0.206, 0.079])]), 0)
+        yield self.gold[0] @ tilt + path[-1], self.gold[1], 0.59
 
     def render(self, t, *, optics=None):
         self.strands = StrandPass(self.n, self.strand_grid)
@@ -215,7 +235,7 @@ class Board(Route):
         front = normalize(target - eye)
         right = normalize(np.cross(front, vertical))
         up = np.cross(right, front)
-        light = normalize(np.array([-0.48, -0.36, 0.79]))
+        light = VISIT_KEY
         rgb = self.background.copy()
         depth = np.full((H, W), 1e8, "f")
         self.view = View(

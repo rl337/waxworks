@@ -29,6 +29,8 @@ class MeadowPlant(AdaptableDetailObject):
         from waxworks.environment import pimpernel_fruit as fruit
         from waxworks.environment import spring_draba as draba
 
+        if level == DetailLevel.MACRO:
+            return self.bloom(DetailLevel.FULL)
         if self.species == "pimpernel":
             stem, x, y, z = fruit.flower_frame(1, 5)
             organs = fruit.reproductive(1, 5, None)

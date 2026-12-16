@@ -83,9 +83,9 @@ class Cycle:
             self.take.temporal_leaves = partial(
                 blades.generate, blades.transform.evaluate
             )
-        if any(VISITS - 2 * FPS <= f < RETURN for f in frames):
+        if any(VISITS - 5 * FPS <= f < RETURN for f in frames):
             self.patch = visit_board(SIZE,scene)
-            if any(VISITS - 2 * FPS <= f < VISITS for f in frames):
+            if any(VISITS - 5 * FPS <= f < VISITS for f in frames):
                 self.take.approach = Approach(self.take, self.patch)
         if max(frames) >= RETURN:
             from reed_return import Return
@@ -166,6 +166,9 @@ class Approach:
         stem, rotation = patch.first.frame(0)
         self.origin = take.rooted(path[-1])
         self.basis = take.rot.T @ np.stack([x, y, z], axis=1) @ rotation
+        from bench_bee_sequence import VISIT_KEY
+
+        self.key = VISIT_KEY @ self.basis.T
         self.tip = stem[-1] * 1000
         self.patch = patch
 
@@ -182,9 +185,14 @@ class Approach:
         eye = target - d * (front @ self.basis)
         dest, look = self.patch.camera(0, np.zeros(3))
         w = ramp(t, 126.85, 128)
+        # Follow an arc at logarithmic distance so the lens cannot cut
+        # through the petals or accelerate abruptly on the way out.
+        end = np.linalg.norm(dest - look)
+        radial = mix((eye - target) / d, (dest - look) / end, w)
+        aim = mix(target, look, w)
         return (
-            mix(eye, dest, w),
-            mix(target, look, w),
+            aim + radial / np.linalg.norm(radial) * d * (end / d) ** w,
+            aim,
             mix(UP @ self.basis, UP, w),
             mix(focal, 1.12, w),
         )
@@ -200,7 +208,7 @@ class Approach:
         patch = copy(self.patch)
         wings(patch, 0)
         visit = patch.render(0, optics=self.optics(take, t))
-        weight = ramp(t, 126, 126.85)
+        weight = ramp(t, 126.55, 126.85)
         if growth is None:
             return visit
         return cv2.addWeighted(growth, 1 - weight, visit, weight, 0)

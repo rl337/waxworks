@@ -254,6 +254,7 @@
         "docs/living-environments.md",
         "tests/test_mesh_motion.py",
         "tests/test_pimpernel.py",
+        "tests/test_adaptable_detail.py",
         "tests/test_germination.py",
         "scripts/fruit_study.py",
         "tests/test_weighted_mesh.py",
@@ -262,7 +263,7 @@
         "tests/test_soil_macro.py",
         "scripts/emergence_study.py"
       ],
-      "limits": "Four-species emergence studies use prescribed growth curves and sampled soil contact. The complete lifecycle action remains open."
+      "limits": "Four-species emergence studies use prescribed growth curves and sampled soil contact. Physical macro scattering and caustics remain unverified. The complete lifecycle action remains open."
     },
     {
       "id": "modeller_displaces_soil",

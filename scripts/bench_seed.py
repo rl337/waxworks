@@ -3,6 +3,12 @@
 import numpy as np
 
 from waxworks.environment.pimpernel import coat_profile, grid, ramp, seed_frame, shoot
+from waxworks.models.detail import (
+    AdaptableDetailObject,
+    DetailContext,
+    DetailLevel,
+    DetailProfile,
+)
 
 
 def _unit(v):
@@ -169,3 +175,141 @@ def whole_seed(tri, rgb, sun):
     )
     color *= (1 + 0.12 * grain)[..., None]
     return np.ascontiguousarray(_mesh(p, color, n, sun, True), "f")
+
+
+class _Stamen(AdaptableDetailObject):
+    # Project the half-length of an open anther in raster pixels.
+    detail_profile = DetailProfile(((0, DetailLevel.FULL), (14, DetailLevel.MACRO)))
+
+
+def _powder(p, n, sun, rng):
+    # Embed the lower cap in the anther. Sample fixed surface indices so grains
+    # travel with the flower, including when the loaded stalk bends.
+    i = rng.integers(3, len(p) - 3, 440)
+    j = rng.integers(0, p.shape[1], len(i))
+    normal = n[i, j]
+    tangent = _unit(p[i + 1, j] - p[i - 1, j])
+    basis = np.stack((tangent, np.cross(normal, tangent), normal), axis=1)
+    radius = rng.uniform(0.0105, 0.0125, (len(i), 1, 1))
+    axes = np.vstack((np.eye(3), -np.eye(3)))
+    vectors = axes @ basis
+    xyz = p[i, j, None] + radius * (vectors + 0.45 * normal[:, None])
+    shade = rng.uniform(0.72, 1.14, (len(i), 1)) * (
+        0.52 + 0.63 * np.maximum(vectors @ sun, 0)
+    )
+    data = np.concatenate((xyz, shade[..., None] * [1, 0.68, 0.087]), axis=-1)
+    faces = np.array([[a, b, c] for a in (0, 3) for b in (1, 4) for c in (2, 5)])
+    return data[:, faces].reshape(-1, 3, 6)
+
+
+def _filament_hairs(p, sun, rng):
+    centre = p.mean(1)
+    i = rng.integers(2, len(p) - 4, 64)
+    j = rng.integers(0, p.shape[1], len(i))
+    axis = _unit(centre[i + 1] - centre[i - 1])
+    out = _unit(p[i, j] - centre[i])
+    across = np.cross(axis, out)
+    u = np.linspace(0, 1, 6)[None, :, None]
+    length = rng.uniform(0.072, 0.18, (len(i), 1, 1))
+    path = p[i, j, None] + length * (
+        (u - 0.08) * out[:, None] + 0.52 * u**2 * axis[:, None]
+    )
+    angle = np.arange(5) * 2 * np.pi / 5
+    ring = (
+        np.cos(angle[:, None]) * axis[:, None]
+        + np.sin(angle[:, None]) * across[:, None]
+    )
+    xyz = path[:, :, None] + 0.009 * (1 - 0.94 * u[:, :, None]) * ring[:, None]
+    shade = (0.64 + 0.44 * np.maximum(ring @ sun, 0))[:, None, :, None]
+    rgb = shade * ([0.39, 0.046, 0.21] + u[:, :, None] * [0.36, 0.19, 0.27])
+    vertices = np.concatenate((xyz, rgb), axis=-1).reshape(len(i), -1, 6)
+    return vertices[:, grid(6, 5, True)].reshape(-1, 3, 6)
+
+
+def _macro_visible(triangles, eye, view, samples):
+    """Test a local organ against the film gate and lens in delivery pixels."""
+    points = triangles.reshape(-1, 3) - eye
+    front = np.asarray(view.front)
+    z = points @ front
+    if z.max() <= 0:
+        return False
+    for axis, extent in ((view.right, view.w), (view.up, view.h)):
+        offset = points @ np.asarray(axis) * view.f
+        edge = 0.5 * extent * z
+        if np.all(offset > edge) or np.all(offset < -edge):
+            return False
+    depth = float(z.mean())
+    if depth <= 0:
+        return False
+    # Use the centre of each organ, not the whole bloom's bounding sphere.
+    projection = view.f / samples
+    blur = (
+        0.5 * projection * view.pupil * abs(1 / view.focus - 1 / depth)
+        if view.focus > 0
+        else 0
+    )
+    context = DetailContext(0.249 * projection / depth, blur)
+    return _Stamen().detail_for(context) == DetailLevel.MACRO
+
+
+def bloom_surface(name, triangles, pigment, eye, sun, *, view=None, samples=1):
+    """Return shaded triangle corners in mm and linear RGB, or None for other organs."""
+    petal = "-lobe" in name
+    if not petal and not any(
+        tag in name for tag in ("-anther", "-filament", "-hair", "-style", "-stigma")
+    ):
+        return None
+
+    macro = (
+        not petal
+        and name.startswith("bud1-")
+        and view is not None
+        and _macro_visible(triangles, eye, view, samples)
+    )
+    closed = not petal
+    anther = "-anther" in name
+    p, color = _patch(
+        triangles, pigment, 19 if petal else 16, closed, 2 if macro and anther else 1
+    )
+    if "-hair" in name:
+        centre = p.mean(1, keepdims=True)
+        p = centre + 0.36 * (p - centre)
+    n = _normals(p, closed)
+    if not macro:
+        n[(n * (eye - p)).sum(axis=-1) < 0] *= -1
+        return _mesh(p, color, n, sun, closed, 0.28)
+    rng = np.random.default_rng(713 + sum(map(ord, name)))
+    extra = None
+    if anther:
+        # Two pollen sacs with a longitudinal furrow and granular relief.
+        v = np.arange(p.shape[1]) * 2 * np.pi / p.shape[1]
+        grain = rng.uniform(-1, 1, p.shape[:2])
+        relief = 0.004 * grain - 0.04 * np.exp(-32 * np.cos(v) ** 2)
+        p += (
+            n * relief[..., None] * np.sin(np.linspace(0, np.pi, len(p)))[:, None, None]
+        )
+        color *= (1 + 0.18 * grain)[..., None]
+        n = _normals(p, True)
+        extra = _powder(p, n, sun, rng)
+    elif "-stigma" in name:
+        grain = rng.uniform(-1, 1, p.shape[:2])
+        p += n * (0.003 * grain[..., None])
+        color *= 1 + 0.12 * grain[..., None]
+        n = _normals(p, True)
+    elif "-filament" in name:
+        extra = _filament_hairs(p, sun, rng)
+        p += 0.0018 * n * np.cos(np.arange(p.shape[1]) * np.pi / 2)[:, None]
+        n = _normals(p, True)
+    # Wrapped diffuse and broad backscatter approximate thin tissue.
+    view = _unit(eye - p)
+    cosine = n @ sun
+    diffuse = (
+        0.35
+        + 0.73 * np.maximum(0, (cosine + 0.25) / 1.25)
+        + 0.24 * np.maximum(-cosine, 0)
+    )
+    half = _unit(view + sun)
+    gloss = (0.035 if anther else 0.11) * np.maximum(0, (half * n).sum(-1)) ** 24
+    data = np.concatenate((p, color * diffuse[..., None] + gloss[..., None]), axis=-1)
+    mesh = data.reshape(-1, 6)[grid(*p.shape[:2], True)]
+    return mesh if extra is None else np.concatenate((mesh, extra))

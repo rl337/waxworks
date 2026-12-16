@@ -13,7 +13,7 @@ import imageio_ffmpeg as ff
 import numpy as np
 from bench_contact import Bed, Shell, weather
 from bench_scree import clear_stones, margin_grass, scatter, stone_bounds
-from bench_seed import seed_surfaces
+from bench_seed import bloom_surface, seed_surfaces
 from bench_timing import (
     camera,
     clock,
@@ -487,8 +487,23 @@ class Take:
                     self.rot,
                     self.shift,
                 )
+            if age >= 24:
+                return self.bloom_layers(organs, tri)
             return tri, np.concatenate([o[2] for o in organs])
         return None
+
+    def bloom_layers(self, organs, tri):
+        start = 0
+        eye, sun = np.array(self.view.eye), np.array(self.view.sun)
+        for name, points, colors, normals, _ in organs:
+            part = tri[start:start + len(points)]
+            start += len(points)
+            surface = bloom_surface(name, part, colors, eye, sun, view=self.view, samples=self.ss)
+            if surface is None:
+                light = (normals @ self.rot @ sun) / 127
+                lit = colors[:, None, :] * (0.54 + 0.56 * abs(light))[..., None]
+                surface = np.concatenate((part, lit), axis=-1)
+            yield surface
 
     framing = staticmethod(camera)
     illumination = staticmethod(exposure)
@@ -512,7 +527,7 @@ class Take:
         W, H = self.size
         approach = (
             getattr(self, "approach", None)
-            if (t > 126 and layers is None and not ground_only and wind_time is None)
+            if (t > 126.55 and layers is None and not ground_only and wind_time is None)
             else None
         )
         if approach and t >= 126.85:
@@ -544,6 +559,12 @@ class Take:
             _, fill = exposure(46, morning)
             blend = ramp(t, 43.5, 45.2)
             sun = normalize((1 - blend) * sun + blend * fill)
+        # Rotate the visit key into growth space before the camera handoff.
+        entry = getattr(self, "approach", None)
+        handoff = ramp(t, 123, 126.55) if entry else 0
+        if handoff:
+            sun = normalize((1-handoff)*sun + handoff*entry.key)
+            day += handoff*(1-day)
         wet = 1 - 0.30 * ramp(t, 43, 74)
         pool = 1 - ramp(t, 43, 47)
         rgb = np.zeros((H * self.ss, W * self.ss, 3), "f")
@@ -733,6 +754,7 @@ class Take:
             + twilight * np.array([0.12, 0.014, -0.044])
         )
         rgb = defocus(self.n, rgb, depth, d, f, pupil=self.view.pupil if stop else None)
+        tint += handoff * (1 - tint)
         rgb *= tint.astype("f")
         # Soft shoulder preserves texture on white petals across the solar cycle.
         if "post" in flags:

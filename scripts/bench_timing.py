@@ -82,16 +82,21 @@ def camera(t, flower=None, visitor_target=None):
     if t > 90:
         dip = ramp(t, 90, 106)
         close = ramp(t, 104, 116)
-        dist *= np.exp(np.log(78 / 3400) * dip + np.log(11.6 / 78) * close)
+        dist *= np.exp(np.log(78 / 3400) * dip + np.log(18.5 / 78) * close)
         pitch += 0.32 * dip + 0.56 * close
         yaw -= 0.86 * ramp(t, 93, 117)
         target = target * (1 - dip) + flower * dip
+    focal = 0.87
     if t > 120:
         depart = ramp(t, 120, 123.7)
-        travel = ramp(t, 121, 126)
-        approach = ramp(t, 123.7, 127.5)
+        travel = ramp(t, 121, 125.3)
+        approach = ramp(t, 123.7, 126.7)
         target = target * (1 - travel) + visitor_target * travel
-        dist += 76 * depart - 65 * approach
-        pitch += 0.36 * depart - 0.42 * approach
-        yaw -= 0.4 * travel
-    return target, dist, pitch, yaw, 0.87
+        # Settle over the corolla before leaving the growth camera. Keep the
+        # background outside both views during the coordinate-system change.
+        dist += 69.1 * depart
+        dist *= np.exp(np.log(8.0 / 87.6) * approach)
+        pitch += 0.36 * depart - 0.49 * approach
+        yaw += 1.10 * ramp(t, 123.7, 126.7)
+        focal += 0.65 * approach
+    return target, dist, pitch, yaw, focal

@@ -118,6 +118,7 @@ class Poppy(AdaptableDetailObject):
     def flower(self, age=1.0, light=1.0, detail=True):
         """Age relative to first opening. The cap drops before the daily cycles."""
         level = detail if isinstance(detail, DetailLevel) else (DetailLevel.FULL if detail else DetailLevel.DISTANT)
+        level = min(level, self.detail_profile.levels[-1][1])
         rows, columns = ((5,10),(9,17),(16,31),(30,57))[level]
         detail = level == DetailLevel.FULL
         rng = np.random.default_rng(self.seed)
