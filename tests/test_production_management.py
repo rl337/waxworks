@@ -421,3 +421,27 @@ def test_invalid_reference_metadata_is_rejected(manager, field, value):
                            'purpose': 'Shape study', field: value}]
     with pytest.raises(ValueError):
         ProductionManifest.parse(data)
+
+
+def test_active_selection(workspace, manager, capsys):
+    class LocalConfig(WaxworksConfig):
+        def get_production_workspace(self):
+            return workspace
+
+    def projects(*args):
+        assert main(["projects", *args], config=LocalConfig()) == 0
+        return json.loads(capsys.readouterr().out)
+
+    for kind in ("film", "study", "still"):
+        projects("init", kind, "--kind", kind, "--title", kind, "--author", "Artist")
+    assert [r["id"] for r in projects("list", "--active")] == ["film"]
+    projects("deactivate", "film")
+    assert not projects("list", "--active")
+    projects("activate", "study")
+    assert [r["id"] for r in projects("list", "--active")] == ["study"]
+    change(manager, "study", lambda d: d.update(status="complete"))
+    assert not projects("list", "--active")
+    with pytest.raises(ValueError):
+        manager.set_active("study", True)
+    change(manager, "still", lambda d: d.update(active="yes"))
+    assert any(r["state"] == "invalid" for r in projects("list"))

@@ -2,7 +2,7 @@
 
 from hashlib import sha256
 
-from reed_draft import ROOT, SIZE, plate, still, with_weather
+from reed_draft import ROOT, SIZE, STORM_PLATE, plate, still, with_weather
 from reed_exposure import DELIVERY, expose, integrate, wings
 
 from waxworks.environment.meadow_scene import MeadowScene
@@ -31,13 +31,13 @@ def delivery_workers(frames, default):
     return 8 if Discovery().probe(Backend.CUDA).profile == "gb10" else default
 
 
-def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene(),workers=None):
+def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene(),workers=None,output_size=None):
     """Prepare only the requested scenes, keeping the storm pool alive during work."""
     if len(levels) != FRAMES or not frames or any(not 0 <= f < FRAMES for f in frames):
         raise ValueError("Invalid production schedule")
 
     def run(weather):
-        cycle = Cycle(levels, frames, weather,scene=scene)
+        cycle = Cycle(levels, frames, weather,scene=scene,output_size=output_size)
         from contextlib import ExitStack
 
         from reed_samples import lanes, samples
@@ -60,10 +60,11 @@ def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=M
         or max(frames) >= BLEND
         or (
             any(WIDE <= f < VISITS for f in frames)
-            and not (ROOT / "000911.png").exists()
+            and not (ROOT / STORM_PLATE).exists()
         )
     ):
-        return with_weather(run, session_size=session_size, local_cuda=local_cuda)
+        options = {} if output_size is None else dict(output_size=output_size)
+        return with_weather(run, session_size=session_size, local_cuda=local_cuda, **options)
     return run(None)
 
 
@@ -80,7 +81,8 @@ def visit_board(size,scene=MeadowScene()):
 
 
 class Cycle:
-    def __init__(self, levels, frames, weather,*,scene=MeadowScene()):
+    def __init__(self, levels, frames, weather,*,scene=MeadowScene(),output_size=None):
+        size = output_size or SIZE
         self.levels = tuple(levels)
         self.weather = weather
         self.stats = {}
@@ -89,12 +91,12 @@ class Cycle:
         if any(WIDE <= f < VISITS for f in frames):
             from bench_take import Take
 
-            path = ROOT / "000911.png"
+            path = ROOT / STORM_PLATE
             if not path.exists():
                 ROOT.mkdir(parents=True, exist_ok=True)
                 weather([911 / FPS], lambda _, rgb: still(911, rgb))
             self.inputs["plate_sha256"] = sha256(path.read_bytes()).hexdigest()
-            self.take = Take(plate_factory=plate, size=SIZE, ss=2,scene=scene)
+            self.take = Take(plate_factory=plate, size=size, ss=2,scene=scene)
             # The exact float64 implementation is the delivery path. Compile
             # once for the whole growth section, including arbitrary seeks.
             # Explicit device trials replace this binding within their own cycle.
@@ -106,14 +108,14 @@ class Cycle:
             self.take.temporal_leaves = partial(
                 blades.generate, blades.transform.evaluate
             )
-        if any(VISITS - 2 * FPS <= f < RETURN for f in frames):
-            self.patch = visit_board(SIZE,scene)
-            if any(VISITS - 2 * FPS <= f < VISITS for f in frames):
+        if any(VISITS - 5 * FPS <= f < RETURN for f in frames):
+            self.patch = visit_board(size,scene)
+            if any(VISITS - 5 * FPS <= f < VISITS for f in frames):
                 self.take.approach = Approach(self.take, self.patch)
         if max(frames) >= RETURN:
             from reed_return import Return
 
-            self.closing = Return(size=tuple(2 * x for x in SIZE),scene=scene)
+            self.closing = Return(size=tuple(2 * x for x in size),scene=scene)
         if max(frames) >= BLEND:
             # Same uncompressed first pose for a random seek and the movie.
             self.opening = self.storm_frames([0])[0]
@@ -125,9 +127,9 @@ class Cycle:
         images = []
         pending = []
 
-        def collect(_, image):
+        def collect(t, image):
             f = frames[len(images)]
-            pending.append(self.take.composite_wide(image) if f >= WIDE else image)
+            pending.append(self.take.composite_wide(image, t) if f >= WIDE else image)
             count = 1 << self.levels[f]
             if len(pending) == count:
                 images.append(integrate(pending, count))
@@ -189,6 +191,9 @@ class Approach:
         stem, rotation = patch.first.frame(0)
         self.origin = take.rooted(path[-1])
         self.basis = take.rot.T @ np.stack([x, y, z], axis=1) @ rotation
+        from bench_bee_sequence import VISIT_KEY
+
+        self.key = VISIT_KEY @ self.basis.T
         self.tip = stem[-1] * 1000
         self.patch = patch
 
@@ -218,9 +223,14 @@ class Approach:
         eye = target - d * (front @ self.basis)
         dest, look = self.patch.camera(0, np.zeros(3))
         w = ramp(t, 126.85, 128)
+        # Follow an arc at logarithmic distance so the lens cannot cut
+        # through the petals or accelerate abruptly on the way out.
+        end = np.linalg.norm(dest - look)
+        radial = mix((eye - target) / d, (dest - look) / end, w)
+        aim = mix(target, look, w)
         return (
-            mix(eye, dest, w),
-            mix(target, look, w),
+            aim + radial / np.linalg.norm(radial) * d * (end / d) ** w,
+            aim,
             mix(UP @ self.basis, UP, w),
             mix(focal, 1.12, w),
         )
@@ -235,8 +245,11 @@ class Approach:
         # Isolate depth, view and wing state for each concurrent shutter.
         patch = copy(self.patch)
         wings(patch, 0)
+        patch.object_costs = getattr(take,"object_costs",None)
+        patch.approach_seconds = t
+        patch.shutter_pose = self.optics(take, min(128,t+1/60))
         visit = patch.render(0, optics=self.optics(take, t))
-        weight = ramp(t, 126, 126.85)
+        weight = ramp(t, 126.55, 126.85)
         if growth is None:
             return visit
         return cv2.addWeighted(growth, 1 - weight, visit, weight, 0)

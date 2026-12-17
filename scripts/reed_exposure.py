@@ -9,7 +9,7 @@ from time import perf_counter
 
 import cv2
 import numpy as np
-from reed_draft import ROOT, SIZE, segment
+from reed_draft import ROOT, SIZE, STORM_PLATE, segment
 
 from waxworks.rendering.macro_lens import AdaptiveShutter, MotionBlur
 from waxworks.rendering.viewport_motion import ViewportMotion
@@ -278,7 +278,7 @@ def motion(seconds, *, hybrid=False):
     from waxworks.production.parallel import parallel_delivery
 
     values = detect()
-    if not (ROOT / "000911.png").exists():
+    if not (ROOT / STORM_PLATE).exists():
         weather([911], still)
     digest = sha256(bytes(values))
     for pattern in (
@@ -291,10 +291,12 @@ def motion(seconds, *, hybrid=False):
         "src/waxworks/environment/*.py",
         "src/waxworks/models/detail.py",
         "src/waxworks/rendering/macro_lens.py",
+        "src/waxworks/rendering/macro_surface.py",
+        "src/waxworks/rendering/dielectric.py",
     ):
         for path in sorted(Path.cwd().glob(pattern)):
             digest.update(path.read_bytes())
-    digest.update((ROOT / "000911.png").read_bytes())
+    digest.update((ROOT / STORM_PLATE).read_bytes())
     if hybrid:
         digest.update(b"hybrid-session-8-v1")
     folder = DIRECTORY / digest.hexdigest()[:16]

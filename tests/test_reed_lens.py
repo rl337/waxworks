@@ -51,3 +51,19 @@ def test_projected_circle_and_resolution():
     for invalid in (0, -1, np.inf, np.nan):
         with pytest.raises(ValueError):
             lens_sigma(depth, invalid, 800)
+
+
+def test_macro_focus_tracks_anthers_then_rejoins_the_visit():
+    from scripts.reed_lens import pimpernel_lens, pupil_radius
+
+    focus, pupil = pimpernel_lens(8, 126.7)
+    depths = np.array([7.28, 7.08, 7.15], dtype="f")
+    sigma = lens_sigma(depths, focus, 3840 * 1.52, pupil=pupil)
+    assert np.max(abs(sigma)) < 0.3
+    assert pimpernel_lens(8, 128) == (8, pupil_radius(8))
+    for boundary in [126.55, 126.85]:
+        np.testing.assert_allclose(
+            pimpernel_lens(8, boundary - 1e-5),
+            pimpernel_lens(8, boundary + 1e-5),
+            atol=1e-6,
+        )

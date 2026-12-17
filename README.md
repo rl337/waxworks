@@ -16,7 +16,7 @@ Use Python 3.12 (tested patch version in `.python-version`):
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev,docs]'
+python -m pip install -e '.[dev,docs]' -r scripts/gallery-requirements.txt
 ./run_checks.sh
 ```
 

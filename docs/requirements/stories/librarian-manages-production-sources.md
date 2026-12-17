@@ -84,3 +84,25 @@ Broken or missing modules have an error and leave the remaining rows visible.
 An injectable project may have no timeline. Listing remains metadata-only.
 The CLI accepts repeated `--project-dir` options before the command and restores
 the caller's import path afterwards. See `tests/test_project_config.py`.
+
+## PROD-14 · Preview selection
+
+As Mina, managing background previews, I want to shelve a draft without losing
+cached work. I can activate or deactivate either collection by ID and list active
+projects without importing code. A new film starts active, a study or still idle.
+Completion stops previews. An enabled watcher revisits selection between batches,
+rotates peers at the lowest incomplete tier and yields to foreground work.
+Unsupported projects must be observable and must not block other projects.
+
+## PROD-13 and PROD-14 · Portable timelines
+
+As Mina, I can resolve each public timeline by stable ID, check its frame
+extent against the production clock and identify preview support without
+allocating a device or requiring a configured remote destination.
+
+## PROD-15 · Portable paths
+
+As Mina, I can relocate a project and resolve the same source and output
+references under their configured parents. I cannot use a different scope,
+host path, traversal, unrecognised variable or symlink to bypass those parents.
+A new JSON artifact with an absolute provenance key fails before snapshotting.

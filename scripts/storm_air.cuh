@@ -56,8 +56,8 @@ __global__ void air(const float *grid,const float *p,const Storm *cfg,uint8_t *o
     for(float y=.065f;y<13 && tr>.005f;y+=.13f){
         float vis=visible(y,ground,land),z=fmaxf(0,v*y);
         if(vis<=0||z>cfg->base_km)break;
-        float density=suspended(p,u*y,y,z,t,wake);
-        float dust=mineral(p,u*y,y,z,t,wind,dry);
+        float density=cfg->mist_density*suspended(p,u*y,y,z,t,wake);
+        float dust=cfg->dust_density*mineral(p,u*y,y,z,t,wind,dry);
         density+=dust;
         if(density<.001f)continue;
         float weight=tr*(1-expf(-vis*ds*density));

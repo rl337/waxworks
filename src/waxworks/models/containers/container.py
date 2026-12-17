@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass
+from typing import Annotated
 
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.dimension_expr import evaluate_dimension
@@ -10,9 +11,12 @@ from waxworks.mesh_preview.container_mesh import Mesh, lathe
 from waxworks.models.base import MeshObject, validate_segments
 from waxworks.models.containers.components import CanLid, PullTab, SwingClosure
 from waxworks.models.containers.parameters import CONTAINER_CONSTRAINTS, dimension_specs
+from waxworks.models.containers.weathering import BottleStudy, WeatheredBottle
+from waxworks.models.exhibition import Dependency, Exhibit, SvgView
 from waxworks.models.lathe_profile import RadialProfile
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Container(MeshObject):
     """Common dimensions in metres; validated against the catalog parameter contract."""
@@ -22,7 +26,7 @@ class Container(MeshObject):
     wall_m: float
     profile: tuple[tuple[float, float], ...]
     role: str
-    radial_profile: RadialProfile | None = None
+    radial_profile: Annotated[RadialProfile | None, Dependency("Optional fitted exterior curve")] = None
     profile_segments: int = 128
 
     def __post_init__(self):
@@ -62,6 +66,9 @@ class Container(MeshObject):
         return ()
 
 
+@Exhibit(
+    packs=("containers",),
+)
 class ProfiledContainer(Container):
     """Hollow revolved mesh shell with a closed material volume and open mouth."""
 
@@ -97,6 +104,7 @@ class ProfiledContainer(Container):
         return meshes
 
 
+@ProfiledContainer.__exhibit__
 class Can(ProfiledContainer):
     """Container with an aperture lid and pull tab.
 
@@ -116,10 +124,46 @@ class Can(ProfiledContainer):
         )
 
 
+@Exhibit(
+    packs=("containers",),
+    collections=("bottles",),
+    study=BottleStudy,
+    views=(
+        SvgView("full", "Full · Bottle body", 490, -0.05, 1.09),
+        SvgView("macro", "Macro · Lower body", 246, 0.51, 1.03, "macro"),
+        SvgView("label", "Label close-up", 216, 0.54, 0.91, "macro"),
+    ),
+)
 class Bottle(ProfiledContainer):
     """Profiled bottle; neck and shoulder are authored profile parameters."""
 
+    def radius_at(self, height: float) -> float:
+        """Return exterior radius in metres at a normalized axial height in [0, 1]."""
+        if not 0 <= height <= 1:
+            raise ValueError("Invalid height fraction")
+        if self.radial_profile is not None:
+            return self.radial_profile.evaluate(height)[0] * self.diameter_m / 2
+        for (z, a), (top, b) in zip(self.profile, self.profile[1:]):
+            if height <= top:
+                return (a + (b - a) * (height - z) / (top - z)) * self.diameter_m / 2
+        raise ValueError("Incomplete profile")
 
+    def at(
+        self, age_years: float, *, exposure=1.0, seed=17, detail="full"
+    ) -> WeatheredBottle:
+        """Return an independent paper and glass study. Invalid settings raise ValueError.
+
+        >>> from waxworks.models.containers import Bottle
+        >>> b = Bottle(.06,.2,.002, ((0,1),(1,1)), "amber")
+        >>> b.at(20).label.mesh()
+        []
+        >>> b.at(5, exposure=0).roughness
+        0.08
+        """
+        return BottleStudy(age_years, exposure, seed, detail).evaluate(self)
+
+
+@Bottle.__exhibit__
 class SwingTopBottle(Bottle):
     """Bottle with an open wire/stopper closure assembly."""
 
@@ -128,5 +172,6 @@ class SwingTopBottle(Bottle):
         return (SwingClosure(self.diameter_m, self.height_m),)
 
 
+@ProfiledContainer.__exhibit__
 class OpenTin(ProfiledContainer):
     """Open tin whose profile describes its reinforcing beads and rim."""

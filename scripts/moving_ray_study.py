@@ -14,6 +14,8 @@ import numpy as np
 from emergence_study import FPS, PALETTE, N, meshes, simulate
 
 from waxworks.environment.mesh_motion import MeshInterval
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
 from waxworks.rendering.metal_motion import MetalMotionProbe, MetalUnavailable
 from waxworks.rendering.moving_geometry import RayGeometry
 
@@ -279,7 +281,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int, default=N)
     args = parser.parse_args()
     job = args.metal_job
-    out = Path("build/productions/reed-bed/rays")
+    out = ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/rays")
     if job is not None:
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", job):
             parser.error("Invalid Metal job ID")
@@ -291,7 +293,7 @@ if __name__ == "__main__":
         from fruit_study import run as fruit
 
         fruit(
-            Path("build/productions/reed-bed/fruit-study") / job,
+            ProductionWorkspace(repo_root()).output_path("reed-bed", f"$build/fruit-study/{job}"),
             args.fruit_study == "proof",
             patch_only=args.fruit_study == "patch",
             emergence=args.fruit_study == "emergence",
@@ -300,24 +302,24 @@ if __name__ == "__main__":
         from vegetative_study import run as grow
 
         grow(
-            Path("build/productions/reed-bed/vegetative-growth") / job,
+            ProductionWorkspace(repo_root()).output_path("reed-bed", f"$build/vegetative-growth/{job}"),
             args.vegetative_growth == "proof",
         )
     elif args.germination and job:
         from pimpernel_study import run as germinate
 
         germinate(
-            Path("build/productions/reed-bed/germination") / job,
+            ProductionWorkspace(repo_root()).output_path("reed-bed", f"$build/germination/{job}"),
             args.germination == "proof",
         )
     elif args.compare_soil and job:
         from soil_comparison import run as compare_soil
 
-        compare_soil(Path("build/productions/reed-bed/soil-comparison") / job)
+        compare_soil(ProductionWorkspace(repo_root()).output_path("reed-bed", f"$build/soil-comparison/{job}"))
     elif args.macro and job:
         from soil_macro import run as macro
 
-        macro(Path("build/productions/reed-bed/macro") / job)
+        macro(ProductionWorkspace(repo_root()).output_path("reed-bed", f"$build/macro/{job}"))
     elif args.deliver:
         from mesh_delivery import deliver
 
@@ -329,7 +331,7 @@ if __name__ == "__main__":
         ):
             parser.error("Invalid delivery ID or frame limit")
         deliver(
-            Path("build/productions/reed-bed/motion") / ident,
+            ProductionWorkspace(repo_root()).output_path("reed-bed", f"$build/motion/{ident}"),
             args.resume_id is not None,
             args.limit,
         )

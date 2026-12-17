@@ -7,6 +7,7 @@ import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
+from functools import lru_cache
 from math import isfinite
 from pathlib import Path
 
@@ -38,11 +39,16 @@ def landscape(width):
     return land.resize((width, width * 9 // 16), Image.Resampling.LANCZOS)
 
 
-def relight(frame, land, lighting, rays, distant=False):
+def relight(frame, land, lighting, rays, distant=False, *, source_degrees=0.53):
     # The landscape is a fixed colour key. Project the cloud shadow onto
     # it separately from the atmospheric light scattered by distant rain.
     shadow, rain, light = lighting.split()
-    mask = shadow.filter(ImageFilter.GaussianBlur(2)).resize(frame.size)
+    # Match the existing 2-pixel solar blur at quarter UHD. Scale with
+    # apparent source diameter and lighting-buffer resolution.
+    if not 0 <= source_degrees <= 2:
+        raise ValueError("Invalid light source diameter")
+    sigma = 2 * (source_degrees / 0.53) * lighting.width / 960
+    mask = shadow.filter(ImageFilter.GaussianBlur(sigma)).resize(frame.size)
     mask = mask.crop(
         (0, round(frame.height * 0.22), frame.width, round(frame.height * 1.22))
     )
@@ -210,7 +216,56 @@ def channel_source(flash, channel, index, energy):
     return (ct.c_float * 36)(0, 0, 0, -energy, *points.ravel())
 
 
-def strike_light(frame, flash, energy):
+@lru_cache(maxsize=1)
+def flash_ridges():
+    """Lift the three painted profiles onto estimated range planes in km."""
+    # Match landscape's upper-half compression and relight's vertical offset.
+    return tuple(
+        (distance, distance * 0.91125 * (0.72 - (0.51 + 0.42 * ridge_profile(i))))
+        for i, distance in enumerate((9.0, 5.0, 2.5))
+    )
+
+
+def channel_visibility(x, y, z, sources, ridges):
+    """Fraction of the emitting channel visible along finite shadow rays."""
+    visible = np.zeros(np.broadcast_shapes(np.shape(x), np.shape(y), np.shape(z)), "f")
+    for sx, sy, sz in sources:
+        blocked = np.zeros_like(visible, dtype=bool)
+        for distance, profile in ridges:
+            segment = sy - y
+            u = (distance - y) / np.where(segment == 0, 1, segment)
+            crosses = (segment != 0) & (u > 0) & (u < 1)
+            if not np.any(crosses):
+                continue
+            column = (0.5 + (x + u * (sx - x)) / (distance * 1.62)) * len(profile)
+            crest = np.interp(column, np.arange(len(profile)), profile, left=-np.inf, right=-np.inf)
+            blocked |= crosses & (z + u * (sz - z) < crest)
+        visible += ~blocked
+    return visible / len(sources)
+
+
+def flash_receiver(size, points):
+    """Trace the main stroke on the lighting grid, leaving sky spill intact."""
+    w, h = (max(1, n // 4) for n in size)
+    start = int(0.6 * h)
+    j, i = np.ogrid[start:h, :w]
+    slope = (0.72 - (j + 0.5) / h) * 0.91125
+    direction = ((i + 0.5) / w - 0.5) * 1.62
+    depth = np.broadcast_to(0.12 + 12.88 * np.exp(35 * np.minimum(0, slope)), (h-start,w)).copy()
+    land = np.broadcast_to(slope <= 0, depth.shape).copy()
+    ridges = flash_ridges()
+    for distance, profile in ridges:
+        high = np.interp((i + 0.5) * len(profile) / w, np.arange(len(profile)), profile)
+        on_hill = (slope > 0) & (slope * distance <= high)
+        depth[on_hill] = distance
+        land |= on_hill
+    visibility = channel_visibility(direction * depth, depth, slope * depth, points[2::4], ridges)
+    mask = np.full((h, w), 255, "uint8")
+    mask[start:] = np.rint(255 * np.where(land, visibility, 1))
+    return Image.fromarray(mask).filter(ImageFilter.GaussianBlur(0.75)).resize(size)
+
+
+def strike_light(frame, flash, energy, *, receiver=None):
     """Project a seeded descending channel and illuminate the lower atmosphere."""
     w, h = frame.size
 
@@ -222,10 +277,15 @@ def strike_light(frame, flash, energy):
     lateral = ((xx - cx) / (0.14 * w)) ** 2
     spill = np.exp(-lateral - ((yy - 0.72 * h) / (0.18 * h)) ** 2)
     spill *= energy * (0.30 if flash.grounded else 0.075)
-    layer = Image.fromarray(np.uint8(spill[:, :, None] * np.array([175, 195, 255])))
-    frame = ImageChops.screen(frame, layer)
+    def illuminate(visibility):
+        gain = spill
+        if visibility is not None:
+            gain = spill * (0.25 + 0.75 * np.asarray(visibility, dtype="f") / 255)
+        layer = Image.fromarray(np.uint8(gain[:, :, None] * np.array([175, 195, 255])))
+        return ImageChops.screen(frame, layer)
+
     if not flash.grounded:
-        return frame
+        return illuminate(receiver)
     rng = np.random.default_rng(flash.frame)
     mask = Image.new("L", (w * 3, h * 3))
     draw = ImageDraw.Draw(mask)
@@ -252,6 +312,7 @@ def strike_light(frame, flash, energy):
     foot = np.array([flash.x, flash.y, flash.y * np.log((flash.y - 0.12) / 12.88) / 35])
     top = np.array([flash.x - 0.32, flash.y, flash.z])
     pts = channel(top, foot, 54, 255, max(3, round(w * 0.005)), False)
+    frame = illuminate(flash_receiver(frame.size, pts) if receiver is None else receiver)
     for k in (3, 9, 16, 24, 33):
         a = pts[k]
         b = a + np.array(
@@ -321,7 +382,7 @@ class RainHistory(FullDetailObject):
         return self.water
 
 
-def moonlight(rgb, terrain, opening, elapsed):
+def moonlight(rgb, terrain, opening, elapsed, *, diameter=0.52):
     """Integrate a half-frame shutter across the clear west-facing sky."""
     h, w = rgb.shape[:2]
     scale = w / 1.62
@@ -336,25 +397,52 @@ def moonlight(rgb, terrain, opening, elapsed):
             continue
         j, i = np.ogrid[top:bottom, left:right]
         r = np.hypot(i + 0.5 - cx, j + 0.5 - cy)
-        # Enlarge the lunar disc for legibility in the wide study.
-        disc = np.clip(0.010 * scale / y + 0.5 - r, 0, 1)
+        disc = np.clip(np.tan(np.deg2rad(diameter / 2)) * scale / y + 0.5 - r, 0, 1)
         glow = 0.32 * np.exp(-r / 10) + 0.12 * np.exp(-r / 22)
         alpha = np.minimum(1, disc + glow) * (1 - terrain[top:bottom, left:right] / 255)
         patch = rgb[top:bottom, left:right]
         patch += alpha[:, :, None] * np.maximum(0, [247, 249, 255] - patch) / 5
 
 
-def pool_mask(water, relief, depth):
-    return (
-        np.clip((water - 0.94 - relief * 0.27) * 10, 0, 1)
-        * depth
-        * np.minimum(1, water**2 * 2)
-    )
+def pool_mask(water, basin, depth):
+    """Rain fills deep hollows first. Saturation recovers the terrain mask."""
+    fill = np.clip((water - 0.84 + 0.18 * basin) / 0.15, 0, 1)
+    return basin * depth * fill * fill * (3 - 2 * fill)
 
 
-def plan_drops(history, grid, elevation, *, checkpoint=False):
+def rain_partition(water, basins, *, capacity=0.16, seconds=0):
+    """Split cumulative arrivals into free water, pore storage and net fines.
+
+    All depths use the opening's normalised rain units. Limited storage in
+    sealed high spots saturates sooner. Recompute from the checkpoint so
+    a seek and a sequential render agree without advancing a second clock.
+    """
+    from reed_runoff import pore_storage, recede, spill
+
+    basin = np.clip(basins[-len(water):], 0, 1)
+    stored = pore_storage(water, basin, capacity)
+    free = water - stored
+    fines = np.minimum(free * 0.06, 0.035) * (1 - 0.6 * basin)
+    depth, settled = spill(1.0 - basin, free, fines, steps=3)
+    if seconds > 33:
+        depth, stored, _ = recede(depth, stored, basin, seconds)
+    return depth.astype("f"), stored.astype("f"), (settled - fines).astype("f")
+
+
+def routed_rain(water, basins):
+    """Conservative surface-only control for comparison with infiltrating rain."""
+    return rain_partition(water, basins, capacity=0)[0]
+
+
+def soil_reflectance(wet):
+    """Linear reflectance factor shared with bench_camera.c."""
+    w = np.clip(wet, 0, 1)
+    return 1 - 0.57 * w * (1.35 - 0.35 * w)
+
+
+def plan_drops(history, grid, basins, *, checkpoint=False):
     """Sample contact endpoints first so visible streaks always land in rain."""
-    h, w = elevation.shape
+    h, w = basins.shape
     top = history.top
     plan = {}
     for f in range(history.opening.duration * 24 + 1):
@@ -371,9 +459,10 @@ def plan_drops(history, grid, elevation, *, checkpoint=False):
             rng.random(len(x)) < 1 - np.exp(-16 * history.arrivals[y - top, x])
         )
         x, y, depth = x[keep], y[keep], depth[keep]
+        routed, _, _ = rain_partition(water, basins, seconds=f / 24)
         pool = pool_mask(
-            1 - np.exp(-water[y - top, x]),
-            elevation[y, x],
+            1 - np.exp(-routed[y - top, x]),
+            basins[y, x],
             np.clip((y - top) * 14 / h, 0, 1),
         )
         size = depth * rng.uniform(0.58, 1.3, len(x))
@@ -389,8 +478,48 @@ def plan_drops(history, grid, elevation, *, checkpoint=False):
     return plan
 
 
-def foreground_rain(frame, plan, index, pool, air=None):
+def impact_sheet(pen, x, y, size, age, phase, film):
+    """Projected wet crown, in the same presentation clock as the ejecta."""
+    # Art-directed profile. A deeper local film narrows the sheet.
+    t = (age + 0.5) / 4
+    radius = size * (1.1 + 3.6 * t) * (1 - 0.25 * film)
+    height = size * 3.2 * 4 * t * (1 - t) * (1 - 0.35 * film)
+    previous = None
+    for j in range(25):
+        a = phase + j * np.pi / 12
+        dx, dy = radius * np.cos(a), 0.34 * radius * np.sin(a)
+        lip = 1 + 0.24 * np.cos(6 * a + phase) + 0.13 * np.sin(9 * a)
+        bottom = (x + dx, y + dy)
+        top = (x + 1.22 * dx, y + 1.22 * dy - height * lip)
+        if previous and (age < 2 or lip > t):
+            alpha = int(118 * (1 - t) * (0.82 + 0.18 * np.sin(a)))
+            pen.polygon([previous[0], bottom, top, previous[1]], (171, 194, 206, alpha // 2))
+            pen.line([previous[1], top], (231, 242, 248, alpha))
+        previous = bottom, top
+
+
+def fall_speed(diameter_mm):
+    """Still-air terminal speed in m/s, interpolated over the study range."""
+    return np.interp(diameter_mm, [0.5, 1, 2, 3, 4, 5], [2.06, 4.03, 6.49, 8.06, 8.83, 9.09])
+
+
+def splash_drop(layer, x, y, diameter, color, alpha):
+    """Subpixel circular coverage for an airborne bead in the rain overlay."""
+    radius = 0.5 * diameter
+    left, top = int(np.floor(x - radius)), int(np.floor(y - radius))
+    side = int(np.ceil(diameter)) + 2
+    axis = np.arange(side, dtype="f") + 0.5
+    distance = np.hypot(axis + (left - x), axis[:, None] + (top - y))
+    coverage = np.clip(radius + 0.5 - distance, 0, 1)
+    stamp = Image.new("RGBA", (side, side), color)
+    stamp.putalpha(Image.fromarray(np.rint(coverage * min(255, alpha)).astype("uint8")))
+    layer.alpha_composite(stamp, (left, top))
+
+
+def foreground_rain(frame, plan, index, pool, air=None, *, shutter=0.42, diameter_scale=1.0):
     """Resolve a short shutter and ballistic ejecta in presentation time."""
+    if not (0 < shutter <= 1 and 0.5 <= diameter_scale <= 1.5):
+        raise ValueError("Invalid exposure fraction or rain scale")
     w, h = frame.size
     top = h - len(pool)
     scale = w / 576
@@ -400,14 +529,19 @@ def foreground_rain(frame, plan, index, pool, air=None):
     for f in range(index - 17, index + 13):
         age = index - f
         for x, y, size, wet, phase in plan.get(f, ()):
+            # Apparent size includes perspective. Recover the diameter proxy
+            # from the same projected depth factor used by plan_drops.
+            size *= diameter_scale
             s = size * scale
             if age < 0:
-                speed = (17 + 22 * size) * scale
+                depth = max(0.28, (y - top) / len(pool))
+                diameter = 2 * size / depth
+                speed = 6 * fall_speed(diameter) * depth * scale
                 distance = (-age - 0.5) * speed
                 drift = 0.105 + 0.028 * np.sin(phase)
                 for k in range(3):
-                    a = distance + k * 0.14 * speed
-                    b = a + 0.14 * speed
+                    a = distance + (k / 3 - 0.5) * shutter * speed
+                    b = a + shutter * speed / 3
                     color = (212, 225, 232)
                     gain = 1.0
                     if air is not None:
@@ -442,6 +576,8 @@ def foreground_rain(frame, plan, index, pool, air=None):
                     )
                 continue
             if wet:
+                if age < 4:
+                    impact_sheet(pen, x, y, s, age, phase, pool[y - top, x])
                 r = s * (1 + 1.23 * age)
                 region = np.s_[
                     max(top, y - int(r) - 3) : min(h, y + int(r) + 4),
@@ -471,10 +607,8 @@ def foreground_rain(frame, plan, index, pool, air=None):
                     if wet
                     else ((55, 36, 21) if k % 2 else (190, 148, 104))
                 )
-                pen.line(
-                    (x + dx, y + dy, x + dx, y + dy + s),
-                    (*color, int(160 * (1 - t) * size)),
-                    max(1, round(s)),
+                splash_drop(
+                    streaks, x + dx, y + dy + 0.5 * s, s, color, 160 * (1 - t) * size
                 )
             if not wet:
                 pen.ellipse(
@@ -486,23 +620,69 @@ def foreground_rain(frame, plan, index, pool, air=None):
     return result
 
 
-def wet_bench(frame, elevation, water, plan=None, index=0, air=None):
-    """Preview water retained in shallow hollows of the painted foreground."""
-    if not water.any() and not plan:
+def refract_bed(soil, pool):
+    """Sample the submerged bed through the projected pool rim.
+
+    Bounded screen-space approximation. Sample only wet neighbours and
+    preserve uncovered banks, including where the camera clips a pool.
+    """
+    h, w = pool.shape
+    if min(h, w) < 2 or not np.any(pool):
+        return soil
+    y, x = np.nonzero(pool > 0)
+    step = max(1, round(w / 960))
+    # Compare slopes over a fixed fraction of the film width.
+    def slope(axis, size):
+        a = np.maximum(0, axis - step)
+        b = np.minimum(size - 1, axis + step)
+        return a, b, (w / 960) / (b - a)
+
+    left, right, sx = slope(x, w)
+    t, b, sy = slope(y, h)
+    gx = (pool[y, right] - pool[y, left]) * sx
+    gy = (pool[b, x] - pool[t, x]) * sy
+    # Normalised water units do not provide a physical optical path.
+    shift = (w / 960) * pool[y, x] / np.sqrt(0.04 + gx * gx + gy * gy)
+    u = np.clip(x + gx * shift, 0, w - 1)
+    v = np.clip(y + gy * shift, 0, h - 1)
+    i, j = u.astype(int), v.astype(int)
+    du, dv = u - i, v - j
+    result = soil.copy()
+    source = soil[y, x]
+    for xx, wx in ((i, 1 - du), (np.minimum(i + 1, w - 1), du)):
+        for yy, wy in ((j, 1 - dv), (np.minimum(j + 1, h - 1), dv)):
+            weight = wx * wy * pool[yy, xx]
+            result[y, x] += (soil[yy, xx] - source) * weight[:, None]
+    return result
+
+
+def wet_bench(frame, basins, water, plan=None, index=0, air=None, *, stored=0, deposit=0):
+    """Shade water retained in the same hollows as the moving ground camera."""
+    if not water.any() and not np.any(stored) and not plan:
         return frame
     width, height = frame.size
     top = round(0.72 * height)
+    moisture = 1 - np.exp(-(water + stored))
     water = 1 - np.exp(-water)
     soil = np.asarray(frame, dtype="f")[top:]
     y, x = np.indices(soil.shape[:2], dtype="f")
     depth = np.clip((y / height) * 14, 0, 1)
-    relief = elevation[top:]
-    wet = np.clip(2.2 * water - 0.24 * relief, 0, 1) * depth * np.minimum(1, water * 6)
-    dark = soil * (1 - 0.48 * wet[:, :, None])
-    pool = pool_mask(water, relief, depth)
+    basin = basins[top:]
+    relief = 0.5 - basin
+    wet = np.clip(2.2 * moisture - 0.24 * relief, 0, 1) * depth * np.minimum(1, moisture * 6)
+    # The wide key is display encoded. Apply the linear factor in its
+    # transfer curve. Fines settle only where routed water transports them.
+    factor = soil_reflectance(wet) * np.clip(1 + 2 * deposit, 0.9, 1.1)
+    dark = soil * np.minimum(1, factor[:, :, None]) ** 0.455
+    pool = pool_mask(water, basin, depth)
+    dark = refract_bed(dark, pool)
     # Mirror the current sky across the horizon, broken up by surface ripples.
     row = np.clip((0.70 * height - y + 3 * relief).astype(int), 0, height - 1)
     reflected = np.asarray(frame)[row, x.astype(int)]
+    # A narrow curved contact band perturbs the reflection at the rim.
+    # The gradient vanishes in both a full pool and unponded soil.
+    rim = 4 * pool * (1 - pool)
+    reflected = reflected.astype("f") * (1 - 0.12 * rim[..., None])
     mix = pool[:, :, None] * (0.78 - 0.35 * y[:, :, None] / len(y))
     frame.paste(
         Image.fromarray((dark * (1 - mix) + reflected * mix).astype("uint8")), (0, top)
@@ -529,11 +709,12 @@ def run(
     detail=False,
     schedule=None,
     uhd=False,
+    output_size=(3840, 2160),
 ):
     study = f"cluster-{cluster}" if cluster else "approach"
     opening = StormOpening() if cluster == "opening" else None
     if opening:
-        study = "rain-contacts" if charged else "opening-lightning"
+        study = "rain-recession" if charged else "opening-lightning"
     backlit = cell is not None
     OUTPUT.mkdir(parents=True, exist_ok=True)
     lib = OUTPUT / "storm-parametric.so"
@@ -619,8 +800,10 @@ def run(
             json.dumps(asdict(opening or approach), indent=2)
         )
     if uhd:
-        width = 3840
+        width = output_size[0]
     land = landscape(width)
+    if uhd and land.size != output_size:
+        land = land.resize(output_size)
     if approach:
         # Keep the horizon fixed while lowering the apparent relief of
         # the distant ridge. The opening sky needs room below the anvil.
@@ -633,7 +816,10 @@ def run(
         history = RainHistory(
             native, lut, block, opening, 576 if uhd else width, 324 if uhd else height
         )
-        elevation = np.asarray(Image.fromarray(noise(246, 7, 3.6)).resize(land.size))
+        from bench_take import storm_basins
+
+        basins = storm_basins(width, height)
+        flow_basins = np.asarray(Image.fromarray(basins).resize((576, 324))) if uhd else basins
     replay = (
         RainHistory(native, lut, block, opening, width, height)
         if schedule and not uhd
@@ -643,9 +829,7 @@ def run(
         plan_drops(
             history,
             grid,
-            np.asarray(Image.fromarray(elevation).resize((576, 324)))
-            if uhd
-            else elevation,
+            flow_basins,
             checkpoint=schedule is not None,
         )
         if opening and not cycle
@@ -788,12 +972,14 @@ def run(
                         job.result()
             frame = Image.fromarray(data)
             if backlit:
+                diameter = 0.53 if solar_time is None else 0.52 + 0.01 * daylight
                 result = relight(
                     frame,
                     land,
                     Image.fromarray(lighting),
                     Image.fromarray(shafts),
                     distant=bool(approach),
+                    source_degrees=diameter,
                 )
                 if opening and morning:
                     result = ImageChops.screen(result, Image.fromarray(bow))
@@ -816,20 +1002,23 @@ def run(
                     moonlight(rgb, np.asarray(terrain), opening, solar_time)
                     result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
                 if opening:
+                    water, stored, deposit = rain_partition(water, flow_basins, seconds=t / opening.rate)
                     if uhd:
-                        water = np.asarray(
-                            Image.fromarray(water).resize(
+                        water, stored, deposit = (
+                            np.asarray(Image.fromarray(layer).resize(
                                 (width, height - round(0.72 * height)),
                                 Image.Resampling.BILINEAR,
-                            )
+                            ))
+                            for layer in (water, stored, deposit)
                         )
                     result = wet_bench(
                         result,
-                        elevation,
+                        basins,
                         water,
                         drops,
                         index,
                         air if device and device.mist else None,
+                        stored=stored, deposit=deposit,
                     )
                 return result
             frame.paste(land, (0, round(0.22 * height)), land)

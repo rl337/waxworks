@@ -6,7 +6,7 @@ from math import cos, pi, sin
 import cv2
 import imageio_ffmpeg as ff
 import numpy as np
-from bee_route import FPS, UP, mix
+from bee_route import FPS, UP, mix, pollen_work
 from bench_bee_sequence import OUT, Board, H, W, pack, tube
 
 from waxworks.environment.california_poppy import Peduncle, Poppy
@@ -23,7 +23,7 @@ INBOUND = -0.63
 LOADS = (
     ((20, 36, -6),),
     ((37.6, RELEASE, 5), (TAKEOVER, 47.5, 13)),
-    ((40, 53.6, 7), (49, 53.73, -7)),
+    ((40, 53.6, 7), (49, 54.18, -7)),
 )
 
 
@@ -63,11 +63,11 @@ def flight(t):
             (45.25, B + [24, -17, 37]),
             (46, B + [38, -38, 56]),
             (47, C + [-89, -78, 40]),
-            (49, C + [-21, 42, 54]),
-            (51, C + [64, 53, 34]),
-            (54, C + [74, 24, 30]),
-            (56, C + [56, 3, 38]),
-            (58, C + [26, -46, 62]),
+            (49, C + [-29, -14, 46]),
+            (51, C + [-16, -8, 35]),
+            (54, C + [-34, -17, 46]),
+            (56, C + [-51, -28, 50]),
+            (58, C + [-108, -80, 62]),
             (60, np.array([1040.0, 798, 240])),
             (63, np.array([440.0, 207, 226])),
             (65, np.array([111.0, 35, 174])),
@@ -80,19 +80,14 @@ def flight(t):
 
 
 class Patch(Board):
+    groom_lead = True
+
     clearings = (A, B, C)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.cups = [pack(Poppy.sample(k).flower()) for k in [1, 5, 1]]
         self.home = pack(self.first.flower(0), 1000)
-        self.visits = np.array(
-            [
-                p
-                for p in self.visits
-                if min(np.linalg.norm(p - q) for q in self.clearings) > 135
-            ]
-        )
 
     def seated(self, t, i, start, end, angle, offset, phase):
         path, tilt = frame(i, t)
@@ -104,11 +99,18 @@ class Patch(Board):
             )
         )
         pose, r, o = self.next.local_pose(u, self.bee, phase, 1, working_curl=0.58)
+        work = ramp(t, start+.12, start+.52)*(1-ramp(t,end-.48,end-.12))
+        check = 0.
+        if i == 2:
+            # The resident checks first. The newcomer pauses, then leaves later.
+            cue = 53.06 if angle == 0 else 53.17
+            check = ramp(t,cue,cue+.11)*(1-ramp(t,cue+.16,cue+.44))
+        pose, r, point = pollen_work(t+start, pose, r, o*1000, work, check)
         direction = yaw(angle)
         return (
             pose,
             r @ direction @ tilt,
-            path[-1] + (o * 1000 @ direction + offset + UP * 5.1) @ tilt,
+            path[-1] + (point @ direction + offset + UP * 5.1) @ tilt,
         )
 
     def worker(self, t, phase):
@@ -126,7 +128,7 @@ class Patch(Board):
                 (45, 0.0),
                 (47, 0.85),
                 (51, 0.06),
-                (54, -0.21),
+                (54, -2.21),
                 (57, -2.1),
                 (63, -2.6),
                 (67, -pi),
@@ -261,7 +263,7 @@ class Patch(Board):
 
     def encounters(self, t, pose, rot, pos, eye):
         def drawbee(pose, r, o, sampler=None):
-            self.draw_visible_worker(pose, r, o, int(t * 24), sampler, self.wing_blur is not None)
+            self.draw_visible_worker(pose, r, o, int(t * 24), sampler, self.wing_blur is not None, lead=sampler is None)
 
         drawbee(pose, rot, pos)
         if t > 60:
@@ -275,7 +277,7 @@ class Patch(Board):
                 (0, 20, 36, pi),
                 (1, TAKEOVER, 47.5, 0),
                 (2, 40, 53.6, 0),
-                (2, 49, 53.73, pi),
+                (2, 49, 54.18, pi),
             ]
         ):
             if t < start - 4 or t > end + 3:
@@ -292,7 +294,7 @@ class Patch(Board):
                 drawbee(*self.challenger(t, phase), sample)
                 continue
             if i == 2:
-                offset[0] = (-1 if j == 2 else 1) * (2.4 - 2 * ramp(t, 52, 53.5))
+                offset[0] = (-1 if j == 2 else 1) * (2.4 - 1.78*ramp(t, 52, 53.06) + 1.45*ramp(t, 53.14, 53.57))
             p, r, o = self.seated(t, i, start, end, a, offset, phase)
             d = max(start - t, t - end, 0)
             if d:

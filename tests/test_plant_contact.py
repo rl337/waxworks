@@ -299,3 +299,17 @@ def test_cotyledons_fill_the_coat_and_clear_the_fracture(t):
         inner = np.concatenate(lobes).reshape(-1, 3)
         assert np.all(np.ptp(inner, axis=0) > 0.85 * np.ptp(outer, axis=0))
         np.testing.assert_allclose(inner.mean(0), outer.mean(0), atol=0.04)
+
+
+@pytest.mark.parametrize("t", [2.5, 3.5, 4.33, 5.1, 6.35, 6.7])
+def test_lined_coat_has_room_for_folded_reserves(t):
+    from scripts.bench_seed import lined_lobe, shell_layers
+
+    plant = textures.pimpernel
+    for sign in (-1, 1):
+        _, tri, pigment, *_ = plant.coat(t, sign)
+        _, inner, rim = shell_layers(tri, pigment, plant.UP, levels=0)
+        lobe = plant.cotyledon(t, plant.shoot(t)[1], sign)[1]
+        fitted = lined_lobe(lobe, t, np.eye(3), 0)
+        assert not _triangles_cross(inner[..., :3], fitted)
+        assert not _triangles_cross(rim[..., :3], fitted)

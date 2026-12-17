@@ -9,6 +9,7 @@ from typing import Any
 
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.vocabulary import PARAMETER_KINDS
+from waxworks.models.exhibition import Exhibit
 
 _NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 _TRUE = frozenset({"true", "1", "yes"})
@@ -24,6 +25,7 @@ def _ident(value: object, *, what: str) -> str:
     return value
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class ParameterSpec:
     """One authored knob. Every parameter has a default so a placement can omit it."""

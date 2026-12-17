@@ -111,3 +111,30 @@ class ProductionCommand(CLICommand):
 
     def run(self) -> None:
         self._exit_code = self.injector.inject(OperatorActions).production(self.args.arguments)
+
+
+class GalleryCommand(CLICommand):
+    """Build a standalone public gallery by production or collection."""
+
+    @classmethod
+    def get_name(cls):
+        return "gallery"
+
+    @classmethod
+    def get_description(cls):
+        return "Build a named public gallery from a source checkout"
+
+    @classmethod
+    def add_args(cls, parser):
+        parser.add_argument("--build", required=True, help="production:ID, collection:ID or pack:ID")
+        parser.add_argument("--output", type=Path, required=True, help="Fresh output directory")
+
+    def run(self):
+        try:
+            ids=self.injector.inject(OperatorActions).gallery(self.args.output,build=self.args.build)
+        except (ValueError,OSError) as error:
+            print(f"gallery: {error}")
+            self._exit_code=1
+            return
+        print(f"{len(ids)} objects in {self.args.output / 'index.html'}")
+        self._exit_code=0

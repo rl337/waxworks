@@ -7,8 +7,10 @@ import numpy as np
 from waxworks.environment.grassland import field
 from waxworks.environment.seed_bed import mineral_pigment
 from waxworks.models.detail import FullDetailObject
+from waxworks.models.exhibition import Exhibit
 
 
+@Exhibit(productions=("reed-bed",),collections=("textures",))
 @dataclass(frozen=True)
 class MineralSurface(FullDetailObject):
     """Unlit linear reflectance, roughness and filtered bump height."""
@@ -36,10 +38,13 @@ class MineralSurface(FullDetailObject):
         return n / np.linalg.norm(n, axis=-1, keepdims=True)
 
 
-def dust(x, y, footprint, seed=246):
+def dust(x, y, footprint, seed=246, *, grain_fraction=1.0):
     """Filter successive mineral scales towards their average at distance."""
     if np.any(np.asarray(footprint) <= 0):
         raise ValueError("Expected positive pixel footprint")
+
+    if np.any((np.asarray(grain_fraction) < 0) | (np.asarray(grain_fraction) > 1)):
+        raise ValueError("Expected a grain fraction in [0, 1]")
 
     # Rotate and translate each octave to avoid aligned grooves at the origin.
     def noise(scale, k):
@@ -121,7 +126,7 @@ def dust(x, y, footprint, seed=246):
         dome = (
             np.maximum(0, 1 - dist) ** 0.66
             * weight
-            * (rand(6) < min(1, 0.35 + 0.15 * (k - 70)))
+            * (rand(6) < grain_fraction * min(1, 0.35 + 0.15 * (k - 70)))
         )
         height += dome * radius * scale * (0.26 + 0.46 * rand(7))
         tint += dome**0.5 * (1.46 * rand(8) - 0.71)

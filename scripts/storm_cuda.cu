@@ -10,17 +10,17 @@
 
 #ifdef MORNING
 __global__ void rainbow(const float *grid,const float *p,const Storm *cfg,uint8_t *out,
-                       const float *table,const uint8_t *mask,float t){
+                       const float *table,const uint8_t *mask,float t,int w,int h){
     int i=blockIdx.x*blockDim.x+threadIdx.x,j=blockIdx.y*blockDim.y+threadIdx.y;
-    if(i>=576||j>=324)return;
-    float u=((i+.5f)/576-.5f)*1.62f,v=(.72f-(j+.5f)/324)*.91125f;
+    if(i>=w||j>=h)return;
+    float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)/h)*.91125f;
     float cosine=(1-u*cfg->sun_x-v*cfg->sun_z)/
         sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
     int bin=(int)(acosf(sat(cosine))*2291.83118f);
     float tr=1,light=0;
     if(bin<1800 && cfg->sun_z>0){
         float ground=.12f+12.88f*expf(-35*fmaxf(0,-v));
-        float land=mask[(j/4)*144+i/4]/255.f;
+        float land=mask[(j/4)*(w/4)+i/4]/255.f;
         for(float y=.05f;y<cfg->distance_km+9 && tr>.005f;y+=.1f){
             float z=fmaxf(0,v*y);
             if(z>cfg->base_km)break;
@@ -32,7 +32,7 @@ __global__ void rainbow(const float *grid,const float *p,const Storm *cfg,uint8_
             tr*=1-alpha;
         }
     }
-    for(int c=0;c<3;c++)out[(j*576+i)*3+c]=bin<1800?
+    for(int c=0;c<3;c++)out[(j*w+i)*3+c]=bin<1800?
         255*sat(1.42f*cfg->sun_strength*light*table[3*bin+c]):0;
 }
 #endif
@@ -52,20 +52,24 @@ template<class T> T *buffer(size_t n,bool upload=true){
     return device;
 }
 #ifdef UHD
+#ifndef WW_SKY_WIDTH
+#define WW_SKY_WIDTH 3840
+#define WW_SKY_HEIGHT 2160
+#endif
 __global__ void resolve(const uint8_t* src,uint8_t* dst){
     int i=blockIdx.x*blockDim.x+threadIdx.x,j=blockIdx.y*blockDim.y+threadIdx.y;
-    if(i>=3840||j>=2160)return;
+    if(i>=WW_SKY_WIDTH||j>=WW_SKY_HEIGHT)return;
     for(int c=0;c<3;c++){
-        int k=(2*j*7680+2*i)*3+c;
-        int sum=src[k]+src[k+3]+src[k+23040]+src[k+23043];
-        dst[(j*3840+i)*3+c]=(sum+2)/4;
+        int k=(2*j*2*WW_SKY_WIDTH+2*i)*3+c;
+        int sum=src[k]+src[k+3]+src[k+6*WW_SKY_WIDTH]+src[k+6*WW_SKY_WIDTH+3];
+        dst[(j*WW_SKY_WIDTH+i)*3+c]=(sum+2)/4;
     }
 }
 #endif
 int main(){
-    static_assert(sizeof(Storm)==24*sizeof(float));
+    static_assert(sizeof(Storm)==26*sizeof(float));
 #ifdef UHD
-    constexpr int w=3840,h=2160,passes=1,limit=8;
+    constexpr int w=WW_SKY_WIDTH,h=WW_SKY_HEIGHT,passes=1,limit=8;
     auto *sky=buffer<uint8_t>(w*h*12,false);
 #else
     constexpr int w=576,h=324,passes=5,limit=12;
@@ -128,9 +132,9 @@ int main(){
             dim3 block(32,WW_BLOCK_SIZE/32);
             check(cudaEventRecord(a));
 #ifdef UHD
-            sunset<<<dim3(240,(2*h+block.y-1)/block.y),block>>>(grid,lut,cfg,sky,2*w,0,2*h,t,samples,node);
+            sunset<<<dim3((2*w+31)/32,(2*h+block.y-1)/block.y),block>>>(grid,lut,cfg,sky,2*w,0,2*h,t,samples,node);
             check(cudaGetLastError());
-            resolve<<<dim3(120,(h+block.y-1)/block.y),block>>>(sky,rgb);
+            resolve<<<dim3((w+31)/32,(h+block.y-1)/block.y),block>>>(sky,rgb);
 #else
             sunset<<<dim3((w+31)/32,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb,w,0,h,t,samples,node);
 #endif
@@ -138,7 +142,7 @@ int main(){
             illuminate<<<dim3((w/4+31)/32,(h/4+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+w*h*3,rgb+w*h*3+low*3,coverage,w/4,0,h/4,t);
             check(cudaGetLastError());
 #ifdef MORNING
-            rainbow<<<dim3(18,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+bytes,table,coverage,t);
+            rainbow<<<dim3((w+31)/32,(h+block.y-1)/block.y),block>>>(grid,lut,cfg,rgb+bytes,table,coverage,t,w,h);
             check(cudaGetLastError());
 #endif
 #ifdef MIST

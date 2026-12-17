@@ -1,6 +1,8 @@
 {
   "schema": "waxworks.production/1",
   "status": "complete",
+  "gallery_release_order": 2,
+  "active": false,
   "author": "Richard Lee",
   "licenses": {
     "software": "MIT",

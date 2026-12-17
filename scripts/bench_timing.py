@@ -16,7 +16,7 @@ def clock(t):
     if t <= 43:
         return sunset
     if t < 46:
-        # Let the last puddles leave frame before advancing into night.
+        # Hold the damp surface grade through the first accelerated night.
         u = t - 43
         return (
             sunset
@@ -24,6 +24,11 @@ def clock(t):
             + 0.295 * max(0, u - 2) ** 2
         )
     if t <= 92:
+        # Slow the shared sky and illumination through the ridge crossing.
+        # The offset and its first two derivatives vanish at both joins.
+        x = t - 88.52
+        if abs(x) < 1.4:
+            t -= 0.83 * x * (1 - (x / 1.4) ** 2) ** 3
         return np.interp(
             t, [46, 74, 80, 90, 92], [sunset + 0.46, 6.86, 7.86, 9.86, 10.12]
         )
@@ -48,12 +53,14 @@ def stage(t):
 
 
 def spring(t):
-    return np.interp(t, [90, 100, 108, 118], [1, 4.55, 6.9, 9.15])
+    return np.interp(t, [90, 100, 108, 119, 128], [1, 4.55, 6.9, 9.7, 9.85])
 
 
 def scarlet_stage(t):
     # The same seedling continues through branching, bud formation and anthesis.
-    return np.interp(t, [90, 99, 104, 108, 117], [0, 12, 22, 24, 29])
+    if t < 85:
+        return 23.4 * ramp(t, 74, 85)
+    return 23.4 + 0.6 * ramp(t, 85, 108) + 5 * ramp(t, 108, 117)
 
 
 def camera(t, flower=None, visitor_target=None):
@@ -74,24 +81,37 @@ def camera(t, flower=None, visitor_target=None):
         target += dist * np.array(
             [0, np.cos(pitch) - np.cos(finish), np.sin(finish) - np.sin(pitch)]
         )
-    lift = ramp(t, 74, 80)
+    lift = ramp(t, 85, 90.5)
+    if 74 < t < 90.5:
+        # Follow the shoot and then the first near-side axillary bud in mm.
+        age = scarlet_stage(t)
+        track = ramp(age, 0, 16)
+        bud = ramp(age, 16.8, 22.8)
+        aim = np.array([12.9, 8.0, 28.6]) + bud * np.array([9.6, -1.3, 5.6])
+        target += (aim - target) * track * (1 - lift)
+        dist *= np.exp((np.log(2.3) * ramp(age, 0, 12) - np.log(1.65) * bud) * (1 - lift))
     dist *= np.exp(np.log(3400 / 12.5) * lift)
     pitch -= np.deg2rad(20) * lift
-    yaw += -0.78 * ramp(t, 74, 83) + 0.94 * ramp(t, 83, 94)
+    yaw += -0.78 * ramp(t, 85, 91) + 0.94 * ramp(t, 91, 96)
     target[2] += 0.22 * dist * lift
-    if t > 90:
-        dip = ramp(t, 90, 106)
+    if t > 94:
+        dip = ramp(t, 94, 106)
         close = ramp(t, 104, 116)
-        dist *= np.exp(np.log(78 / 3400) * dip + np.log(11.6 / 78) * close)
+        dist *= np.exp(np.log(78 / 3400) * dip + np.log(18.5 / 78) * close)
         pitch += 0.32 * dip + 0.56 * close
-        yaw -= 0.86 * ramp(t, 93, 117)
+        yaw -= 0.86 * ramp(t, 94, 117)
         target = target * (1 - dip) + flower * dip
+    focal = 0.87
     if t > 120:
         depart = ramp(t, 120, 123.7)
-        travel = ramp(t, 121, 126)
-        approach = ramp(t, 123.7, 127.5)
+        travel = ramp(t, 121, 125.3)
+        approach = ramp(t, 123.7, 126.7)
         target = target * (1 - travel) + visitor_target * travel
-        dist += 76 * depart - 65 * approach
-        pitch += 0.36 * depart - 0.42 * approach
-        yaw -= 0.4 * travel
-    return target, dist, pitch, yaw, 0.87
+        # Settle over the corolla before leaving the growth camera. Keep the
+        # background outside both views during the coordinate-system change.
+        dist += 69.1 * depart
+        dist *= np.exp(np.log(8.0 / 87.6) * approach)
+        pitch += 0.36 * depart - 0.49 * approach
+        yaw += 1.10 * ramp(t, 123.7, 126.7)
+        focal += 0.65 * approach
+    return target, dist, pitch, yaw, focal

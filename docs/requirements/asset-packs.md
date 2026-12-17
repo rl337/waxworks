@@ -57,7 +57,7 @@ Workflow: [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL
   `workflow_dispatch` or an explicit local build command. Pushes, PRs and tags
   MUST NOT automatically publish objects. Ordinary tests may build temporary packs.
 - **PACK-09:** The manual workflow MUST default to artifact-only mode. Publication
-  requires selecting `publish`, a new `assets-vMAJOR.MINOR.PATCH` tag, successful
+  requires selecting `publish`, the reviewed report digest and a fresh per-production tag, successful
   checks and artifact checksum verification. Run only from this repository's main
   branch. Publish the tested source commit, never silently move an existing tag.
 
@@ -128,7 +128,14 @@ been performed during local implementation. GitHub execution remains unverified.
   reduction. Report compressed/uncompressed size, duplication and growth.
   Prefer scene tracks/instancing to per-frame geometry when faithful.
 
-Implementation pending: production recipes and exact dependency manifests must
-be extracted from the local maintained production sources. Existing container
-pack command and manual workflow are legacy until this migration is implemented
-and validated. The requirements above supersede legacy cumulative release scope.
+The manual production workflow uses scripts/production_release.py and
+scripts/pack_scene.py. First publication and intentional updates require
+review of the exact candidate report. A successful build alone does not
+establish visual acceptance. Third-party visual review, live GitHub
+publication and historical recovery remain separate evidence.
+
+- **PACK-18:** Annotate owned model and resource fields with Dependency.
+  Traverse configured values recursively in authored order, deduplicate shared
+  nodes by identity and stop at repeats while continuing sibling branches. Include dependencies in the requesting pack
+  without requiring duplicate membership. Compatibility alone is insufficient.
+  Resolve resource paths through the public production manager.

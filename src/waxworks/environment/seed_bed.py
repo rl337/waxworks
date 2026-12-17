@@ -6,6 +6,7 @@ import numpy as np
 
 from waxworks.environment.river_stones import topology
 from waxworks.models.detail import FullDetailObject
+from waxworks.models.exhibition import Exhibit, NativeView
 
 # Original physical soil study in linear RGB, including its exposure scale.
 SHADES = np.array(
@@ -41,6 +42,15 @@ def mineral_pigment(tint):
     return np.clip(mean * (1 + tint[..., None]), 0.015, 0.92)
 
 
+@Exhibit(
+    productions=("reed-bed",),
+    collections=("terrain",),
+    views=(
+        NativeView("above", "Overhead", 78),
+        NativeView("macro", "Macro · mineral grains", 65, padding=0.21),
+        NativeView("studio", "Three-quarter", 22, 25),
+    ),
+)
 @dataclass(frozen=True)
 class GrainBed(FullDetailObject):
     centers: np.ndarray

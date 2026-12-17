@@ -31,12 +31,17 @@ class ProjectActions:
         self.manager = manager
         self.handoffs = handoffs
 
-    def list(self) -> list[dict]:
+    def list(self, *, active: bool = False) -> list[dict]:
         """Inventory registered/unregistered sources without executing their code."""
         return [
             {k: v for k, v in row.items() if k != "manifest"}
             for row in self.manager.discover()
+            if not active or (row.get("active") and row["visibility"] != "external")
         ]
+
+    def set_active(self, ident: str, active: bool) -> dict:
+        """Write a preview flag by ID and return the selection. Invalid targets raise ValueError."""
+        return self.manager.set_active(ident, active)
 
     def status(self, ident: str | None = None) -> list[dict]:
         """Probe trusted configs independently, keeping ordinary inventory code-free.
@@ -99,10 +104,10 @@ class ProjectActions:
         )
 
     def init(
-        self, ident: str, title: str, author: str, visibility: str = "private"
+        self, ident: str, title: str, author: str, visibility: str = "private", kind: str = "study"
     ) -> dict:
         """Create a private-by-default scaffold; collisions/invalid inputs raise ValueError."""
-        return self.manager.create(ident, title, author, visibility)
+        return self.manager.create(ident, title, author, visibility, kind)
 
     def move(
         self,

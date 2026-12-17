@@ -3,10 +3,13 @@
 import json
 from dataclasses import asdict, dataclass, replace
 from math import cos, isfinite, radians, sin, sqrt, tau
+from typing import Annotated
 
 from waxworks.models.detail import FullDetailObject
+from waxworks.models.exhibition import Dependency, Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class StormCell(FullDetailObject):
     """Controls for a tilted updraft, its outflow and optical environment.
@@ -43,6 +46,8 @@ class StormCell(FullDetailObject):
     haze: float = 1
     billows: float = 0
     sun_strength: float = 1
+    mist_density: float = 1
+    dust_density: float = 1
 
     def __post_init__(self):
         if type(self.seed) is not int or not 0 <= self.seed < 2**32:
@@ -83,6 +88,8 @@ class StormCell(FullDetailObject):
             "haze",
             "billows",
             "sun_strength",
+            "mist_density",
+            "dust_density",
         ):
             if not 0 <= getattr(self, key) <= 2:
                 raise ValueError(key)
@@ -165,11 +172,12 @@ def condensation_height_km(temperature_c, dewpoint_c):
     return 0.125 * (temperature_c - dewpoint_c)
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class StormApproach:
     """Fixed-camera study. Seconds are atmospheric time, not playback time."""
 
-    initial: StormCell = StormCell(
+    initial: Annotated[StormCell, Dependency("Initial storm state")] = StormCell(
         base_km=1.625,
         depth_km=8.6,
         distance_km=23,
@@ -215,6 +223,7 @@ class StormApproach:
         return 0.72 - cell.base_km / (0.91125 * cell.distance_km)
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class SolarCycle:
     """Rotate the initial west-facing camera ray about Earth's polar axis."""
@@ -259,14 +268,15 @@ class SolarCycle:
         ), daylight
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class StormOpening(FullDetailObject):
     """Wide shot in screen seconds, before the zoom into the wet hollow."""
 
-    initial: StormCell = StormApproach().initial
+    initial: Annotated[StormCell, Dependency("Initial storm state")] = StormApproach().initial
     duration: int = 38
     rate: int = 40
-    solar: SolarCycle = SolarCycle()
+    solar: Annotated[SolarCycle, Dependency("Daylight cycle")] = SolarCycle()
 
     def sample(self, seconds):
         if not 0 <= seconds <= self.duration:
@@ -285,6 +295,7 @@ class StormOpening(FullDetailObject):
         return self.solar.lighting(cell, seconds * self.rate)[0]
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class LightningFlash(FullDetailObject):
     """A fixed source in camera-space km with an authored exposure envelope."""

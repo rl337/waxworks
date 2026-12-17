@@ -21,7 +21,8 @@ Use --mode spark-segment --seconds 0 for all 24 frames without references.
 For residency use --mode spark --seconds 62 70 for two excerpts, or
 --mode spark-segment --seconds 62 70 for two whole seconds. The worker
 loads the scene once, retains its allocations through the final encode
-and exits. No permanent service or remote files survive. Keep a batch
+and exits. Only spark-preview may retain a private compiled volume worker
+across jobs. The working directory is always temporary. Keep a batch
 in one section with at most 48 shutter samples. Full segments cover
 storm and growth. Other sections support sampled excerpts.
 
@@ -46,8 +47,11 @@ from waxworks.rendering.nvidia import JobTransport, _verified
 
 class SparkJob(JobTransport):
     worker = (
-        JobTransport.workspace
+        'preview_home="$HOME"\n' + JobTransport.workspace
         + """
+if (test -f preview-480 || test -f preview-1080) && test -f resident-storm; then
+  export WW_PREVIEW_CACHE="$preview_home/.cache/waxworks/reed-preview"
+fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 timeout 100 python3 -m pip --isolated install --disable-pip-version-check --no-cache-dir --only-binary=:all: --retries 1 --target "$d/deps" -q numpy==2.5.5 opencv-python-headless==5.1.0.95 imageio-ffmpeg==0.8.2 mechaharness==0.18.0 pyiv==1.1.1 Pillow==13.0.0 >&2
 export PYTHONPATH="$d/deps:$d/src"
@@ -73,6 +77,20 @@ def schedule(second, levels, segment=False):
             )
         return frames
     return list(range(first, first + 4)) if second < 38 else [first + 12, first + 13]
+
+
+def preview_frames(seconds, levels):
+    """Share one temporary deployment across contiguous full seconds of one shot."""
+    if not seconds or any(type(s) is not int or not 0 <= s < 228 for s in seconds):
+        raise ValueError("Choose preview seconds in the film")
+    if list(seconds) != list(range(seconds[0], seconds[-1] + 1)):
+        raise ValueError("Preview seconds must be contiguous")
+    if any(seconds[0] < s <= seconds[-1] for s in (38, 128, 198, 222)):
+        raise ValueError("Split preview at renderer changes")
+    frames = list(range(24 * seconds[0], 24 * (seconds[-1] + 1)))
+    if len(seconds) > 8 or sum(1 << levels[f] for f in frames) > 384:
+        raise ValueError("Split preview into at most eight seconds and 384 shutter samples")
+    return frames
 
 
 def batch(seconds, levels, segment=False):
@@ -134,8 +152,11 @@ def run(
     flags=(),
     resident=False,
     shutter_workers=None,
+    preview=False,
+    preview_height=480,
+    idle=None,
 ):
-    from reed_draft import ROOT
+    from reed_draft import ROOT, STORM_PLATE
     from reed_exposure import PLAN, detect
 
     if not seconds or ((profile or temporal) and len(seconds) != 1):
@@ -145,10 +166,16 @@ def run(
     host = NvidiaTarget(graph.inject(TimelineRenderer).spark_host).host
     if not host:
         raise ValueError("Missing SparkStation")
-    levels = detect()
+    if idle is not None:
+        from reed_exposure import load_plan
+        levels = load_plan()
+    else:
+        levels = detect()
     if segment and reference:
         raise ValueError("Full trial does not accept reference images")
-    frames = batch(seconds, levels, segment)
+    if preview and (reference or segment or temporal or profile or resident or shutter_workers):
+        raise ValueError('Preview jobs use their own delivery settings')
+    frames = preview_frames(seconds, levels) if preview else batch(seconds, levels, segment)
     if temporal or profile:
         frames = frames[:1]
     mac = None
@@ -193,11 +220,20 @@ def run(
             "storm_volume.c",
         )
     )
-    files.append(PLAN)
+    entries = {p.as_posix(): p.read_bytes() for p in files}
+    # Transfer relative archive members even when the host build is absolute.
+    build = graph.inject(TimelineRenderer).manager.workspace.root
+    entries[PLAN.relative_to(build).as_posix()] = PLAN.read_bytes()
     if any(29 * 24 <= f < 3072 for f in frames):
-        files.append(ROOT / "000911.png")
-    entries = {str(p): p.read_bytes() for p in files}
+        plate = ROOT / STORM_PLATE
+        entries[plate.relative_to(build).as_posix()] = plate.read_bytes()
     entries["frames.json"] = json.dumps(frames).encode()
+    if preview:
+        if preview_height not in (480,1080):
+            raise ValueError("Unsupported preview height")
+        entries[f"preview-{preview_height}"] = b"1"
+        if frames[0] < 38 * 24 or frames[-1] >= 222 * 24:
+            entries["resident-storm"] = b"1"
     if shutter_workers is not None:
         if shutter_workers not in (4, 8) or min(frames) < 38 * 24 or profile or temporal or segment:
             raise ValueError("Worker overrides require CPU scene frame trials")
@@ -228,9 +264,16 @@ def run(
     if profile:
         entries["profile"] = json.dumps(flags).encode()
     payload = SparkJob.pack(entries)
-    result = _verified(
-        SparkJob().run(host, payload, CoverageBudget(max_seconds=390), start)
-    )
+    job = SparkJob()
+    budget = CoverageBudget(max_seconds=390)
+    if idle is not None:
+        if not preview:
+            raise ValueError("Only preview jobs can be preempted")
+        from reed_idle import leased_worker
+        job.worker = leased_worker(job.worker, len(payload))
+        job.hold_input_open = True
+        budget.cancellation = idle
+    result = _verified(job.run(host, payload, budget, start))
     meta, clip = result.split(b"\n", 1)
     stats = json.loads(meta)
     stats.update(

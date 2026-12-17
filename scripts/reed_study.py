@@ -24,10 +24,9 @@ BOARD = (
     ("rgb = self.background.copy", "buffers"),
     ("self.draw_ground(", "field"),
     ("self.wing_transforms = []", "encounters"),
-    ("if t >= 21.6:", "background_bees"),
+    ("for i, route in enumerate(self.visits):", "background_bees"),
     ("self.strand_pixels =", "fur_coverage"),
     ("for rotation,", "wings"),
-    ("focus = np.linalg.norm", "focus_map"),
     ("size = max(1, W // 2)", "downsample"),
     ("if post:", "shadows"),
     ("rgb *= 1 - 0.38", "shadow_blend_and_tone"),
@@ -37,6 +36,7 @@ BOARD = (
 
 def observe(cycle, f, workers):
     from reed_growth import acceleration
+    from reed_metrics import measure_objects
     from reed_production import RETURN, VISITS
     from reed_profile import STAGES, track
     from reed_samples import samples
@@ -55,7 +55,7 @@ def observe(cycle, f, workers):
     tracing = (
         track(method, STAGES if growth else BOARD) if workers == 1 else nullcontext([])
     )
-    with pool, tracing as times:
+    with pool, tracing as times, measure_objects(method.__self__) as costs:
         cpu = time.process_time()
         start = time.perf_counter()
         image = cycle.frame(f)
@@ -74,6 +74,7 @@ def observe(cycle, f, workers):
         sha=hashlib.sha256(image.tobytes()).hexdigest(),
         stages=dict(sum(times, Counter()).most_common()),
         samples=times,
+        objects=costs.snapshot(),
         **cycle.stats,
     )
 
@@ -103,6 +104,6 @@ def study(seconds):
                 row = observe(cycle, f, n)
                 row["exact"] = seen.setdefault(f, row["sha"]) == row["sha"]
                 print(json.dumps(row), file=out, flush=True)
-                print({k: v for k, v in row.items() if k != "samples"}, flush=True)
+                print({k: v for k, v in row.items() if k not in ("samples","objects")}, flush=True)
                 if not row["exact"]:
                     raise RuntimeError("Same-host exposure changed")

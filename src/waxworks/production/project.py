@@ -9,6 +9,16 @@ from typing import Any
 from urllib.parse import urlsplit
 
 
+def _safe(path: Path, boundary: Path) -> Path:
+    """Reject every symlink component, including a nonexistent path's parents."""
+    if not path.is_relative_to(boundary):
+        raise ValueError(f"Path escapes workspace: {path}")
+    for part in (path, *path.parents):
+        if part.is_symlink():
+            raise ValueError(f"Symlinks are not managed: {part}")
+    return path
+
+
 def _text(value: object, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{name} must be nonempty text")
@@ -21,6 +31,9 @@ def relative_path(value: object) -> str:
     path = PurePosixPath(text)
     if (
         path.is_absolute()
+        or "$" in text
+        or any(part.startswith("~") for part in text.split("/"))
+        or any(ord(c) < 32 for c in text)
         or "\\" in text
         or ":" in text
         or any(p in ("", ".", "..") for p in text.split("/"))
@@ -33,6 +46,11 @@ _DISPOSABLE = {
     "build", "cache", "caches", ".cache", "__pycache__", ".pytest_cache",
     ".ruff_cache", ".mypy_cache",
 }
+
+
+def _scoped_path(value: object, scope: str) -> str:
+    """Strip only the expected parent token, never expand shell variables."""
+    return relative_path(_text(value, "path").removeprefix(f"${scope}/"))
 
 
 def _source_path(value: object) -> str:
@@ -68,6 +86,27 @@ class ProductionWorkspace:
     """
 
     root: Path
+
+    def __post_init__(self):
+        if not self.root.is_absolute() or ".." in self.root.parts:
+            raise ValueError("Expected an absolute workspace root without traversal")
+
+    def output_path(self, ident: str, relative: str = "") -> Path:
+        """Resolve a production output without creating directories or reading sources.
+
+        Workers with a staged input bundle can resolve the same layout as the host.
+        The manager additionally checks registration. Invalid IDs, traversal and
+        symlink ancestors raise ValueError.
+
+        >>> from pathlib import Path
+        >>> from waxworks.production.project import ProductionWorkspace
+        >>> w = ProductionWorkspace(Path.cwd().resolve())
+        >>> w.output_path("example", "$build/preview").relative_to(w.root).as_posix()
+        'build/productions/example/preview'
+        """
+        parent = self.root / "build" / "productions" / production_id(ident)
+        suffix = _scoped_path(relative, "build") if relative else ""
+        return _safe(parent / suffix, self.root)
 
     def directory(self, visibility: str) -> Path:
         """Return a production root for public/private, rejecting other scopes."""
@@ -113,6 +152,8 @@ class ProductionManifest:
             "publication",
         }
         optional = {
+            "gallery_release_order",
+            "active",
             "description",
             "card",
             "frame_rate",
@@ -128,6 +169,11 @@ class ProductionManifest:
             raise ValueError(
                 f"Manifest needs {sorted(required)}; unknown fields are rejected"
             )
+        order = data.get("gallery_release_order", 1)
+        if type(order) is not int or order < 1:
+            raise ValueError("gallery_release_order must be a positive integer")
+        if type(data.get("active", False)) is not bool:
+            raise ValueError("active must be a boolean")
         if data["schema"] != "waxworks.production/1":
             raise ValueError("Unsupported production schema")
         production_id(data["id"])
@@ -159,7 +205,7 @@ class ProductionManifest:
         }:
             raise ValueError("Unknown production path role")
         for path in paths.values():
-            _source_path(path)
+            _source_path(_scoped_path(path, "project"))
         if data["layout"] == "standard" and set(paths) != {
             "source",
             "assets",
@@ -213,7 +259,7 @@ class ProductionManifest:
         for item in inputs:
             if not isinstance(item, dict) or set(item) != {"path", "role", "sha256"}:
                 raise ValueError("Input needs path, role and sha256")
-            path = _source_path(item["path"])
+            path = _source_path(_scoped_path(item["path"], "project"))
             if path in seen or any(
                 part.startswith(".") or part.casefold() == "references"
                 for part in Path(path).parts

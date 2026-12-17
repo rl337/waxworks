@@ -66,6 +66,8 @@ def render(args):
         *root.glob("src/waxworks/environment/*.py"),
         root / "src/waxworks/models/detail.py",
         root / "src/waxworks/rendering/macro_lens.py",
+        root / "src/waxworks/rendering/macro_surface.py",
+        root / "src/waxworks/rendering/dielectric.py",
         timeline.manager.source("reed-bed", "project_config.py"),
     ]
     identity = dict(
@@ -158,7 +160,7 @@ def render(args):
             if t < 38:
                 return Image.fromarray(
                     take.composite_wide(
-                        np.asarray(storm(t * rate, samples=samples, seek=seek))
+                        np.asarray(storm(t * rate, samples=samples, seek=seek)), t
                     )
                 )
             if t < VISITS / FPS:

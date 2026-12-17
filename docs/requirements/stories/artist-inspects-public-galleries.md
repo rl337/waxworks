@@ -42,3 +42,59 @@ shows the production variant, provenance and download links.
 
 Pending evidence includes real production manifests, combined filters,
 pagination, viewer teardown, deterministic ageing and browser inspection.
+
+## GAL-09 · One model definition for reference and inspection
+
+As Dace, I can open a longneck, compare a new and exposed label, hold its
+seed fixed while moving between ages, and inspect the same glass at higher
+detail. Reset returns to the starting study. I can distinguish the optional
+study from the bare bottle shipped in the container GLB. A declared control
+must appear with the same defaults in pydoc, the detail page and pack source.
+
+## GAL-10 · Inspect and reuse a production decal
+
+As Dace, a packaging artist, I can inspect each original public label at full
+resolution, see its production and usage status, and try it on any compatible
+specimen. Switching labels preserves age and damage. Removing the label leaves
+bare stock. A tin never offers bottle artwork. Unsupported objects have no picker.
+Once loaded, switching between compatible designs must work even if the preview server stops.
+
+## GAL-11 · Scrub a living specimen
+
+As Dace, a botanical artist, I can open each of Reed Bed's five plant species,
+scrub its age in days, and return to the very same specimen. I can inspect
+a flowering shoot and its fruit close up and return to the whole plant at
+the same age. I see the scale and renderer and can distinguish a studio
+inspection from an original frame of the film.
+
+## GAL-12 · Curate a view and a build
+
+As Dace, a gallery curator, I can add an overhead camera to a family without
+changing a template. I can switch views at the same age and inspect inherited
+bottle crops. A Reed Bed gallery includes the bee, while a plants collection
+includes all declared public plants regardless of production. Unknown builds
+fail without writing output. Changing gallery membership cannot publish a
+private project or change the membership of an asset pack.
+The container pack filter shows exactly the public objects in that pack and
+clearing it restores all cards. I can build that selection directly.
+
+## GAL-13 · Understand a binding
+
+As Dace, I can read the annotation contract in pydoc, distinguish a compatible
+label from a required one, find the object that uses a sheet and browse
+the pack filter inherited from its parent.
+
+## GAL-03–08 · Compare production variants
+
+As Dace, I can intersect production, pack, collection and status on a
+shareable page, follow actual bindings in both directions and try compatible
+surfaces without changing the source. I can inspect the three First Light
+props, every scored Riverbed placement and Reed Bed wildlife and terrain.
+I can step through rig poses without starting an animation.
+
+### GAL-06–08 · Surface comparisons on production meshes
+
+As Dace I can change a supported finish on the same posed prop, keep my
+camera and pose, then restore the authored finish. Optional finishes remain
+outside Requires. I can compare Reed Bed grains at fixed positions through
+five moisture samples and inspect the soil's albedo, height and roughness.

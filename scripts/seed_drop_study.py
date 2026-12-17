@@ -4,13 +4,14 @@ import hashlib
 import json
 import math
 from dataclasses import replace
-from pathlib import Path
 from time import monotonic
 
 from waxworks.assets.meta_object import camera_parameters
 from waxworks.di import build_injector
 from waxworks.environment.retiming import RateCurve
 from waxworks.mesh_preview.container_mesh import Mesh, lathe
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
 from waxworks.rendering.material_study import ReferenceConfig, study_request
 from waxworks.rendering.render_contract import RenderService
 
@@ -134,4 +135,4 @@ def run(output):
 
 
 if __name__ == "__main__":
-    run(Path("build/productions/reed-bed/drop-study"))
+    run(ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/drop-study"))

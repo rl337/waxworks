@@ -11,13 +11,13 @@ enforces the whole-job timeout, verified result checksum and teardown.
 
 import struct
 import subprocess
-import time
 from contextlib import contextmanager
 from pathlib import Path
 
 
 class StormSession:
-    def __init__(self):
+    def __init__(self, output_size=(3840, 2160)):
+        self.output_size = output_size
         self.child = None
         self.shared = None
         self.groups = 0
@@ -53,24 +53,22 @@ class StormSession:
         )
         if not arch.isdigit():
             raise ValueError("Expected CUDA architecture")
-        start = time.perf_counter()
-        subprocess.run(
-            [
-                "/usr/local/cuda/bin/nvcc",
-                "-std=c++17",
-                f"-arch=sm_{arch}",
-                "-O3",
-                "--fmad=false",
-                "-Iscripts",
-                str(src),
-                "-ldl",
-                "-o",
-                "resident",
-            ],
-            check=True,
-            timeout=80,
-        )
-        elapsed = time.perf_counter() - start
+        from storm_binary_cache import build
+
+        command = [
+            "/usr/local/cuda/bin/nvcc",
+            "-std=c++17",
+            f"-arch=sm_{arch}",
+            "-O3",
+            "--fmad=false",
+            "-Iscripts",
+            str(src),
+            "-ldl",
+            "-o",
+            "resident",
+        ]
+        self.cache_trace = {}
+        elapsed, self.cache_status = build(command, self.output_size, self.cache_trace)
         self.guard()
         self.child = subprocess.Popen(
             ["./resident"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
@@ -80,7 +78,7 @@ class StormSession:
     def submit(self, entries, defines, shared, records, limit):
         if not 1 <= len(records) <= 8:
             raise ValueError("Invalid storm group")
-        size = 3840 * 2160 * 17 // 4
+        size = self.output_size[0] * self.output_size[1] * 17 // 4
         if size * len(records) + 4096 > limit:
             raise ValueError("Session exceeds reply budget")
         compiled = 0
@@ -131,7 +129,7 @@ class StormSession:
 @contextmanager
 def resident(device):
     """Keep CUDA state private to the lifetime of a single weather callback."""
-    device.stream = StormSession()
+    device.stream = StormSession(device.output_size)
     try:
         yield device.stream
     finally:

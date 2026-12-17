@@ -128,6 +128,7 @@ typedef struct {
     float drift_m_s,rise_m_s,tilt,rotation_rad_s,shelf_km;
     float anvil_km,flare_km,texture,bands,band_spacing_km;
     float background,opacity,rain,rain_offset_km,sun_x,sun_z,haze,billows,sun_strength;
+    float mist_density,dust_density;
 } Storm;
 static WW_DEVICE inline float extent(const Storm *cfg){
     return fmaxf(10.2f,cfg->distance_km+fmaxf(cfg->shelf_km,cfg->radius_km)+1);
@@ -312,23 +313,39 @@ void prepare_cluster(const float *p,const Storm *cfg,float *grid,float t,int wid
 }
 // Rebuild just the two precipitation slices bracketing ground level
 // for skipped frames. Use the same delayed parcel paths as the curtain.
+static void ground_slices(const float *p,const Storm *cfg,float *grid,float t){
+    int first=(int)(NZRAIN-7*cfg->base_km);
+    for(int k=first;k<=first+1;k++){
+        memset(grid+k*PLANE,0,PLANE*sizeof(float));
+        for(int side=-1;side<=1;side++)
+            paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,side<0?-2:side,1,NULL);
+    }
+}
+
+static float arrival(const Storm *cfg,const float *grid,float x,float y,float t){
+    float mass=sample_field(grid,x-cfg->center_km-.001f*cfg->drift_m_s*t,
+                            y-cfg->distance_km,-cfg->base_km,1);
+    return cfg->rain*mass/58;
+}
+
+// The seed is below the wide crop. Accumulate its world-space catchment
+// directly from the same ground slices, independent of camera resolution.
+void rain_patch(const float *p,const Storm *cfg,float *grid,float *total,
+                float y0,float t){
+    ground_slices(p,cfg,grid,t);
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
+        total[(j+1)*3+i+1]+=arrival(cfg,grid,i*.000048f,y0+j*.000048f,t);
+}
+
 void rain_contact(const float *p,const Storm *cfg,float *grid,float *water,
                   int w,int h,int top,float t,int rebuild){
-    if(rebuild){
-        int first=(int)(NZRAIN-7*cfg->base_km);
-        for(int k=first;k<=first+1;k++){
-            memset(grid+k*PLANE,0,PLANE*sizeof(float));
-            for(int side=-1;side<=1;side++)
-                paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,side<0?-2:side,1,NULL);
-        }
-    }
+    if(rebuild)ground_slices(p,cfg,grid,t);
     for(int j=top;j<h;j++){
         float v=(.72f-(j+.5f)/h)*.91125f;
         float y=.12f+12.88f*expf(-35*fmaxf(0,-v));
         for(int i=0;i<w;i++){
-            float x=((i+.5f)/w-.5f)*1.62f*y-cfg->center_km-.001f*cfg->drift_m_s*t;
-            float mass=sample_field(grid,x,y-cfg->distance_km,-cfg->base_km,1);
-            water[(j-top)*w+i]=cfg->rain*mass/58;
+            float x=((i+.5f)/w-.5f)*1.62f*y;
+            water[(j-top)*w+i]=arrival(cfg,grid,x,y,t);
         }
     }
 }
@@ -542,7 +559,7 @@ static WW_DEVICE float mist_light(const float *grid,const float *p,const Storm *
         float front=expf(-.38f*(dy+6.8f)*(dy+6.8f));
         float dust=front*sat(1-.006f*dx*dx)*ease(sat(1.5f-z*.64f))
                     *ease(sat((z+.16f)*5));
-        mist+=4.8f*dust;
+        mist=cfg->mist_density*mist+4.8f*cfg->dust_density*dust;
         if(mist<.001f)continue;
         mist*=1+.24f*noise(p,dx*.64f,dy*.54f,z*.8f+.002f*t);
         float optical=0;

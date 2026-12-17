@@ -1,6 +1,6 @@
 ---
 name: production-rendering
-description: Check shared build paths and cache independence. Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, rendering research triage and feature planning, render progress or failure diagnosis, audiovisual exports, and scene editions.
+description: Review high-resolution research iterations, matched renders and regressions. Check shared build paths and cache independence. Prepare, validate, benchmark, render or resume a local film, verify its soundtrack delivery, and archive its sources. Use for overnight rendering, Metal optimisation, rendering research triage and feature planning, render progress or failure diagnosis, audiovisual exports, and scene editions.
 ---
 
 # Production rendering
@@ -114,5 +114,88 @@ rejection. Distinguish that from actually running a full renderer rebuild.
 
 Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.
+
+## Research iteration review
+
+Apply [SCENE-11 through SCENE-13](../../../docs/requirements/reference-scene-workflow.md#iterative-reference-research)
+on every pass. Read the dated prediction before rendering. Preserve matched
+baseline and candidate settings for camera, light, seed, time, focus, shutter,
+sampling, resolution and backend. Identify the variable being tested and
+record deviations. Use high-resolution, high-detail views for acceptance.
+
+- Shape and behaviour · compare scale and support in a stationary view, then
+  follow the production camera through approach, contact, release and recovery
+  where applicable. Check between key poses for discontinuities.
+- Detail and parameters · compare defaults and meaningful extremes. Inspect
+  attachment, distortion and contact as controls change.
+- Macro · complete the checklist below for each object. Show why fallbacks
+  suffice when the feature is unresolved at delivery size.
+
+Record visual results, resource costs and any shared infrastructure issue
+per object. Label proxy diagnostics and unsupported paths explicitly. Repeat
+affected comparisons after fixes and return unresolved checks to the
+[iteration checklist](../parameterized-assets/SKILL.md#iteration-checklist-for-every-pass).
+
+## Reviewing macro detail
+
+Use [pass 3](../parameterized-assets/SKILL.md#pass-3--macro-detailing) for the
+reference observations and expected feature sizes. Compare the previous
+authored level and automatic macro with identical camera, shutter, lighting,
+seed, backend, samples and delivery resolution. Include frames approaching,
+crossing and leaving focus, plus an offscreen or heavily defocused case.
+Check both a still at delivery scale and the moving sequence for popping,
+shimmer, colour shifts, sliding detail and changes to the underlying shape.
+
+Record the visible gain, activation counts, end-to-end time and peak memory
+when available. Report missing measurements explicitly. Selection counts
+alone cannot establish a speedup. Keep the cheaper representation where
+the difference disappears through the lens. Feed discrepancies back to the
+earliest affected reference pass.
+
+### Per-object macro review checklist
+
+Repeat for **every object** gaining macro detail, even if its materials or
+renderer passed on a previous object. Keep a dated record in the object's
+notes. A shared renderer test cannot close another object's review.
+
+- [ ] For film work, define the shot limits and visible failure before
+  starting. Locate the strongest direct and indirect contributions at
+  delivery scale, including motion and defocus. Compare matched feature-off
+  frames where uncertain. Separate shot approval from reusable asset
+  research. Keep off-camera diagnostic refinements in the research backlog
+  unless they reveal a film-visible risk. Record exclusions and reopen
+  triggers alongside the relevant timecodes.
+- [ ] Before rendering, identify the exact object, variants, life stages and
+  features under review. For each, cite the reference ID and the observable
+  property to compare. When no suitable reference exists, write a falsifiable
+  prediction and failure condition **before** seeing the render. Record the
+  rationale and uncertainty. Keep later revisions alongside the original.
+- [ ] Select representative high-detail views of the whole object, attachments,
+  reverse surfaces and smallest visible features. Render at native delivery
+  resolution (UHD for Reed Bed), with final geometry, materials, effects and
+  sampling. Record dimensions, camera, focus, aperture, shutter, seed, time,
+  quality, backend and any deviations. Label diagnostic stills separately.
+  A proxy, upscale or isolated material swatch cannot substitute for this.
+- [ ] Inspect both the full composition and unscaled 1:1 crops. Compare each
+  observation with the cited reference or prior prediction. Record matches,
+  mismatches and unresolved items. Check focus transitions in motion.
+- [ ] For each interacting pair, name the caster and receiver. Lock camera,
+  exposure, pose, time and seed. Render opposing key directions and an
+  oblique light, then hide each caster separately and inspect the bare
+  receiver and unlit pigment. Compare matched crops and shadow differences.
+  Verify direction, contact, penumbra, release and motion across detail
+  changes. Check both mesh and painted receivers. A directional silhouette
+  that stays in a texture or remains after removal fails. Distinguish
+  ambient occlusion and physical marks such as wet soil or an indentation.
+  Record the views and any offscreen or transparent-caster limitations.
+- [ ] Reassess the shared infrastructure on this object. Inspect detail
+  selection and fallbacks, silhouette tessellation, texture attachment,
+  normal filtering, lighting, scattering, shadow edges, DOF, motion blur,
+  sampling, resource cost and backend support. Separate model errors from
+  renderer errors. Record the evidence even when no shared change is needed.
+- [ ] For discrepancies, isolate the cause, change the relevant layer, add
+  regression coverage and repeat the same views at identical settings. Check
+  previous objects affected by shared fixes. Retain before/after evidence
+  and cost deltas, including uncertainty. Mark incomplete reviews explicitly.
 
 For rendering changes, start with the [backend consistency checklist](../renderer-robustness/SKILL.md) before implementation and repeat it before promotion.

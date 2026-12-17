@@ -44,6 +44,15 @@ def _groups(p, tips, view, role):
         yield level,tips[indices]
 
 
+def flowering_age(poppy, day):
+    """The visit board and the rendered field must use the same branch."""
+    start = poppy.bloom_day
+    for delay in (7, 16):
+        if poppy.bloom_day + delay <= 142:
+            start = poppy.bloom_day + delay
+    return day - start
+
+
 def batches(layout, day, light, *, view=None,role=SceneRole.AUTO, foliage=True, heads=True):
     if day <= 5:
         return
@@ -51,12 +60,7 @@ def batches(layout, day, light, *, view=None,role=SceneRole.AUTO, foliage=True, 
     for k in range(20):
         base = roots[k::20]
         p = Poppy.sample(k)
-        # Select a flowering shoot from successive branches in this patch.
-        start = p.bloom_day
-        for delay in [7, 16]:
-            if p.bloom_day + delay <= 142:
-                start = p.bloom_day + delay
-        age = day - start
+        age = flowering_age(p, day)
         size = ramp(day, 5 + k % 4, 65 + k)
         if size <= 0:
             continue

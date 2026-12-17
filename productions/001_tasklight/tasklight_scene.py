@@ -6,6 +6,8 @@ kinematics, not skinning or a simulated spring mechanism. See reference_products
 """
 from __future__ import annotations
 
+from typing import Annotated
+from waxworks.models.exhibition import Dependency, Exhibit
 import math
 from dataclasses import dataclass
 
@@ -72,6 +74,7 @@ def _range(value, low, high, name):
         raise ValueError(f'{name} must be finite in [{low}, {high}]')
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Drawer(MeshObject):
     """Open-top drawer, moving towards the user (-Y); metres and normalized extension."""
@@ -101,6 +104,7 @@ class Drawer(MeshObject):
         ]
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class DrawerRails(MeshObject):
     """Paired telescoping slides: cabinet, half-travel carrier and drawer rail.
@@ -108,7 +112,7 @@ class DrawerRails(MeshObject):
     Estimated hardware; extension 0..1 gives 350 mm drawer travel. Each adjacent
     stage retains overlap at full extension. Centre drawer hangers attach to top.
     """
-    drawer: Drawer
+    drawer: Annotated[Drawer, Dependency("Fitted drawer")]
     tabletop_bottom_m: float
     suspended: bool = False
 
@@ -131,6 +135,7 @@ class DrawerRails(MeshObject):
         return parts
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class CordPose:
     """Artist-controlled hanging cable offsets in metres, not a dynamics solver."""
@@ -142,6 +147,24 @@ class CordPose:
         _range(self.curl_m,-.08,.08,'cord curl')
 
 
+@Exhibit(gallery=False)
+@dataclass(frozen=True)
+class LampPose:
+    """Authored hinge angles in degrees; intentionally conservative, non-certified limits."""
+    yaw_deg: float = -16.5
+    shoulder_deg: float = -20.
+    elbow_deg: float = 90.
+    shade_deg: float = 37.5
+    lit: bool = True
+
+    def validate(self):
+        for name,low,high in [('yaw_deg',-180,180),('shoulder_deg',-85,45),('elbow_deg',20,165),('shade_deg',0,80)]:
+            _range(getattr(self,name),low,high,name)
+        if type(self.lit) is not bool:
+            raise ValueError('lit must be boolean')
+
+
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class LampCord(MeshObject):
     """Cubic Bézier cable: base socket anchor, tabletop route, edge and hanging tail.
@@ -149,8 +172,8 @@ class LampCord(MeshObject):
     World-space anchors keep the edge fixed while the base yaw changes. Controls
     deform the hanging tail; cable length is not constrained or physics simulated.
     """
-    lamp_pose: LampPose | None = None
-    pose: CordPose = CordPose()
+    lamp_pose: Annotated[LampPose | None, Dependency("Optional lamp articulation")] = None
+    pose: Annotated[CordPose, Dependency("Cable motion")] = CordPose()
     tabletop_m: float = .7493
     edge_x_m: float = -.8397875
 
@@ -188,6 +211,7 @@ class LampCord(MeshObject):
         return [tube('power_cord','rubber',self.points(),.003,False)]
 
 
+@Exhibit(productions=("first-light",), packs=("first-light",), finish_roles=('paint', 'steel', 'chrome'))
 @dataclass(frozen=True)
 class IndustrialDesk(MeshObject):
     """Double-pedestal desk, origin floor centre; measured external envelope.
@@ -232,22 +256,7 @@ class IndustrialDesk(MeshObject):
         return parts
 
 
-@dataclass(frozen=True)
-class LampPose:
-    """Authored hinge angles in degrees; intentionally conservative, non-certified limits."""
-    yaw_deg: float = -16.5
-    shoulder_deg: float = -20.
-    elbow_deg: float = 90.
-    shade_deg: float = 37.5
-    lit: bool = True
-
-    def validate(self):
-        for name,low,high in [('yaw_deg',-180,180),('shoulder_deg',-85,45),('elbow_deg',20,165),('shade_deg',0,80)]:
-            _range(getattr(self,name),low,high,name)
-        if type(self.lit) is not bool:
-            raise ValueError('lit must be boolean')
-
-
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class LampFinish:
     """Paint colour as #RRGGBB sRGB; shared by base, arms and outer shade.
@@ -265,6 +274,7 @@ class LampFinish:
         return tuple(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in rgb)
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class TensionSpring(MeshObject):
     """Deforming coil between two eye pins; fixed turns/radius/wire thickness.
@@ -288,10 +298,11 @@ class TensionSpring(MeshObject):
         return [_orient(tube(self.name,'chrome',points,.001,False),self.start,self.end)]
 
 
+@Exhibit(productions=("first-light",), packs=("first-light",), finish_roles=('lamp_paint', 'chrome', 'reflector'))
 @dataclass(frozen=True)
 class Type75Lamp(MeshObject):
     """Type 75 reference study with a round base, flat links and driven spring yoke."""
-    pose: LampPose = LampPose()
+    pose: Annotated[LampPose, Dependency("Lamp articulation")] = LampPose()
     lower_length_m: float = .32
     upper_length_m: float = .31
 
@@ -372,6 +383,7 @@ class Type75Lamp(MeshObject):
 # Local compatibility for existing scene callers.
 TaskLamp = Type75Lamp
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class ScrewClosure(MeshObject):
     """Estimated 28 mm-style screw finish; not a certified packaging standard.
@@ -415,10 +427,11 @@ class ScrewClosure(MeshObject):
         return parts
 
 
+@Exhibit(productions=("first-light",), packs=("first-light",))
 @dataclass(frozen=True)
 class LabelledBottle(Bottle):
-    labels: tuple[SurfaceLabel, ...] = (ISSUES,)
-    liquid: LiquidFill | None = LiquidFill()
+    labels: Annotated[tuple[SurfaceLabel, ...], Dependency("Applied paper sheets in placement order")] = (ISSUES,)
+    liquid: Annotated[LiquidFill | None, Dependency("Optional bottle contents")] = LiquidFill()
 
     def mesh(self, segments=64):
         return super().mesh(segments)+[label.mesh(self) for label in self.labels]+(self.liquid.mesh(self,segments) if self.liquid else [])

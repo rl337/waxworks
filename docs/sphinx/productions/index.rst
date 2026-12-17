@@ -10,7 +10,17 @@ and audio editions belong on the same card, so an older film's link stays useful
 .. toctree::
    :maxdepth: 1
 
+   002-reed-bed
    001-riverbed
+
+**002 · Reed Bed** — A storm, a seed and a bumblebee share one continuous
+shot. Follow the camera from the clouds to a crack in the soil and back.
+The 3 minute 48 second film is in picture review.
+
+.. image:: ../_static/productions/002-reed-bed/003480.jpg
+   :alt: A bumblebee inside a California poppy.
+   :target: 002-reed-bed.html
+   :width: 100%
 
 **001 · Riverbed Resonance** — 3 minutes 36 seconds beside an abandoned
 riverside scaffold. Wind plays discarded bottles; rain turns glass and tins

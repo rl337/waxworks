@@ -112,3 +112,17 @@ Workflow: [production management](../../.cursor/skills/production-management/SKI
   injection from timeline support and device availability. Frame-producing
   projects MUST bind a TimelineRenderer and follow ROB-02. Verify with
   tests/test_project_config.py and tests/test_timeline_benchmark.py.
+
+- **PROD-14:** Projects MUST support an optional boolean active flag, defaulting
+  off for legacy sources. New films start active. Completion or archival overrides
+  activation. Idle previews MUST prioritise missing 480p work across both managed
+  roots before 1080p and retain cached results across activation changes.
+
+- **PROD-15:** Resolve filesystem references from configured absolute parents.
+  $project denotes the registered source directory and $build the production's
+  disposable output directory. The suffix MUST be a canonical relative POSIX
+  path. Existing role-relative names retain their implicit scope. Reject
+  absolute paths, traversal, symlinks, home and arbitrary variable expansion.
+  Source roles cannot select build storage. New JSON handoffs MUST reject
+  machine-local path keys and values, including nested provenance maps.
+  Preserve existing immutable receipts. URLs are not filesystem paths.

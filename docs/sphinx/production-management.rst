@@ -190,7 +190,7 @@ Record an authored camera interchange payload and export it::
 Replace example paths and parent keys with actual inspected artifacts. Parents
 must already be present in verified receipts. ``--clock``, ``--space`` and
 ``--parents`` accept inline JSON. ``--storage build`` selects a source path relative
-to the checkout's build directory. Record only explicit interchange payloads,
+to the production’s own build directory. Record only explicit interchange payloads,
 not entire render directories or downloaded references. Recording intentionally
 keeps a source snapshot even when the selected input was generated under build.
 
@@ -292,12 +292,12 @@ lack a timeline or a usable GPU. Inspect the timeline_renderer field and
 any injection_error separately.
 
 For production frames override get_timeline_renderer_class() to return a
-concrete TimelineRenderer. Give it the manifest project_id, frame_count
+concrete TimelineRenderer. Give it the manifest project_id
 and an injected ProductionManager. Its command() returns the worker path
 and invariant settings. The worker accepts --output, --selected-frames and
 --benchmark. Prepare one FrameScene and pass it to FrameActions.render.
 Keep scheduling out of the frame callback. A watcher also needs a trusted
-worker path. See the two public project_config.py files for examples.
+worker path. See the three public project_config.py files for examples.
 
 Run the same selection twice to check parity::
 
@@ -315,3 +315,49 @@ Its inspection binding uses Metal, while frame zero uses the NumPy masthead
 worker with reusable photon maps. A new backend tuning benefits only the
 worker paths that actually invoke it. See :doc:`renderer-optimizations`
 and :doc:`renderer-robustness` before enabling a new default.
+
+Active previews
+---------------
+
+Use ``waxworks projects init my-film --kind film --title "My film" --author Mina``
+for a new active film. The default kind is study. Studies, stills and older
+manifests without an explicit flag start inactive. Completion and archival
+suppress previews even when the stored flag is true.
+
+.. code-block:: console
+
+   waxworks projects list --active
+   waxworks projects activate my-film
+   waxworks projects deactivate my-film
+
+These commands edit or inspect production.json. Deactivation preserves previews.
+The user-started watcher must also be enabled with
+``python scripts/reed_idle.py enable``. Use ``status`` to inspect the last
+selection or ``pause`` to suspend all background previews. Only activate trusted
+projects. The worker loads Python bindings from active public and private sources.
+Each timeline can supply an idle_preview adapter. Missing support is reported
+in the queue status. At each batch boundary the worker rotates between projects
+with missing 480p frames before filling 1080p gaps. Foreground work takes priority.
+
+Portable production paths
+-------------------------
+
+Use $project for a registered source directory and $build for its disposable
+output directory. Both derive from the configured absolute workspace. Stable
+IDs keep outputs under build/productions even when the source directory moves.
+Existing unprefixed paths remain relative to their declared role.
+
+.. code-block:: console
+
+   waxworks projects build-path reed-bed '$build/preview/status.json'
+
+Quote literal tokens in the shell. Source roles accept $project/README.md
+and reject $build inputs. Artifact recording with --storage build takes a
+production-relative name such as $build/cues.json. Older callers that passed
+productions/ID/cues.json must remove the productions/ID prefix. Never persist
+an absolute local filename as a provenance key. Existing receipts stay intact.
+
+The project status command reports preview_capable when a timeline supplies
+a preview adapter. It does not open a device. A film normally inherits its
+frame count from duration_seconds times frame_rate, which must give a whole
+number of frames. A still has one frame. A study can supply its own bounds.

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import imageio_ffmpeg
 
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
 from waxworks.rendering.macro_lens import exposure
 
 WIDTH, HEIGHT, FPS = 640, 360, 24
@@ -152,4 +154,4 @@ def run(output):
 
 
 if __name__ == "__main__":
-    run(Path("build/productions/reed-bed/macro"))
+    run(ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/macro"))

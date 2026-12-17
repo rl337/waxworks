@@ -186,6 +186,7 @@
         "artist_inspects_public_galleries"
       ],
       "evidence": [
+        "tests/test_plant_gallery.py",
         "tests/test_action_acceptance.py"
       ],
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
@@ -252,6 +253,12 @@
         "tests/test_project_config.py"
       ],
       "limits": "Resolves the selected project config in pyiv without testing GPU availability."
+    },
+    {
+      "action": "ProjectActions.set_active",
+      "stories": ["librarian_manages_production_sources"],
+      "evidence": ["tests/test_action_acceptance.py", "tests/test_production_management.py"],
+      "limits": "Selection and completion only. Hardware scheduling requires a running watcher."
     },
     {
       "action": "ProjectActions.list",

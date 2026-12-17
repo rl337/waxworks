@@ -22,3 +22,7 @@ See [the exploration plan](../../living-environments.md) for evidence and open w
   Revisit an earlier pose and compare the resulting intersections.
 - Report CPU and Metal separately. Require device hit tests before claiming
   native parity. A rendered CPU preview cannot establish GPU performance.
+
+For LIVE-07, exercise the Metal trace command path offline with a simulated
+device. Check old and new paths after refit, topology changes and a failed
+submission followed by retry. Keep native results separate from simulation.

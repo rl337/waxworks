@@ -1,4 +1,7 @@
 """Local scene label components: metres, Z-up, editable SVG source."""
+from typing import Annotated
+from waxworks.models.exhibition import Dependency, Exhibit
+from waxworks.models.decals import label_bindings
 from waxworks.paths import repo_root
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
@@ -7,13 +10,15 @@ from pathlib import Path
 import math
 from waxworks.mesh_preview.container_mesh import Mesh
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class SvgArtwork:
     path: Path
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class SurfaceLabel:
-    artwork: SvgArtwork
+    artwork: Annotated[SvgArtwork, Dependency("Editable label sheet")]
     width_m: float = .065
     height_m: float = .078
     bottom_m: float = .025
@@ -41,4 +46,5 @@ class SurfaceLabel:
         delta=(math.atan2(y,x)-self.angle_rad+math.pi)%(2*math.pi)-math.pi
         return (.5+delta*(2.94*.0254/2)/self.width_m,1-(z-self.bottom_m)/self.height_m)
 
-ISSUES = SurfaceLabel(SvgArtwork(ProductionManager(ProductionWorkspace(repo_root())).source('first-light','assets/apothecary-labels/issues.svg')))
+_sheet = label_bindings()[0].label
+ISSUES = SurfaceLabel(SvgArtwork(ProductionManager(ProductionWorkspace(repo_root())).source(_sheet.production, _sheet.source)))

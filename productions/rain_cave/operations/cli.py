@@ -28,7 +28,7 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if script not in (ROOT/"scripts/reed_draft.py",ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script not in (ROOT/"scripts/reed_draft.py",ROOT/"scripts/reed_idle.py",ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
@@ -84,6 +84,15 @@ class TimelineRender(ProductionCommand):
             self.args.project, self.args.job_id, frames, benchmark=self.args.benchmark)
 
 
+class IdlePreview(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'idle-preview'
+    @classmethod
+    def get_description(cls):return 'Preview active production timelines'
+    def invocation(self):
+        return ROOT/'scripts/reed_idle.py',['work']
+
+
 class ReedDraft(ProductionCommand):
     @classmethod
     def get_name(cls):return 'reed-draft'
@@ -92,7 +101,7 @@ class ReedDraft(ProductionCommand):
     @classmethod
     def add_args(cls,parser):
         ProductionCommand.add_args(parser)
-        parser.add_argument('--mode',choices=('sky','film','proof','cycle','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'),required=True)
+        parser.add_argument('--mode',choices=('idle-preview','spark-preview','resolution-study','sky','film','proof','cycle','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'),required=True)
         parser.add_argument('--seconds',type=int,nargs='+',choices=range(228),metavar='SECOND')
         parser.add_argument('--reference')
         parser.add_argument('--shutter-workers',type=int,choices=(4,8))
@@ -109,7 +118,7 @@ class ReedDraft(ProductionCommand):
             if self.args.mode not in ('spark','hybrid'):raise ValueError('Reference requires spark or hybrid mode')
             args.extend(['--reference',self.args.reference])
         if self.args.seconds:
-            if self.args.mode not in ('motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'):raise ValueError('This mode does not accept seconds')
+            if self.args.mode not in ('spark-preview','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'):raise ValueError('This mode does not accept seconds')
             args.extend(['--seconds',*map(str,self.args.seconds)])
         return ROOT/'scripts/reed_draft.py',args
 
@@ -497,7 +506,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,ReedDraft,ReedVolume,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,IdlePreview,ReedDraft,ReedVolume,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

@@ -1,24 +1,18 @@
-name: Build or publish asset pack (manual)
-
+name: Production object packs (manual)
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: 'New asset release tag, e.g. assets-v0.1.0'
-        required: true
-        type: string
-      include_obj:
-        description: Include optional geometry-only OBJ exports
-        type: boolean
-        default: false
       publish:
-        description: Publish a GitHub release after checks (otherwise build artifact only)
+        description: Publish only new or changed packs after reviewing an artifact run
         type: boolean
         default: false
+      approval:
+        description: Exact SHA-256 of the reviewed report.json (required for publication)
+        required: false
+        type: string
 
 permissions:
   contents: read
-
 concurrency:
   group: asset-pack-release
   cancel-in-progress: false
@@ -26,11 +20,8 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'rl337/waxworks' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      RELEASE_TAG: ${{ inputs.release_tag }}
-      INCLUDE_OBJ: ${{ inputs.include_obj }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,79 +30,47 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version-file: .python-version
-      - name: Validate release identity
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ ! "$RELEASE_TAG" =~ ^assets-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo 'Use an assets-vMAJOR.MINOR.PATCH tag' >&2
-            exit 1
-          fi
-          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
-            echo 'Choose a new tag; existing releases are never overwritten' >&2
-            exit 1
-          fi
-      - run: python -m pip install -e '.[dev,docs]'
-      - name: Verify code, package and documentation
-        run: ./run_checks.sh
+      - run: python -m pip install -e '.[dev,docs]' -r scripts/gallery-requirements.txt -r productions/001_tasklight/requirements.txt
+      - run: ./run_checks.sh
         env:
           PYTHON: python
-      - name: Build selected release pack
-        shell: bash
+      - name: Rebuild accepted sources and compare both productions
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          args=(assets build-pack --output "build/asset-release/waxworks-$RELEASE_TAG.zip")
-          if [[ "$INCLUDE_OBJ" == 'true' ]]; then args+=(--include-obj); fi
-          waxworks "${args[@]}"
-          python - <<'PY'
-          import hashlib
-          import os
-          from pathlib import Path
-          root = Path('build/asset-release')
-          archive = root / f"waxworks-{os.environ['RELEASE_TAG']}.zip"
-          (root / 'SHA256SUMS').write_text(hashlib.sha256(archive.read_bytes()).hexdigest() + '  ' + archive.name + '\n')
-          (root / 'release-notes.md').write_text(
-              '# Waxworks container assets\n\nSix GLBs with PBR materials, editable source definitions, '
-              'generator snapshots, attribution and payload hashes.\n\n'
-              'Objects: CC BY 4.0. Included software: MIT.\n\n'
-              'Procedural grain/bump is source-only, not baked into GLB. Glass remains opaque. '
-              'No rig, animation, image textures or decals are authored in this pack. '
-              'Other catalog construction plans are excluded.\n\n'
-              f"Optional OBJ: {os.environ['INCLUDE_OBJ']}.\n"
-              f"Source commit: {os.environ['GITHUB_SHA']}.\n"
-              'Full Khronos-validator and third-party visual review remain unverified.\n')
-          PY
+          python -m scripts.production_release build/asset-release
+          echo '### Production pack review' >> "$GITHUB_STEP_SUMMARY"
+          sha256sum build/asset-release/report.json >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.packs | to_entries[] | "* \(.key) — \(.value.status), \(.value.bytes) bytes"' build/asset-release/report.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: asset-release
+          name: production-packs
           path: build/asset-release/
+          compression-level: 0
           if-no-files-found: error
 
   publish:
     if: inputs.publish && github.repository == 'rl337/waxworks' && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: ${{ inputs.release_tag }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
       - uses: actions/download-artifact@v4
         with:
-          name: asset-release
-          path: release
-      - name: Verify downloaded archive
-        working-directory: release
-        run: sha256sum --check SHA256SUMS
-      - name: Publish selected asset release
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh release create "$RELEASE_TAG" \
-            "release/waxworks-$RELEASE_TAG.zip" release/SHA256SUMS \
-            --repo "$GH_REPO" --target "$GITHUB_SHA" \
-            --title "Waxworks assets $RELEASE_TAG" \
-            --notes-file release/release-notes.md --latest=false
+          name: production-packs
+          path: build/asset-release
+      - name: Verify all receipts and upload drafts before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVAL: ${{ inputs.approval }}
+          PYTHONPATH: src
+        run: python -m scripts.production_release build/asset-release --publish-approved "$APPROVAL"

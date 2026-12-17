@@ -1,0 +1,1655 @@
+{
+  "schema": "waxworks.production/1",
+  "id": "reed-bed",
+  "title": "Reed Bed",
+  "author": "Richard Lee",
+  "kind": "film",
+  "status": "draft",
+  "active": false,
+  "duration_seconds": 228,
+  "frame_rate": 24,
+  "description": "A scarlet pimpernel grows, flowers and returns its seeds to the earth in one continuous shot.",
+  "licenses": {
+    "software": "MIT",
+    "artwork": "CC-BY-4.0"
+  },
+  "units": "metres",
+  "coordinates": "right-handed-z-up",
+  "layout": "legacy",
+  "paths": {
+    "source": "$project/project_config.py",
+    "notes": "$project/README.md"
+  },
+  "dependencies": [],
+  "references": [
+    {
+      "id": "soil-shrinkage",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2022-09/SSM-ch3.pdf#page=80",
+      "purpose": "Distinguish drying shrinkage in clay-bearing soil from loose sand"
+    },
+    {
+      "id": "soil-infill",
+      "permalink": "https://pubs.usgs.gov/of/1980/1232/report.pdf#page=26",
+      "purpose": "Repeated wetting, drying and sediment infill in mud cracks"
+    },
+    {
+      "id": "pebble-quartz",
+      "permalink": "https://gsi.gov.in/RockTextureAtlas/FluidInclusionMicrostructures/",
+      "purpose": "Quartz translucency and internal inclusions as mineral reference"
+    },
+    {
+      "id": "pebble-scattering",
+      "permalink": "https://graphics.stanford.edu/~henrik/uw-talk/",
+      "purpose": "Light transport below translucent surfaces"
+    },
+    {
+      "id": "pimpernel-tubercles",
+      "permalink": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html",
+      "purpose": "Stellate seed surface relief and reduced texture around the hilum"
+    },
+    {
+      "id": "pimpernel-stem-anatomy",
+      "permalink": "https://w3.biosci.utexas.edu/prc/K12/pages/Anagallis%20arvensis.html",
+      "purpose": "Stem cross section, attachments and leaf pairing"
+    },
+    {
+      "id": "pimpernel-margin",
+      "permalink": "https://vicflora.rbg.vic.gov.au/flora/taxon/81d00da9-aee0-4758-9d3e-eb312ed9bc95",
+      "purpose": "Glands restricted to the petal margin and persistent keeled calyx"
+    },
+    {
+      "id": "pimpernel-gland-heads",
+      "permalink": "https://upload.wikimedia.org/wikipedia/commons/8/89/The_Journal_of_microscopy_and_natural_science_%28IA_journalofmicrosc05post%29.pdf#page=178",
+      "purpose": "Historical dry mount showing stalk and pigmented tip of marginal glands"
+    },
+    {
+      "id": "macro-pimpernel",
+      "permalink": "https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Lysimachia+arvensis",
+      "purpose": "Habit, leaves, flowers and spherical fruit"
+    },
+    {
+      "id": "macro-draba",
+      "permalink": "https://missouriplants.com/Draba_verna_page.html",
+      "purpose": "Rosette, hair distribution, stalks and flattened fruit"
+    },
+    {
+      "id": "macro-worker",
+      "permalink": "https://www.ars.usda.gov/ARSUserFiles/20800500/BumbleBeeGuideWestern2012.pdf#page=10",
+      "purpose": "Worker anatomy across head, thorax, legs, wings and abdomen"
+    },
+    {
+      "id": "macro-hair-grass",
+      "permalink": "https://www.burkeherbarium.org/imagecollection/taxon.php?Taxon=Aira+praecox",
+      "purpose": "Fine blades and compact flowering head"
+    },
+    {
+      "id": "macro-bluegrass",
+      "permalink": "https://www.burkeherbarium.org/imagecollection/taxon.php?Taxon=Poa+annua",
+      "purpose": "Sheaths, blade shape and inflorescence"
+    },
+    {
+      "id": "macro-soil",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2022-10/Soil-Health-Campaign-Demonstration.pdf#page=18",
+      "purpose": "Aggregate structure and organic inclusions"
+    },
+    {
+      "id": "macro-wet-stone",
+      "permalink": "https://graphics.stanford.edu/~henrik/papers/egwr99/egwr99.pdf#page=3",
+      "purpose": "Wet porous substrate versus surface film"
+    },
+    {
+      "id": "macro-drops",
+      "permalink": "https://academic.oup.com/jxb/article/73/4/1155/6509732",
+      "purpose": "Impact, spreading and leaf response"
+    },
+    {
+      "id": "macro-poppy",
+      "permalink": "https://keyserver.lucidcentral.org/weeds/data/media/Html/eschscholzia_californica.htm",
+      "purpose": "Basal and upper leaves, buds, flowers and capsules"
+    },
+    {
+      "id": "macro-sprout",
+      "permalink": "https://keyserver.lucidcentral.org/weeds/data/media/Html/lysimachia_arvensis.htm",
+      "purpose": "Cotyledon shape and hairless surface"
+    },
+    {
+      "id": "macro-stem",
+      "permalink": "https://missouriplants.com/Anagallis_arvensis_page.html",
+      "purpose": "Stem and leaf surfaces"
+    },
+    {
+      "id": "macro-fur",
+      "permalink": "https://bumblebee.org/bodyHair.htm",
+      "purpose": "Branching and distribution of pollen-collecting hairs"
+    },
+    {
+      "id": "macro-grain",
+      "permalink": "https://pubs.usgs.gov/sir/2023/5062/sir20235062.pdf#page=25",
+      "purpose": "Quartz grain microrelief as a material analogue"
+    },
+    {
+      "id": "pimpernel-pollen",
+      "permalink": "https://www.paldat.org/pub/Anagallis_arvensis/304327",
+      "purpose": "Hydrated pollen diameter 21–25 micrometres and microreticulate surface"
+    },
+    {
+      "id": "pimpernel-filaments",
+      "permalink": "https://ucanr.edu/sites/default/files/2022-02/364167.pdf#page=28",
+      "purpose": "Hairy violet filaments in scarlet pimpernel"
+    },
+    {
+      "id": "draba-flower",
+      "permalink": "https://www.minnesotawildflowers.info/flower/spring-whitlow-grass",
+      "purpose": "Four cleft petals and clustered buds",
+      "download_url": "https://www.minnesotawildflowers.info/udata/r9ndp23q/pd/draba-verna-033018-17.jpg",
+      "cache_path": "references/reed-bed/draba-flower.jpg"
+    },
+    {
+      "id": "draba-sepals",
+      "permalink": "https://www.minnesotawildflowers.info/flower/spring-whitlow-grass",
+      "purpose": "Sepal profile and attachment",
+      "download_url": "https://www.minnesotawildflowers.info/udata/r9ndp23q/white/draba-verna-spring-whitlow-grass_0330_132942.jpg",
+      "cache_path": "references/reed-bed/draba-sepals.jpg"
+    },
+    {
+      "id": "draba-rosette",
+      "permalink": "https://www.minnesotawildflowers.info/flower/spring-whitlow-grass",
+      "purpose": "Basal leaf spacing and hairs",
+      "download_url": "https://www.minnesotawildflowers.info/udata/r9ndp23q/white/draba-verna-spring-whitlow-grass_0330_132804.jpg",
+      "cache_path": "references/reed-bed/draba-rosette.jpg"
+    },
+    {
+      "id": "draba-fruit",
+      "permalink": "https://www.minnesotawildflowers.info/flower/spring-whitlow-grass",
+      "purpose": "Flat fruits, stalk angles and maturation order",
+      "download_url": "https://www.minnesotawildflowers.info/udata/r9ndp23q/pd/draba-verna-033018-19.jpg",
+      "cache_path": "references/reed-bed/draba-fruit.jpg"
+    },
+    {
+      "id": "draba-seed",
+      "permalink": "https://www.minnesotawildflowers.info/flower/spring-whitlow-grass",
+      "purpose": "Seed outline and scale",
+      "download_url": "https://www.minnesotawildflowers.info/udata/r9ndp23q/pd/draba-verna-seed-16-1.jpg",
+      "cache_path": "references/reed-bed/draba-seed.jpg"
+    },
+    {
+      "id": "draba-habit",
+      "permalink": "https://www.minnesotawildflowers.info/flower/spring-whitlow-grass",
+      "purpose": "Flower stalk and rosette proportions",
+      "download_url": "https://www.minnesotawildflowers.info/udata/r9ndp23q/pd/draba-verna-033018-1.jpg",
+      "cache_path": "references/reed-bed/draba-habit.jpg"
+    },
+    {
+      "id": "pimpernel-sprout",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/",
+      "purpose": "Cotyledons and first opposite leaves",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/A/W-PR-AARV-SG.001.jpg",
+      "cache_path": "references/reed-bed/pimpernel-sprout.jpg"
+    },
+    {
+      "id": "pimpernel-habit",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/",
+      "purpose": "Branching near soil",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/A/W-PR-AARV-IF.001.jpg",
+      "cache_path": "references/reed-bed/pimpernel-habit.jpg"
+    },
+    {
+      "id": "pimpernel-flower",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/",
+      "purpose": "Corolla colour and centre",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/A/W-PR-AARV-FL.001.jpg",
+      "cache_path": "references/reed-bed/pimpernel-flower.jpg"
+    },
+    {
+      "id": "pimpernel-node",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/scarlet-pimpernel/",
+      "purpose": "Flower stalk relative to leaf pair",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/A/W-PR-AARV-MP.002.jpg",
+      "cache_path": "references/reed-bed/pimpernel-node.jpg"
+    },
+    {
+      "id": "poa-sprout",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/annual-bluegrass/",
+      "purpose": "Early folded shoots",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/P/W-GM-PANN-SG.001.jpg",
+      "cache_path": "references/reed-bed/poa-sprout.jpg"
+    },
+    {
+      "id": "poa-collar",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/annual-bluegrass/",
+      "purpose": "Blade bending at collar",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/P/W-GM-PANN-OK.016.jpg",
+      "cache_path": "references/reed-bed/poa-collar.jpg"
+    },
+    {
+      "id": "poa-clump",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/annual-bluegrass/",
+      "purpose": "Tuft structure and tiller directions",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/P/W-GM-PANN-MP.001.jpg",
+      "cache_path": "references/reed-bed/poa-clump.jpg"
+    },
+    {
+      "id": "poa-tip",
+      "permalink": "https://ipm.ucanr.edu/weeds-identification-gallery/annual-bluegrass/",
+      "purpose": "Prow-shaped tip in close-up",
+      "download_url": "https://ipm.ucanr.edu/PMG/IMAGES/P/W-GM-PANN-OK.012.jpg",
+      "cache_path": "references/reed-bed/poa-tip.jpg"
+    },
+    {
+      "id": "pimpernel-seeds",
+      "permalink": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html",
+      "purpose": "Seed proportions and asymmetry",
+      "download_url": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Images/Entity_key_images/Ana_arv6SeedGroupComp.jpg",
+      "cache_path": "references/reed-bed/pimpernel-seeds.jpg"
+    },
+    {
+      "id": "pimpernel-coat",
+      "permalink": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html",
+      "purpose": "Seed coat microrelief",
+      "download_url": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Images/Entity_key_images/Ana_arv6SeedCloseComp.jpg",
+      "cache_path": "references/reed-bed/pimpernel-coat.jpg"
+    },
+    {
+      "id": "pimpernel-capsule",
+      "permalink": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Html/fact_sheets/Ana-arv.html",
+      "purpose": "Ripe capsule equatorial separation line",
+      "download_url": "https://idtools.org/id/weed-tool/key/GrapeSeedKey/Media/Images/Entity_key_images/Ana_arv6FruitComp2.jpg",
+      "cache_path": "references/reed-bed/pimpernel-capsule.jpg"
+    },
+    {
+      "id": "aira-habit",
+      "permalink": "https://linnet.geog.ubc.ca/Atlas/Atlas.aspx?sciname=Aira+praecox",
+      "purpose": "Fine grass tuft proportions",
+      "download_url": "https://linnet.geog.ubc.ca/ShowDBImage/ShowImage.aspx?index=29440&size=StandardPhoto",
+      "cache_path": "references/reed-bed/aira-habit.jpg"
+    },
+    {
+      "id": "aira-drawing",
+      "permalink": "https://linnet.geog.ubc.ca/Atlas/Atlas.aspx?sciname=Aira+praecox",
+      "purpose": "Leaf architecture and culm scale",
+      "download_url": "https://linnet.geog.ubc.ca/Images/Drawings/PMPOA05030.jpg",
+      "cache_path": "references/reed-bed/aira-drawing.jpg"
+    },
+    {
+      "id": "pimpernel-gravity",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7725749/",
+      "purpose": "Gravity dispersal under the parent and delayed emergence"
+    },
+    {
+      "id": "pimpernel-stalk",
+      "permalink": "https://cornellbotanicgardens.org/plant/scarlet-pimpernel",
+      "purpose": "Curving fruit stalk, corolla scale and light response"
+    },
+    {
+      "id": "pimpernel-open",
+      "permalink": "https://www.jardibotanic-gombren.cat/docs/ANAGALLIS%20ARVENSIS.pdf",
+      "purpose": "Open capsule with seeds, figure 3"
+    },
+    {
+      "id": "pimpernel-count",
+      "permalink": "https://farmpep.net/sites/default/files/2022-02/The%20encyclopaedia%20of%20arable%20weeds%20%282018%20edition%29.pdf#page=158",
+      "purpose": "Seeds per flower and emergence season"
+    },
+    {
+      "id": "draba-sprout",
+      "permalink": "https://www2.dijon.inrae.fr/hyppa-a/erpve_ah.htm",
+      "purpose": "Cotyledon shape and dimensions of seeds"
+    },
+    {
+      "id": "draba-scale",
+      "permalink": "https://www.worldfloraonline.org/taxon/wfo-0000677261",
+      "purpose": "Fruit dimensions and plant height range"
+    },
+    {
+      "id": "pimpernel-opening",
+      "permalink": "https://www.snv.jussieu.fr/bmedia/Fruits/mouron.htm",
+      "purpose": "Paired capsules with separating lid",
+      "download_url": "https://www.snv.jussieu.fr/bmedia/Fruits/image/mouron-pixides.jpg",
+      "cache_path": "references/reed-bed/pimpernel-opening.jpg"
+    },
+    {
+      "id": "pimpernel-open-lid",
+      "permalink": "https://www.snv.jussieu.fr/bmedia/Fruits/mouron.htm",
+      "purpose": "Exposed contents and detached cap",
+      "download_url": "https://www.snv.jussieu.fr/bmedia/Fruits/image/mouron-pixide-ouverte.jpg",
+      "cache_path": "references/reed-bed/pimpernel-open-lid.jpg"
+    },
+    {
+      "id": "draba-profile",
+      "permalink": "https://missouriplants.com/Draba_verna_page.html",
+      "purpose": "Flower stalk relative to basal leaves",
+      "download_url": "https://missouriplants.com/images/Draba_verna_scale.jpg",
+      "cache_path": "references/reed-bed/draba-profile.jpg"
+    },
+    {
+      "id": "draba-buds",
+      "permalink": "https://missouriplants.com/Draba_verna_page.html",
+      "purpose": "Closed buds beside unfurled petals",
+      "download_url": "https://missouriplants.com/images/Draba_verna_inflorescence.jpg",
+      "cache_path": "references/reed-bed/draba-buds.jpg"
+    },
+    {
+      "id": "draba-valves",
+      "permalink": "https://missouriplants.com/Draba_verna_page.html",
+      "purpose": "Open fruit and seed arrangement",
+      "download_url": "https://missouriplants.com/images/Draba_verna_fruit2.jpg",
+      "cache_path": "references/reed-bed/draba-valves.jpg"
+    },
+    {
+      "id": "poa-panicle",
+      "permalink": "https://missouriplants.com/Poa_annua_page.html",
+      "purpose": "Branching of open seed head",
+      "download_url": "https://missouriplants.com/images/Poa_annua_inflorescence.jpg",
+      "cache_path": "references/reed-bed/poa-panicle.jpg"
+    },
+    {
+      "id": "poa-spikelet",
+      "permalink": "https://missouriplants.com/Poa_annua_page.html",
+      "purpose": "Overlapping florets at tip",
+      "download_url": "https://missouriplants.com/images/Poa_annua_spikelet.jpg",
+      "cache_path": "references/reed-bed/poa-spikelet.jpg"
+    },
+    {
+      "id": "bee-side",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Fuzzy profile and folded leg position",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/terrestris1.jpg",
+      "cache_path": "references/reed-bed/bee-side.jpg"
+    },
+    {
+      "id": "bee-tongue",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Mouthpart extension on another flower",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/terrestris2tongue.jpg",
+      "cache_path": "references/reed-bed/bee-tongue.jpg"
+    },
+    {
+      "id": "bee-load",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Hind leg pollen load and wing overlap",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/busy_on_bizzy1.jpg",
+      "cache_path": "references/reed-bed/bee-load.jpg"
+    },
+    {
+      "id": "bee-stance",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Foot placement and body pitch on another flower",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/busy_on_bizzy2.jpg",
+      "cache_path": "references/reed-bed/bee-stance.jpg"
+    },
+    {
+      "id": "bee-grip",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Underside grip during inverted visit",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/terrestris3.jpg",
+      "cache_path": "references/reed-bed/bee-grip.jpg"
+    },
+    {
+      "id": "bee-hindleg",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Pollen basket and flank fur",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/terrestris4.jpg",
+      "cache_path": "references/reed-bed/bee-hindleg.jpg"
+    },
+    {
+      "id": "bee-face",
+      "permalink": "https://www.animal.photos/insect3/bom-ter2.htm",
+      "purpose": "Antenna position and face against stamens",
+      "download_url": "https://www.animal.photos/insect3/bom-ter2_files/face_hypericum.jpg",
+      "cache_path": "references/reed-bed/bee-face.jpg"
+    },
+    {
+      "id": "aira-colony",
+      "permalink": "https://botanik-bochum.de/pflanzenbilder/Aira_praecox.htm",
+      "purpose": "Mature stand density",
+      "download_url": "https://botanik-bochum.de/web/sites/default/files/2021-02/Aira_praecox_BOStiepel_Ruhraue_260516_ja06_1.jpg",
+      "cache_path": "references/reed-bed/aira-colony.jpg"
+    },
+    {
+      "id": "aira-drying",
+      "permalink": "https://botanik-bochum.de/pflanzenbilder/Aira_praecox.htm",
+      "purpose": "Straw colours at dry stage",
+      "download_url": "https://botanik-bochum.de/web/sites/default/files/2021-04/Aira_praecox_Senne_050617_ja01.jpg",
+      "cache_path": "references/reed-bed/aira-drying.jpg"
+    },
+    {
+      "id": "aira-base",
+      "permalink": "https://botanik-bochum.de/pflanzenbilder/Aira_praecox.htm",
+      "purpose": "Sparse tufts on open ground",
+      "download_url": "https://botanik-bochum.de/web/sites/default/files/2021-02/Aira_praecox_ZecheHannover010609_ja04_0.jpg",
+      "cache_path": "references/reed-bed/aira-base.jpg"
+    },
+    {
+      "id": "aira-stalks",
+      "permalink": "https://botanik-bochum.de/pflanzenbilder/Aira_praecox.htm",
+      "purpose": "Mature stem spacing",
+      "download_url": "https://botanik-bochum.de/web/sites/default/files/2021-02/Aira_praecox_BOUnistr280610_ja02.jpg",
+      "cache_path": "references/reed-bed/aira-stalks.jpg"
+    },
+    {
+      "id": "aira-spikelets",
+      "permalink": "https://botanik-bochum.de/pflanzenbilder/Aira_praecox.htm",
+      "purpose": "Awn angles and spikelet overlap",
+      "download_url": "https://botanik-bochum.de/web/sites/default/files/2021-04/Aira_praecox_BOStiepel_Ruhraue_260516_ja10.jpg",
+      "cache_path": "references/reed-bed/aira-spikelets.jpg"
+    },
+    {
+      "id": "aira-blades",
+      "permalink": "https://botanik-bochum.de/pflanzenbilder/Aira_praecox.htm",
+      "purpose": "Slender blades and sheaths",
+      "download_url": "https://botanik-bochum.de/web/sites/default/files/2023-01/Aira_praecox_Senne_050616_ja07.jpg",
+      "cache_path": "references/reed-bed/aira-blades.jpg"
+    },
+    {
+      "id": "draba-green",
+      "permalink": "https://docs.botanik-bochum.de/pflanzenbilder/Erophila_verna.htm",
+      "purpose": "Young flat fruit",
+      "download_url": "https://docs.botanik-bochum.de/web/sites/default/files/2021-02/Erophila_verna_ja01_0.jpg",
+      "cache_path": "references/reed-bed/draba-green.jpg"
+    },
+    {
+      "id": "draba-partition",
+      "permalink": "https://docs.botanik-bochum.de/pflanzenbilder/Erophila_verna.htm",
+      "purpose": "Exposed seed rows on partition",
+      "download_url": "https://docs.botanik-bochum.de/web/sites/default/files/2021-02/Erophila_verna_HAT_ja06.jpg",
+      "cache_path": "references/reed-bed/draba-partition.jpg"
+    },
+    {
+      "id": "draba-spent",
+      "permalink": "https://docs.botanik-bochum.de/pflanzenbilder/Erophila_verna.htm",
+      "purpose": "Translucent partition after valve loss",
+      "download_url": "https://docs.botanik-bochum.de/web/sites/default/files/2021-02/Erophila_HERCrange050513_ho10_1.jpg",
+      "cache_path": "references/reed-bed/draba-spent.jpg"
+    },
+    {
+      "id": "draba-patch",
+      "permalink": "https://docs.botanik-bochum.de/pflanzenbilder/Erophila_verna.htm",
+      "purpose": "Rosette spacing",
+      "download_url": "https://docs.botanik-bochum.de/web/sites/default/files/2021-02/Erophila_verna_050117_ja11_0.jpg",
+      "cache_path": "references/reed-bed/draba-patch.jpg"
+    },
+    {
+      "id": "draba-basal",
+      "permalink": "https://docs.botanik-bochum.de/pflanzenbilder/Erophila_verna.htm",
+      "purpose": "Leaf order viewed from above",
+      "download_url": "https://docs.botanik-bochum.de/web/sites/default/files/2021-02/Erophila_verna_Geseke_011117_CB01_0.jpg",
+      "cache_path": "references/reed-bed/draba-basal.jpg"
+    },
+    {
+      "id": "draba-young",
+      "permalink": "https://docs.botanik-bochum.de/pflanzenbilder/Erophila_verna.htm",
+      "purpose": "Sparse rosette with emerging centre",
+      "download_url": "https://docs.botanik-bochum.de/web/sites/default/files/2021-02/Erophila_verna_agg_Geseke_040218_CB01_0.jpg",
+      "cache_path": "references/reed-bed/draba-young.jpg"
+    },
+    {
+      "id": "poa-head",
+      "permalink": "https://cals.cornell.edu/weed-science/weed-profiles/annual-bluegrass",
+      "purpose": "Flowering stem silhouette",
+      "download_url": "https://cals.cornell.edu/sites/default/files/styles/image_callout_standard/public/2022-02/annual-bluegrass-b.jpg?h=790be497&itok=tt6I9y-j",
+      "cache_path": "references/reed-bed/poa-head.jpg"
+    },
+    {
+      "id": "poa-juvenile",
+      "permalink": "https://cals.cornell.edu/weed-science/weed-profiles/annual-bluegrass",
+      "purpose": "Young blade arrangement at soil surface",
+      "download_url": "https://cals.cornell.edu/sites/default/files/styles/image_callout_standard/public/2022-02/annual-bluegrass-a.jpg?h=790be497&itok=25CkLmHM",
+      "cache_path": "references/reed-bed/poa-juvenile.jpg"
+    },
+    {
+      "id": "poa-turf",
+      "permalink": "https://cals.cornell.edu/weed-science/weed-profiles/annual-bluegrass",
+      "purpose": "Dense turf as upper bound for coverage",
+      "download_url": "https://cals.cornell.edu/sites/default/files/styles/image_callout_wide/public/2022-02/annual-bluegrass-c.jpg?h=29234840&itok=AykGhs2X",
+      "cache_path": "references/reed-bed/poa-turf.jpg"
+    },
+    {
+      "id": "bee-approach",
+      "permalink": "https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/buff-tailed-bumblebee/",
+      "purpose": "Airborne bee with tongue extended",
+      "download_url": "https://www.bumblebeeconservation.org/wp-content/uploads/2024/04/buff-tailed-bumblebee-flying-1024x732.jpg",
+      "cache_path": "references/reed-bed/bee-approach.jpg"
+    },
+    {
+      "id": "bee-castes",
+      "permalink": "https://www.bumblebeeconservation.org/learn-about-bumblebees/species-guide/buff-tailed-bumblebee/",
+      "purpose": "Compare worker markings with queen and male",
+      "download_url": "https://www.bumblebeeconservation.org/wp-content/uploads/2024/04/Buff-tailed-test-1-1024x692.jpg",
+      "cache_path": "references/reed-bed/bee-castes.jpg"
+    },
+    {
+      "id": "soil-damp",
+      "permalink": "https://polyhaven.com/a/brown_mud_03",
+      "purpose": "Dark clods and uneven damp surface study",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_03/brown_mud_03_diff_1k.jpg",
+      "cache_path": "references/reed-bed/soil-damp.jpg"
+    },
+    {
+      "id": "soil-crust",
+      "permalink": "https://polyhaven.com/a/dry_mud_field_001",
+      "purpose": "Dry crust breakup and colour variation",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_mud_field_001/dry_mud_field_001_diff_1k.jpg",
+      "cache_path": "references/reed-bed/soil-crust.jpg"
+    },
+    {
+      "id": "soil-grain",
+      "permalink": "https://polyhaven.com/a/sandy_gravel_02",
+      "purpose": "Sandy matrix and grain distribution",
+      "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandy_gravel_02/sandy_gravel_02_diff_1k.jpg",
+      "cache_path": "references/reed-bed/soil-grain.jpg"
+    },
+    {
+      "id": "bee-landing",
+      "permalink": "https://movie.biologists.com/video/10.1242/jeb.249380/video-2",
+      "purpose": "Moving artificial flower approach and touchdown test. No evidence of a pimpernel visit."
+    },
+    {
+      "id": "draba-kin-yukon",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8540741/#plants-10-02093-f001",
+      "purpose": "Draba verna from Draba yukonensis · Fig. 1A. Use the curved seedling axis and unfolding seed leaves as a pose between seed and rosette. Culture medium gives no soil resistance. Ignore culture timings and later treated shoots."
+    },
+    {
+      "id": "draba-kin-yellow",
+      "permalink": "https://www.minnesotawildflowers.info/flower/yellow-whitlow-grass",
+      "purpose": "Draba verna from Draba nemorosa. Compare flowering stem extension and fruit spacing. Keep the white cleft petals and basal leaves from the focal species."
+    },
+    {
+      "id": "pimpernel-kin-growth",
+      "permalink": "https://obv-na.fr/ofsa/ressources/6_conservation/Etude_Lysimachia_tyrrhenia_VF.pdf#page=49",
+      "purpose": "Lysimachia arvensis from Lysimachia tyrrhenia · PDF p. 49, printed p. 48. Use the two-seed-leaf pose, branching, first bloom, full bloom and early fruit as successive poses. Fit the existing pimpernel nodes and lidded fruit. Ignore calendar and final mat density."
+    },
+    {
+      "id": "aira-kin-detail",
+      "permalink": "https://threatenedtaxa.org/index.php/JoTT/article/download/2128/3688#page=3",
+      "purpose": "Aira praecox from Aira caryophyllea · panel B. Study awns, hairs and overlapping floret parts. Retain the compact head of early hair-grass. No bare grain or shedding sequence here."
+    },
+    {
+      "id": "aira-kin-stand",
+      "permalink": "https://ucanr.edu/sites/default/files/2017-04/260542.pdf#page=31",
+      "purpose": "Aira praecox from Aira caryophyllea · p. 31. Compare variation among flowering stems and mature heads for background clumps only. Avoid importing the open branching pattern."
+    },
+    {
+      "id": "poa-grain-direct",
+      "permalink": "https://idtools.org/seedimages/index.cfm?entityID=61364&packageID=2289",
+      "purpose": "Poa annua from Poa annua · direct seed reference. Use the actual annual bluegrass seed unit, including its enclosing floret, for the resting particle. No germination sequence."
+    },
+    {
+      "id": "poa-kin-seed",
+      "permalink": "https://idtools.org/seedimages/index.cfm?entityID=62757&packageID=2289",
+      "purpose": "Poa annua from Poa pratensis · seed comparison. Compare seed units and separate enclosing parts from the grain. Focal species takes precedence for shape and hair."
+    },
+    {
+      "id": "poa-kin-shedding",
+      "permalink": "https://minnesotawildflowers.info/grass-sedge-rush/kentucky-bluegrass",
+      "purpose": "Poa annua from Poa pratensis · Fruit section. Try straw colour, slight branch contraction and loss of individual florets leaving glumes. This is a written sequence. Release speed and whole-plant collapse remain open."
+    },
+    {
+      "id": "draba-family-rupture",
+      "permalink": "https://academic.oup.com/jxb/article/62/10/3289/478838",
+      "purpose": "Arabidopsis · Fig. 4. Separate swelling, coat rupture and first root emergence. Preserve the draba seed surface."
+    },
+    {
+      "id": "draba-family-emerge",
+      "permalink": "https://www.youtube.com/watch?v=bfi3iipTQo0",
+      "purpose": "Radish · soil cross-section video. Study anchoring, soil clearance and the upward turn. Omit the swollen storage root."
+    },
+    {
+      "id": "draba-family-pollen",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11880539/",
+      "purpose": "Oilseed rape · pollination. Use the stigma as the destination of deposited pollen. Internal development supplies no bee landing pose."
+    },
+    {
+      "id": "draba-family-petals",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10847506/",
+      "purpose": "Arabidopsis · petal loss. Study release at the petal base. Animate draba’s four cleft petals as four units."
+    },
+    {
+      "id": "draba-family-fruit",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3243326/",
+      "purpose": "Arabidopsis · fruit development. Use the relationship between valves, partition and seeds. Keep the short draba fruit and infer release speed separately."
+    },
+    {
+      "id": "draba-family-aging",
+      "permalink": "https://ir.xtbg.ac.cn/bitstream/353005/4841/1/Leaf%20Senescence.pdf#page=4",
+      "purpose": "Arabidopsis · Fig. 1a. Compare rosette ageing against standing stems across six ages. Do not assume synchronous collapse."
+    },
+    {
+      "id": "pimpernel-family-root",
+      "permalink": "https://purews.inbo.be/ws/portalfiles/portal/5612152/Jacquemyn_etal_2009_JEcol.pdf#page=17",
+      "purpose": "Primula vulgaris · Fig. 6, printed p. 828. Follow seed splitting, two root poses, separated seed leaves and true leaves. Bridge to the actual pimpernel seedling before branching. Soil displacement remains inferred."
+    },
+    {
+      "id": "pimpernel-direct-flowering",
+      "permalink": "https://academic.oup.com/aob/article/125/7/1127/5809287",
+      "purpose": "Direct species · Lysimachia arvensis Fig. 1. Move the initially offset stamens towards the pistil as the flower ages. Alignment alone does not establish pollen transfer."
+    },
+    {
+      "id": "pimpernel-family-bee",
+      "permalink": "https://resource.download.wjec.co.uk/vtc/2020-21/el20-21_1-2/download/student-answer.pdf#page=1",
+      "purpose": "Primula vulgaris · Fig. 8.1. Borrow the bee’s balance and approach angle only. Discard the deep flower tube and nectar pose. A visit to our flower remains speculative."
+    },
+    {
+      "id": "pimpernel-family-drop",
+      "permalink": "https://academic.oup.com/plphys/article-pdf/75/4/1090/35605359/plphys_v75_4_1090.pdf#page=1",
+      "purpose": "Cyclamen · pollination and corolla loss. Consider flower fading and release as separate cues. This study cannot settle exactly how the pimpernel corolla falls. Retain its own capsule lid reference."
+    },
+    {
+      "id": "grass-family-stages",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "purpose": "Spring wheat · illustrated development guide. Use seed root and emerging sheath, first blade, tillers, stem extension, enclosed head, flowering, filling and drying in order. Replace the cereal spike with each grass’s panicle."
+    },
+    {
+      "id": "grass-family-anthers",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13774876/",
+      "purpose": "Wheat · supplementary videos S1–S3. Review the staggered opening of florets and anther emergence. Use wind for pollen movement. Keep bluegrass juvenile in the main take."
+    },
+    {
+      "id": "grass-family-release",
+      "permalink": "https://nwpl.sec.usace.army.mil/static/plants/docs/2018/Grass_Slides.pdf#page=4",
+      "purpose": "Grass disarticulation · slide 4. Compare which parts remain on the stem after shedding. Use the Poa genus study for bluegrass. The exact Aira release unit remains unresolved."
+    },
+    {
+      "id": "grass-wheat-1",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat1.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-1.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 1 — spring wheat growth. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-2",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat2.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-2.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 2 — germinating wheat. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-3",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat3.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-3.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 3 — Wheat seedlings. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-4",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat4.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-4.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 4 — Seedling at the 2-leaf stage. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-5",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat5.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-5.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 5 — jointing. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-6",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat6.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-6.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 6 — Base of wheat plant. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-7",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat7.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-7.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 7 — plant at boot stage. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-8",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat8.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-8.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 8 — Head at flowering. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-9",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat9.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-9.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 9 — Kernel growth. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-10",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat10.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-10.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 10 — Kernels with Zadoks stage. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "grass-wheat-11",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+      "download_url": "https://extension.umn.edu/sites/extension.umn.edu/files/spring-wheat11.jpg",
+      "cache_path": "references/reed-bed/grass-wheat-11.jpeg",
+      "purpose": "Poaceae proxy only. Wheat study 11 — Head at around physiological maturity. Compare stage, never dimensions or timing."
+    },
+    {
+      "id": "soil-anchor",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753853/",
+      "purpose": "Root hairs and soil contact at a pore, maize Fig. 1",
+      "download_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/730f/4753853/66dffdb00f81/exbotj_erv560_f0001.jpg",
+      "cache_path": "references/reed-bed/soil-anchor.jpeg"
+    },
+    {
+      "id": "soil-sequence",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753853/",
+      "purpose": "Maize anchorage comparison at 1, 10 and 43 hours, Fig. 6",
+      "download_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/730f/4753853/68f95ae0d4a3/exbotj_erv560_f0006.jpg",
+      "cache_path": "references/reed-bed/soil-sequence.jpeg"
+    },
+    {
+      "id": "soil-meniscus",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6775086/",
+      "purpose": "Water between model glass beads, Fig. 3",
+      "download_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/ac64/6775086/f85ddde573bc/41598_2019_50653_Fig3_HTML.jpg",
+      "cache_path": "references/reed-bed/soil-meniscus.jpeg"
+    },
+    {
+      "id": "soil-deflection",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6775086/",
+      "purpose": "Root path with and without an obstruction, Fig. 5",
+      "download_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/ac64/6775086/2606d5eab83c/41598_2019_50653_Fig5_HTML.jpg",
+      "cache_path": "references/reed-bed/soil-deflection.jpeg"
+    },
+    {
+      "id": "soil-paths",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6775086/",
+      "purpose": "Root deviations and local moisture, Fig. 6",
+      "download_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/ac64/6775086/d14a7f53e862/41598_2019_50653_Fig6_HTML.jpg",
+      "cache_path": "references/reed-bed/soil-paths.jpeg"
+    },
+    {
+      "id": "soil-blocked",
+      "permalink": "https://crops.extension.iastate.edu/post/soil-crusting-and-sidewall-compaction-hidden-barriers-crop-establishment-and-early-root-growth",
+      "purpose": "Corn trapped under crust, Angie Rieck-Hinz, Iowa State",
+      "download_url": "https://crops.extension.iastate.edu/files/inline-images/IMG_0906-3.JPG",
+      "cache_path": "references/reed-bed/soil-blocked.jpeg"
+    },
+    {
+      "id": "soil-crusting",
+      "permalink": "https://blog-fruit-vegetable-ipm.extension.umn.edu/2020/06/managing-soil-crusting.html",
+      "purpose": "Surface crust study, University of Minnesota",
+      "download_url": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhml7yYCg81JwwRSGILOk25KSXiK3nX8PuwWPTCeEqgG9KWxjE_YdrD_c4r8lu4rZP6mGSd-FJWRqgG60q7qbE_S0_lXz6C-qLqYCfsjA_Dn281Nnz6FQ37ZPcjcg4Ej-CGH4iHj2axDGyG/s1600/100_1808.jpg",
+      "cache_path": "references/reed-bed/soil-crusting.jpeg"
+    },
+    {
+      "id": "soil-motion-1",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753853/",
+      "purpose": "Maize root anchoring time lapse S1 · anchored root enters soil",
+      "download_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4753853.1/supp_erv560_supplementary_video_S1.gif",
+      "cache_path": "references/reed-bed/soil-motion-1.gif"
+    },
+    {
+      "id": "soil-motion-3",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4753853/",
+      "purpose": "Maize root anchoring time lapse S3 · weak anchorage pushes seedling upward",
+      "download_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC4753853.1/supp_erv560_supplementary_video_S3.gif",
+      "cache_path": "references/reed-bed/soil-motion-3.gif"
+    },
+    {
+      "id": "soil-deformation",
+      "permalink": "https://www.ufz.de/export/data/458/304425_1-s2.0-S0016706125004549-main.pdf",
+      "purpose": "Maize CT displacement and strain, pp. 7–8. Compare sand with loam.",
+      "download_url": "https://www.ufz.de/export/data/458/304425_1-s2.0-S0016706125004549-main.pdf",
+      "cache_path": "references/reed-bed/soil-deformation.pdf"
+    },
+    {
+      "id": "soil-moisture",
+      "permalink": "https://nrcspad.sc.egov.usda.gov/DistributionCenter/pdf.aspx?productID=199",
+      "purpose": "USDA NRCS moisture guide, p. 3. Compare fine sand and loamy fine sand.",
+      "download_url": "https://nrcspad.sc.egov.usda.gov/DistributionCenter/pdf.aspx?productID=199",
+      "cache_path": "references/reed-bed/soil-moisture.pdf"
+    },
+    {
+      "id": "soil-bridges",
+      "permalink": "https://doi.org/10.1088/0953-8984/20/49/494236",
+      "purpose": "Liquid bridges and clusters between model grains"
+    },
+    {
+      "id": "soil-crust-process",
+      "permalink": "https://extension.umn.edu/agriculture/crop-production/small-grains/soil-crusting-and-emergence-problems",
+      "purpose": "Aggregate breakdown, drying and surface sealing"
+    },
+    {
+      "id": "soil-splash",
+      "permalink": "https://www.youtube.com/watch?v=bmRYYeIqT3w",
+      "purpose": "Water drop impact on sand. Motion lead for optional rain only."
+    },
+    {
+      "id": "soil-impact",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S2772375526003163",
+      "purpose": "Corn seed impact, Fig. 4. Compare bounce with rolling, not speeds or coefficients."
+    },
+    {
+      "id": "form-01",
+      "permalink": "https://ipm.ucanr.edu/PMG/A/W-PR-AARV-SG.001.html",
+      "purpose": "Compare seedling outline and first pair of pointed leaves."
+    },
+    {
+      "id": "form-02",
+      "permalink": "https://weedid.missouri.edu/weedinfo.cfm?weed_id=21",
+      "purpose": "Pimpernel shoot, runners and leaves. Opposite juvenile leaves and solitary flowers carried from leaf axils distinguish this plant."
+    },
+    {
+      "id": "form-03",
+      "permalink": "https://keyserver.lucidcentral.org/key-server/data/000d050f-080b-4702-8c0d-0504050f000a/media/Html/anagallisarvensis.htm",
+      "purpose": "Pimpernel bloom and shed petals. Five orange lobes surround five yellow stamens."
+    },
+    {
+      "id": "form-33",
+      "permalink": "https://floraseries.landcareresearch.co.nz/taxa/5a268e5a-608c-405e-81d3-86296a9e11b7",
+      "purpose": "Check pimpernel lobe proportions and gland-bearing margins."
+    },
+    {
+      "id": "form-06",
+      "permalink": "https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Draba+verna",
+      "purpose": "Spring draba. All leaves are basal."
+    },
+    {
+      "id": "form-32",
+      "permalink": "https://ag.missouristate.edu/PBTrewatha/Draba-verna.htm",
+      "purpose": "Compare the flattened oval draba fruit."
+    },
+    {
+      "id": "form-07",
+      "permalink": "https://identify.plantnet.org/k-southwestern-europe/species/Eschscholzia%20californica%20Cham./data/galleries",
+      "purpose": "California poppy. Separate the narrow capped bud, broad open dish and elongate fruit."
+    },
+    {
+      "id": "form-27",
+      "permalink": "https://www.smmflowers.org/bloom/ANF-descriptions/Eschscholzia_californica_UCLA_SantaMonicas.pdf#page=1",
+      "purpose": "Check California poppy flower diameter and hood before opening."
+    },
+    {
+      "id": "form-09",
+      "permalink": "https://extension.illinois.edu/grasses/annual-bluegrass-0",
+      "purpose": "Annual bluegrass. Poa has a keeled boat tip and a branched open head."
+    },
+    {
+      "id": "form-31",
+      "permalink": "https://keys.lucidcentral.org/keys/v3/AusGrass/key/AusGrass/Media/Html/POA/POAANN.HTML",
+      "purpose": "Compare open annual bluegrass panicles with compact Aira heads."
+    },
+    {
+      "id": "form-10",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/40019036/",
+      "purpose": "Bumblebee worker and visitors. The approach study identifies target centring, control of apparent expansion and reduced lateral slip as the flower moves."
+    },
+    {
+      "id": "form-11",
+      "permalink": "https://bumblebee.org/bodyLegs.htm",
+      "purpose": "Pollen from anther to basket. Loose body pollen is groomed and consolidated on the outer hind tibia."
+    },
+    {
+      "id": "form-28",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6485464/",
+      "purpose": "Trace transfer from body hairs to hind-leg baskets."
+    },
+    {
+      "id": "form-12",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0013795222001351",
+      "purpose": "Channel, soil crust and clods. Cracks can close and reroute over cycles."
+    },
+    {
+      "id": "form-13",
+      "permalink": "https://www.sciencedirect.com/science/article/abs/pii/S0341816223000498",
+      "purpose": "Sand and loose fines. Different soils lose different particle fractions during splash."
+    },
+    {
+      "id": "form-14",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3922984/",
+      "purpose": "Mesh pebbles. Corners can round before major axes shorten."
+    },
+    {
+      "id": "form-15",
+      "permalink": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025JF008842",
+      "purpose": "Painted pebbles. Some beds have little preferred orientation."
+    },
+    {
+      "id": "form-16",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2026-12/tn-sh-470-08-forestland-in-field-soil-health-assessment-fifsha-guide.pdf#page=15",
+      "purpose": "Twigs. Downed wood includes broken and shed material."
+    },
+    {
+      "id": "form-17",
+      "permalink": "https://rootbiome.tamu.edu/wp-content/uploads/sites/38/2015/06/2015-McCormack_et_al-Redefining-fine-root-improves-understanding-of-belowground-processes-New_Phytologist.pdf#page=3",
+      "purpose": "Root fragments. A fine fraction can include several branching orders."
+    },
+    {
+      "id": "form-18",
+      "permalink": "https://unsplash.com/photos/close-up-of-two-decaying-leaves-with-intricate-veins-sfbkORYR4z4",
+      "purpose": "Dead leaves. Loss of lamina can leave a continuous rib and laterals."
+    },
+    {
+      "id": "form-29",
+      "permalink": "https://study.sagepub.com/sites/default/files/200_science_investigations.pdf#page=99",
+      "purpose": "Compare soft tissue loss and the outline of residual leaf veins."
+    },
+    {
+      "id": "form-19",
+      "permalink": "https://infosys.ars.usda.gov/WindErosion/publications/pdf/Crop%20residue%20effects%20on%20aerodynamic%20processes%20and%20wind%20erosi.pdf#page=7",
+      "purpose": "Straw. Standing, lodged and loose straw have different exposure to wind."
+    },
+    {
+      "id": "form-20",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/25785859/",
+      "purpose": "Rain and splash. Moisture and surface water alter crown geometry and repeatability."
+    },
+    {
+      "id": "form-21",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0022169420313317",
+      "purpose": "Pools, films and runoff. A low pocket may fill locally before it connects to the next one."
+    },
+    {
+      "id": "form-22",
+      "permalink": "https://www.usgs.gov/publications/controls-alluvial-fan-long-profiles",
+      "purpose": "Terrain and horizon. A decrease in slope away from a sediment source can help explain gravel higher on a channel and fines in lower pockets."
+    },
+    {
+      "id": "form-23",
+      "permalink": "https://www.weather.gov/media/hgx/BasicSkywarn_2024.pdf#page=66",
+      "purpose": "Clouds and air. Separate the leading shelf, outflow and precipitation behind it."
+    },
+    {
+      "id": "form-24",
+      "permalink": "https://www.weather.gov/safety/lightning-science-dart-leaders",
+      "purpose": "Sun, moon and lightning. Repeated strokes can give a grounded flash several brightness peaks."
+    },
+    {
+      "id": "form-30",
+      "permalink": "https://assets.science.nasa.gov/content/dam/science/hpd/heat/nasa-helio-club/Educator%20Background%20Information_NASA%20Helio-Club_links%20updated%202026.pdf?emrc=6ae5abb46167c#page=16",
+      "purpose": "Check approximate solar opposition for a full moon."
+    },
+    {
+      "id": "form-25",
+      "permalink": "https://www.nesdis.noaa.gov/about/k-12-education/optical-phenomena/what-causes-rainbow",
+      "purpose": "Rainbow. The sun is behind the observer and rain ahead."
+    },
+    {
+      "id": "form12-03",
+      "permalink": "https://www.iplant.cn/foc/pdf/Anagallis.pdf#page=1",
+      "purpose": "Compare filament attachment to the corolla and persistence of the calyx."
+    },
+    {
+      "id": "form12-05",
+      "permalink": "https://mdc.mo.gov/discover-nature/field-guide/scarlet-pimpernel-poor-mans-weatherglass",
+      "purpose": "Distinguish branching stems, opposite leaf pairs and solitary flowers."
+    },
+    {
+      "id": "form12-05b",
+      "permalink": "https://dwr.org.in/Downloads/Books_and_Other_publications/Hand%20Book%20on%20-%20Weed%20Identification.pdf#page=57",
+      "purpose": "Distinguish branching stems, opposite leaf pairs and solitary flowers."
+    },
+    {
+      "id": "form12-11",
+      "permalink": "https://www.paloalto.gov/files/assets/public/v/1/utilities/webinars-and-workshops/pollinator-plants-10.19.24.pdf#page=21",
+      "purpose": "Check grooming, loose pollen attachment and the load on the hind tibia."
+    },
+    {
+      "id": "form12-11b",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5587100/",
+      "purpose": "Check grooming, loose pollen attachment and the load on the hind tibia."
+    },
+    {
+      "id": "form12-12",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12907374/",
+      "purpose": "Compare preferential wetting and retained crack traces through drying."
+    },
+    {
+      "id": "form12-13",
+      "permalink": "https://www.fao.org/4/t1765e/t1765e0d.htm",
+      "purpose": "Separate rain splash, downslope transport and deposition."
+    },
+    {
+      "id": "form12-19",
+      "permalink": "https://ia.cpuc.ca.gov/environment/info/esa/tl6975/pdf/Attachment10_SDGEBMPImplementationManual.pdf#page=103",
+      "purpose": "Check ground contact and direction of loose straw on rough ground."
+    },
+    {
+      "id": "form12-19b",
+      "permalink": "https://stormwater.pca.state.mn.us/erosion_prevention_practices_natural_and_synthetic_mulches",
+      "purpose": "Check ground contact and direction of loose straw on rough ground."
+    },
+    {
+      "id": "form12-21",
+      "permalink": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2004wr003800",
+      "purpose": "Test spill over a saddle and retained water in disconnected depressions."
+    },
+    {
+      "id": "form12-22",
+      "permalink": "https://pubs.usgs.gov/sir/2023/5145/sir20235145.pdf#page=42",
+      "purpose": "Compare local channels and the horizon through the change in scale."
+    },
+    {
+      "id": "form12-25",
+      "permalink": "https://www.hyperphysics.phy-astr.gsu.edu/hbase/atmos/rbowpri.html",
+      "purpose": "Verify antisolar placement, colour order and masking of rain behind terrain."
+    },
+    {
+      "id": "form13-11",
+      "permalink": "https://tib.flowcenter.de/mfc/medialink/3/ded2da8aeba501e5cdaa5153556df41edf6b344fa658f74df79d3078fbf73a2560/E1900.pdf#page=3",
+      "purpose": "Compare comb and press mechanics with the simplified brush stroke."
+    },
+    {
+      "id": "form13-13",
+      "permalink": "https://www.mdpi.com/2071-1050/12/1/157",
+      "purpose": "Separate impact detachment from subsequent runoff."
+    },
+    {
+      "id": "form13-13b",
+      "permalink": "https://www.sciencedirect.com/science/article/abs/pii/S0022169401005480",
+      "purpose": "Check sediment retention under overland flow."
+    },
+    {
+      "id": "detail21-02",
+      "permalink": "https://s3.amazonaws.com/assets.cce.cornell.edu/attachments/4453/crop_scout_guide.pdf?1416112887=#page=36",
+      "purpose": "Change curl and vein height separately"
+    },
+    {
+      "id": "detail21-03",
+      "permalink": "https://www.pcimh.gov.in/WriteReadData/RTF1984/Homeopathypart1.pdf#page=35",
+      "purpose": "Sweep hair spread and filament taper separately"
+    },
+    {
+      "id": "detail21-04",
+      "permalink": "https://www.worldfloraonline.org/taxon/wfo-0000533162",
+      "purpose": "Inspect a drying front and lid at release"
+    },
+    {
+      "id": "detail21-05",
+      "permalink": "https://apps.lucidcentral.org/plants_se_nsw/text/entities/lysimachia_arvensis.htm",
+      "purpose": "Compare the same patch approaching and receding"
+    },
+    {
+      "id": "detail21-06",
+      "permalink": "https://nzflora.info/factsheet/Taxon/Draba-verna.html",
+      "purpose": "Change thickness without changing length or the stalk attachment."
+    },
+    {
+      "id": "detail21-08",
+      "permalink": "https://www.nzflora.info/factsheet/Taxon/Aira-praecox.html",
+      "purpose": "Sweep half-width 0.15–0.25 mm with fixed seed"
+    },
+    {
+      "id": "detail21-09",
+      "permalink": "https://naturalhistory2.si.edu/botany/hawaiianflora/speciesdescr.cfm?genus=Poa&species=annua",
+      "purpose": "Vary fold and width at two ages"
+    },
+    {
+      "id": "detail21-10",
+      "permalink": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.0269-8463.2005.00946.x#page=3",
+      "purpose": "Test coat length independently of joints"
+    },
+    {
+      "id": "detail21-13",
+      "permalink": "https://nauticalcharts.noaa.gov/publications/docs/standards-and-requirements/specs/HSSD_2023-2-02.pdf#page=67",
+      "purpose": "Vary grain scale and seating"
+    },
+    {
+      "id": "detail21-14",
+      "permalink": "https://australian.museum/learn/minerals/gemstones/quartz/",
+      "purpose": "Compare clear, stained and opaque end members"
+    },
+    {
+      "id": "detail21-15",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/17119572/",
+      "purpose": "Match painted and mesh swatches"
+    },
+    {
+      "id": "detail21-16",
+      "permalink": "https://urbanforestrysouth.org/resources/literature/know-your-tree-biology/at_download/file#page=5",
+      "purpose": "Change taper and end slant"
+    },
+    {
+      "id": "detail21-17",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8518129/",
+      "purpose": "Vary burial and curvature while retaining a connected lateral"
+    },
+    {
+      "id": "detail21-18",
+      "permalink": "https://www.fao.org/fileadmin/user_upload/GSP/GSOBI-21/DAY2/PS1/15-16/1_Ika_Djukic_ID210.pdf#page=2",
+      "purpose": "Reduce margin width and inspect retained ribs"
+    },
+    {
+      "id": "detail21-19",
+      "permalink": "https://forages.oregonstate.edu/regrowth/grass-structures/function",
+      "purpose": "Compare broken culm and blade strips"
+    },
+    {
+      "id": "detail21-20",
+      "permalink": "https://ecommerce.sist.si/catalog/standards/clc/177b8aab-3116-42d6-92e5-98c27e43e0bd/en-iec-60721-2-2-2024",
+      "purpose": "Vary diameter and exposure"
+    },
+    {
+      "id": "detail21-21",
+      "permalink": "https://scholars.unh.edu/jel/532/",
+      "purpose": "Compare dry and ponded impacts"
+    },
+    {
+      "id": "detail21-22",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0034425726000829",
+      "purpose": "Vary wetness across the near/far boundary"
+    },
+    {
+      "id": "detail21-23",
+      "permalink": "https://www.ecmwf.int/sites/default/files/elibrary/2021/20198-ifs-documentation-cy47r3-part-vi-physical-processes.pdf#page=55",
+      "purpose": "Isolate dust and cloud contributions"
+    },
+    {
+      "id": "detail21-24",
+      "permalink": "https://cesar.esa.int/upload/201808/eratosthenescaude21mar2018_v2_03apr2018.pdf#page=21",
+      "purpose": "Vary apparent angle at fixed exposure"
+    },
+    {
+      "id": "detail21-25",
+      "permalink": "https://www.atmos.millersville.edu/~adecaria/ESCI340/esci340-Lesson13-Optics.pdf#page=6",
+      "purpose": "Independently trace entry, reflection and exit"
+    },
+    {
+      "id": "detail22-05",
+      "permalink": "https://www.pnwherbaria.org/florapnw/checklist/checklist.php?ID=106857&Taxon=Lysimachia+arvensis",
+      "purpose": "Colour varies among plants."
+    },
+    {
+      "id": "detail22-07",
+      "permalink": "https://www.smmflowers.org/mobile/ANF-descriptions/Eschscholzia_californica_UCLA_SantaMonicas.pdf#page=1",
+      "purpose": "A dished corolla sits on a persistent ribbed receptacle."
+    },
+    {
+      "id": "detail22-09",
+      "permalink": "https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/1/116482/files/2025/07/Gardner-Grass-ID.pdf#page=4",
+      "purpose": "Folded blades, boat tips and a membranous ligule accompany a distinct panicle."
+    },
+    {
+      "id": "detail22-10",
+      "permalink": "https://www.pollinator.org/pollinator.org/assets/generalFiles/BumbleBeeGuide2011.pdf#page=21",
+      "purpose": "Regional coat markings distinguish thorax and abdomen."
+    },
+    {
+      "id": "detail22-11",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13641893/",
+      "purpose": "Nectar is mixed into corbicular pollen."
+    },
+    {
+      "id": "detail22-12",
+      "permalink": "https://edepot.wur.nl/206459#page=48",
+      "purpose": "Clay shrinkage is three-dimensional."
+    },
+    {
+      "id": "detail22-13",
+      "permalink": "https://www.weather.gov.hk/en/education/earth-science/optical-phenomena/00362-why-does-wet-sand-look-darker-than-dry-sand.html",
+      "purpose": "Wet sand returns less light."
+    },
+    {
+      "id": "detail22-14",
+      "permalink": "https://www.mcdowellsonoran.org/wp-content/uploads/2020/01/Milky-Quartz-Vein-paper.pdf#page=36",
+      "purpose": "Inclusions scatter in milky quartz while iron-rich coatings stain surfaces."
+    },
+    {
+      "id": "detail22-18",
+      "permalink": "https://www.bgci.org/wp/wp-content/uploads/2022/08/IPSN-Guide-to-Damage-by-Leaf-eaters.pdf#page=4",
+      "purpose": "Skeletonised leaves retain veins."
+    },
+    {
+      "id": "detail22-21",
+      "permalink": "https://physics.aps.org/articles/v16/86",
+      "purpose": "Film thickness changes splash crowns."
+    },
+    {
+      "id": "detail22-22",
+      "permalink": "https://www.mdpi.com/2073-4441/12/11/3223",
+      "purpose": "Surface reflectance responds nonlinearly to moisture."
+    },
+    {
+      "id": "detail22-24",
+      "permalink": "https://www.aoc.nrao.edu/~smyers/courses/astro01/L7.html",
+      "purpose": "Partial occultation produces a penumbra."
+    },
+    {
+      "id": "detail23-05",
+      "permalink": "https://luontoportti.com/en/t/1819",
+      "purpose": "NatureGate provides the species reference."
+    },
+    {
+      "id": "detail23-10",
+      "permalink": "https://www.researchgate.net/publication/408721285_Wing_beat_sound_of_a_Buff-tailed_bumblebee_Bombus_terrestris",
+      "purpose": "An acoustic study reports 145–237 Hz."
+    },
+    {
+      "id": "detail23-14",
+      "permalink": "https://sandatlas.org/sands-with-hematitic-pigment/",
+      "purpose": "Hematite can colour sand surfaces."
+    },
+    {
+      "id": "detail23-21",
+      "permalink": "https://directives.nrcs.usda.gov/sites/default/files2/1719429486/Part%20646%20-%20Rangeland%20Processes%20Handbook%20Hydrology%20and%20Soil%20Erosion.pdf#page=57",
+      "purpose": "Surface sealing limits infiltration."
+    },
+    {
+      "id": "detail23-22",
+      "permalink": "https://agris.fao.org/search/es/records/65de3c064c5aef494fdb1a1f",
+      "purpose": "Observed nonlinear darkening supports a saturating response."
+    },
+    {
+      "id": "detail23-24",
+      "permalink": "https://www.nssl.noaa.gov/education/svrwx101/lightning/detection/",
+      "purpose": "NOAA distinguishes strokes from grouped flashes."
+    },
+    {
+      "id": "detail23-10-supplement",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/27638618/",
+      "purpose": "wing flexibility study"
+    },
+    {
+      "id": "detail23-24-supplement",
+      "permalink": "https://imagine.gsfc.nasa.gov/educators/programs/fermi/classroom/agn_guide.html",
+      "purpose": "NASA’s angular scale"
+    },
+    {
+      "id": "detail24-21",
+      "permalink": "https://extension.oregonstate.edu/catalog/em-9544-soil-plant-water-relationships",
+      "purpose": "Oregon State Extension for the Reed Bed storm transition."
+    },
+    {
+      "id": "detail24-21-crust",
+      "permalink": "https://www.climatehubs.usda.gov/sites/default/files/USHWF.pdf#page=109",
+      "purpose": "USDA field exercise for the Reed Bed storm transition."
+    },
+    {
+      "id": "detail24-24",
+      "permalink": "https://bpb-us-w2.wpmucdn.com/sites.coecis.cornell.edu/dist/f/396/files/2020/12/FDE14-Thunderstorms.pdf#page=22",
+      "purpose": "Cornell storm lecture for the Reed Bed storm transition."
+    },
+    {
+      "id": "detail24-24-rays",
+      "permalink": "https://www.pbr-book.org/4ed/Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm",
+      "purpose": "Physically Based Rendering for the Reed Bed storm transition."
+    },
+    {
+      "id": "macro31-01",
+      "permalink": "https://link.springer.com/content/pdf/10.1007/s00606-010-0374-2.pdf#page=5",
+      "purpose": "Raised seed cells carry finer striations."
+    },
+    {
+      "id": "macro31-02",
+      "permalink": "https://www.smmflowers.org/mobile/ANF-descriptions/Anagallis_arvensis_UCLA_SantaMonicas.pdf#page=1",
+      "purpose": "Corners run down from opposite leaves."
+    },
+    {
+      "id": "macro31-05",
+      "permalink": "https://plantscience.psu.edu/outreach/plant-id/broadleaf/scarlet-pimpernel",
+      "purpose": "Sprawling shoots bear salmon flowers."
+    },
+    {
+      "id": "macro31-07",
+      "permalink": "https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Eschscholzia+californica",
+      "purpose": "A spreading rim supports a solitary cup."
+    },
+    {
+      "id": "macro31-09",
+      "permalink": "https://s3.wp.wsu.edu/uploads/sites/2079/2015/06/Weed-Seedling-Identificaiton-Guide-Montana-Ext.pdf#page=74",
+      "purpose": "Compressed keeled sheaths support folded blades."
+    },
+    {
+      "id": "macro31-10",
+      "permalink": "https://mnfi.anr.msu.edu/pdfs/Michigan_Bumble_Bee_Atlas_Participant_Handbook_2024.pdf#page=10",
+      "purpose": "Worker face, cheek and lower mouthparts have distinct boundaries."
+    },
+    {
+      "id": "macro31-12",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2022-10/Soil%20Crusts.pdf#page=1",
+      "purpose": "Rain breaks aggregates and packs a crust."
+    },
+    {
+      "id": "macro31-13",
+      "permalink": "https://www.pnas.org/doi/pdf/10.1073/pnas.2407655121#page=2",
+      "purpose": "SEM shows grain-specific abrasion."
+    },
+    {
+      "id": "macro31-14",
+      "permalink": "https://www.mgs.md.gov/reports/RI_78.pdf#page=33",
+      "purpose": "Translucent grains coexist with darker opaque fragments."
+    },
+    {
+      "id": "macro31-16",
+      "permalink": "https://lss.fnal.gov/archive/test-tm/1000/fermilab-tm-1803.pdf#page=159",
+      "purpose": "Twig diagrams distinguish bark pores and inner pith."
+    },
+    {
+      "id": "macro31-17",
+      "permalink": "https://www.almonds.org/sites/default/files/tree_physiology_how_does_an_almond_tree_grow.pdf#page=68",
+      "purpose": "Fine roots hold soil near their hairs."
+    },
+    {
+      "id": "macro31-18",
+      "permalink": "https://menunkatuck.org/fallen-leaves-natures-fertilizer",
+      "purpose": "Skeletonised leaf litter retains veins."
+    },
+    {
+      "id": "macro31-19",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2022-10/Wetland%20Plants.pdf#page=7",
+      "purpose": "Grass culms can be hollow at the cut."
+    },
+    {
+      "id": "macro31-20",
+      "permalink": "https://stacks.cdc.gov/view/cdc/207307/cdc_207307_DS1.pdf#page=6",
+      "purpose": "A crown develops over a thin film."
+    },
+    {
+      "id": "macro31-21",
+      "permalink": "https://www.nature.com/articles/s41597-024-02925-w.pdf#page=2",
+      "purpose": "Bead menisci bridge neighbouring surfaces."
+    },
+    {
+      "id": "macro31-22",
+      "permalink": "https://rosap.ntl.bts.gov/view/dot/50016/dot_50016_DS1.pdf#page=110",
+      "purpose": "Micro-basins collect water and seed."
+    },
+    {
+      "id": "macro31-23",
+      "permalink": "https://cloudatlas.wmo.int/en/crepuscular-rays.html",
+      "purpose": "Dust and water reveal shafts through cloud gaps."
+    },
+    {
+      "id": "macro31-24",
+      "permalink": "https://science.nasa.gov/blogs/earth-matters/2016/11/09/ground-to-space-a-glittering-path-of-san-francisco-sunglint/",
+      "purpose": "Ripple orientation creates moving glints."
+    },
+    {
+      "id": "macro31-25",
+      "permalink": "https://openstax.org/books/college-physics/pages/25-5-dispersion-the-rainbow-and-prisms",
+      "purpose": "Internal reflection and dispersion separate colours in rain."
+    },
+    {
+      "id": "macro32-01",
+      "permalink": "https://ipm.ucanr.edu/PMG/A/W-PR-AARV-SD.001.html",
+      "purpose": "The seed reference shows a rough outline."
+    },
+    {
+      "id": "macro32-02",
+      "permalink": "https://lml-database.icimod.org/detail/lysimachia-arvensis",
+      "purpose": "The underside can carry brown dots and sparse hairs."
+    },
+    {
+      "id": "macro32-05",
+      "permalink": "https://ipm.ucanr.edu/PMG/A/W-PR-AARV-FL.001.html",
+      "purpose": "The flower photograph shows a distinct centre within a warm corolla."
+    },
+    {
+      "id": "macro32-07",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/29856474/",
+      "purpose": "The epidermal optics paper describes prismatic cells."
+    },
+    {
+      "id": "macro32-09",
+      "permalink": "https://www.landscapeprofessionals.org/images/lp/ToolkitsTraining/documents/TechnicalTips/PoaAnnua.pdf#page=1",
+      "purpose": "The boat-shaped tip distinguishes Poa."
+    },
+    {
+      "id": "macro32-10",
+      "permalink": "https://www.tandfonline.com/doi/pdf/10.1080/03036758.1981.10419447#page=5",
+      "purpose": "The compound-eye study supports a faceted optical surface."
+    },
+    {
+      "id": "macro32-12",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2022-10/Slaking.pdf#page=1",
+      "purpose": "Slaking breaks weak aggregates during wetting."
+    },
+    {
+      "id": "macro32-13",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0038080624000155",
+      "purpose": "Grain angularity varies independently of size."
+    },
+    {
+      "id": "macro32-14",
+      "permalink": "https://carbonado.app/whatstone/guides/how-to-identify-quartz/",
+      "purpose": "Quartz identification is a qualitative analogy for translucency."
+    },
+    {
+      "id": "macro32-16",
+      "permalink": "https://www.sfadendro.com/index.php/tree-identification/morphology-glossary/twig-morphology-surface",
+      "purpose": "Lenticels break the outer bark."
+    },
+    {
+      "id": "macro32-17",
+      "permalink": "https://industry.oregonwine.org/wp-content/uploads/OWS26-V1-Cole.pdf#page=19",
+      "purpose": "The soil diagram shows fine roots between aggregates."
+    },
+    {
+      "id": "macro32-18",
+      "permalink": "https://www.huntington.org/digital-classroom-resources/make-your-own-leaf-skeleton",
+      "purpose": "Leaf skeletons retain connected veins."
+    },
+    {
+      "id": "macro32-19",
+      "permalink": "https://lmpublicsearch.lm.doe.gov/lmsites/112377.pdf#page=125",
+      "purpose": "Hollow internodes are an analogy for culms."
+    },
+    {
+      "id": "macro32-21",
+      "permalink": "https://pubs.usgs.gov/pp/0402a/report.pdf#page=12",
+      "purpose": "The drainage study relates retained water to menisci."
+    },
+    {
+      "id": "macro32-22",
+      "permalink": "https://elibrary.asabe.org/abstract.asp?aid=42361",
+      "purpose": "Surface depressions can retain water."
+    },
+    {
+      "id": "macro32-24",
+      "permalink": "https://science.nasa.gov/earth/earth-observatory/the-science-of-sunglint-84333/",
+      "purpose": "Sunglint depends on the local reflecting slope."
+    },
+    {
+      "id": "macro32-25",
+      "permalink": "https://cloudatlas.wmo.int/en/primary-rainbow.html",
+      "purpose": "The WMO description cautions against reading the bow as seven isolated bands."
+    },
+    {
+      "id": "macro33-02",
+      "permalink": "https://plantevaernonline.dlbr.dk/cp/graphics/Name.asp?Language=en&NameID=2&TaskID=1",
+      "purpose": "The leaf description identifies reddish dots below."
+    },
+    {
+      "id": "macro33-06",
+      "permalink": "https://www.missouriplants.com/Draba_verna_page.html",
+      "purpose": "A basal rosette and branched hairs require separate framing."
+    },
+    {
+      "id": "macro33-07",
+      "permalink": "https://nph.onlinelibrary.wiley.com/doi/10.1111/nph.15229",
+      "purpose": "Prismatic epidermal cells call for a reflection that follows the ridges."
+    },
+    {
+      "id": "macro33-09",
+      "permalink": "https://www.corteva.com/us/products-and-solutions/turf-and-ornamental/lawn-and-landscape/lawn-and-landscape-library/weeds-101-annual-bluegrass.html",
+      "purpose": "The broader tip must remain legible in the same light as Aira."
+    },
+    {
+      "id": "macro33-10",
+      "permalink": "https://www.xerces.org/sites/default/files/2018-05/12-053_01_Western_BB_guide.pdf#page=11",
+      "purpose": "The hind-leg diagram separates the claw from the foot."
+    },
+    {
+      "id": "macro33-11",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12515428/",
+      "purpose": "The additional SEM study concerns stingless bees and informs setae placement only by analogy."
+    },
+    {
+      "id": "macro33-13",
+      "permalink": "https://popups.ulg.ac.be/0037-9395/index.php?format=print&id=6748",
+      "purpose": "Quartz grains have different surface histories."
+    },
+    {
+      "id": "macro33-14",
+      "permalink": "https://geominer.ca/guides/mineral-transparency-chart",
+      "purpose": "Quartz varies in transmission."
+    },
+    {
+      "id": "macro33-15",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/18231193/",
+      "purpose": "Wet reflectance is sensitive to scattering paths."
+    },
+    {
+      "id": "macro33-16",
+      "permalink": "https://yardandgarden.extension.iastate.edu/article/2005/4-20-2005/twigholes.html",
+      "purpose": "Lenticels are sparse bark pores."
+    },
+    {
+      "id": "macro33-17",
+      "permalink": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8318254/",
+      "purpose": "Root hairs retain soil."
+    },
+    {
+      "id": "macro33-19",
+      "permalink": "https://forages.oregonstate.edu/ssis/plants/plant-types/grasses",
+      "purpose": "Culms can be hollow between joints."
+    },
+    {
+      "id": "macro33-20",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S1359431122014442",
+      "purpose": "An impact crown can break into separate components."
+    },
+    {
+      "id": "macro33-21",
+      "permalink": "https://stax.strath.ac.uk/downloads/rj4305053?locale=en#page=40",
+      "purpose": "Surface tension supports a liquid bridge between grains."
+    },
+    {
+      "id": "macro33-22",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0016706117309047",
+      "purpose": "Rain alters surface roughness and crusts."
+    },
+    {
+      "id": "macro33-25",
+      "permalink": "https://lightcolourvision.org/rainbows/primary-rainbow/",
+      "purpose": "The primary bow requires sunlight entering and leaving drops after an internal reflection."
+    },
+    {
+      "id": "macro34-12",
+      "permalink": "https://directives.nrcs.usda.gov/sites/default/files2/1712930328/33930.pdf#page=33",
+      "purpose": "Use splash transport to predict fines settling in low pockets."
+    },
+    {
+      "id": "macro34-13",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/17816106/",
+      "purpose": "Grain microtexture motivates a raking-light test."
+    },
+    {
+      "id": "macro34-17",
+      "permalink": "https://www.sciencedirect.com/science/article/abs/pii/S0038071707001988",
+      "purpose": "Use adhering grains as a contact cue on fine roots."
+    },
+    {
+      "id": "macro35-13",
+      "permalink": "https://pubmed.ncbi.nlm.nih.gov/29727775/",
+      "purpose": "Quartz microtexture and grazing relief."
+    },
+    {
+      "id": "macro35-15",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0924203116301436",
+      "purpose": "Moisture and mineral reflectance."
+    },
+    {
+      "id": "macro35-16",
+      "permalink": "https://edis.ifas.ufl.edu/publication/FR296/pdf#page=8",
+      "purpose": "Twig cross section and pith."
+    },
+    {
+      "id": "macro35-18",
+      "permalink": "https://www.academia.edu/19037615/Evidence_for_insect_mediated_skeletonization_on_an_extant_fern_family_from_the_Upper_Triassic_of_China",
+      "purpose": "Skeletonisation and vein boundaries."
+    },
+    {
+      "id": "macro36-17",
+      "permalink": "https://nph.onlinelibrary.wiley.com/doi/10.1111/nph.17572",
+      "purpose": "Fine root branching and diameter."
+    },
+    {
+      "id": "macro37-03",
+      "permalink": "https://burkeherbarium.org/waflora/checklist.php?Taxon=Lysimachia+arvensis",
+      "purpose": "Scarlet pimpernel, petal margin and flowering behaviour."
+    },
+    {
+      "id": "macro37-11",
+      "permalink": "https://sfyl.ifas.ufl.edu/media/sfylifasufledu/pinellas/lawn-and-garden/The-Dirt-April-2024.pdf#page=17",
+      "purpose": "Bumblebee hind-leg basket and hair fringe."
+    },
+    {
+      "id": "macro39-10",
+      "permalink": "https://sicb.org/abstracts/touching-down-head-first-landing-strategies-of-bumblebees-in-variable-flow/",
+      "purpose": "Landing sequence and first contact under different flow conditions."
+    },
+    {
+      "id": "macro310-14",
+      "permalink": "https://www.hyperphysics.phy-astr.gsu.edu/hbase/geoopt/refr2.html",
+      "purpose": "Optical bending across a water boundary."
+    },
+    {
+      "id": "macro310-20",
+      "permalink": "https://www.sciencedirect.com/science/article/pii/S0894177725000871",
+      "purpose": "Impact on thin films."
+    },
+    {
+      "id": "macro310-21",
+      "permalink": "https://www.sciencedirect.com/science/article/abs/pii/S0032591026002937",
+      "purpose": "Capillary bridges in granular materials."
+    },
+    {
+      "id": "macro310-22",
+      "permalink": "https://www.ars.usda.gov/ARSUserFiles/60600505/RUSLE/RUSLE2_Science_Doc.pdf#page=173",
+      "purpose": "Surface roughness and depression storage."
+    },
+    {
+      "id": "macro311-12",
+      "permalink": "https://link.springer.com/article/10.1007/s11440-024-02347-3",
+      "purpose": "Soil opening and closure."
+    },
+    {
+      "id": "macro311-22",
+      "permalink": "https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-2-terrain-rendering-using-gpu-based-geometry",
+      "purpose": "Terrain transitions."
+    },
+    {
+      "id": "macro312-14",
+      "permalink": "https://pubs.usgs.gov/publication/sir20235062/full",
+      "purpose": "Mesh pebbles."
+    },
+    {
+      "id": "macro312-15",
+      "permalink": "https://graphics.ucsd.edu/~henrik/papers/egwr99/rendering_wet_materials_egwr99.pdf#page=2",
+      "purpose": "Painted grains."
+    },
+    {
+      "id": "macro313-12",
+      "permalink": "https://nrcspad.sc.egov.usda.gov/distributionCenter/pdf.aspx?productID=1363#page=199",
+      "purpose": "USDA Soil Survey Manual, granular surface and exposed quartz."
+    },
+    {
+      "id": "macro313-15",
+      "permalink": "https://www.usgs.gov/media/images/silica-sand-quartz-grain",
+      "purpose": "USGS silica sand quartz grain."
+    },
+    {
+      "id": "macro314-15",
+      "permalink": "https://www.nrcs.usda.gov/sites/default/files/2025-05/Field-Book-for-Describing-and-Sampling-Soils-Ver4.pdf#page=127",
+      "purpose": "Field Book, crack morphology."
+    },
+    {
+      "id": "macro314-14",
+      "permalink": "https://dev.epicgames.com/documentation/unreal-engine/contact-shadows-in-unreal-engine",
+      "purpose": "Epic Games contact shadow depth rays."
+    }
+  ],
+  "relocation": {
+    "ready": true,
+    "notes": "The timeline worker is resolved from the Waxworks workspace. No private media inputs."
+  },
+  "publication": {
+    "reviewed": true,
+    "notes": "Richard Lee / Waxworks. Original software MIT, original creative work CC BY 4.0. Reference links only. Excludes private exchanges, generated media and audio."
+  },
+  "card": "productions/002-reed-bed.html"
+}

@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 from waxworks.assets.asset_definition import AssetDefinition
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.dimension_expr import evaluate_dimension
 from waxworks.assets.parameter_spec import bind_parameters, numeric_values
+from waxworks.models.exhibition import Dependency, Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class ResolvedPart:
     """One primitive after expressions are evaluated. Sizes are full extents."""
@@ -33,13 +35,14 @@ class ResolvedPart:
         }
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class AssetInstance:
     """One bound asset. ``bounds_m`` is the axis-aligned union of its parts."""
 
     asset_id: str
     parameters: dict[str, Any]
-    parts: tuple[ResolvedPart, ...]
+    parts: Annotated[tuple[ResolvedPart, ...], Dependency("Bound geometry components")]
     bounds_min_m: tuple[float, float, float]
     bounds_max_m: tuple[float, float, float]
 

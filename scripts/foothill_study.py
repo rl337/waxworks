@@ -1,12 +1,14 @@
 """LIVE-08. Matched perspective colour keys for the Reed Bed landscape."""
 
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
+
 W, H = 1600, 900
-OUT = Path("build/productions/reed-bed/foothills")
+OUT = ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/foothills")
 Y, X = np.mgrid[:H, :W].astype("f")
 X /= W
 Y /= H

@@ -10,6 +10,8 @@ import numpy as np
 from waxworks.assets.meta_object import camera_parameters, shader_parameters
 from waxworks.environment.mesh_motion import MeshInterval, ray_vertices
 from waxworks.mesh_preview.container_mesh import Mesh, lathe, tube
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
 from waxworks.rendering.material_study import study_request
 from waxworks.rendering.metal_renderer import MetalRenderer
 from waxworks.rendering.python_renderer import PythonRenderer
@@ -405,4 +407,4 @@ def run(out):
 
 
 if __name__ == "__main__":
-    run(Path("build/productions/reed-bed/emergence"))
+    run(ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/emergence"))

@@ -23,6 +23,7 @@ typedef struct {
   int cells;
   float scales[3], focus, pupil;
   int dry_plain, flower_role, grass_role;
+  Vec rock_center, rock_radius;
 } View;
 static float sat(float x) { return fminf(1, fmaxf(0, x)); }
 static float smooth(float x) {
@@ -81,6 +82,36 @@ void lens_level(int w, int h, const float *sigma, Vec *result, int cols, int row
   }
 }
 
+// Independent signed pyramids leave a hard one-pixel contour where two
+// blurred surfaces meet. Reconstruct fractional coverage only at depth
+// jumps. Keep focused samples and continuous depth ramps unchanged.
+void lens_edges(int w,int h,const float *sigma,Vec *image,Vec *rows) {
+  if (w<3 || h<3) return;
+  for (int y=0;y<h;y++) {
+    Vec *out=rows+w*(y%2);
+    for (int x=0;x<w;x++) {
+      int k=y*w+x;
+      Vec c=image[k];
+      float s=sigma[k];
+      if (fabsf(s)>.35f && x>0 && x<w-1 && y>0 && y<h-1) {
+        const int offsets[4]={-1,1,-w,w};
+        Vec delta={0};
+        for(int a=0;a<4;a++) {
+          int j=k+offsets[a];
+          float t=sigma[j];
+          float coverage=smooth((fminf(fabsf(s),fabsf(t))-.35f)/.85f);
+          float jump=smooth((fabsf(s-t)-.5f)/1.5f);
+          delta=add(delta,mul(sub(image[j],c),.16f*coverage*jump));
+        }
+        c=add(c,delta);
+      }
+      out[x]=c;
+    }
+    if(y) for(int x=0;x<w;x++) image[(y-1)*w+x]=rows[((y-1)%2)*w+x];
+  }
+  for(int x=0;x<w;x++) image[(h-1)*w+x]=rows[((h-1)%2)*w+x];
+}
+
 static Vec project(View *v, Vec p) {
   Vec u = sub(p, v->eye);
   float d = dot(u, v->front), s = v->f / fmaxf(d, .001f);
@@ -92,7 +123,7 @@ static Vec project(View *v, Vec p) {
 #endif
 typedef struct {
   Vec center, rgb;
-  float scale, detail, fine;
+  float scale, detail, fine, clarity, depth_ratio;
 } Stone;
 static Vec stone_light(View *, const Stone *, Vec, int, int, float);
 static inline void raster_surface(View *v, Vertex a, Vertex b, Vertex c, const Stone *stone, int spans) {
@@ -204,6 +235,23 @@ typedef struct {
   Vec p, rgb, n;
   float cover, pool, fertility;
 } Ground;
+
+// Same triangles, depth test and perspective interpolation as terrain_bands.
+// The stationary storm camera needs just the retention channel, once per view.
+void basin_pass(View *v, int nx, int ny, const Ground *g) {
+  Vertex *lines = malloc(2 * nx * sizeof(Vertex));
+  for (int j = 0; j < ny; j++) {
+    Vertex *row = lines + (j % 2) * nx, *prev = lines + (1 - j % 2) * nx;
+    for (int i = 0; i < nx; i++, g++) {
+      row[i] = (Vertex){project(v, g->p), {g->pool, 0, 0}};
+      if (i && j) {
+        triangle(v, prev[i - 1], prev[i], row[i - 1]);
+        triangle(v, row[i - 1], prev[i], row[i]);
+      }
+    }
+  }
+  free(lines);
+}
 // Resolve fractures in world space even where the mesh is too coarse
 // to represent their depth. Filter narrow seams by projected pixel size.
 static float jitter(uint32_t v) {
@@ -229,38 +277,117 @@ static float cavities(Vec p, float weight, Vec *normal) {
   return 1 + weight * fall * (.84f - 1.48f * fall);
 }
 
+// Thin-grain approximation in mm. Redistribute a bounded fraction of the
+// directional term into a broad lobe and attenuate backlight along the
+// local chord. Effective coefficients are artistic estimates for quartz.
+// Shared response anchors for lithic, stained and milky grains. Pale
+// fraction is a proxy inferred separately from each representation.
+// Stable grain keys travel with the mesh through culling and deformation.
+// Split the bed palette's 19% warm and 5% pale populations from opaque grit.
+// Keys 0..2 are explicit reference specimens. Generated keys start at 3.
+typedef struct { float clarity, depth_ratio, value; } Mineral;
+static Mineral mineral(uint32_t key) {
+  float u=jitter(key);
+  if(key<3) return (Mineral){(float[]){0,.24f,.78f}[key],.82f,1};
+  int kind=u<.76f ? 0 : (u<.95f ? 1 : 2);
+  float wear=.65f+.35f*jitter(key+7919u);
+  return (Mineral){(float[]){0,.24f,.78f}[kind],wear,(float[]){.95f,1.08f,1.46f}[kind]};
+}
+
+static float optical_path(float diameter, float cosine, float ratio) {
+  return diameter*fmaxf(.07f,fabsf(cosine))*ratio;
+}
+
+float soil_reflectance(float wet) {
+  // Normalised water coverage, pinned to the established wet and dry values.
+  wet=sat(wet);
+  return 1-.57f*wet*(1.35f-.35f*wet);
+}
+
+float mineral_scatter(float incident, float thickness, float clarity, float exposed) {
+  float amount=sat(clarity)*sat(exposed);
+  float attenuation=expf(-fmaxf(0,thickness)/.105f);
+  float diffuse=sat(incident);
+  float wrapped=sat((incident+.38f)/1.38f);
+  return amount*attenuation*(.48f*(wrapped-diffuse)+.78f*sat(-incident));
+}
+
+// Continuous stone-local mineral inclusions. Shear the cavity lattice
+// without changing the optical chord or moving the contact silhouette.
+static float earth_noise(float a, float b);
+static float stone_matrix(Vec local, float weight, float fine, Vec *n) {
+  float a=earth_noise(local.x*.83f+local.z*.51f,local.y*.75f);
+  float b=earth_noise(local.y*.96f+local.x*.32f,local.z*.87f);
+  float c=earth_noise(local.z*1.2f-local.y*.36f,local.x*1.17f);
+  Vec warped=add(local,(Vec){b,c,a});
+  float shade=cavities(warped,.62f*weight,n);
+  if(fine>0) {
+    Vec chip=add(mul(warped,2.7f),(Vec){9,5,3});
+    shade*=cavities(chip,.69f*fine,n);
+    float x=earth_noise(chip.y,chip.z+chip.x*.61f);
+    float y=earth_noise(chip.z,chip.x-chip.y*.42f);
+    float z=earth_noise(chip.x,chip.y+chip.z*.38f);
+    *n=add(*n,mul((Vec){x,y,z},.32f*fine));
+    shade*=1+fine*(.23f*x+.14f*y+.09f*z);
+  }
+  *n=add(*n,mul((Vec){a,b,c},.17f*weight));
+  return shade*(1+weight*(.18f*a+.12f*b+.09f*c));
+}
+
 static Vec stone_light(View *v, const Stone *stone, Vec n, int i, int j, float d) {
   Vec ray = add(v->front, add(mul(v->right,(i+.5f-v->w*.5f)/v->f),
                                mul(v->up,(v->h*.5f-j-.5f)/v->f)));
   n = unit(n);
+  // Optical thickness follows the smooth body, independent of surface pits.
+  float chord=optical_path(18.f/stone->scale,dot(n,unit(ray)),stone->depth_ratio);
   float shade = 1;
   if (stone->detail > 0) {
     Vec local = mul(add(sub(v->eye,stone->center),mul(ray,d)),stone->scale);
-    shade = cavities(local,stone->detail,&n);
-    shade *= cavities(add(mul(local,2.7f),(Vec){9,5,3}),stone->fine,&n);
+    shade = stone_matrix(local,stone->detail,stone->fine,&n);
     n = unit(n);
   }
-  float diffuse = .54f + .57f*sat(dot(n,v->sun)) + .12f*n.z;
+  float incident=dot(n,v->sun);
+  // Local optical chord in millimetres, independent of pigment.
+  float clarity=stone->clarity;
+  float exposed=smooth((n.z+.1f)/.55f)*smooth((v->sun.z+.05f)/.35f);
+  float scatter=mineral_scatter(incident,chord,clarity,exposed);
+  float diffuse = .54f + .57f*(sat(incident)+scatter) + .12f*n.z;
+  // At the fine end of the distribution lose light into the same
+  // contact band as the painted grains. Fade out before larger stones.
+  float fine=1-smooth((9.f/stone->scale-.035f)/.065f);
+  diffuse *= 1-fine*(.079f+.18f*(1-smooth((n.z-.36f)/.64f)));
   float satin = powf(sat(dot(n,unit(sub(v->sun,unit(ray))))),7);
   Vec glint = mul((Vec){1,.94f,.86f}, (.001f+.004f*v->wet)*satin);
+  // A continuous surface film survives on exposed rock. Dust-sized chips
+  // retain their satin response. Use the damp bed's half vector and sky tint.
+  float film = smooth((9.f/stone->scale-1.f)/3.f)*sat(v->wet)*exposed;
+  if (film > 0) {
+    float facing = sat(dot(n,unit(sub(v->sun,unit(ray)))));
+    float sheen = powf(facing,24);
+    float grazing = powf(1-sat(-dot(n,unit(ray))),5);
+    glint = add(glint,mul((Vec){.12f,.136f,.15f},film*(sheen+.24f*grazing)));
+  }
   return mul(add(mul(stone->rgb,diffuse),glint),shade);
 }
 
 // Project the edge midpoint towards both endpoint tangent planes. Adjacent
 // triangles agree exactly and the collision cage stays unchanged.
-static Vertex worn_mid(Vertex a, Vertex b) {
+static Vertex worn_mid(Vertex a, Vertex b, float blend) {
   Vec edge = sub(b.p,a.p);
   Vec bend = sub(mul(b.c,dot(edge,b.c)),mul(a.c,dot(edge,a.c)));
-  return (Vertex){add(mul(add(a.p,b.p),.5f),mul(bend,.125f)),unit(add(a.c,b.c))};
+  Vec normal=mul(add(a.c,b.c),.5f);
+  return (Vertex){add(mul(add(a.p,b.p),.5f),mul(bend,.125f*blend)),
+                  mix(normal,unit(normal),blend)};
 }
 
-static void worn_face(View *v, Stone *stone, Vertex a, Vertex b, Vertex c, int level) {
+static void worn_face(View *v, Stone *stone, Vertex a, Vertex b, Vertex c, int level, float blend) {
   if (level) {
-    Vertex x=worn_mid(a,b), y=worn_mid(b,c), z=worn_mid(c,a);
-    worn_face(v,stone,a,x,z,level-1);
-    worn_face(v,stone,x,b,y,level-1);
-    worn_face(v,stone,z,y,c,level-1);
-    worn_face(v,stone,x,y,z,level-1);
+    float amount=level==1 ? blend : 1.f;
+    Vertex x=worn_mid(a,b,amount), y=worn_mid(b,c,amount), z=worn_mid(c,a,amount);
+    worn_face(v,stone,a,x,z,level-1,blend);
+    worn_face(v,stone,x,b,y,level-1,blend);
+    worn_face(v,stone,z,y,c,level-1,blend);
+    worn_face(v,stone,x,y,z,level-1,blend);
     return;
   }
   a.p=project(v,a.p);
@@ -269,7 +396,7 @@ static void worn_face(View *v, Stone *stone, Vertex a, Vertex b, Vertex c, int l
   raster_surface(v,a,b,c,stone,0);
 }
 
-void pebbles(View *v, int count, int faces, Vec *points, int8_t *normals, Vec *colors) {
+void pebbles(View *v, int count, int faces, Vec *points, int8_t *normals, Vec *colors, const uint32_t *keys) {
   int stride=3*faces;
   for (int k=0;k<count;k++,points+=stride,normals+=3*stride) {
     Vec center={0};
@@ -287,22 +414,41 @@ void pebbles(View *v, int count, int faces, Vec *points, int8_t *normals, Vec *c
     float margin=2*pixels+1;
     if (p.x < -margin || p.y < -margin || p.x > v->w+margin || p.y > v->h+margin) continue;
     // Dust on the small stones comes from the same damp bank.
-    float cover = .68f*(1-smooth((radius-.15f)/.55f));
-    Vec dust = mul((Vec){.408f,.274f,.169f},1-.57f*v->wet);
+    float bare=smooth((radius-.15f)/.55f);
+    float cover=.68f*(1-bare);
+    Vec dust = mul((Vec){.408f,.274f,.169f},soil_reflectance(v->wet));
     dust.x *= 1+.33f*(1-v->day);
     dust.z *= 1-.30f*(1-v->day);
-    Vec pigment = mix(colors[k],dust,cover);
-    Stone stone={center,pigment,9/radius,smooth((pixels-12)/32),.68f*smooth((pixels-36)/65)};
+    // Choose the material before lighting, wetting or dust coverage.
+    Mineral m=mineral(keys[k]);
+    // At the painted grain scale the damp matrix dominates both paths.
+    // Larger exposed rock retains more of its dry reflectance.
+    float factor=(1-bare)*soil_reflectance(v->wet)+bare*(1-.23f*v->wet);
+    Vec pigment = mix(mul(colors[k],m.value*factor),dust,cover);
+    // Cull against the unblurred silhouette. Use the nearest focused
+    // part of the depth interval for mineral texture and chord refinement.
+    if (v->focus>0 && p.z>radius) {
+      float z=fminf(p.z+radius,fmaxf(p.z-radius,v->focus));
+      pixels/=fmaxf(1,.5f*v->f*v->pupil*fabsf(1/v->focus-1/z));
+    }
+    // Sub-100 micron chips cannot carry a scaled copy of every pit
+    // on a larger pebble. Preserve the optical chord independently.
+    float erosion=.18f+.82f*smooth((radius-.025f)/.10f);
+    Stone stone={center,pigment,9/radius,erosion*smooth((pixels-12)/32),
+                 .68f*erosion*smooth((pixels-36)/65),m.clarity,m.depth_ratio};
     int level=0;
-    // Keep the maximum chord error below a fraction of a delivery pixel.
-    for (float error=pixels*10/faces; error>.32f && level<4; error*=.25f) level++;
+    float blend=0;
+    for (float error=pixels*10/faces; error>.32f && level<4; error*=.25f) {
+      blend=smooth((error-.32f)/.32f);
+      level++;
+    }
     for (int i=0;i<stride;i+=3) {
       Vertex a[3];
       for (int j=0;j<3;j++) {
         int8_t *n=normals+3*(i+j);
         a[j]=(Vertex){points[i+j],unit((Vec){n[0],n[1],n[2]})};
       }
-      worn_face(v,&stone,a[0],a[1],a[2],level);
+      worn_face(v,&stone,a[0],a[1],a[2],level,blend);
     }
   }
 }
@@ -312,7 +458,52 @@ void pebbles(View *v, int count, int faces, Vec *points, int8_t *normals, Vec *c
 #include <pthread.h>
 enum { SAND_N = 1024 };
 static Vec sediment[SAND_N][SAND_N];
+// Preserve material identity per painted grain. The response is evaluated
+// before bilinear reconstruction so light does not cross a grain boundary.
+static struct GrainOptics { float thickness, clarity; } optics[SAND_N][SAND_N];
 static pthread_once_t sediment_once = PTHREAD_ONCE_INIT;
+
+typedef struct {
+  int x,y;
+  float radius,aspect,c,s,tone,bevel;
+  Mineral material;
+} PaintedChip;
+
+static PaintedChip painted_chip(uint32_t i) {
+    uint32_t seed = 7319 + 11 * i;
+    int x = jitter(seed) * SAND_N, y = jitter(seed + 1) * SAND_N;
+    float radius = (i < 81000 ? 2.1f : 4.5f) * (1 + 1.65f*jitter(seed + 2));
+    // The five scree templates have two narrow and three broad plans.
+    // Keep the fine sand population distinct from painted chips.
+    float aspect = 1 + .86f*jitter(seed + 3);
+    if (i >= 81000) {
+      float minor = (i % 5 == 1 || i % 5 == 2) ? .38f : .87f;
+      aspect = 1.f / (minor + .04f*jitter(seed + 3));
+    }
+    float a = 6.283185f*jitter(seed + 4), c = cosf(a), s = sinf(a);
+    float tone = .68f + .99f*jitter(seed + 5);
+    Mineral m=mineral(seed+6);
+    tone *= m.value;
+    float bevel = .12f + .22f*jitter(seed + 7);
+    return (PaintedChip){x,y,radius,aspect,c,s,tone,bevel,m};
+}
+
+// A review mesh can use the exact painted footprint, orientation and key.
+// Undo the tile rotation and choose the repeat nearest the origin.
+void chip_frame(uint32_t i, float *out) {
+  PaintedChip g=painted_chip(i);
+  float x=g.x>SAND_N/2 ? g.x-SAND_N : g.x;
+  float y=g.y>SAND_N/2 ? g.y-SAND_N : g.y;
+  out[0]=.0028f*(.8f*x-.6f*y);
+  out[1]=.0028f*(.6f*x+.8f*y);
+  out[2]=.0028f*g.radius;
+  out[3]=g.aspect;
+  out[4]=.8f*g.c-.6f*g.s;
+  out[5]=.6f*g.c+.8f*g.s;
+  out[6]=g.bevel;
+  out[7]=g.tone;
+  out[8]=7319+11*i+6;
+}
 
 static void prepare_sediment(void) {
   for (int y = 0; y < SAND_N; ++y)
@@ -320,23 +511,29 @@ static void prepare_sediment(void) {
       sediment[y][x] = (Vec){0, 0, .54f + .24f * jitter(y * SAND_N + x)};
   // Scatter successively coarser, flattened grains over the dark interstices.
   for (uint32_t i = 0; i < 91000; i++) {
-    uint32_t seed = 7319 + 11 * i;
-    int x = jitter(seed) * SAND_N, y = jitter(seed + 1) * SAND_N;
-    float radius = (i < 81000 ? 2.1f : 4.5f) * (1 + 1.65f*jitter(seed + 2));
-    float aspect = 1 + .86f*jitter(seed + 3);
-    float a = 6.283185f*jitter(seed + 4), c = cosf(a), s = sinf(a);
-    float tone = .68f + .99f*jitter(seed + 5);
-    if (jitter(seed + 6) < .09f) tone *= 1.54f;
-    float bevel = .12f + .22f*jitter(seed + 7);
-    int reach = (int)ceilf(radius);
+    PaintedChip chip=painted_chip(i);
+    int x=chip.x, y=chip.y;
+    float radius=chip.radius, aspect=chip.aspect, c=chip.c, s=chip.s;
+    float tone=chip.tone, bevel=chip.bevel;
+    Mineral m=chip.material;
+    int reach = (int)ceilf(radius*1.2f+1);
     for (int j = -reach; j <= reach; ++j)
       for (int k = -reach; k <= reach; ++k) {
         float u = (k*c+j*s)/radius, v = (j*c-k*s)*aspect/radius;
         float q = u*u+v*v + bevel*u*v*(u-v);
-        if (q >= 1) continue;
+        // Filter the signed edge in texel units before compositing
+        // onto the grains below. Thin chips need wider minor-axis support.
+        float width=sqrtf(u*u+v*v*aspect*aspect)/radius;
+        if (q >= 1+width) continue;
+        float coverage=smooth(.5f+.5f*(1-q)/fmaxf(width,.001f));
         float rim = smooth((q-.45f)/.55f);
         Vec *grain = &sediment[(y+j)&(SAND_N-1)][(x+k)&(SAND_N-1)];
-        *grain = (Vec){u*c-v*s, u*s+v*c, tone*(1-.45f*rim)};
+        Vec layer={u*c-v*s, u*s+v*c, tone*(1-.45f*rim)};
+        *grain=mix(*grain,layer,coverage);
+        if(coverage<.5f)continue;
+        optics[(y+j)&(SAND_N-1)][(x+k)&(SAND_N-1)] = (struct GrainOptics){
+          optical_path(.0056f*radius,sqrtf(sat(1-q)),m.depth_ratio), m.clarity
+        };
       }
   }
 }
@@ -363,15 +560,27 @@ static Vec bank_normal(View *v, Vec ray, int i, int j) {
 }
 
 // Use the same mineral bed and physical grain size in each tangent plane.
-static float mineral_tile(float a, float b, float sun_a, float sun_b) {
+static float grain_light(int x,int y,float sx,float sy,float scale) {
+  Vec g=sediment[y][x];
+  float incident=g.x*sx+g.y*sy;
+  struct GrainOptics m=optics[y][x];
+  float scatter=m.clarity>0 ? mineral_scatter(incident,m.thickness*scale,m.clarity,.62f) : 0;
+  return g.z*(1+.56f*(incident+scatter));
+}
+
+static float mineral_layer(float a, float b, float sun_a, float sun_b, float scale) {
   float u = (a*.8f+b*.6f)/.0028f, w = (b*.8f-a*.6f)/.0028f;
   int x = (int)floorf(u), y = (int)floorf(w);
   float fx = u-x, fy = w-y;
   int mask = SAND_N-1, l = x&mask, r = (x+1)&mask;
-  Vec *row = sediment[y&mask], *next = sediment[(y+1)&mask];
-  Vec g = mix(mix(row[l],row[r],fx),mix(next[l],next[r],fx),fy);
-  float light = (g.x*.8f-g.y*.6f)*sun_a+(g.x*.6f+g.y*.8f)*sun_b;
-  return g.z*(1+.56f*light);
+  int top=y&mask, bottom=(y+1)&mask;
+  float sx=.8f*sun_a+.6f*sun_b, sy=.8f*sun_b-.6f*sun_a;
+  return (1-fy)*((1-fx)*grain_light(l,top,sx,sy,scale)+fx*grain_light(r,top,sx,sy,scale))
+       + fy*((1-fx)*grain_light(l,bottom,sx,sy,scale)+fx*grain_light(r,bottom,sx,sy,scale));
+}
+
+static float mineral_tile(float a, float b, float sun_a, float sun_b) {
+  return mineral_layer(a,b,sun_a,sun_b,1);
 }
 
 // A cohesive matrix with faint compressed strata and occasional inclusions.
@@ -408,6 +617,20 @@ static float bank_grit(Vec p, Vec n, Vec sun) {
   return value;
 }
 
+// Thin patches of exposed grit between cohesive fines on the outer bank.
+// Sampling in bed millimetres keeps the pigment fixed as triangles subdivide.
+// Rotate the second population a quarter turn, including the tangent light.
+static float shoulder_grit(Vec p, Vec sun, float wet, float pitch) {
+  float aggregate=earth_noise(p.x*4,p.y*4);
+  float patch=smooth((aggregate+.23f)/.52f);
+  float coarse=mineral_layer(p.y/3,-p.x/3,sun.y,-sun.x,3)-1;
+  float pores=earth_noise(p.x*24,p.y*24);
+  float relief=(.15f+.48f*patch)*coarse+.21f*aggregate+.34f*pores;
+  // Fines settle into hollows. Keep the highlights of exposed chips.
+  float cover=wet*(1-patch);
+  return relief*(1-.32f*cover)*(1-smooth((pitch-.009f)/.021f));
+}
+
 // The small variations in the topsoil pigment are sampled on the XY grid.
 // Long faces stretch those samples into stripes. Keep a little vertex colour
 // for continuity and light the compact subsoil using its height in the bank.
@@ -416,10 +639,10 @@ static Vec cut_colour(View *v, Vec base, Vec p, Vec n, float weight) {
   if (wall <= 0 || weight <= 0) return base;
   float strata = earth_noise(p.x*2.7f+p.y*1.9f,p.z*4);
   float open = smooth((p.z+.8f+.10f*strata)/1.12f);
-  float light = (.34f+.32f*open+.14f*strata)*(1-.57f*v->wet);
+  float light = (.49f+.17f*open+.08f*strata)*(soil_reflectance(v->wet));
   // Keep the warm fill local to the seed, as on the adjoining bank.
   float fill = (1-smooth((hypotf(p.x,p.y)-7)/18))*(1-v->day);
-  Vec pigment = {.36f*(1+.33f*fill),.258f,.149f*(1-.30f*fill)};
+  Vec pigment = {.408f*(1+.33f*fill),.274f,.169f*(1-.30f*fill)};
   return mix(base,mul(pigment,light),.89f*wall*weight);
 }
 
@@ -429,7 +652,24 @@ typedef struct {
   View *view;
   float proximity;
   int count;
+  View *selector;
+  const Vec *grains;
 } SandBands;
+
+// The fork tile stores differential slope and pigment, never baked lighting.
+// Coordinates match fork_grains in reed_terrain, in millimetres.
+static float fork_grit(const Vec *tile, Vec p, Vec sun, float *weight) {
+  float x=(p.x-4)*80, y=(p.y-5.8f)*80;
+  float edge=fminf(fminf(x,y),512-fmaxf(x,y));
+  *weight=smooth(edge/64);
+  if(edge<=0)return 0;
+  int i=(int)x,j=(int)y;
+  const Vec *a=tile+j*513+i;
+  Vec grain=mix(mix(a[0],a[1],x-i),mix(a[513],a[514],x-i),y-j);
+  Vec n=unit((Vec){grain.x,grain.y,1});
+  float light=(.47f+.72f*sat(dot(n,sun)))/(.47f+.72f*sat(sun.z));
+  return (1+grain.z)*light-1;
+}
 
 static void sand_rows(void *context, size_t index) {
   SandBands *bands = context;
@@ -444,36 +684,103 @@ static void sand_rows(void *context, size_t index) {
       if (d >= 60) continue;
       Vec ray = add(scan,mul(v->right,(i+.5f-v->w*.5f)/v->f));
       Vec p = add(v->eye,mul(ray,d));
-      float fade = (1-smooth((d-12)/20))*(1-smooth((p.x*p.x+p.y*p.y-16)/100));
+      float r2=p.x*p.x+p.y*p.y;
+      float fade = (1-smooth((d-12)/20))*(1-smooth((r2-16)/100));
       float cut = proximity*(1-smooth((d-34)/26))*(1-smooth(v->pool));
       if (fade <= 0 && cut <= 0) continue;
       Vec n = bank_normal(v,ray,i,j);
-      float pitch = d/v->f/fmaxf(.25f,fabsf(dot(ray,n)));
+      // Average the slope over one mineral sample to keep the boundary
+      // between packed and loose material off individual triangle edges.
+      float span=fminf(48,.0125f*v->f/d);
+      if (r2>16 && r2<400 && span>6 && i>span+1 && j>span+1 &&
+          i+span+2<v->w && j+span+2<v->h) {
+        int m=(int)span;
+        float u=span-m;
+        const float *z=v->depth+k;
+        float dx=(1-u)*(z[m]-z[-m])+u*(z[m+1]-z[-m-1]);
+        float dy=(1-u)*(z[m*v->w]-z[-m*v->w])+u*(z[(m+1)*v->w]-z[-(m+1)*v->w]);
+        float gain=v->f/(2*span*d);
+        Vec wide=unit(cross(add(v->right,mul(ray,dx*gain)),sub(mul(ray,dy*gain),v->up)));
+        float support=smooth((span-6)/6)*(1-smooth((fmaxf(fabsf(dx),fabsf(dy))-.45f)/.25f));
+        float border=fminf(fminf(i,v->w-1-i),fminf(j,v->h-1-j));
+        support*=smooth((border-span-2)/span)*smooth((r2-16)/20)*(1-smooth((r2-225)/175));
+        n=unit(mix(n,wide,.94f*support));
+      }
+      // Project the blur radius back onto the ground in mm. The
+      // sampling grid and the aperture bound the smallest visible grain.
+      float blur=v->focus>0 ? .5f*v->pupil*fabsf(1-d/v->focus) : 0;
+      float pitch = fmaxf(d/v->f,blur)/fmaxf(.25f,fabsf(dot(ray,n)));
       v->rgb[k] = cut_colour(v,v->rgb[k],p,n,cut);
       fade *= proximity*(1-smooth((pitch-.003f)/.010f)) * (1-smooth(v->pool));
       // The broad variations in packed earth resolve farther than sand.
       if (fabsf(n.z)<.80f)
         fade += (cut*(1-smooth((pitch-.008f)/.016f))-fade)
                 *(1-smooth((fabsf(n.z)-.4f)/.4f));
-      if (fade <= 0) continue;
-      v->rgb[k] = mul(v->rgb[k],1+fade*bank_grit(p,n,v->sun));
+      float value=fade>0 ? fade*bank_grit(p,n,v->sun) : 0;
+      if (fade>0 && fabsf(n.z)<.80f) {
+        // Occasional embedded chips along the compact vertical face.
+        float compact=1-smooth((fabsf(n.z)-.4f)/.4f);
+        float along=.53f*p.x+.85f*p.y+.026f*earth_noise(p.x*21+p.y*14,p.z*17);
+        float seam=earth_noise(along*13,p.z*8);
+        value+=fade*compact*.25f*seam;
+        if(seam>.19f) {
+          float chip=mineral_layer(along/4,p.z/4,.53f*v->sun.x+.85f*v->sun.y,v->sun.z,4);
+          value+=fade*compact*.62f*smooth((seam-.19f)/.17f)*(chip-1);
+        }
+      }
+      // Paired review freezes the new layer's selection at the previous
+      // lens while shading the live point, normal, illumination and water.
+      // The fine bed is sampled at 2.8 microns. Attenuate its contrast
+      // before a camera sample spans an entire texel, even in focus.
+      float spacing=d/v->f;
+      float outer_cut=cut;
+      if (bands->selector && r2>16 && r2<400) {
+        View *held=bands->selector;
+        Vec u=sub(p,held->eye);
+        float z=fmaxf(.001f,dot(u,held->front));
+        float blur=held->focus>0 ? .5f*held->pupil*fabsf(1-z/held->focus) : 0;
+        spacing=z/held->f;
+        pitch=fmaxf(spacing,blur)/fmaxf(.25f,fabsf(dot(u,n)/z));
+        outer_cut=(1-smooth((dot(held->eye,held->eye)-900)/700))
+                  *(1-smooth((z-34)/26))*(1-smooth(v->pool));
+      }
+      outer_cut*=1-smooth((spacing-.00065f)/.00095f);
+      if (pitch<.030f && r2>16 && r2<400 && outer_cut>0 && fabsf(n.z)>.56f) {
+        float top=smooth((fabsf(n.z)-.56f)/.30f);
+        float outer=.58f*outer_cut*top*smooth((r2-16)/100)*(1-smooth((r2-225)/175));
+        float fine=1-smooth((pitch-.003f)/.010f);
+        float grit=shoulder_grit(p,v->sun,v->wet,pitch);
+        if (fine>0) grit+=.48f*fine*(mineral_tile(p.x,p.y,v->sun.x,v->sun.y)-1);
+        if (bands->grains) {
+          float weight;
+          float resolved=fork_grit(bands->grains,p,v->sun,&weight);
+          weight*=1-smooth((pitch-.006f)/.018f);
+          grit+=weight*(1.72f*resolved-.85f*grit);
+        }
+        value+=outer*grit;
+      }
+      if (value!=0) v->rgb[k]=mul(v->rgb[k],fmaxf(.12f,1+value));
     }
   }
 }
 
-static void sand_detail(View *v, int count) {
+static void sand_selection(View *v, int count, View *selector, const Vec *grains) {
   float proximity = 1-smooth((dot(v->eye,v->eye)-900)/700);
   if (proximity <= 0) return;
   pthread_once(&sediment_once, prepare_sediment);
 #ifdef __APPLE__
   if (count > 1 && count <= 4) {
-    SandBands bands = {v, proximity, count};
+    SandBands bands = {v, proximity, count, selector, grains};
     dispatch_apply_f(count, dispatch_get_global_queue(0, 0), &bands, sand_rows);
     return;
   }
 #endif
-  SandBands single = {v, proximity, 1};
+  SandBands single = {v, proximity, 1, selector, grains};
   sand_rows(&single, 0);
+}
+
+static void sand_detail(View *v, int count) {
+  sand_selection(v,count,NULL,NULL);
 }
 
 static float fissure(float x, float y, float pitch, float scale, float width) {
@@ -510,7 +817,7 @@ static void clay_rows(void *context, size_t index) {
     for (int i = 0; i < v->w; i++) {
       int k = j * v->w + i;
       float d = v->depth[k];
-      if (d > 90000 || d < 45)
+      if (d > 90000 || d < (v->dry_plain ? 6 : 45))
         continue;
       Vec ray = add(v->front, add(mul(v->right, (i + .5f - v->w * .5f) / v->f),
                                   mul(v->up, (v->h * .5f - j - .5f) / v->f)));
@@ -525,7 +832,7 @@ static void clay_rows(void *context, size_t index) {
           grain += .40f * (1-smooth(pitch/1.2f)) * earth_noise(p.x*1.3f,p.y*1.3f);
         if (pitch < .21f)
           grain += .43f * (1-smooth(pitch/.21f)) * earth_noise(p.x*8,p.y*8);
-        v->rgb[k] = mul(v->rgb[k],1+grain*smooth((d-45)/22)*smooth((r-4)/9)*(1-smooth(pitch/6)));
+        v->rgb[k] = mul(v->rgb[k],1+grain*(.28f+.72f*smooth((r-2)/21))*(1-smooth(pitch/6)));
         if (r < 65) continue;
       }
       float line = fissure(p.x, p.y, pitch, 650, 18) * smooth((r - 65) / 185);
@@ -577,7 +884,67 @@ static Vec airflow(View *v, Vec p, float height) {
 void sample_air(View *v, Vec *location, Vec *result) {
   *result = airflow(v, *location, 35);
 }
-void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
+// Shared corners use identical lens weights, including across crop boundaries.
+static float bank_weight(View *lens, Vec p, float ss) {
+  Vec q = project(lens,p);
+  if(q.z<=0) return 0;
+  float f=lens->f/ss;
+  float blur=lens->focus>0 ? .5f*f*lens->pupil*fabsf(1/lens->focus-1/q.z) : 0;
+  // Smallest lateral jag in Grassland.fracture, in millimetres.
+  float pixels=.034f*f/(q.z*fmaxf(1,blur));
+  // Pad by a parent cell in world space. At high magnification a
+  // visible triangle may have all of its corners outside the crop.
+  float pad=.35f*lens->f/q.z;
+  float edge=fmaxf((fabsf(q.x-.5f*lens->w)-pad)/lens->w,
+                   (fabsf(q.y-.5f*lens->h)-pad)/lens->h);
+  return smooth((pixels-1.5f)/3.5f)*smooth((.7f-edge)/.15f);
+}
+
+static Vec bank_mix(Vec a, Vec b, Vec c, Vec d, float u, float t, float h) {
+  return add(add(mul(a,1-u-t+h),mul(b,u-h)),add(mul(c,t-h),mul(d,h)));
+}
+
+static int bank_cell(View *v, View *lens, float ss, const float *dz,
+                     Ground *g, int nx, Vec a, Vec b, Vec c, Vec d) {
+  Vec p=g[-nx-1].p,q=g[-nx].p,r=g[-1].p,s=g->p;
+  float A=bank_weight(lens,p,ss),B=bank_weight(lens,q,ss),
+        C=bank_weight(lens,r,ss),D=bank_weight(lens,s,ss);
+  if(A+B+C+D==0) return 0;
+  Vertex lines[2][9];
+  for(int j=0;j<=8;j++){
+    Vertex *row=lines[j%2], *prev=lines[1-j%2];
+    for(int i=0;i<=8;i++){
+      float t=j*.125f,u=i*.125f,h=fmaxf(0,u+t-1);
+      Vec pos=bank_mix(p,q,r,s,u,t,h);
+      pos.z+=dz[j*9+i]*(A*(1-u-t+h)+B*(u-h)+C*(t-h)+D*h);
+      row[i]=(Vertex){project(v,pos),bank_mix(a,b,c,d,u,t,h)};
+      if(i&&j){
+        triangle(v,prev[i-1],prev[i],row[i-1]);
+        triangle(v,row[i-1],prev[i],row[i]);
+      }
+    }
+  }
+  return 1;
+}
+
+// Trace from the receiving point towards the key through a fitted ellipsoid.
+// Use local bed coordinates on both visits. No pigment or depth is modified.
+static float landmark_visibility(const View *v, Vec p) {
+  Vec r=v->rock_radius, d=sub(p,v->rock_center);
+  if (r.x<=0 || r.y<=0 || r.z<=0 || v->sun.z<=0 || d.z>r.z) return 1;
+  Vec a={d.x/r.x,d.y/r.y,d.z/r.z};
+  Vec b={v->sun.x/r.x,v->sun.y/r.y,v->sun.z/r.z};
+  float t=fmaxf(0,-dot(a,b)/dot(b,b));
+  Vec closest=add(a,mul(b,t));
+  float edge=.12f+.018f*t;
+  float blocked=1-smooth((dot(closest,closest)-1+edge)/(2*edge));
+  return 1-.46f*blocked*smooth(v->sun.z/.25f);
+}
+
+int terrain_refined(View *v, int nx, int ny, Ground *g, int bands,
+                    const int *lookup, const float *delta, float ss, View *selector, const Vec *grains) {
+  int count=0;
+
 #ifdef WW_GROWTH
   begin_queue(v);
 #endif
@@ -600,7 +967,7 @@ void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
       // Diffuse skylight softens the long vertical shading bands on the cut.
       float cut = (1-smooth((fabsf(g->n.z)-.56f)/.30f))*(1-smooth((dist-5)/6));
       float irradiance = .47f + .72f * sat(dot(g->n, v->sun));
-      base = mul(base, (irradiance + .55f*cut*(.68f-irradiance)) * (1-.57f*v->wet));
+      base = mul(base, (irradiance + .55f*cut*(.68f-irradiance)) * (soil_reflectance(v->wet)));
       Vec ray = unit(sub(v->eye, p));
       float sheen = powf(sat(dot(unit(add(ray, v->sun)), g->n)), 24);
       // Porous sand stays dark when damp. Standing water retains its own glint.
@@ -611,6 +978,16 @@ void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
       base.x *= 1 + .33f * fill;
       base.z *= 1 - .30f * fill;
       base = add(base, mul((Vec){.12, .136, .15}, v->wet * sheen * gloss));
+      // Retained films follow the rough ground normal, never the flat
+      // water plane. Dampen the diffuse lobe and keep small grazing glints.
+      float film=water*smooth((v->wet-.70f)/.30f)*(1-smooth(v->pool));
+      if(film>0){
+        float grazing=1-sat(dot(g->n,ray));
+        float fresnel=.02f+.98f*grazing*grazing*grazing*grazing*grazing;
+        base=mul(base,1-.21f*film);
+        base=add(base,mul((Vec){.76f,.84f,1.f},
+                         film*(.17f*sheen*sheen+.12f*fresnel)));
+      }
       float puddle = water * smooth(v->pool);
       if (puddle > 0) {
         // Warm sky spans a broad arc. Only the tight glint tracks the sun.
@@ -625,6 +1002,7 @@ void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
                          smooth((v->solar.z + .32f) / .52f));
         base = mix(base, reflection, puddle * .81f);
       }
+      base = mul(base, landmark_visibility(v,p));
       if (growth > 0 && d > 500 && d < 20000) {
         Vec air = airflow(v, p, 7);
         base = mul(base, 1 + growth * (.32f * air.x - .25f * air.y));
@@ -634,6 +1012,12 @@ void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
       base = mix(base, (Vec){.36, .43, .52}, haze);
       row[i] = (Vertex){project(v, p), base};
       if (i && j) {
+        int id=lookup ? lookup[(j-1)*nx+i-1] : 0;
+        if(id && bank_cell(v,selector ? selector : v,ss,delta+81*(id-1),g,nx,
+                           prev[i-1].c,prev[i].c,row[i-1].c,row[i].c)){
+          count++;
+          continue;
+        }
         triangle(v, prev[i - 1], prev[i], row[i - 1]);
         triangle(v, row[i - 1], prev[i], row[i]);
       }
@@ -651,7 +1035,12 @@ void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
   } else
 #endif
     clay_rows(&clay, 0);
-  sand_detail(v, bands);
+  if (selector || grains) sand_selection(v,bands,selector,grains);
+  else sand_detail(v, bands);
+  return count;
+}
+void terrain_bands(View *v, int nx, int ny, Ground *g, int bands) {
+  terrain_refined(v,nx,ny,g,bands,NULL,NULL,1,NULL,NULL);
 }
 
 void terrain(View *v, int nx, int ny, Ground *g) {
@@ -677,14 +1066,18 @@ void plant_level(int scarlet,int level,float minimum,int rows,int sides,
   plants[scarlet][level]=(BotanicalLevel){minimum,rows,sides,count,mesh};
 }
 
-static int plant_detail(View *v, int scarlet, float radius, float depth) {
-  if (v->flower_role) return v->flower_role==3 ? 3 : v->flower_role-1;
+static float resolved_radius(View *v, float radius, float depth) {
   float pixels=v->f*radius/fmaxf(.001f,depth), blur=0;
   if (v->focus>0 && depth>radius) {
     float z=fminf(depth+radius,fmaxf(depth-radius,v->focus));
     blur=.5f*v->f*v->pupil*fabsf(1/v->focus-1/z);
   }
-  float detail=pixels/fminf(5,fmaxf(1,blur));
+  return pixels/fminf(5,fmaxf(1,blur));
+}
+
+static int plant_detail(View *v, int scarlet, float radius, float depth) {
+  if (v->flower_role) return v->flower_role==3 ? 3 : v->flower_role-1;
+  float detail=resolved_radius(v,radius,depth);
   for(int i=3;i>0;--i) if(detail>=plants[scarlet][i].minimum)return i;
   return 0;
 }
@@ -693,13 +1086,7 @@ static Vec orient(Vec p,Vec x,Vec y,Vec z) {
   return add(add(mul(x,p.x),mul(y,p.y)),mul(z,p.z));
 }
 
-static void bloom(View *v, Vec center, float angle, float radius, int scarlet) {
-  if(radius<.04f)return;
-  Vec p=project(v,center);
-  float margin=2*v->f*radius/fmaxf(.001f,p.z)+1;
-  if(p.z+radius<=0 || p.x < -margin || p.y < -margin ||
-     p.x>v->w+margin || p.y>v->h+margin)return;
-  BotanicalLevel level=plants[scarlet][plant_detail(v,scarlet,radius,p.z)];
+static void draw_corolla(View *v, Vec center, float angle, float radius, BotanicalLevel level) {
   Vec z=unit((Vec){.37f*cosf(angle),.37f*sinf(angle)-.26f,1});
   Vec y=unit(cross(z,(Vec){cosf(angle),sinf(angle),0})), x=cross(y,z);
   const BotanicalVertex *src=level.mesh;
@@ -716,6 +1103,55 @@ static void bloom(View *v, Vec center, float angle, float radius, int scarlet) {
     }
     triangle(v,pts[0],pts[1],pts[2]);
   }
+}
+
+typedef void (*BloomDepth)(int,int,int,int,const void *,float);
+static void bloom_layers(View *v, Vec center, float angle, float radius, int scarlet, BloomDepth capture) {
+  if(radius<.04f)return;
+  Vec p=project(v,center);
+  float margin=2*v->f*radius/fmaxf(.001f,p.z)+1;
+  if(p.z+radius<=0 || p.x < -margin || p.y < -margin ||
+     p.x>v->w+margin || p.y>v->h+margin)return;
+  BotanicalLevel *levels=plants[scarlet];
+  int level=plant_detail(v,scarlet,radius,p.z);
+  float resolved=resolved_radius(v,radius,p.z);
+  // The visit lens can carry both depths over a wider fade. Use the same occluders
+  // for both samples and retain the dominant sample's depth for the lens.
+  float width=capture ? .36f : .12f;
+  if (!scarlet || v->flower_role || level==3 || resolved<=(1-width)*levels[level+1].minimum) {
+    draw_corolla(v,center,angle,radius,levels[level]);
+    return;
+  }
+  float weight=smooth((resolved/levels[level+1].minimum-(1-width))/width);
+  int l=fmaxf(0,floorf(p.x-margin)), r=fminf(v->w,ceilf(p.x+margin));
+  int t=fmaxf(0,floorf(p.y-margin)), b=fminf(v->h,ceilf(p.y+margin));
+#ifdef WW_GROWTH
+  if(high){if(t<low)t=low;if(b>high)b=high;}
+#endif
+  if(l>=r || t>=b)return;
+  typedef struct { Vec color; float depth; } Sample;
+  Sample *patch=malloc((size_t)(r-l)*(b-t)*sizeof(Sample));
+  if(!patch){draw_corolla(v,center,angle,radius,levels[level]);return;}
+  for(int pass=0; pass<2; pass++) {
+    Sample *s=patch;
+    for(int y=t;y<b;y++)for(int x=l;x<r;x++,s++) {
+      int i=y*v->w+x;
+      Sample here={v->rgb[i],v->depth[i]};
+      if(pass){v->rgb[i]=s->color; v->depth[i]=s->depth;}
+      *s=here;
+    }
+    draw_corolla(v,center,angle,radius,levels[level+pass]);
+  }
+  // Hand off the two depths while the coarse samples are still alive.
+  if(capture && levels[level+1].minimum>=42 && v->pupil>0)
+    capture(l,t,r,b,patch,weight);
+  Sample *s=patch;
+  for(int y=t;y<b;y++)for(int x=l;x<r;x++,s++) {
+    int i=y*v->w+x;
+    v->rgb[i]=mix(s->color,v->rgb[i],weight);
+    if(weight<.5f)v->depth[i]=s->depth;
+  }
+  free(patch);
 }
 
 static void stalk(View *v, Vec a, Vec b, float radius, Vec tint, int scarlet) {
@@ -749,7 +1185,7 @@ static void blade(View *v,Vec root,Vec axis,Vec side,float size,Vec green){
   for(int j=0;j<=rows;j++){
     float u=.5f-.5f*cosf(3.14159265f*j/rows);
     Vec mid=add(root,mul(axis,u));
-    mid.z+=size*(2*u+1.55f*sinf(3.14159265f*u));
+    mid.z+=size*(1.35f*u+1.05f*sinf(3.14159265f*u));
     float width=2.1f*size*sqrtf(fmaxf(0,4*u*(1-u)))*(1.2f-.48f*u);
     Vertex left={0},old={0};
     for(int k=0;k<=strips;k++){
@@ -764,17 +1200,45 @@ static void blade(View *v,Vec root,Vec axis,Vec side,float size,Vec green){
   }
 }
 
-void wildflowers(View *v,int n,Vec *pairs,int scarlet,float dry){
-  float radius=(scarlet?6.f:3.f)*(1-smooth(dry));
+static void bloom(View *v, Vec center, float angle, float radius, int scarlet) {
+  bloom_layers(v,center,angle,radius,scarlet,NULL);
+}
+
+void wildflowers_lens(View *v,int n,Vec *pairs,int scarlet,float dry,BloomDepth capture){
   Vec tint=mix((Vec){.068,.16,.021},(Vec){.17,.105,.04},dry);
   for(int i=0;i<n;i++){
     Vec a=pairs[2*i],b=pairs[2*i+1];
+    float phase = smooth((dry - .22f*(1+sinf(i*2.4f)))/.56f);
+    float radius=(scarlet?6.f:3.f)*(1-phase);
+    // The visit board holds t=0 throughout the handoff. Start the
+    // travelling gust at rest so neither position nor velocity jumps.
+    float breeze=smooth(v->time*.5f)*sinf(1.7f*v->time-.017f*a.x+.003f*a.y);
+    if(scarlet){
+      b.x += .65f*breeze;
+      b.y += .12f*breeze;
+    }
+    b.x += 6*phase*cosf(i*2.4f);
+    b.z -= .26f*phase*(b.z-a.z);
     Vec p=project(v,mix(a,b,.5f));
     float margin=v->f*90/fmaxf(.001f,p.z);
     if(p.z < -50 || p.x < -margin || p.x>v->w+margin || p.y < -margin || p.y>v->h+margin)continue;
-    stalk(v,a,b,.38f,tint,scarlet);
-    bloom(v,b,i*2.399963f,radius,scarlet);
+    if(scarlet && margin>18.f){
+      // Keep the flower target unchanged. The pedicel leaves a paired node.
+      float angle=i*2.399963f;
+      Vec side={cosf(angle),sinf(angle),0}, across={-side.y,side.x,0};
+      float reveal=smooth((margin-18.f)/24.f);
+      Vec node=add(mix(a,b,.65f),mul(side,6.f*reveal));
+      stalk(v,a,node,.38f-.06f*reveal,tint,1);
+      stalk(v,node,b,.38f-.17f*reveal,tint,1);
+      float size=reveal*(1-.38f*phase);
+      for(int sign=-1;sign<=1;sign+=2)
+        blade(v,node,mul(across,sign*7*size),side,size,tint);
+    }else stalk(v,a,b,.38f,tint,scarlet);
+    if (radius > .001f) bloom_layers(v,b,i*2.399963f,radius,scarlet,capture);
   }
+}
+void wildflowers(View *v,int n,Vec *pairs,int scarlet,float dry){
+  wildflowers_lens(v,n,pairs,scarlet,dry,NULL);
 }
 
 static void runner(View *v, Site s, float pixels, Vec green) {
@@ -795,17 +1259,21 @@ static void runner(View *v, Site s, float pixels, Vec green) {
     stalk(v,m,node,.24f*size,green,1);
     m = node;
     Vec axis = k % 2 ? across : along;
+    // Rotate opposite pairs away from the runner and leave the axil
+    // clear for the pedicel. The leaf's initial slope stays below it.
+    Vec leaf_axis = add(mul(axis, .906308f), mul(k%2 ? along : across, .422618f));
+    Vec side = {-leaf_axis.y, leaf_axis.x, 0};
     for (int sign = -1; sign <= 1; sign += 2) {
-      Vec leaf = mul(axis, sign * size * (8 - .6f * k));
-      blade(v,node,leaf,k%2?along:across,size,green);
+      Vec leaf = mul(leaf_axis, sign * size * (8 - .6f * k));
+      blade(v,node,leaf,side,size,green);
     }
     if (k == 3 || (k == 4 && cosf(7 * s.angle) > .52f)) {
       float grow = smooth((v->age - delay - 8 * (k - 3) + 12) / 15);
       if (grow <= 0)
         continue;
-      Vec tip = add(node, mul(axis, (k == 3 ? -1 : 1) * 8 * size * grow));
-      tip.z += size * grow * 8;
-      tip = add(tip, mul(air, grow * 1.2f));
+      Vec tip = add(node, mul(axis, (k == 3 ? -8 : 4.6f) * size * grow));
+      tip.z += size * grow * 10;
+      tip = add(tip, mul(air, grow * size * .8f));
       stalk(v,node,tip,.16f*size,green,1);
       float opened = smooth((v->age - delay - 8 * (k - 3)) / 8);
       bloom(v, tip, s.angle + k, 3.65f * size * opened, 1);
@@ -974,7 +1442,8 @@ void tuft_bindings(int n,Site *sites,float *out){
 }
 #endif
 static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
-                 float pixels, float age, float edge, float pale, int spans) {
+                 float pixels, float age, float edge, float pale, int spans,
+                 float contact, int visible) {
   int fine = s.kind == 2;
   GrassTiming timing = fine ? silver : blue;
   float speed = (.83f + .26f * s.fertility + .09f * cosf(3 * s.angle));
@@ -985,14 +1454,19 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
   float late = smooth(days / timing.fill);
   float length = s.size * (fine ? 11 : 8.5f) * (1 + .46f * late) *
                  (1 + .54f * edge * late);
-  // Contact solving depends on angular size, not the supersampling grid.
-  float contactPixels = pixels * 576.f / v->w;
+  // The support geometry is independent of the lens, wind and raster grid.
+  // Angular size fades the solved displacement, never the neighbour forces.
+  float influence = contact * smooth((pixels * 576.f / v->w - 14) / 32);
   // Retain extra geometric detail for UHD without promoting every blade
   // in a distant field to the full macro tessellation.
   pixels *= sqrtf(576.f / v->w);
   if (v->grass_role) pixels = v->grass_role==1?3:(v->grass_role==2?46:181);
   int shoots = pixels < 2 ? 1 : pixels < 4 ? 2 : fine ? 8 : 7;
   int rows = pixels > 90 ? 24 : pixels > 30 ? 13 : pixels > 5 ? 6 : 2;
+  if (contact > 0) {
+    rows = 24;
+    shoots = fine ? 8 : 7;
+  }
   int strips = pixels > 180  ? (fine ? 6 : 16)
                : pixels > 45 ? (fine ? 3 : 6)
                : pixels > 10 ? 2
@@ -1029,7 +1503,7 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
     Vec base =
         mix((fine ? (Vec){.38, .29, .15} : (Vec){.25, .35, .066}),
             (Vec){.29, .041, .034}, fine ? .76f + .22f * sinf(phase) : .06f);
-    Vec last = root;
+    Vec last = root, rest = root;
     for (int k = 0; k < 4; k++) {
       float since = t - k * timing.leafInterval;
       if (since <= 0)
@@ -1047,13 +1521,15 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
         out = unit(add(out, mul(axis, (k % 2 ? 1.52f : .1f))));
       side = (Vec){-out.y, out.x, 0};
       float width =
-          span * (fine ? .013f : .064f) * (.55f + .45f * leaf) * (1 - .07f * k);
+          (fine ? fminf(.25f,fmaxf(.15f,span*.013f))
+                : fminf(.89f,fmaxf(.49f,span*.064f))) *
+          (.55f + .45f * leaf) * (1 - .07f * k);
       float len = span * leaf * (.84f + .14f * sinf(phase + 1.7f * k));
       Vec pigment = mul(green, .82f + .14f * cosf(phase + k) + .06f * k);
       pigment = mix(pigment, (Vec){.045, .153, .043},
                     (fine ? .12f : .53f) * (1 - k / 3.f));
       Vec neck = mix(base, pigment, .09f + .22f * k);
-      if (pixels > 5) {
+      if (visible && pixels > 5) {
         // Flattened sheaths surround the shoot below each collar.
         float radius = span * (fine ? .017f : .031f) * (1 - .10f * k) * growth;
         if (pixels > 45) {
@@ -1079,7 +1555,8 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
           // Membranous ligule on the inner side of the blade.
           Vec rim = mul(side, width * (fine ? .58f : .44f));
           Vec middle =
-              add(collar, mul(shoot, span * leaf * (fine ? .053f : .049f)));
+              add(collar, mul(unit(shoot), leaf * (fine ? span*.053f :
+                  fminf(3.f,fmaxf(1.f,span*.049f)))));
           Vec lip = mix(collar, middle, .72f);
           Vec left = sub(collar, rim), right = add(collar, rim);
           Vec ivory = {.52f, .58f, .31f};
@@ -1091,7 +1568,10 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
       last = collar;
       Vec path[25], offset = {0};
       float radii[25];
-      float contact = canopy ? smooth((contactPixels - 38) / 26) : 0;
+      if (contact > 0) {
+        rest = add(rest, mul(add(up, mul(axis, lean)), height));
+        if (s.count) rest = drape(rest, s, rocks, 64);
+      }
       Vertex prev[17], cur[17];
       float opening =
           leaf * (1 - .225f * k) * (.92f + .17f * sinf(phase + 2 * k));
@@ -1104,9 +1584,10 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
                            ? .009f * sinf(45 * u + phase) *
                                  expf(-65 * (u - .52f) * (u - .52f))
                            : 0;
-        Vec m = add(collar, mul(out, len * u * across * (.32f + .68f * u)));
+        Vec m = add(contact > 0 ? rest : collar,
+                    mul(out, len * u * across * (.32f + .68f * u)));
         m.z += len * (u * (1 - arch * u) + ripple);
-        m = add(m, mul(air, len * u * u * (fine ? .42f : .32f)));
+        Vec wind = mul(air, len * u * u * (fine ? .42f : .32f));
         Vec tangent = unit(add(add(mul(out, across * (.32f + 1.36f * u)),
                                    mul(up, 1 - 2 * arch * u)),
                                mul(air, u * (fine ? .84f : .64f))));
@@ -1127,7 +1608,7 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
           radii[j] = half * (fine ? 1.17f : 1.03f);
           if (j) {
             offset = mul(offset, .95f);
-            float force = contact * smooth(u * 9);
+            float force = smooth(u * 9);
             for (int iter = 0; iter < 4; iter++) {
               Vec pushed = add(m, offset);
               Vec correction = deflect(canopy, pushed, radii[j], path[j - 1],
@@ -1136,13 +1617,17 @@ static void tuft(Canopy *canopy, View *v, Site s, Rock *rocks, Vec air,
                   add(offset, mul(correction, force * (iter ? .61f : .94f)));
             }
             float pressure = sat(sqrtf(dot(offset, offset)) / (half + .01f));
-            half *= 1 - .38f * pressure;
+            half *= 1 - .38f * pressure * influence;
             m = add(m, offset);
             if (s.count)
               m = drape(m, s, rocks, segment);
           }
           path[j] = m;
+          if (!visible) continue;
+          m = add(m, sub(collar, rest));
+          m = sub(m, mul(offset, 1 - influence));
         }
+        m = add(m, wind);
         Vec col = mix(neck, pigment, smooth(u * 5));
         col = mul(col, .82f + .28f * u);
         col = mix(col, (Vec){.44, .25, .073}, dry * smooth((u - .68f) * 3.2f));
@@ -1199,13 +1684,15 @@ static void draw_meadow(View *v, int n, Site *sites, Rock *rocks, int spans) {
         s.size * (grass ? (s.kind == 2 ? 11 : 8.5f) * (mature + .46f * late)
                         : (6 * mature + late * (s.kind == 0 ? 10 : 6)));
     Vec p = project(v, s.base);
-    if (p.z <= 0)
-      continue;
-    float pixels = v->f * length / p.z;
+    // All sites are sorted by radius from the seed. Include hidden neighbours
+    // in the contact patch around both macro subjects, even on random seeks.
+    float radius = grass ? hypotf(s.base.x, s.base.y) : 0;
+    float contact = grass && canopy ? smooth((140 - radius) / 35) : 0;
+    float pixels = v->f * length / fmaxf(.001f, p.z);
     float margin = s.kind == 0 ? 2.8f * pixels : pixels;
-    if (p.x < -margin || p.y < -margin || p.x > v->w + margin ||
-        p.y > v->h + 5 * pixels || pixels < .48)
-      continue;
+    int visible = p.z > 0 && p.x >= -margin && p.y >= -margin &&
+                  p.x <= v->w + margin && p.y <= v->h + 5 * pixels && pixels >= .48;
+    if (!visible && !contact) continue;
     if (s.kind == 1)
       bolt(v, s, pixels);
     Vec air = airflow(v, s.base, 7);
@@ -1228,7 +1715,8 @@ static void draw_meadow(View *v, int n, Site *sites, Rock *rocks, int spans) {
 #ifdef WW_GROWTH
       shoot_times=field_times?field_times+24*i:NULL;
 #endif
-      tuft(canopy, v, s, nearby, air, pixels, age, edge, pale, spans);
+      tuft(canopy, v, s, nearby, air, pixels, age, edge, pale, spans,
+           contact, visible);
       continue;
     }
     int blades = pixels < 2 ? 4 : 9;
@@ -1291,6 +1779,36 @@ void meadow_spans(View *v, int n, Site *sites, Rock *rocks) {
   draw_meadow(v, n, sites, rocks, 1);
 }
 #endif
+
+// Continue the contact search along the sun ray for visible stones. The
+// caster buffer contains axial depth only where rock displaced terrain.
+// Never re-darken the contact band, or cast onto a later foreground layer.
+void rock_shadows(View *v, float *mask, const float *caster, const float *bed) {
+  float sx=dot(v->sun,v->right), sy=-dot(v->sun,v->up), sz=dot(v->sun,v->front);
+  for(int j=0;j<v->h;j++) for(int i=0;i<v->w;i++) {
+    int k=j*v->w+i;
+    float z=v->depth[k];
+    if(z!=bed[k] || z<=0 || z>=40) continue;
+    float scale=v->f/z;
+    float weight=smooth((scale-60)/140)*(1-smooth((z-24)/16));
+    if(weight<=0) continue;
+    float dx=sx-sz*(i+.5f-v->w*.5f)/v->f;
+    float dy=sy-sz*(j+.5f-v->h*.5f)/v->f;
+    float limit=1.3f*scale;
+    for(float a=3;a<limit;a+=2+.065f*a) {
+      float w=1+sz*a/v->f;
+      if(w<=0) break;
+      int x=floorf(i+.5f+dx*a/w),y=floorf(j+.5f+dy*a/w);
+      if(x<0||y<0||x>=v->w||y>=v->h) break;
+      float rock=caster[y*v->w+x];
+      if(rock<=0)continue;
+      float delta=z*w-rock;
+      float shade=weight*smooth((delta-.004f)/.022f)*(1-smooth((a/limit-.7f)/.3f));
+      mask[k]=fmaxf(mask[k],shade);
+      if(shade>=weight)break;
+    }
+  }
+}
 
 // Estimate contact shadows along the projected light ray. Limit the search
 // to nearby depth layers, so the far ridge cannot shade a nearby leaf.

@@ -127,3 +127,17 @@ def test_field_culling_preserves_depth_and_colour(camera):
         images.append((rgb.copy(), depth.copy()))
     for before, after in zip(*images):
         np.testing.assert_array_equal(before, after)
+
+
+def test_long_diagonal_only_bins_intersecting_tile_rows(camera):
+    native, view, _, _ = camera
+    view.w = view.h = 256
+    rgb = np.zeros((256, 256, 3), dtype="f")
+    depth = np.full(rgb.shape[:2], 20, dtype="f")
+    view.rgb, view.depth = rgb.ctypes.data, depth.ctypes.data
+    strands = StrandPass(native)
+    strands.add_particles(
+        [[[-140, 140, 10], [140, -140, 10]]], 1.5, [1, 0, 0], [0, 0, -1], view.eye
+    )
+    assert strands.resolve(view) < depth.size // 3
+    assert np.all(rgb[:, :, 0].diagonal() > 0)

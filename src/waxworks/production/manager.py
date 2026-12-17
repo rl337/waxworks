@@ -12,6 +12,8 @@ from waxworks.production.project import (
     _DISPOSABLE,
     ProductionManifest,
     ProductionWorkspace,
+    _safe,
+    _scoped_path,
     production_id,
     relative_path,
 )
@@ -47,16 +49,6 @@ def _ensure_collection(directory: Path) -> None:
     if not entry.exists():
         with entry.open("x") as stream:
             stream.write('"""Waxworks project collection."""\n')
-
-
-def _safe(path: Path, boundary: Path) -> Path:
-    """Reject every symlink component, including a nonexistent path's parents."""
-    if not path.is_relative_to(boundary):
-        raise ValueError(f"Path escapes workspace: {path}")
-    for part in (path, *path.parents):
-        if part.is_symlink():
-            raise ValueError(f"Symlinks are not managed: {part}")
-    return path
 
 
 def _inventory(root: Path, *, hashes: bool = True) -> tuple[list[dict], list[str]]:
@@ -147,6 +139,9 @@ class ProductionManager:
                         row.update(
                             id=data["id"],
                             title=data["title"],
+                            kind=data["kind"],
+                            status=data["status"],
+                            active=data.get("active", False) and data["status"] not in ("complete", "archived"),
                             state="registered",
                             manifest=data,
                         )
@@ -166,12 +161,12 @@ class ProductionManager:
     def source(self, ident: str, relative: str = "") -> Path:
         """Resolve an existing source by stable ID, independent of directory name.
 
-        Optional relative is a bounded POSIX path within the production. Missing
+        Optional relative is a POSIX path optionally prefixed by $project/ within the production. Missing
         files, duplicate IDs, traversal and symlinks raise ValueError. No files
         are created or executed; public/private relocation is resolved each call.
         """
         root = Path(self.get(ident)["path"])
-        path = root / relative_path(relative) if relative else root
+        path = root / _scoped_path(relative, "project") if relative else root
         _safe(path, root)
         if not path.exists():
             raise ValueError(f"Missing production source: {path}")
@@ -180,13 +175,11 @@ class ProductionManager:
     def build_path(self, ident: str, relative: str = "") -> Path:
         """Resolve disposable output by stable ID, without requiring or creating it.
 
-        Public/private moves keep this path unchanged. Reject unknown IDs,
+        An optional $build/ prefix selects this same root across moves. Reject unknown IDs,
         traversal and symlink ancestors. Callers own rebuilding and cache identity.
         """
         self.get(ident)
-        base = self.workspace.root / "build" / "productions" / ident
-        path = base / relative_path(relative) if relative else base
-        return _safe(path, self.workspace.root)
+        return self.workspace.output_path(ident, relative)
 
     def dependency(
         self, ident: str, scope: str, target: str, relative: str = ""
@@ -244,7 +237,7 @@ class ProductionManager:
             error_start, warning_start = len(errors), len(warnings)
             for name in ["README.md", *data["paths"].values()]:
                 try:
-                    target = _safe(path / name, path)
+                    target = _safe(path / _scoped_path(name, "project"), path)
                     if not target.exists():
                         errors.append(f"Missing declared path: {name}")
                     elif name == "README.md" and not target.is_file():
@@ -261,7 +254,7 @@ class ProductionManager:
                     errors.append(str(exc))
             for item in data.get("inputs", []):
                 try:
-                    source = _safe(path / item["path"], path)
+                    source = _safe(path / _scoped_path(item["path"], "project"), path)
                     if not source.is_file():
                         raise ValueError("Missing maintained input: " + item["path"])
                     with source.open("rb") as stream:
@@ -401,8 +394,33 @@ class ProductionManager:
         finally:
             path.unlink()
 
+    def set_active(self, ident: str, active: bool) -> dict:
+        """Atomically select a managed project. Reject external or finished activation."""
+        from tempfile import NamedTemporaryFile
+
+        with self._lock():
+            row = self.get(ident)
+            data = row["manifest"]
+            if row["visibility"] == "external":
+                raise ValueError("External projects are read-only")
+            if active and data["status"] in ("complete", "archived"):
+                raise ValueError("Reopen the production before activating previews")
+            data["active"] = active
+            ProductionManifest.parse(data)
+            path = Path(row["path"]) / "production.json"
+            with NamedTemporaryFile("w", dir=path.parent, delete=False) as stream:
+                temp = Path(stream.name)
+                json.dump(data, stream, indent=2, ensure_ascii=False)
+                stream.write("\n")
+            try:
+                temp.chmod(path.stat().st_mode)
+                temp.replace(path)
+            finally:
+                temp.unlink(missing_ok=True)
+            return {"id": ident, "active": active}
+
     def create(
-        self, ident: str, title: str, author: str, visibility: str = "private"
+        self, ident: str, title: str, author: str, visibility: str = "private", kind: str = "study"
     ) -> dict:
         """Create a standard empty source package; default private, no Git changes.
 
@@ -415,7 +433,8 @@ class ProductionManager:
             "schema": "waxworks.production/1",
             "id": ident,
             "title": title,
-            "kind": "study",
+            "kind": kind,
+            "active": kind == "film",
             "status": "draft",
             "author": author,
             "licenses": {"software": "MIT", "artwork": "CC-BY-4.0"},

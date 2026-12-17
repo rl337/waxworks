@@ -16,7 +16,7 @@
 - GAL-05: Include attribution and license information; exclude private sources.
 
 Current gallery covers all 18 catalog assets: six detailed containers with material
-viewers and twelve explicitly labelled part-bounds blockouts. No rigs exist yet.
+viewers and twelve explicitly labelled part-bounds blockouts. Production rig studies are separate from the construction catalog.
 Public type directories currently contain guidance only, not additional objects.
 
 Workflow: `.cursor/skills/parameterized-assets/SKILL.md`.
@@ -37,3 +37,39 @@ Workflow: `.cursor/skills/parameterized-assets/SKILL.md`.
   honestly. Exploratory changes MUST NOT modify accepted exports or hashes.
 
 These are acceptance targets. See the [migration plan](../production-asset-library-handoff.md).
+
+- **GAL-09:** Discover annotated models through the public catalog only.
+  Use typed declarations for gallery and pack eligibility, sampled values,
+  units and defaults. Render those declarations into pydoc and generated
+  detail pages. Never execute a docstring or infer release approval from
+  an annotation. Preserve the original exported mesh and identify studies.
+
+- **GAL-10:** Expose original public decal artwork as individually addressable gallery objects
+  with production, attribution and usage status. Use typed applies_to declarations
+  on exhibits such as decals and textures. Match subclasses and exclude unlisted
+  targets. Generate both directions of navigation from that match. Keep the
+  selected artwork independent of temporal sampling, production defaults and GLBs.
+
+- **GAL-11:** Generate bounded Reed Bed plant studies from the production age
+  model and native renderer. Preserve specimen identity, report age and scale,
+  cache disposable renders, and support static viewing without JavaScript.
+
+- **GAL-12:** Declare presentation views and gallery build membership separately
+  from object controls and pack eligibility. Generate camera, framing, detail
+  and availability choices from the same declaration as the renderer. Support
+  production and cross-production collection builds with a membership manifest.
+  Each public pack declaration also supplies a pack filter and build without a
+  second annotation. Gallery selection never expands the pack itself.
+
+- **GAL-13:** Every new or changed object must explicitly declare or inherit
+  appropriate exhibition metadata, including internal-only status for parts.
+  Document controls, views, compatibility, membership and owned dependencies
+  in pydoc. Check the curated inventory and retain reverse dependency links.
+
+GAL-06–08 acceptance includes independent filters and twelve cards per page,
+stable placement IDs, direct and reverse dependency links and separate optional
+compatibility links. Keep production defaults intact when changing a preview.
+
+GAL-08 comparisons preserve camera, pose and placement across finishes.
+Show the original binding first. A procedural texture study labels its
+channels and units. Optional finishes never become required pack members.

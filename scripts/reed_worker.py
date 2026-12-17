@@ -9,7 +9,7 @@ from itertools import groupby
 from pathlib import Path
 
 
-def render(frames, folder, *, local_cuda, references=None, shutter_workers=None):
+def render(frames, folder, *, local_cuda, references=None, shutter_workers=None, preview=False, preview_height=480):
     """Keep geometry, motion integration and encoding in a single process.
 
     Only the volumes use CUDA. The production native CPU routines still
@@ -32,6 +32,8 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None)
 
     levels = load_plan()
     rows = []
+    dimensions = {480: (856, 480), 1080: (1920, 1080)}[preview_height]
+    encoding = dict(size=dimensions) if preview else {}
 
     def excerpt(cycle, frames, target):
         # Each excerpt gets an independent encoder, including non-adjacent
@@ -93,7 +95,7 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None)
                     )
                 yield image
 
-        encode(frames[0] // 24, images(), path=target, expected=len(frames))
+        encode(frames[0] // 24, images(), path=target, expected=len(frames), **encoding)
         return dict(
             second=frames[0] // 24,
             count=len(frames),
@@ -119,6 +121,8 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None)
         )
 
     options = {} if shutter_workers is None else {"workers": shutter_workers}
+    if preview:
+        options['output_size'] = dimensions
     return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda, **options)
 
 
@@ -141,7 +145,13 @@ if __name__ == "__main__":
     else:
         option = Path("shutter-workers")
         count = int(option.read_text()) if option.exists() else None
-        report = render(frames, Path("."), local_cuda=True, shutter_workers=count)
+        heights = [h for h in (480, 1080) if Path(f"preview-{h}").exists()]
+        if len(heights) > 1:
+            raise ValueError("Conflicting preview sizes")
+        report = render(
+            frames, Path("."), local_cuda=True, shutter_workers=count,
+            preview=bool(heights), preview_height=heights[0] if heights else 480,
+        )
         # The transport hashes one envelope. Concatenate only for transport,
         # then split by the recorded byte lengths before playback.
         with Path("clip.mp4").open("wb") as output:

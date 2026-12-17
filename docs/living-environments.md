@@ -995,32 +995,43 @@ See the [poppy patch encounter study](research/bumblebee-study.md#encounters-in-
 
 ## Reed Bed timeline and storm comparisons
 
-With the private production mounted, select zero-based frames from the 24 fps
-board (0 through 4751). Growth starts blending in at frame 696 and the bee
-sequence begins at 3072. The board ends at the handoff to fruit development.
+The registered Reed Bed timeline and the motion movie share the 3840 × 2160
+renderer at 24 fps over frames 0–5471. Mount the private production in the
+watcher checkout. Run a small selection first. Each benchmark warms the
+first frame once and then renders every selected frame four times.
 
 ```sh
-python -m waxworks.cli render reed-bed --frames 397,420,735,912,2352,3072,4104,4751
-python -m waxworks.cli render reed-bed --frames 576,420,421,397 --benchmark
-WAXWORKS_REED_SAMPLES=864 python -m waxworks.cli render reed-bed --frames 576,420,421,397
-python -m waxworks.cli production watch -- --timeout-seconds 240 --submit reed-volume -- --frames 576 420 421 397 --samples 864
+python -m waxworks.cli production watch -- --timeout-seconds 600 --submit timeline-render -- --project reed-bed --frames 397 2016 3264 4145 4752 5471
+python -m waxworks.cli production watch -- --timeout-seconds 600 --submit timeline-render -- --project reed-bed --benchmark --frames 397
 ```
 
-The CPU benchmark compares rain accumulation from two-second checkpoints
-against independent replay. Compare decoded RGB hashes for the same frame.
-The watcher requires an active host worker and a configured private SparkStation
-target. It accepts up to twelve storm frames (0 through 695) at 144, 432 or 864
-integration samples. It runs the shared cloud and lighting code on CUDA and
-composites locally. Other shots retain their local board renderers.
+| Absolute frames | Current work | Useful probes |
+| --- | --- | --- |
+| 0–695 | SparkStation CUDA cloud volume, illumination and mist, local precipitation and composition | 0, 397, 420 |
+| 696–911 | Same CUDA passes with local wide terrain | 696, 730, 911 |
+| 912–3071 | Native CPU growth, soil, pan, meadow | 912, 1321, 2016, 2352 |
+| 3072–4751 | Native CPU flight, contact, two-worker poppy encounter | 3264, 3720, 4145 |
+| 4752–5471 | Native CPU fruit, seed fall and return | 4752, 5112, 5471 |
 
-Inspect the job's timeline/frames.jsonl under the production render directory.
-One CUDA process shares compilation, noise and terrain across the batch.
-Each frame supplies its own changing density lattice. The first timing warms
-the device and the next four measure the active kernels. The same job_seconds
-is recorded on every row. Count it once per batch, then add local preparation
-and composition or use the watcher start and finish times. render_seconds
-covers only local work after the batch returns. Compare CPU and CUDA at
-equal samples using absolute RGB error and consecutive-frame differences.
+The final blend prepares a lossless opening frame on CUDA outside the frame
+clock. A missing sky plate for the terrain also needs the configured worker.
+The motion pass uses coat C at density 2, a stabilised camera, 16 wing poses
+during flight and a 4 × 4 strand grid inside the 2 × 2 spatial grid. The
+adaptive shutter uses one to eight scene samples per frame. Keep the same
+proxy inputs and compare schedule digests before comparing implementations.
+
+Look under `build/productions/reed-bed/benchmarks/<job-id>/timeline/` for
+`benchmark.json`, `frames.jsonl` and verified PNGs. Compare pixel hashes
+and timing per scene sample. The frame clock includes CUDA preparation,
+transport and local composition on each invocation. Count each CUDA batch
+once. The movie can pair adjacent shutter samples across output frames,
+while a single-frame benchmark cannot. Report setup, warmup, PNG output
+and movie encoding separately. Ordinary runs write under `renders/`.
+
+The explicit `--board` and `--instant` worker modes retain the 198-second
+576 × 324 study. The dedicated `reed-volume` command keeps its bounded
+CUDA diagnostics, including morning and aerosol studies. These use separate
+quality settings and cannot establish production performance.
 
 ### Atmosphere studies
 
@@ -1091,3 +1102,54 @@ checks all 4,752 frames and publishes reed-bed-4k.mp4. It is silent.
   the pullback into the first frame. This is a draft transition. The final
   output reed-bed-cycle-4k.mp4 must decode to 5,472 frames at 24 fps.
   The separate board command retains its 198-second timeline.
+
+### Reed Bed depth of field
+
+Growth, pollinator visits and the return use the same depth filter in
+`scripts/reed_lens.py` for each shutter sample. Supply linear RGB and
+axial depth after resolving supersampling. Measure depth and focus in
+millimetres and projection in output pixels. At fixed horizontal framing,
+doubling the width doubles the blur radius. The wide storm plate retains
+deep focus.
+
+The default pupil radius is 1.6% of focus distance, capped at 1.8 mm.
+The Gaussian approximation matches the variance of a circular aperture.
+Separate near and far colour weights limit spill across the focus plane.
+A single depth buffer cannot reveal surfaces hidden behind a silhouette.
+Use `tests/test_reed_lens.py` to check blur widths after changes to
+pyramid filtering, sampling or the camera projection.
+
+### Reed Bed exposure · LIVE-01
+
+The board and 4K motion job automatically check the instantaneous draft
+before rendering. A new, replaced or removed second triggers measurement
+of its intervals and both neighbouring transitions. Unchanged intervals
+reuse cached results. Each job holds one schedule until it finishes.
+The 198-second board uses the same prefix as the 228-second cycle.
+Missing footage uses the cap until the next job sees the completed file.
+For a forced scan run `PYTHONPATH=src .venv/bin/python scripts/reed_exposure.py`.
+The production build keeps the schedule in `motion/exposure.json`.
+Use `--instant` for comparisons. CUDA board diagnostics retain instantaneous
+samples. The 4K motion job uses paired CUDA requests for the storm.
+
+At 24 fps a 144-degree exposure spans 1/60 second. Track features on
+640 × 360 images and measure travel in output pixels. Take the greater of
+the global 95th percentile and the busiest supported tile's 90th percentile.
+Allow three pixels per sample during exposure, doubling to at most eight.
+Use the higher level from the two adjacent intervals across second boundaries.
+Missing or lost tracks select eight. Pin the first frame at 0, 29, 38, 128
+and 198 seconds. Smooth the visitor camera symmetrically and budget 16 wing
+poses per output frame during flight. The draft averages decoded RGB after
+undoing its display curve. Clipped highlights cannot be recovered.
+
+For a bounded test run
+`python -m waxworks.cli production watch -- --submit reed-draft -- --mode motion --seconds 84 136`.
+Omit the seconds for a resumed 228-second cycle. The final blend samples frame zero directly. The motion directory separates outputs by source,
+plate and schedule digest. Check 5,472 frames at 24 fps and review the
+handoffs before acceptance. The longer cue sheet still requires a new ending.
+
+The exposure clock converts each delivery index into absolute presentation
+seconds. Scene evaluation and CUDA batches consume these timestamps directly.
+A frame with eight samples still advances playback by exactly 1/24 second.
+Each shutter closes before the next one opens. The sampling rate varies
+within a second while the movie and soundtrack retain their original timing.

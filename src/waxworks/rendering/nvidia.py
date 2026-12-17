@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import math
+import os
 import shlex
 import struct
 import subprocess
@@ -155,6 +156,7 @@ class JobTransport:
     # Production programs share the verified temporary workspace, idle-device
     # guard and teardown with standalone CUDA jobs. Only the program differs.
     workspace = _WORKSPACE
+    hold_input_open = False
     worker = _WORKER
 
     @staticmethod
@@ -256,11 +258,28 @@ class JobTransport:
                 stream.seek(0)
                 with subprocess.Popen(
                     command,
-                    stdin=stream,
+                    stdin=subprocess.PIPE if self.hold_input_open else stream,
                     stdout=received,
                     stderr=log,
                 ) as proc:
                     try:
+                        if self.hold_input_open:
+                            # After the length-delimited upload the pipe is a lease.
+                            # EOF cancels the remote group even on local worker exit.
+                            fd = proc.stdin.fileno()
+                            os.set_blocking(fd, False)
+                            remaining = memoryview(payload)
+                            while remaining:
+                                _checkpoint(request, start)
+                                try:
+                                    remaining = remaining[os.write(fd, remaining):]
+                                except BlockingIOError:
+                                    if proc.poll() is not None:
+                                        break
+                                    try:
+                                        proc.wait(timeout=0.01)
+                                    except subprocess.TimeoutExpired:
+                                        pass
                         while True:
                             _checkpoint(request, start)
                             try:
@@ -269,6 +288,12 @@ class JobTransport:
                             except subprocess.TimeoutExpired:
                                 continue
                     except BaseException:
+                        if self.hold_input_open:
+                            proc.stdin.close()
+                            try:
+                                proc.wait(timeout=1.5)
+                            except subprocess.TimeoutExpired:
+                                pass
                         proc.terminate()
                         try:
                             proc.wait(timeout=2)

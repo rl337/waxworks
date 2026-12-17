@@ -34,3 +34,14 @@ def test_weathering_follows_the_coat():
         top.height[::2], weathered_coat(rest[::2], pigment[::2], 0.001, 4e-6).height
     )
     assert np.ptp(top.albedo[:, 0]) > 0.1
+
+
+def test_compaction_buries_a_subset_of_grains():
+    y, x = np.mgrid[:96, :96] * 0.0000125
+    surfaces = [dust(x, y, 0.0000125, grain_fraction=f) for f in (0, 0.45, 1)]
+    wall, ribbon, top = (s.height for s in surfaces)
+    assert np.all(wall <= ribbon) and np.all(ribbon <= top)
+    assert np.count_nonzero(ribbon > wall) > 100
+    assert np.count_nonzero(top > ribbon) > 100
+    with pytest.raises(ValueError):
+        dust(x, y, 0.0000125, grain_fraction=1.1)

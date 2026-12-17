@@ -98,3 +98,38 @@ def test_dry_return_keeps_the_seed_bed_and_only_draws_broken_straw(monkeypatch):
     for scene.elapsed in [0, BARE, 27.5, 0]:
         scene.draw_plants(70)
     assert calls == ["living", "broken", "broken", "living"]
+
+
+def test_weather_handoff_preserves_first_frame():
+    from bench_take import Take
+
+    take = Take.__new__(Take)
+    storm = np.full((324, 576, 3), 100, "u1")
+    take.scale = 1
+    take.plate = [storm]
+    take.foreground = storm * 2
+    take.wide_mask = 1
+    assert take.composite_wide(storm, 29) is storm
+    assert take.composite_wide(storm, 36) is storm
+    assert np.all(take.composite_wide(storm, 37) == 150)
+    assert np.all(take.composite_wide(storm, 38) == 200)
+
+
+def test_meadow_ages_with_fruit_and_is_seekable(monkeypatch):
+    import reed_return as closing
+
+    scene = closing.Return.__new__(closing.Return)
+    scene.green = np.ones((1, 3, 3), "f")
+    scene.wilt = -scene.green
+    scene.fresh = np.ones((1, 3), "f")
+    scene.straw = scene.fresh * .5
+    scene.maturity = 0
+    scene.floor = None
+    monkeypatch.setattr(closing, "reproductive", lambda *_: ())
+    scene.render = lambda _: (scene.senescence, *scene.field)
+    early = scene.shot(3)
+    late = scene.shot(9)
+    assert all(np.all(a > b) for a, b in zip(early[1:], late[1:]))
+    assert 0 < early[0] < late[0] < 1
+    for a, b in zip(scene.shot(3), early):
+        np.testing.assert_array_equal(a, b)

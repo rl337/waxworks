@@ -364,9 +364,11 @@ def test_shot_restores_boards_on_error(modules, monkeypatch):
 
     monkeypatch.setattr(modules.os, "cpu_count", lambda: 16)
     monkeypatch.setattr(
-        bench_take, "native", lambda **kw: SimpleNamespace(
+        bench_take,
+        "native",
+        lambda **kw: SimpleNamespace(
             shadow_rows=SimpleNamespace(), depth2=SimpleNamespace()
-        )
+        ),
     )
     patch = SimpleNamespace(n=object())
     closing = SimpleNamespace(n=object())
@@ -379,3 +381,131 @@ def test_shot_restores_boards_on_error(modules, monkeypatch):
     assert cycle.patch is patch and cycle.closing is closing
     assert cycle.sample_pool is None
     assert not hasattr(patch, "post") and not hasattr(closing, "terrain_workers")
+
+
+def test_preview_shares_whole_seconds_within_one_renderer(modules):
+    from reed_spark import preview_frames
+
+    levels = [0] * 5472
+    assert preview_frames([0, 1, 2], levels) == list(range(72))
+    assert preview_frames([226, 227], levels) == list(range(5424, 5472))
+    for seconds in (
+        [],
+        [0, 2],
+        [1, 1],
+        [-1],
+        [228],
+        [37, 38],
+        [127, 128],
+        [197, 198],
+        [221, 222],
+        list(range(9)),
+    ):
+        with pytest.raises(ValueError):
+            preview_frames(seconds, levels)
+    assert len(preview_frames([130, 131], [3] * 5472)) == 48
+    with pytest.raises(ValueError):
+        preview_frames([130, 131, 132], [3] * 5472)
+
+
+def test_cached_storm_worker_requires_matching_inputs_and_intact_bytes(
+    modules, tmp_path, monkeypatch
+):
+    import storm_binary_cache as cache
+
+    monkeypatch.chdir(tmp_path)
+    folder = tmp_path / "cache"
+    monkeypatch.setenv("WW_PREVIEW_CACHE", str(folder))
+    target = tmp_path / "resident"
+    calls = []
+
+    def compile_worker(command, **kwargs):
+        calls.append(command)
+        target.write_bytes(b"worker")
+
+    monkeypatch.setattr(cache.subprocess, "run", compile_worker)
+    monkeypatch.setattr(cache, "fingerprint", lambda cmd: cmd[0] * 64)
+
+    def run(key):
+        target.unlink(missing_ok=True)
+        status = cache.build([key, str(target)], (856, 480))[1]
+        assert target.read_bytes() == b"worker"
+        return status
+
+    assert run("a") == "miss"
+    assert run("a") == "hit"
+    assert run("b") == "miss"
+    slot = next(folder.iterdir())
+    slot.write_bytes(slot.read_bytes() + b"corrupt")
+    assert run("b") == "miss"
+    folder.chmod(0o755)
+    assert run("b").startswith("bypass")
+    assert len(calls) == 4
+
+
+def test_storm_cache_never_assumes_unknown_inputs_are_unchanged(
+    modules, monkeypatch, tmp_path
+):
+    import storm_binary_cache as cache
+
+    def unavailable(command):
+        raise OSError("Missing toolchain information")
+
+    monkeypatch.setenv("WW_PREVIEW_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setattr(cache, "fingerprint", unavailable)
+    calls = []
+    monkeypatch.setattr(cache.subprocess, "run", lambda *a, **kw: calls.append(a))
+    for _ in range(2):
+        assert cache.build(["nvcc", "resident"], (856, 480))[1].startswith("bypass")
+    assert len(calls) == 2
+
+
+def test_preview_build_key_tracks_headers_flags_and_driver(
+    modules, tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    import storm_binary_cache as cache
+
+    cuda = tmp_path / "cuda"
+    for directory in ("bin", "nvvm/bin", "nvvm/libdevice", "lib64"):
+        (cuda / directory).mkdir(parents=True)
+    for name in ("bin/nvcc", "lib64/libcudart_static.a", "lib64/libcudadevrt.a"):
+        (cuda / name).write_bytes(b"tool")
+    tool = str(cuda / "bin/nvcc")
+    monkeypatch.setattr(cache.shutil, "which", lambda _, **kwargs: tool)
+    monkeypatch.setattr(
+        cache,
+        "Path",
+        lambda p: cuda / "bin/nvcc" if p == "/var/lib/dpkg/status" else Path(p),
+    )
+    monkeypatch.setattr(cache.Path, "cwd", Path.cwd, raising=False)
+    driver = ["gb10"]
+
+    def output(args, **kwargs):
+        if "-M" in args:
+            return f"worker: {Path.cwd()}/resident.cu {Path.cwd()}/header.h"
+        return driver[0] if args[0] == "nvidia-smi" else "v1"
+
+    monkeypatch.setattr(cache.subprocess, "check_output", output)
+    command = [tool, "-O3", "resident.cu", "-o", "resident"]
+    keys = []
+    for job in ("a", "b"):
+        root = tmp_path / job
+        (root / "scripts").mkdir(parents=True)
+        monkeypatch.chdir(root)
+        for path in (
+            "resident.cu",
+            "header.h",
+            "scripts/storm_air.cuh",
+            "scripts/storm_volume.c",
+        ):
+            Path(path).write_bytes(b"source")
+        keys.append(cache.fingerprint(command))
+    assert keys[0] == keys[1]
+    assert cache.fingerprint([tool, "-O2", *command[2:]]) != keys[0]
+    driver[0] = "updated"
+    assert cache.fingerprint(command) != keys[0]
+    driver[0] = "gb10"
+    Path("header.h").write_bytes(b"changed")
+    assert cache.fingerprint(command) != keys[0]

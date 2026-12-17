@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@title@ · Waxworks</title>
+<style>
+body{max-width:1160px;margin:auto;padding:4vw;background:#faf8f2;color:#203c36;font:16px/1.55 system-ui}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;margin:2em 0}figure{margin:0}
+a{color:#865122;text-underline-offset:4px}h1{font:normal clamp(2rem,4vw,3.6rem)/1.06 Georgia;margin:.35em 0}
+img{display:block;width:100%;border-radius:18px}.sheet{max-height:160px;object-fit:contain;margin:1em auto}
+small,figcaption{color:#51685e;font-size:.88em}select,button{font:inherit;color:inherit;background:white;padding:.4em .7em;border-radius:.6em;border:1px solid #bbc8bb;margin:.4em}
+nav{padding:1em 0;border-top:1px solid #cad5cd}strong{display:block}input{vertical-align:middle}
+@media(max-width:740px){main{display:block}figure{margin-bottom:1em}}
+</style>
+<a href="../gallery.html" id="back">← Object gallery</a>
+<main><figure><img id="photo" src="@photo@" alt="@title@"><figcaption>@note@</figcaption></figure>
+<section><small>@context@</small><h1>@title@</h1>
+<label>@axis@ <select id="view">@options@</select></label><label id="surfaces" hidden>Finish <select id="finish"><option value="">Production original</option>@choices@</select></label><button id="reset">Reset</button>
+<div hidden id="motion"><label>@motion@<br><input id="step" type="range" min="0" value="0" step="1"></label><output id="position"></output>
+<button id="play">Play loop</button><br><small>240 ms per pose · forward and back</small></div>
+<p>@params@</p><p><a href="@key@.json">Definition and credits</a></p>
+<nav><strong>Requires</strong>@requires@</nav><nav><strong>Used by</strong>@users@</nav><nav><strong>Compatible with</strong>@compatible@</nav>@extra@
+</section></main><footer>Richard Lee · CC BY 4.0</footer>
+<script>
+const frames=@frames@, el=id=>document.getElementById(id), view=el('view'), step=el('step'), play=el('play');
+const finishes=@variants@, finish=el('finish');
+el('surfaces').hidden=finish.options.length===1;
+let playing=false;
+function show(run=false){
+ const paths=(finishes[finish.value]||frames)[view.value];
+ playing=run;
+ el('motion').hidden=paths.length===1;
+ step.max=paths.length-1;
+ el('position').textContent=(Number(step.value)+1)+' / '+paths.length;
+ el('photo').src=run?paths[0]+'.gif':paths[step.value];
+ play.textContent=run?'Stop':'Play loop';
+}
+finish.onchange=view.onchange=step.oninput=()=>show();
+play.onclick=()=>show(!playing);
+el('reset').onclick=()=>{finish.selectedIndex=0;view.selectedIndex=0;step.value=0;show()};
+if(document.referrer){
+ const ref=new URL(document.referrer);
+ if(ref.origin===location.origin && ref.pathname===new URL(el('back').href).pathname)el('back').href=ref.href;
+}
+show();
+</script></html>

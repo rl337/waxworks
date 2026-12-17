@@ -6,6 +6,7 @@ import numpy as np
 
 from waxworks.environment.plant_detail import MeadowPlant
 from waxworks.models.detail import AdaptableDetailObject, FullDetailObject
+from waxworks.models.exhibition import Exhibit
 
 
 def _smooth(t):
@@ -57,6 +58,7 @@ def seams(x, y, scale):
     return np.sqrt(second) - np.sqrt(first)
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class CreviceMesh(FullDetailObject):
     """Rectilinear Z-up triangle patch with a paintable hard-clay channel."""
@@ -96,6 +98,7 @@ class CreviceMesh(FullDetailObject):
         return interpolate(self.vertices[:, 2]), interpolate(self.clay)
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class PlantSite(AdaptableDetailObject):
     identity: str
@@ -119,6 +122,7 @@ class PlantSite(AdaptableDetailObject):
         return day - self.emergence_day
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Grassland(FullDetailObject):
     """Fictional foothill bench with an explicit seed and a fork in the clay."""
@@ -150,8 +154,13 @@ class Grassland(FullDetailObject):
         depth, _ = self.fracture(x, y)
         return h - depth
 
-    def fracture(self, x, y):
+    def fracture(self, x, y, *, moisture=0.0, clay_fraction=0.35, crust_mm=1.72):
         """Depth and clay exposure at a weathered Y-shaped fracture."""
+        # Study response only. Keep the dry rest surface for collision and
+        # route water on that surface before sampling a wetted section.
+        if not (0 <= moisture <= 1 and 0 <= clay_fraction <= 1 and 0.5 <= crust_mm <= 3):
+            raise ValueError("Invalid soil section")
+        closure = moisture * clay_fraction
         # Millimetres in the local hollow. Anchor both branches to the seed.
         x, y = x * 1000, y * 1000
 
@@ -173,11 +182,12 @@ class Grassland(FullDetailObject):
             + 0.09 * np.sin(1.9 * y)
             + 0.045 * np.sin(5 * x + 4 * y)
         )
-        wall = _smooth((rim - gap) / 0.235)
+        rim *= 1 - 0.42 * closure
+        wall = _smooth((rim - gap) / (0.235 + 0.15 * closure))
         reach = np.exp(-((np.hypot(x, y) / 90) ** 2))
         depth = reach * (
-            (1.72 + 0.21 * np.sin(0.6 * y)) * wall
-            - 0.09 * np.exp(-(((gap - rim - 0.21) / 0.45) ** 2))
+            (crust_mm + 0.21 * np.sin(0.6 * y)) * wall * (1 - 0.35 * closure)
+            - 0.09 * (1 - 0.75 * moisture) * np.exp(-(((gap - rim - 0.21) / 0.45) ** 2))
         )
         width = (
             3.5 + 1.3 * np.sin(0.47 * x + 0.38 * y) + 0.66 * np.sin(1.3 * y - 0.8 * x)
