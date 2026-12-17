@@ -31,3 +31,14 @@ an honest fallback and usable links. I do not want private objects appearing her
 Gallery structure and material data have automated checks. Browser appearance, importer parity and future rigged-entry visual review remain separate gates.
 
 Use temporary fixture outputs or ignored build/ for checks; retain authored sources.
+
+## Production inspection · GAL-06 through GAL-08
+
+As Dace, I can find a specific bottle used in a film, follow its label to
+the source texture and see other productions using that texture. I can hold
+age constant while changing exposure, inspect the same damage at macro scale,
+scrub backwards and restore the approved bottle. A static browser still
+shows the production variant, provenance and download links.
+
+Pending evidence includes real production manifests, combined filters,
+pagination, viewer teardown, deterministic ageing and browser inspection.

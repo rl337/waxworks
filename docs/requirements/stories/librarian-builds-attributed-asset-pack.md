@@ -36,3 +36,15 @@ release step, so a routine build cannot accidentally publish my work.
 Evidence: `tests/test_material_bake.py`, `tests/test_asset_pack.py`,
 `.github/workflows/asset-pack-release.yml`. Material data checks are implemented;
 third-party visual parity and an actual release dispatch remain separate evidence.
+
+## Production editions · PACK-12 through PACK-17
+
+As Mina, I can compare a regenerated accepted edition against a candidate.
+An unchanged payload needs no new archive. A changed one must identify the
+added, removed and modified resources. Missing dependencies, invalid paths,
+corrupt content or an unreproducible baseline block the release. A failed
+archive build preserves the existing destination.
+
+The payload tests exercise structural comparison and deterministic staging.
+Production extraction, semantic equivalence, review, previous archive recovery
+and manual release orchestration still need end-to-end evidence.

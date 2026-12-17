@@ -57,3 +57,12 @@ it explicitly to publish a GitHub release after the complete checks pass.
 The release includes the archive and SHA256SUMS, identifies the tested source
 commit, and does not replace existing releases. Regular CI still builds temporary
 packs for tests. Documentation Pages publication remains a separate workflow.
+
+Production library status
+-------------------------
+
+The command above builds the existing container collection. Production
+packs are planned as independent downloads for each released work. The
+comparison helper checks inventories, hashes and declared dependencies.
+It cannot certify that a mesh matches the film. The release workflow does
+not yet reproduce approved production recipes or publish those packs.

@@ -20,3 +20,20 @@ viewers and twelve explicitly labelled part-bounds blockouts. No rigs exist yet.
 Public type directories currently contain guidance only, not additional objects.
 
 Workflow: `.cursor/skills/parameterized-assets/SKILL.md`.
+
+## Production library target
+
+- **GAL-06:** Derive Objects, Meshes, Materials and Textures from verified
+  production manifests. Keep existing gallery URLs. Default to the latest
+  officially released production, with All, production, tag and status filters.
+  Identify shared variants and link both directions between assets and uses.
+  Keep unverified legacy entries visible under All with accurate status.
+- **GAL-07:** Start with 12 static cards per page. Load geometry on demand.
+  Use at most one active viewer, release resources on navigation and retain
+  metadata, source and download links without WebGL.
+- **GAL-08:** Offer supported detail levels, age, exposure and timeline controls
+  independently. Preserve seed and specimen identity while scrubbing. Reset
+  restores the production variant. Show unsupported controls and fallbacks
+  honestly. Exploratory changes MUST NOT modify accepted exports or hashes.
+
+These are acceptance targets. See the [migration plan](../production-asset-library-handoff.md).

@@ -103,6 +103,7 @@
       "path": "docs/requirements/stories/librarian-builds-attributed-asset-pack.md",
       "evidence": [
         "tests/test_asset_pack.py",
+        "tests/test_production_payload.py",
         "tests/test_material_bake.py",
         "tests/test_action_acceptance.py"
       ],
@@ -339,6 +340,12 @@
         "PACK-07",
         "PACK-10",
         "PACK-11",
+        "PACK-12",
+        "PACK-13",
+        "PACK-14",
+        "PACK-15",
+        "PACK-16",
+        "PACK-17",
         "PACK-08",
         "PACK-09"
       ],
@@ -450,7 +457,10 @@
         "GAL-02",
         "GAL-03",
         "GAL-04",
-        "GAL-05"
+        "GAL-05",
+        "GAL-06",
+        "GAL-07",
+        "GAL-08"
       ],
       "stories": [
         "artist_inspects_public_galleries"

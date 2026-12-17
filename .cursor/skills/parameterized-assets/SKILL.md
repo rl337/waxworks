@@ -182,3 +182,11 @@ For downloaded modelling references, follow PROD-09: retain only reference IDs,
 permalinks and usage notes in the production manifest. Store media under outer
 build/references/<production-id>/ and never commit it, including in private history.
 Original authored textures, labels and meshes remain maintained assets.
+
+## Production library integration
+
+Use docs/production-asset-library-handoff.md with PACK-12 through PACK-17
+and GAL-06 through GAL-08. Resolve current projects by ID. Verify actual
+production variants before declaring membership. Keep interactive inspection
+separate from accepted exports. Never infer release readiness from structural
+ZIP validation or publish during a gallery build.
