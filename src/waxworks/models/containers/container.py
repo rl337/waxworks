@@ -1,7 +1,7 @@
 """Semantic container hierarchy with validated, explicit mesh parameters."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Annotated
 
 from waxworks.assets.compile_error import AssetCompileError
@@ -104,7 +104,10 @@ class ProfiledContainer(Container):
         return meshes
 
 
-@ProfiledContainer.__exhibit__
+@replace(
+    ProfiledContainer.__exhibit__,
+    incomplete="No metal ageing controls. Revisit when a shot needs worn paint or dents.",
+)
 class Can(ProfiledContainer):
     """Container with an aperture lid and pull tab.
 
@@ -172,6 +175,9 @@ class SwingTopBottle(Bottle):
         return (SwingClosure(self.diameter_m, self.height_m),)
 
 
-@ProfiledContainer.__exhibit__
+@replace(
+    ProfiledContainer.__exhibit__,
+    incomplete="No corrosion controls. Revisit when a shot needs rust on exposed metal.",
+)
 class OpenTin(ProfiledContainer):
     """Open tin whose profile describes its reinforcing beads and rim."""

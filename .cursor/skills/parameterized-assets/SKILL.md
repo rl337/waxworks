@@ -344,6 +344,15 @@ pack membership independent. Test availability, named builds and excluded assets
 
 ## Required object annotations · GAL-13 and PACK-18
 
+Before modelling for a new production, run
+`git grep -n -A4 'incomplete=' -- src/waxworks productions` and check for
+existing objects that could meet the shot's needs with a small extension.
+Use Exhibit.incomplete for a working object with a known reuse limitation.
+Name the limitation and the shot or capability that would justify addressing it.
+Keep the note on the narrowest applicable class. Clear it when covered by a
+regression test. Missing notes imply no assessment. Broken behaviour still
+needs a failing test and a fix. Notes never waive checks or control publication.
+
 - Every object must declare or deliberately inherit Exhibit. Place it above
   dataclass. Use gallery=False for internal parts, including reusable components
   which have no standalone presentation. Never infer permission to publish.

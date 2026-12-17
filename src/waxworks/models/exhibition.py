@@ -214,6 +214,9 @@ class Exhibit:
     does not select resources. Mark actual owned fields with Dependency.
     Study supplies Control axes. Views declare ordered camera or SVG crops.
     Decorate outside dataclass so field metadata is available to pydoc.
+    Use incomplete for a known limitation and a concrete reason to revisit it.
+    It is advisory and never changes rendering, eligibility or validation.
+    An empty note means no recorded gap, not a certification.
     Finish roles name interchangeable surfaces in the local scene look.
     The mesh supplies the original role. Alternatives affect inspection only.
 
@@ -233,8 +236,13 @@ class Exhibit:
     collections: tuple[str, ...] = ()
     views: tuple[NativeView | SvgView, ...] = ()
     finish_roles: tuple[str, ...] = ()
+    incomplete: str = ""
 
     def __post_init__(self):
+        if not isinstance(self.incomplete, str) or (
+            self.incomplete and not self.incomplete.strip()
+        ):
+            raise ValueError("Expected an actionable incomplete object note")
         if self.finish_roles and (
             len(set(self.finish_roles)) != len(self.finish_roles)
             or len(self.finish_roles) < 2
@@ -299,6 +307,8 @@ class Exhibit:
         lines = [
             f"Gallery: {'yes' if self.gallery else 'no'}. Source packs: {', '.join(self.packs) or 'none'}."
         ]
+        if self.incomplete:
+            lines.append(f"Incomplete — {self.incomplete}")
         if self.finish_roles:
             lines.append("Preview finishes: " + ", ".join(self.finish_roles))
         if self.builds():

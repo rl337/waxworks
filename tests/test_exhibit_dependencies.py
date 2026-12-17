@@ -134,3 +134,20 @@ def test_pack_filters_include_only_bound_decal_artwork(tmp_path):
             assert (folder / "decals" / record["artwork"]).is_file()
     assert len(dependencies(atlas)) == 7
     assert "Requires (when bound): label" in pydoc.getdoc(type(bottle))
+
+
+def test_incomplete_notes_are_advisory():
+    clean = Exhibit(packs=("sample",))
+    note = "Fixed scatter plane. Revisit for vertical surfaces."
+
+    @replace(clean, incomplete=note)
+    class Sample:
+        pass
+
+    exhibit = Sample.__exhibit__
+    assert note in pydoc.plain(pydoc.render_doc(Sample))
+    assert clean.builds() == exhibit.builds()
+    assert clean.presentation() == exhibit.presentation()
+    assert not clean.incomplete
+    with pytest.raises(ValueError):
+        Exhibit(incomplete="   ")

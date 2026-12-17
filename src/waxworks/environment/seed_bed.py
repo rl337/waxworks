@@ -45,6 +45,10 @@ def mineral_pigment(tint):
 @Exhibit(
     productions=("reed-bed",),
     collections=("terrain",),
+    incomplete=(
+        "Scatter assumes a horizontal clay patch. Revisit for grains on curved "
+        "or vertical surfaces such as bark."
+    ),
     views=(
         NativeView("above", "Overhead", 78),
         NativeView("macro", "Macro · mineral grains", 65, padding=0.21),
