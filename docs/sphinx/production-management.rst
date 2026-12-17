@@ -339,6 +339,19 @@ Each timeline can supply an idle_preview adapter. Missing support is reported
 in the queue status. At each batch boundary the worker rotates between projects
 with missing 480p frames before filling 1080p gaps. Foreground work takes priority.
 
+The Reed Bed Spark worker sends status at startup, every 60 seconds and
+when returning the result. Five minutes without a valid ping cancels the
+job and closes the remote lease. A slow frame may span several pings.
+Provisioning and SSH connection checks retain separate safety limits.
+
+In preview/status.json, completed_frames and batch_frames refer to the
+current batch. The last_frame value is the absolute frame number.
+Counts for 480p and 1080p advance only after the transferred clips pass
+validation. If seconds_without_progress keeps rising while updated advances,
+the worker is alive but may be stuck. Pause the queue to interrupt it.
+A failed attempt reports backoff and the watcher records a failure before
+picking up the next queued request.
+
 Portable production paths
 -------------------------
 

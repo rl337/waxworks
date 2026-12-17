@@ -222,6 +222,10 @@ class JobTransport:
                     raise
                 delay = min(300, delay * 2)
 
+    def _monitor(self, request, start, log, received):
+        """Ordinary inspection requests retain their absolute wall-clock budget."""
+        return lambda: _checkpoint(request, start)
+
     def _attempt(self, host, payload, request, start):
         """Return verified-cleanup worker stdout. Poll cancellation while waiting."""
         # A bounded production session may return several UHD frames.
@@ -254,6 +258,7 @@ class JobTransport:
                 tempfile.TemporaryFile() as received,
                 tempfile.TemporaryFile() as log,
             ):
+                poll_job = self._monitor(request, start, log, received)
                 stream.write(payload)
                 stream.seek(0)
                 with subprocess.Popen(
@@ -270,7 +275,7 @@ class JobTransport:
                             os.set_blocking(fd, False)
                             remaining = memoryview(payload)
                             while remaining:
-                                _checkpoint(request, start)
+                                poll_job()
                                 try:
                                     remaining = remaining[os.write(fd, remaining):]
                                 except BlockingIOError:
@@ -281,7 +286,7 @@ class JobTransport:
                                     except subprocess.TimeoutExpired:
                                         pass
                         while True:
-                            _checkpoint(request, start)
+                            poll_job()
                             try:
                                 proc.wait(timeout=0.1)
                                 break

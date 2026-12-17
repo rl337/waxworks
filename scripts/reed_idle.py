@@ -324,9 +324,12 @@ class ReedPreview:
 
         height, seconds = self.height, self.seconds
         folder = tier_folder(self.key, height)
-        self.status("rendering", height=height, seconds=seconds)
+        def update(**progress):
+            self.status("rendering", height=height, seconds=seconds, **progress)
+
+        update(stage="starting")
         try:
-            result = run(seconds, preview=True, preview_height=height, idle=priority)
+            result = run(seconds, preview=True, preview_height=height, idle=priority, notify=update)
             if not priority.is_set() and fingerprint() == self.key:
                 publish(folder, seconds, result, priority, height)
                 self.counts[f"{height}p"] = 24 * len(cached(folder))
@@ -357,6 +360,7 @@ def work():
         if not priority.is_set():
             print("Idle preview deferred", exc, flush=True)
             wait(60)
+            raise
     finally:
         enqueue()
 

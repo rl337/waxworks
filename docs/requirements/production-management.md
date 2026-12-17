@@ -117,6 +117,9 @@ Workflow: [production management](../../.cursor/skills/production-management/SKI
   off for legacy sources. New films start active. Completion or archival overrides
   activation. Idle previews MUST prioritise missing 480p work across both managed
   roots before 1080p and retain cached results across activation changes.
+  Reed Bed remote rendering MUST send 60-second heartbeats independently of
+  frame completion. Stop after 300 seconds of silence, preserve existing
+  batch sizing and distinguish live frame counts from verified cached output.
 
 - **PROD-15:** Resolve filesystem references from configured absolute parents.
   $project denotes the registered source directory and $build the production's

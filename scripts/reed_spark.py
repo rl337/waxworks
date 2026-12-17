@@ -36,6 +36,8 @@ excludes watcher queue time, exposure planning and reference generation.
 import hashlib
 import io
 import json
+import os
+import re
 from pathlib import Path
 from time import perf_counter
 
@@ -43,9 +45,73 @@ from waxworks.di import ProjectConfigs, TimelineRenderer, build_injector
 from waxworks.rendering.coverage import CoverageBudget
 from waxworks.rendering.devices import NvidiaTarget
 from waxworks.rendering.nvidia import JobTransport, _verified
+from waxworks.rendering.render_contract import RenderStopped
+
+HEARTBEAT_TIMEOUT = 300
+
+
+class RenderPulse:
+    """Watch structured worker pings. Ignore SSH noise and partial lines."""
+
+    def __init__(self, frames, notify, start):
+        self.frames = frames
+        self.notify = notify
+        self.last_signal = self.last_progress = start
+        self.offset = self.done = 0
+        self.partial = b""
+        self.stage = "provisioning"
+
+    def poll(self, log, now):
+        if now - self.last_signal >= HEARTBEAT_TIMEOUT:
+            raise RenderStopped(
+                f"Reed heartbeat absent for {HEARTBEAT_TIMEOUT}s during "
+                f"{self.stage} ({self.done}/{len(self.frames)} frames)"
+            )
+        # pread leaves the shared child stderr cursor untouched.
+        data = os.pread(log.fileno(), 65536, self.offset)
+        self.offset += len(data)
+        lines = (self.partial + data).split(b"\n")
+        self.partial = lines.pop()[-100:]
+        for line in lines:
+            match = re.fullmatch(rb"WW-REED (preparing|rendering|returning) ([0-9]{1,4})", line)
+            if not match:
+                continue
+            stage, count = match[1].decode(), int(match[2])
+            if not self.done <= count <= len(self.frames):
+                continue
+            if stage == "preparing" and (self.stage != "provisioning" or count):
+                continue
+            if self.stage == "returning" or (stage == "returning" and count != len(self.frames)):
+                continue
+            if count > self.done:
+                self.last_progress = now
+            self.last_signal = now
+            self.stage, self.done = stage, count
+            if self.notify:
+                self.notify(
+                    stage=stage, batch_frames=len(self.frames),
+                    completed_frames=count,
+                    last_frame=self.frames[count-1] if count else None,
+                    seconds_without_progress=round(now-self.last_progress,1),
+                    heartbeat_timeout_seconds=HEARTBEAT_TIMEOUT,
+                )
 
 
 class SparkJob(JobTransport):
+    def __init__(self, frames=(), notify=None):
+        self.frames = frames
+        self.notify = notify
+
+    def _monitor(self, request, start, log, received):
+        pulse = RenderPulse(self.frames, self.notify, start)
+
+        def poll():
+            if request.cancellation.is_set():
+                raise RenderStopped("Render cancelled")
+            pulse.poll(log, perf_counter())
+
+        return poll
+
     worker = (
         'preview_home="$HOME"\n' + JobTransport.workspace
         + """
@@ -56,7 +122,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 timeout 100 python3 -m pip --isolated install --disable-pip-version-check --no-cache-dir --only-binary=:all: --retries 1 --target "$d/deps" -q numpy==2.5.5 opencv-python-headless==5.1.0.95 imageio-ffmpeg==0.8.2 mechaharness==0.18.0 pyiv==1.1.1 Pillow==13.0.0 >&2
 export PYTHONPATH="$d/deps:$d/src"
 bash guard
-timeout 270 nice -n 10 python3 scripts/reed_worker.py >&2
+nice -n 10 python3 scripts/reed_worker.py >&2
 cat stats clip.mp4 > output
 sha256sum output
 cat output
@@ -155,6 +221,7 @@ def run(
     preview=False,
     preview_height=480,
     idle=None,
+    notify=None,
 ):
     from reed_draft import ROOT, STORM_PLATE
     from reed_exposure import PLAN, detect
@@ -246,8 +313,6 @@ def run(
         entries["resident-storm"] = b"1"
     entries.update(refs)
     if reference and reference != "local":
-        import re
-
         if not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[a-f0-9]{8}", reference):
             raise ValueError("Expected an existing watcher job ID")
         for frame in frames:
@@ -264,16 +329,17 @@ def run(
     if profile:
         entries["profile"] = json.dumps(flags).encode()
     payload = SparkJob.pack(entries)
-    job = SparkJob()
-    budget = CoverageBudget(max_seconds=390)
+    from reed_idle import leased_worker
+    job = SparkJob(frames, notify)
+    job.worker = leased_worker(job.worker, len(payload))
+    job.hold_input_open = True
+    # Silence budget only. Provisioning has its own 100-second install limit.
+    budget = CoverageBudget(max_seconds=HEARTBEAT_TIMEOUT)
     if idle is not None:
         if not preview:
             raise ValueError("Only preview jobs can be preempted")
-        from reed_idle import leased_worker
-        job.worker = leased_worker(job.worker, len(payload))
-        job.hold_input_open = True
         budget.cancellation = idle
-    result = _verified(job.run(host, payload, budget, start))
+    result = _verified(job.run(host, payload, budget, perf_counter()))
     meta, clip = result.split(b"\n", 1)
     stats = json.loads(meta)
     stats.update(

@@ -2,14 +2,32 @@
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
+import threading
 import time
 from itertools import groupby
 from pathlib import Path
 
 
-def render(frames, folder, *, local_cuda, references=None, shutter_workers=None, preview=False, preview_height=480):
+class Heartbeat:
+    """Signal liveness independently of frame duration. Only the render thread increments completed."""
+
+    def __init__(self):
+        self.completed = 0
+        self.stop = threading.Event()
+
+    def send(self, phase):
+        # Keep diagnostics separate from the checksummed binary stream.
+        os.write(2, f"\nWW-REED {phase} {self.completed}\n".encode())
+
+    def run(self):
+        while not self.stop.wait(60):
+            self.send("rendering")
+
+
+def render(frames, folder, *, local_cuda, references=None, shutter_workers=None, preview=False, preview_height=480, heartbeat=None):
     """Keep geometry, motion integration and encoding in a single process.
 
     Only the volumes use CUDA. The production native CPU routines still
@@ -93,6 +111,8 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
                         peak=int(diff.max()),
                         mean=float(diff.mean()),
                     )
+                if heartbeat is not None:
+                    heartbeat.completed += 1
                 yield image
 
         encode(frames[0] // 24, images(), path=target, expected=len(frames), **encoding)
@@ -128,6 +148,9 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
 
 if __name__ == "__main__":
     frames = json.loads(Path("frames.json").read_text())
+    heartbeat = Heartbeat()
+    heartbeat.send("preparing")
+    threading.Thread(target=heartbeat.run, daemon=True).start()
     if Path("profile").exists():
         from reed_draft import encode
         from reed_profile import profile
@@ -150,7 +173,7 @@ if __name__ == "__main__":
             raise ValueError("Conflicting preview sizes")
         report = render(
             frames, Path("."), local_cuda=True, shutter_workers=count,
-            preview=bool(heights), preview_height=heights[0] if heights else 480,
+            heartbeat=heartbeat, preview=bool(heights), preview_height=heights[0] if heights else 480,
         )
         # The transport hashes one envelope. Concatenate only for transport,
         # then split by the recorded byte lengths before playback.
@@ -161,3 +184,6 @@ if __name__ == "__main__":
                 with path.open("rb") as source:
                     shutil.copyfileobj(source, output)
     Path("stats").write_text(json.dumps(report) + "\n")
+    heartbeat.stop.set()
+    heartbeat.completed = len(frames)
+    heartbeat.send("returning")

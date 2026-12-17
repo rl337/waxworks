@@ -106,3 +106,11 @@ As Mina, I can relocate a project and resolve the same source and output
 references under their configured parents. I cannot use a different scope,
 host path, traversal, unrecognised variable or symlink to bypass those parents.
 A new JSON artifact with an absolute provenance key fails before snapshotting.
+
+
+## PROD-14 · Monitor long-running previews
+
+I can see the current batch and its verified cache count separately. A
+slow shot survives while the worker reports every minute, even with no
+frame boundary. Five minutes of silence terminates the lease. Foreground
+preemption and an explicit pause remain immediate.
