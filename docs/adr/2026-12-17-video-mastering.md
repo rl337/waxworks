@@ -91,6 +91,64 @@ Ordered work:
 
 Record findings and explicitly chosen profile parameters in maintained sources, link verified delivery receipts from production cards where applicable, and rerun representative tests when platform behavior changes. No actual render, mastering pipeline implementation, benchmark or upload is performed by this ADR.
 
+## 7. Dated platform capability inventory — 2026-12-17
+
+Scope: organic video upload and playback, not paid advertising or live streaming. The published API contract is useful for reproducible exports, but can differ from app/web uploads and from actual playback renditions. Accepted resolution/codec is not a promise of preserved playback resolution, bitrate, colour or HDR. Treat each feature as documented, experimental, or unknown; refresh this dated inventory and record the publishing surface/API version when choosing profiles. No uploads or playback tests were performed for this inventory.
+
+### YouTube
+
+- General accepted format list: MOV, MPEG-1, MPEG-2, MPEG-4, MP4, MPG, AVI, WMV, MPEG-PS, FLV, 3GPP, WebM, DNxHR, ProRes, CineForm, HEVC (H.265). This is YouTube's mixed container/codec list, not an exhaustive Cartesian product.
+- SDR baseline: MP4/H.264 High, progressive, 4:2:0, variable bitrate, closed GOP, CABAC, two successive B-frames, fast-start, no edit lists. Rec.709 transfer, primaries and matrix; YouTube converts full range to limited range. Use actual matching tags.
+- Resolution: published SDR recommendations span 360p, 480p, 720p, 1080p, 1440p, 2160p (UHD/4K) and 4320p (8K). Common native cadences 24/25/30/48/50/60 fps, other rates accepted. 16:9 standard landscape; square and vertical also accepted. Verified accounts can upload up to 256 GB or 12 hours, whichever is reached first; unverified accounts have shorter limits. Squares/verticals up to 3 minutes qualify as Shorts under current classification rules.
+- Audio: AAC-LC, Opus or Eclipsa Audio; 48 kHz; stereo, 5.1 and supported immersive audio options. Published target rates stereo 384 kbps, 5.1 512 kbps, Eclipsa 128 kbps per channel.
+- HDR: documented 10/12-bit Rec.2020 primaries/nonconstant-luminance matrix with PQ or HLG (Rec.2100). HDR help lists 720p through 2160p, while the upload bitrate guidance also lists 8K HDR; test 8K explicitly rather than assuming every device supports it. Cadences 23.976/24/25/29.97/30/48/50/59.94/60. Tested containers MOV/MP4/MKV; preferred VP9 Profile 2, AV1, HEVC; ProRes 422/4444, DNxHR HQX and 10-bit H.264 also documented. For PQ provide ST 2086 plus MaxCLL/MaxFALL where available; HDR10+ dynamic metadata optional. HDR playback on capable displays with platform-generated SDR fallback. Do not assume Dolby Vision preservation or that all HDR properties survive transcoding.
+- Additional documented outputs: interactive 180°/360° VR, rectangular stereoscopic 3D, VR180 and stereoscopic 360°, with appropriate projection/stereo metadata; spatial audio for VR/360. Treat these as separate authored projection/layout profiles, not simply a crop of an ordinary beauty pass. Verify combinations (HDR+VR etc.) independently.
+
+| Upload resolution | SDR 24–30 fps Mbps | SDR 48–60 fps Mbps | HDR 24–30 fps Mbps | HDR 48–60 fps Mbps |
+| --- | ---: | ---: | ---: | ---: |
+| 720p | 5 | 7.5 | 6.5 | 9.5 |
+| 1080p | 8 | 12 | 10 | 15 |
+| 1440p | 16 | 24 | 20 | 30 |
+| 2160p | 35–45 | 53–68 | 44–56 | 66–85 |
+| 4320p | 80–160 | 120–240 | 100–200 | 150–300 |
+
+These are upload recommendations, not playback rates or strict limits. Sources: [file types](https://support.google.com/youtube/troubleshooter/2888402), [encoding](https://support.google.com/youtube/answer/1722171), [HDR](https://support.google.com/youtube/answer/7126552), [upload limits](https://support.google.com/youtube/answer/71673), [Shorts](https://support.google.com/youtube/answer/15424877), [VR](https://support.google.com/youtube/answer/6178631), [3D](https://support.google.com/youtube/answer/7278886), [spatial audio](https://support.google.com/youtube/answer/6395969).
+
+### TikTok
+
+- Content Posting API media specification (updated Dec 16, 2026): MP4 preferred, MOV or WebM alternatives; H.264 preferred, HEVC/H.265, VP8 or VP9 accepted; 23–60 fps; each dimension 360–4096 px; 4 GB cap; up to 10 minutes subject to creator-specific 3/5/10-minute allowances (query current creator info).
+- A 3840x2160 or 2160x3840 upload fits documented dimensions; native 4K playback is not established by this rule. Vertical 1080x1920 is the proposed safe baseline, not an API requirement. Use H.264 MP4, progressive 4:2:0 Rec.709, AAC-LC stereo 48 kHz as the initial engineering candidate, not a claim that the API mandates each item.
+- No official HDR input transfer/bit-depth/metadata or guaranteed HDR playback specification found in the API guide. HDR-capable playback has been reported, but treat HEVC Main10 PQ/HLG as opt-in experiments and keep the separate SDR master. No promise of Dolby Vision, HDR10+, multichannel, or interactive 360 playback.
+- Native app and API duration/size limits may differ. Source: [TikTok media requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements).
+
+### Instagram
+
+- Current IG User Media Reels API: MP4/MOV fast-start without edit lists; AVC/H.264 or HEVC/H.265, progressive 4:2:0 closed GOP; 23–60 fps; width <=1920 px, width:height 0.01:1–10:1, vertical 9:16 preferred. VBR <=25 Mbps; AAC mono/stereo <=48 kHz, 128 kbps; 3 seconds–15 minutes, 300 MB maximum. The size cap is tighter than Meta's older Postman example (1 GB); use the current endpoint reference and recheck. Stories share video codec settings, with 0.1:1–10:1 ratio, 3–60 seconds and 100 MB cap.
+- HDR playback/upload is documented on Reels, including PQ and HLG source formats and device-specific SDR fallbacks. Meta also announced Dolby Vision and ambient viewing environment (amve) metadata preservation for Instagram on iOS in November 2025, using HEVC Main10 phone inputs. Do not assume generic API uploads or every device preserve this metadata. Dolby Vision authoring requires correct metadata/tooling; do not synthesize or falsely tag it.
+- Recommended profiles: 1080x1920 SDR Reel; separate HEVC Main10 HLG/PQ HDR experiment with verified app/API route. Explicit Stories edition if needed. No guarantee of 4K output simply because a tall upload fits width limits.
+- Sources: [IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media), [HDR Reels](https://engineering.fb.com/2023/07/17/video-engineering/hdr-video-reels-meta/), [Dolby Vision on Instagram iOS](https://engineering.fb.com/2025/11/17/ios/enhancing-hdr-on-instagram-for-ios-with-dolby-vision/).
+
+### Facebook
+
+- Consumer creation flow now treats video uploads as Reels and allows landscape (16:9), vertical (9:16) and square (1:1) at different lengths. This does not remove technical limits or imply parity with the Page API.
+- Page Reels API: MP4 preferred; 9:16, 1080x1920 recommended, minimum 540x960, fixed 24–60 fps, progressive 4:2:0, closed GOP 2–5 seconds; AVC/H.264 and HEVC/H.265 with VP9/AV1 also accepted. AAC-LC stereo 48 kHz, >=128 kbps; 3–90 seconds (Page Story <=60 seconds). Page route's current reference does not specify a general max bitrate/file size. Older Meta format list additionally includes 3g2, 3gp, 3gpp, asf, avi, dat, divx, dv, f4v, flv, m2ts, m4v, mkv, mod, mov, mp4, mpe, mpeg, mpeg4, mpg, mts, nsv, ogm, ogv, qt, tod, ts, vob and wmv, but validate against chosen route and current spec rather than target obsolete containers.
+- True HDR Reels playback documented, including device-specific SDR fallback; validate PQ/HLG input and playback on selected upload route. Meta's 2025 Dolby Vision announcement is specifically Instagram iOS, not a Facebook Dolby Vision guarantee. No universal confirmed 4K/8K playback contract in cited current Reels API. Do not assume interactive 360 support for the organic Reels route.
+- Proposed full landscape SDR master through consumer uploader plus separate 1080x1920 Page Reel cut (<=90 sec if API); HDR variant experimental until route/device confirmed.
+- Sources: [Page Reels API](https://developers.facebook.com/documentation/video-api/guides/reels-publishing), [consumer Reels creation](https://z-p4-lookaside.fbsbx.com/business/help/447121939935381), [consumer transition](https://about.fb.com/news/2025/06/making-it-easier-create-videos-facebook/), [Meta format list](https://www.postman.com/meta/facebook/documentation/r56bjfd/facebook-api), [HDR Reels](https://engineering.fb.com/2023/07/17/video-engineering/hdr-video-reels-meta/).
+
+### Threads
+
+- Threads API: MOV/MP4 fast-start/no edit lists, H.264 or HEVC with progressive 4:2:0 closed GOP; 23–60 fps; horizontal width <=1920 px, ratio 0.01:1–10:1 with 9:16 recommended. VBR <=100 Mbps (subject to overall file size); AAC mono/stereo up to 48 kHz at 128 kbps; duration >0 and <=300 seconds, <=1 GB. Third-party tools may enforce narrower limits.
+- No documented HDR input signalling or guaranteed HDR playback in the current API overview. HEVC acceptance is not an HDR guarantee. Use 1080x1920 or 1920x1080 SDR as appropriate, test HDR separately before enabling by default. No guarantee of 4K, Dolby Vision or interactive 360 playback.
+- Source: [Threads API overview — media specifications](https://developers.facebook.com/documentation/threads/overview), [Threads introduction](https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/).
+
+### Capability-specific implementation priorities
+
+Maintain separate profile IDs per site, publishing route, placement, orientation and dynamic range. Begin with independently configurable SDR H.264/AAC-LC MP4 for all five platforms (Rec.709, progressive, native cadence when compatible, 4:2:0). Add YouTube high-resolution HDR and 180/360/spatial editions first where production sources permit. Then verify Instagram and Facebook HDR, including device/app compatibility; investigate TikTok and Threads HDR only with controlled tests. Do not label an accepted upload as HDR/4K playback success. Use a supported playback route and record actual rendition properties, colour shifts and perceptual results. Respect manual-upload vs publishing API limits, including account capabilities. Do not silently trim, crop, resize or drop audio channels when validation fails; report the reason and require configured alternative editions.
+
+For bounded file sizes, derive an average bitrate budget from duration, audio and mux overhead in addition to maximum VBR caps. E.g., a four-minute Instagram API Reel with a 300 MB ceiling has a total theoretical average of 10 Mbps before overhead; reserve margin and verify actual file size. Do not simply encode at the advertised 25 Mbps instantaneous limit. Keep the original full-quality render for independent mastering.
+
+
 ## References
 
 - [OpenEXR technical introduction](https://openexr.com/en/latest/TechnicalIntroduction.html) — floating point, metadata, multi-channel frames.
