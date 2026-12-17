@@ -136,7 +136,7 @@ def fingerprint():
     return digest.hexdigest()
 
 
-TIERS = {480: 856, 1080: 1920}
+TIERS = {480: 856, 1080: 1920, 2160: 3840}
 
 
 def tier_folder(key, height):
@@ -147,6 +147,8 @@ def schedule(ready, levels):
     """Never start a higher tier while a lower tier has a gap."""
     clock = set(range(len(levels) // 24))
     for height in TIERS:
+        if height not in ready:
+            continue
         missing = clock - ready[height]
         if missing:
             return height, choose(missing, levels, height)
@@ -180,7 +182,7 @@ def cached(folder):
                 or path.stem != f"take-{second:03d}"
             ):
                 continue
-            if folder.name in ("480p", "1080p") and row.get("height") != int(
+            if folder.name in ("480p", "1080p", "2160p") and row.get("height") != int(
                 folder.name[:-1]
             ):
                 continue
@@ -203,7 +205,7 @@ def publish(folder, seconds, result, priority, height=480):
     for s in seconds:
         if priority.is_set():
             return
-        clip = source / ("trial.mp4" if len(seconds) == 1 else f"take-{s:03d}.mp4")
+        clip = source / ("trial.mp4" if len(stats["rows"]) == 24 else f"take-{s:03d}.mp4")
         cap = cv2.VideoCapture(str(clip))
         try:
             if cap.get(5) != 24:
@@ -300,12 +302,63 @@ def inspect_frame(folder, index, height):
     return out
 
 
+def render_shared(key, height, seconds, priority, notify=None):
+    """Publish only compatible timeline jobs. Snapshot before dispatch, lock only at commit."""
+    import shutil
+    from tempfile import TemporaryDirectory
+
+    from reed_cache import install
+    from reed_revisions import acceptable, locked, revisions
+    from reed_spark import run
+
+    folder = tier_folder(key, height)
+    root = folder.parent
+    folder.mkdir(parents=True, exist_ok=True)
+    epoch = revisions(root)["epoch"]
+    if shutil.disk_usage(folder).free < 10_000_000_000 + len(seconds)*24*height*TIERS[height]*12:
+        raise OSError("Insufficient free space for staged EXR batch")
+    with TemporaryDirectory(dir=folder) as tmp:
+        result = run(seconds, preview=True, preview_height=height, idle=priority,
+                     notify=notify, archive=Path(tmp))
+        if priority.is_set() or fingerprint() != key:
+            return []
+        with locked(root):
+            valid = acceptable(revisions(root), epoch, height, seconds)
+            if valid:
+                publish(folder, valid, result, priority, height)
+                if priority.is_set():
+                    return []
+                rows = [row for row in result[1]["rows"] if row["frame"] // 24 in valid]
+                install(Path(tmp), folder, rows, height, atomic, epoch)
+            return valid
+
+
+def foreground(seconds, height):
+    """Use the same bounded batches as the watcher even for a long selection."""
+    from threading import Event
+
+    from reed_exposure import load_plan
+
+    if not seconds or any(s not in range(228) for s in seconds):
+        raise ValueError("Choose production seconds")
+    key = fingerprint()
+    levels = load_plan()
+    pending = set(seconds)
+    while pending:
+        batch = choose(pending, levels, height)
+        valid = render_shared(key, height, batch, Event())
+        if valid != batch:
+            raise RuntimeError("Revision changed during render. Obsolete seconds remain pending.")
+        pending.difference_update(batch)
+    ReedPreview().next_height()
+
+
 class ReedPreview:
     def status(self, phase, **kw):
         atomic(
             CACHE / "status.json",
             dict(
-                phase=phase, updated=time.time(), key=self.key, counts=self.counts, **kw
+                phase=phase, updated=time.time(), key=self.key, counts=self.counts, dirty=self.dirty, covered=self.covered, linear=self.linear, **kw
             ),
         )
 
@@ -313,26 +366,29 @@ class ReedPreview:
         from reed_exposure import load_plan
 
         self.key = fingerprint()
-        ready = {h: cached(tier_folder(self.key, h)) for h in TIERS}
-        self.counts = {f"{h}p": len(ready[h]) * 24 for h in TIERS}
-        self.height, self.seconds = schedule(ready, load_plan())
+        from reed_cache import legacy, plan
+        from reed_revisions import scan
+
+        available, ready, satisfied, dirty = scan(CACHE / self.key)
+        self.dirty = {f"{h}p": len(dirty[h]) for h in TIERS}
+        self.counts = {f"{h}p": len(ready[h]) for h in TIERS}
+        self.linear = {f"{h}p": sum(s == "scene-linear" for s in ready[h].values()) for h in TIERS}
+        self.height, self.seconds, self.covered = plan(
+            available, *legacy(CACHE, self.key, cached), load_plan(), choose, satisfied, dirty
+        )
         self.status("ready" if self.seconds else "complete")
         return self.height
 
     def render_batch(self, priority):
-        from reed_spark import run
-
         height, seconds = self.height, self.seconds
-        folder = tier_folder(self.key, height)
+
         def update(**progress):
             self.status("rendering", height=height, seconds=seconds, **progress)
 
         update(stage="starting")
         try:
-            result = run(seconds, preview=True, preview_height=height, idle=priority, notify=update)
-            if not priority.is_set() and fingerprint() == self.key:
-                publish(folder, seconds, result, priority, height)
-                self.counts[f"{height}p"] = 24 * len(cached(folder))
+            if render_shared(self.key, height, seconds, priority, update):
+                self.next_height()
                 self.status("cached", height=height)
         except Exception as exc:
             self.status("backoff", error=str(exc)[-400:])
@@ -371,12 +427,53 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "op", choices=("work", "enable", "pause", "status", "frame", "playback")
+        "op", choices=("work", "enable", "pause", "status", "frame", "playback", "assemble", "register", "dirty")
     )
     parser.add_argument("index", type=int, nargs="?", default=0)
-    parser.add_argument("--height", type=int, choices=tuple(TIERS), default=480)
+    parser.add_argument("--height", type=int, choices=tuple(TIERS))
+    parser.add_argument("--stop", type=int, default=5472, help="Exclusive frame for assemble")
+    parser.add_argument("--legacy-key", help="Verified source-compatible preview revision")
+    parser.add_argument("--stills", type=int, nargs="*", default=[])
+    ranges = parser.add_mutually_exclusive_group()
+    ranges.add_argument("--frames", metavar="START:STOP")
+    ranges.add_argument("--seconds", metavar="START:STOP")
+    ranges.add_argument("--all", action="store_true")
     args = parser.parse_args()
     op = args.op
+    if op == "dirty":
+        from reed_revisions import mark
+
+        if not (args.frames or args.seconds or args.all or args.height):
+            parser.error("Select --frames, --seconds, --all or a height")
+        try:
+            start, stop = map(int, (args.frames or args.seconds or "0:5472").split(":"))
+            scale = 24 if args.seconds else 1
+            revision = mark(CACHE / fingerprint(), start*scale, stop*scale, args.height, atomic)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"Dirty revision {revision}, frames [{start*scale}, {stop*scale})")
+        enqueue()
+        raise SystemExit(0)
+    args.height = args.height or 480
+    if op == "register":
+        import re
+
+        from reed_cache import digest
+        from reed_draft import ROOT as quality
+        if not re.fullmatch("[a-f0-9]{64}", args.legacy_key or ""):
+            parser.error("Specify a verified legacy revision")
+        stills = {}
+        for f in args.stills:
+            if not 0 <= f < 5472:
+                parser.error("Invalid frame index")
+            name = f"{f:06d}.png"
+            stills[name] = digest((quality / name).read_bytes())
+        atomic(CACHE / fingerprint() / "legacy.json", dict(key=args.legacy_key, stills=stills))
+        raise SystemExit(0)
+    if op == "assemble":
+        from reed_cache import assemble
+        print(assemble(CACHE, fingerprint(), cached, args.height, args.index, args.stop))
+        raise SystemExit(0)
     if op in ("playback", "frame"):
         folder = tier_folder(fingerprint(), args.height)
         print(

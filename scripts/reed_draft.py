@@ -270,6 +270,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--seconds", type=int, nargs="+", choices=range(228), metavar="SECOND"
     )
+    parser.add_argument("--height", type=int, choices=(480,1080,2160))
     parser.add_argument("--reference")
     parser.add_argument("--passes", nargs="+")
     parser.add_argument("--shutter-workers", type=int, choices=(4, 8))
@@ -279,9 +280,11 @@ if __name__ == "__main__":
         work()
         raise SystemExit(0)
     if args.mode == "spark-preview":
-        from reed_spark import run
+        from reed_idle import foreground
 
-        run(args.seconds, preview=True)
+        if args.reference or args.passes or args.shutter_workers:
+            parser.error("Experimental settings cannot populate the preview cache")
+        foreground(args.seconds, args.height or 480)
         raise SystemExit(0)
     if args.mode == "resolution-study":
         from reed_resolution_study import weather_study

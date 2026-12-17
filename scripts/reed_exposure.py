@@ -174,6 +174,11 @@ def integrate(images, count):
         n += 1
         if count == 1:
             result = np.asarray(image)
+        elif np.asarray(image).dtype.kind == "f":
+            if total is None:
+                total = np.array(image, dtype="f", copy=True)
+            else:
+                total += image
         elif total is None:
             total = linear[np.asarray(image)]
         else:
@@ -182,6 +187,8 @@ def integrate(images, count):
         raise ValueError("Incomplete shutter")
     if count == 1:
         return result
+    if np.asarray(image).dtype.kind == "f":
+        return total / count
     return np.rint(255 * np.clip(total / count, 0, 1) ** 0.455).astype("uint8")
 
 

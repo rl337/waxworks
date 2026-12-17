@@ -29,7 +29,7 @@ def select(manager, configs, last):
                 raise ValueError("Timeline has no idle preview adapter")
             height = adapter.next_height()
             if height is not None:
-                if height not in (480, 1080):
+                if height not in (480, 1080, 2160):
                     raise ValueError("Unsupported preview resolution")
                 jobs[ident] = (height, adapter)
             report[ident] = height or "complete"

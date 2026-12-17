@@ -226,6 +226,9 @@ class JobTransport:
         """Ordinary inspection requests retain their absolute wall-clock budget."""
         return lambda: _checkpoint(request, start)
 
+    def _read_output(self, received, limit):
+        return received.read(limit + 1)
+
     def _attempt(self, host, payload, request, start):
         """Return verified-cleanup worker stdout. Poll cancellation while waiting."""
         # A bounded production session may return several UHD frames.
@@ -308,7 +311,7 @@ class JobTransport:
                         raise
                 received.seek(0)
                 log.seek(0)
-                output = received.read(limit + 1)
+                output = b"" if proc.returncode else self._read_output(received, limit)
                 if len(output) > limit:
                     raise RenderUnavailable("NVIDIA output exceeds request budget")
                 errors = log.read(1_000_000)

@@ -102,6 +102,15 @@ class SparkJob(JobTransport):
         self.frames = frames
         self.notify = notify
 
+    archive = None
+
+    def _read_output(self, received, limit):
+        if self.archive is None:
+            return super()._read_output(received, limit)
+        from reed_cache import receive
+
+        return receive(received, limit, self.frames, *self.archive)
+
     def _monitor(self, request, start, log, received):
         pulse = RenderPulse(self.frames, self.notify, start)
 
@@ -126,6 +135,7 @@ nice -n 10 python3 scripts/reed_worker.py >&2
 cat stats clip.mp4 > output
 sha256sum output
 cat output
+if test -f archive; then cat pixels; fi
 """
     )
 
@@ -222,6 +232,7 @@ def run(
     preview_height=480,
     idle=None,
     notify=None,
+    archive=None,
 ):
     from reed_draft import ROOT, STORM_PLATE
     from reed_exposure import PLAN, detect
@@ -296,7 +307,7 @@ def run(
         entries[plate.relative_to(build).as_posix()] = plate.read_bytes()
     entries["frames.json"] = json.dumps(frames).encode()
     if preview:
-        if preview_height not in (480,1080):
+        if preview_height not in (480,1080,2160):
             raise ValueError("Unsupported preview height")
         entries[f"preview-{preview_height}"] = b"1"
         if frames[0] < 38 * 24 or frames[-1] >= 222 * 24:
@@ -328,9 +339,15 @@ def run(
         entries["temporal"] = b"1"
     if profile:
         entries["profile"] = json.dumps(flags).encode()
+    if archive is not None:
+        if not preview:
+            raise ValueError("Archive needs preview mode")
+        entries["archive"] = b"1"
     payload = SparkJob.pack(entries)
     from reed_idle import leased_worker
     job = SparkJob(frames, notify)
+    if archive is not None:
+        job.archive = (archive, preview_height)
     job.worker = leased_worker(job.worker, len(payload))
     job.hold_input_open = True
     # Silence budget only. Provisioning has its own 100-second install limit.

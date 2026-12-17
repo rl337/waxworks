@@ -102,12 +102,16 @@ class ReedDraft(ProductionCommand):
     def add_args(cls,parser):
         ProductionCommand.add_args(parser)
         parser.add_argument('--mode',choices=('idle-preview','spark-preview','resolution-study','sky','film','proof','cycle','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'),required=True)
+        parser.add_argument('--height',type=int,choices=(480,1080,2160))
         parser.add_argument('--seconds',type=int,nargs='+',choices=range(228),metavar='SECOND')
         parser.add_argument('--reference')
         parser.add_argument('--shutter-workers',type=int,choices=(4,8))
         parser.add_argument('--passes',nargs='+',choices=('grass','terrain','shadow','post','gpu','clock','compare','parallel'))
     def invocation(self):
         args=['--mode',self.args.mode]
+        if getattr(self.args, 'height', None):
+            if self.args.mode != 'spark-preview':raise ValueError('Height requires spark-preview')
+            args.extend(['--height',str(self.args.height)])
         if self.args.shutter_workers:
             if self.args.mode != 'spark':raise ValueError('Only Spark frame trials accept a worker override')
             args.extend(['--shutter-workers',str(self.args.shutter_workers)])

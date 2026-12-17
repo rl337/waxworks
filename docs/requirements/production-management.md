@@ -117,6 +117,15 @@ Workflow: [production management](../../.cursor/skills/production-management/SKI
   off for legacy sources. New films start active. Completion or archival overrides
   activation. Idle previews MUST prioritise missing 480p work across both managed
   roots before 1080p and retain cached results across activation changes.
+  Reed Bed MUST fill uncovered seconds at 480p before replacing registered
+  fallbacks. Complete 480p EXR, then 1080p and 2160p. Validate frame identity,
+  pixel integrity and dimensions before publication. Track playable coverage,
+  EXR completion and genuine scene-linear frames separately.
+  Explicit invalidations MUST preserve playback fallbacks, support half-open
+  ranges by frame or second and allow a single tier. Foreground spark-preview
+  and idle batches MUST share publication checks. A superseded second MUST
+  remain pending even when an older job returns. A compatible higher tier
+  MAY satisfy a lower one through resampling.
   Reed Bed remote rendering MUST send 60-second heartbeats independently of
   frame completion. Stop after 300 seconds of silence, preserve existing
   batch sizing and distinguish live frame counts from verified cached output.

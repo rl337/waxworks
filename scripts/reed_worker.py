@@ -27,7 +27,7 @@ class Heartbeat:
             self.send("rendering")
 
 
-def render(frames, folder, *, local_cuda, references=None, shutter_workers=None, preview=False, preview_height=480, heartbeat=None):
+def render(frames, folder, *, local_cuda, references=None, shutter_workers=None, preview=False, preview_height=480, heartbeat=None, archive=False):
     """Keep geometry, motion integration and encoding in a single process.
 
     Only the volumes use CUDA. The production native CPU routines still
@@ -50,13 +50,23 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
 
     levels = load_plan()
     rows = []
-    dimensions = {480: (856, 480), 1080: (1920, 1080)}[preview_height]
+    dimensions = {480: (856, 480), 1080: (1920, 1080), 2160: (3840, 2160)}[preview_height]
     encoding = dict(size=dimensions) if preview else {}
 
     def excerpt(cycle, frames, target):
         # Each excerpt gets an independent encoder, including non-adjacent
         # seeks. Retain just one second of storm buffers at a time.
         began = time.perf_counter()
+        # The storm, its graded handoff and the closing sky use SDR plates.
+        scene_linear = archive and 46 <= frames[0] // 24 < 222
+        if archive:
+            for name in ("take", "patch", "closing"):
+                board = getattr(cycle, name, None)
+                if board is not None:
+                    board.linear_output = scene_linear
+            approach = getattr(getattr(cycle, "take", None), "approach", None)
+            if approach is not None:
+                approach.patch.linear_output = scene_linear
         storm = None
         if frames[0] < 38 * 24:
             t = time.perf_counter()
@@ -85,6 +95,20 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
 
         def images():
             for f, image, elapsed in rendered():
+                if archive:
+                    import numpy as np
+                    from reed_lens import tone_map
+
+                    if scene_linear != (image.dtype.kind == "f"):
+                        raise ValueError("Unexpected shutter colour representation")
+                    rgb = image if scene_linear else (image.astype("f") / 255) ** (1 / 0.455)
+                    half = rgb.astype("<f2")
+                    if not np.isfinite(half).all():
+                        raise ValueError("Invalid half float frame")
+                    with (folder / "pixels").open("ab") as stream:
+                        half.tofile(stream)
+                    if scene_linear:
+                        image = tone_map(half.astype("f"))
                 rows.append(
                     dict(
                         frame=f,
@@ -96,6 +120,9 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
                         else [],
                     )
                 )
+                if archive:
+                    rows[-1]["source"] = "scene-linear" if scene_linear else "sdr-derived"
+                    rows[-1]["pixel_hash"] = hashlib.sha256(half.tobytes()).hexdigest()
                 if references is not None:
                     references[f] = image
                 ref = folder / f"ref-{f}.png"
@@ -168,12 +195,12 @@ if __name__ == "__main__":
     else:
         option = Path("shutter-workers")
         count = int(option.read_text()) if option.exists() else None
-        heights = [h for h in (480, 1080) if Path(f"preview-{h}").exists()]
+        heights = [h for h in (480, 1080, 2160) if Path(f"preview-{h}").exists()]
         if len(heights) > 1:
             raise ValueError("Conflicting preview sizes")
         report = render(
             frames, Path("."), local_cuda=True, shutter_workers=count,
-            heartbeat=heartbeat, preview=bool(heights), preview_height=heights[0] if heights else 480,
+            heartbeat=heartbeat, archive=Path("archive").exists(), preview=bool(heights), preview_height=heights[0] if heights else 480,
         )
         # The transport hashes one envelope. Concatenate only for transport,
         # then split by the recorded byte lengths before playback.

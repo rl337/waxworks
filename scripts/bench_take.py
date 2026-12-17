@@ -1000,6 +1000,8 @@ class Take:
         tint += handoff * (1 - tint)
         rgb *= tint.astype("f")
         # Soft shoulder preserves texture on white petals across the solar cycle.
+        if getattr(self, "linear_output", False) and not ground_only:
+            return approach.render(self, t, rgb) if approach else rgb
         if "post" in flags:
             frame = fast.tone(rgb, self.noise)
         else:

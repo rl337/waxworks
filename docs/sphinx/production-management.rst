@@ -346,11 +346,65 @@ Provisioning and SSH connection checks retain separate safety limits.
 
 In preview/status.json, completed_frames and batch_frames refer to the
 current batch. The last_frame value is the absolute frame number.
-Counts for 480p and 1080p advance only after the transferred clips pass
-validation. If seconds_without_progress keeps rising while updated advances,
+Reed Bed reports playable frame coverage in ``covered``, validated EXR counts
+in ``counts`` and scene-linear counts in ``linear``. The worker fills seconds
+containing uncovered frames at 480p first. It then completes 480p, 1080p
+and 2160p archives in order. It retains the same batch limits and one-second
+MP4 derivatives. EXR files contain ZIP-compressed RGB half floats. The opening
+through second 45 and the final six seconds use SDR imagery and carry the
+``sdr-derived`` marker. These frames cannot recover clipped highlights.
+
+Install the repository inspection dependencies in scripts/gallery-requirements.txt
+on the watcher host. After verifying the previous revision uses the same timeline
+and picture, run ``python scripts/reed_idle.py register --legacy-key KEY``.
+Optionally append ``--stills 397 730`` to register specific six-digit PNGs in
+the production quality directory. Registration replaces the current fallback
+list. It leaves the originals in place. Recheck compatibility after a revision
+change. The old clips supply coverage only while their checksums match.
+
+Use ``python scripts/reed_idle.py assemble 0 --stop 48 --height 480`` for an
+SDR review of frames 0 through 47. Omit the range for the full timeline.
+The assembler selects the highest available EXR per frame, then a registered
+still or clip. A lower-right badge identifies the source resolution and
+format on each frame. UPSCALED indicates a smaller source than the review.
+STALE indicates an invalidated fallback. The badge is applied only to the
+assembled review. Missing frames stop the export. This is a silent review,
+with no production mastering or publication step.
+
+If seconds_without_progress keeps rising while updated advances,
 the worker is alive but may be stuck. Pause the queue to interrupt it.
 A failed attempt reports backoff and the watcher records a failure before
 picking up the next queued request.
+
+Revising Reed Bed previews
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Mark a half-open range within the current source fingerprint. Run one of
+these commands from the checkout that owns the watcher.
+
+.. code-block:: shell
+
+   python scripts/reed_idle.py dirty --frames 3800:3900
+   python scripts/reed_idle.py dirty --seconds 128:142
+   python scripts/reed_idle.py dirty --all --height 2160
+
+Omitting height targets all tiers. An isolated height targets the whole film.
+Playback retains old images until there is a current replacement. The
+assembler prefers a current 480p frame to an obsolete 4K frame. The queue
+first fills uncovered seconds. At each resolution it then refreshes dirty
+frames before ordinary upgrades. Requests are rounded out to full seconds
+for rendering. A revision made in flight blocks publication of the affected
+second. Other seconds in that batch can still be accepted.
+
+Submit a foreground watcher job named ``reed-draft`` with arguments such as
+``--mode spark-preview --seconds 142 143 144 --height 2160``. Height defaults
+to 480. The same checks and receipts apply to foreground and idle batches.
+A current higher tier can satisfy a lower tier through resizing at assembly
+time. The physical file counts therefore need not reach the full frame count
+at every tier. The ``dirty`` counts report outstanding invalidations.
+Reference comparisons, Spark segment trials and alternate camera studies
+stay separate. Changes to the source fingerprint still select a new cache.
+No automatic object-based invalidation is inferred.
 
 Portable production paths
 -------------------------

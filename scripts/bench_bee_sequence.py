@@ -445,7 +445,7 @@ class Board(Route):
 
         rgb *= 1 - 0.38 * shadow_filter(mask, 1.8)[:, :, None]
         rgb = defocus(self.n, rgb, depth, self.view.focus, self.view.f, pupil=self.view.pupil,view=self.view)
-        return tone_map(rgb)
+        return rgb if getattr(self, "linear_output", False) else tone_map(rgb)
 
 
 if __name__ == "__main__":
