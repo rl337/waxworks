@@ -94,3 +94,32 @@ def test_opening_rays_stay_on_the_sunward_side():
     for t in np.linspace(0, opening.duration, opening.duration * 24 * 4 + 1):
         x, y, z = opening.solar.direction(opening.initial, t * opening.rate)
         assert y - 0.81 * abs(x) + min(-0.28 * z, 0.72 * z) * 0.91125 > 0
+
+
+def test_shared_moon_and_delayed_adaptation():
+    from scripts.bench_timing import night_lighting
+
+    opening = StormOpening()
+
+    def sample(frame):
+        t = frame / 24
+        raw = opening.solar.direction(opening.initial, clock(t) * 86400)
+        _, key = exposure(t, raw)
+        return night_lighting(t, opening, raw, key)
+
+    # Random seeks and reverse playback should produce identical gains.
+    for dip, midnight, dawn in [(1820, 1845, 1885), (2079, 2098, 2136)]:
+        direction, gain = sample(midnight)
+        assert gain[2] > gain[1] > gain[0]
+        assert gain[1] > 1.5 * sample(dip)[1][1]
+        assert sample(dawn)[1][1] > gain[1]
+        assert np.allclose(
+            direction,
+            opening.solar.full_moon(opening.initial, clock(midnight / 24) * 86400)[0],
+        )
+        assert np.array_equal(sample(midnight)[1], gain)
+
+    for f in (42 * 24, 92 * 24, 99 * 24, 106 * 24, 120 * 24):
+        assert np.array_equal(sample(f)[1], np.ones(3))
+    gains = np.array([sample(frame)[1] for frame in range(43 * 24, 120 * 24)])
+    assert np.max(np.abs(np.diff(np.log2(gains), axis=0))) < 0.20

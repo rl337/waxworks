@@ -941,6 +941,19 @@ static float landmark_visibility(const View *v, Vec p) {
   return 1-.46f*blocked*smooth(v->sun.z/.25f);
 }
 
+// Aerial perspective in linear RGB before the common sky tint and exposure.
+// Retain local luminance under moonlight so distance cannot light the ridge.
+static Vec terrain_air(Vec surface, float depth_mm, float day) {
+  if (depth_mm <= 4500) return surface;
+  float distance = .38f * (1 - expf(-(depth_mm - 4500) / 165000)) +
+                   .53f * smooth((depth_mm - 4500) / 3500000);
+  float luma = dot(surface, (Vec){.2126f, .7152f, .0722f});
+  Vec night = mul((Vec){.81f, 1.f, 1.38f}, luma);
+  Vec daylight = {.36f, .43f, .52f};
+  Vec air = mix(night, daylight, day * day);
+  return mix(surface, air, distance * (.44f + .42f * day));
+}
+
 int terrain_refined(View *v, int nx, int ny, Ground *g, int bands,
                     const int *lookup, const float *delta, float ss, View *selector, const Vec *grains) {
   int count=0;
@@ -1007,9 +1020,7 @@ int terrain_refined(View *v, int nx, int ny, Ground *g, int bands,
         Vec air = airflow(v, p, 7);
         base = mul(base, 1 + growth * (.32f * air.x - .25f * air.y));
       }
-      float haze = .38f * (1 - expf(-fmaxf(0, d - 4500) / 165000)) +
-                   .53f * smooth(d / 3500000);
-      base = mix(base, (Vec){.36, .43, .52}, haze);
+      base = terrain_air(base, d, v->day);
       row[i] = (Vertex){project(v, p), base};
       if (i && j) {
         int id=lookup ? lookup[(j-1)*nx+i-1] : 0;

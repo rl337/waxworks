@@ -35,8 +35,42 @@ def clock(t):
     return 10.12 + 130 * ramp(t, 92, 106) + 1.75 * ramp(t, 106, 119)
 
 
+def integrated_daylight(t):
+    """Blend out individual nights during the accelerated seasonal passage."""
+    return ramp(t, 89.5, 92) * (1 - ramp(t, 106, 108))
+
+
+def night_lighting(t, opening, raw, key):
+    """Return the shared light direction and linear RGB camera gain.
+
+    Sample a fixed window of solar time so seeking or distributing shutter
+    samples never changes adaptation. The moon is opposite the authored sun.
+    """
+    weight = ramp(t, 43, 44) * (1 - integrated_daylight(t)) * (1 - ramp(t, 118, 119))
+    if not weight:
+        return key, np.ones(3)
+    z = raw[2]
+    moon = ramp(-z, 0, 0.62) * weight
+    if moon:
+        direction = normalize([-raw[0], -raw[1], max(0.12, -z)])
+        key = normalize((1 - moon) * key + moon * direction)
+    # Remember the darkest recent sky until dawn takes over. A single
+    # delayed sample would darken the ridge again just before sunrise.
+    earliest = 106 if t > 106 else 38
+    past = min(
+        opening.solar.direction(opening.initial, clock(max(earliest, t - lag)) * 86400)[2]
+        for lag in (0.5, 1.0, 1.5)
+    )
+    darkness = 0.5 - 0.5 * np.tanh((z + 0.065) * 3.1)
+    recovery = 0.88 * ramp(-past, 0, 0.78) * darkness
+    stops = weight * (0.35 - 2.35 * darkness + recovery)
+    # Boost the cool key separately from the broadband exposure adjustment.
+    gain = 2**stops * (1 + moon * np.array([0.26, 0.41, 0.65]))
+    return key, gain
+
+
 def exposure(t, raw):
-    integrated = ramp(t, 89.5, 92) * (1 - ramp(t, 106, 108))
+    integrated = integrated_daylight(t)
     # Extend civil twilight over a few extra frames on the broad reveal.
     slope = 3.35 - 1.08 * ramp(t, 72, 78)
     day = (1 - integrated) * (

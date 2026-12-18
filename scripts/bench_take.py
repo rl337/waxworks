@@ -18,6 +18,7 @@ from bench_timing import (
     camera,
     clock,
     exposure,
+    night_lighting,
     normalize,
     scarlet_stage,
     spring,
@@ -695,6 +696,7 @@ class Take:
 
     framing = staticmethod(camera)
     illumination = staticmethod(exposure)
+    adapt_to_night = True
 
     def frame(self, t, *, layers=None, ground_only=False, wind_time=None):
         """Render one exposure, preserving site order and blade contacts.
@@ -752,6 +754,9 @@ class Take:
             _, fill = exposure(46, morning)
             blend = ramp(t, 43.5, 45.2)
             sun = normalize((1 - blend) * sun + blend * fill)
+        gain_rgb = np.ones(3)
+        if self.adapt_to_night:
+            sun, gain_rgb = night_lighting(t, self.opening, raw, sun)
         # Rotate the visit key into growth space before the camera handoff.
         entry = getattr(self, "approach", None)
         handoff = ramp(t, 123, 126.55) if entry else 0
@@ -998,7 +1003,7 @@ class Take:
         )
         rgb = defocus(self.n, rgb, depth, self.view.focus, f, pupil=self.view.pupil,view=self.view)
         tint += handoff * (1 - tint)
-        rgb *= tint.astype("f")
+        rgb *= (tint * gain_rgb).astype("f")
         # Soft shoulder preserves texture on white petals across the solar cycle.
         if getattr(self, "linear_output", False) and not ground_only:
             return approach.render(self, t, rgb) if approach else rgb

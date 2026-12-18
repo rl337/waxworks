@@ -237,3 +237,34 @@ int main(void) {
         check=True,
     )
     subprocess.run([str(exe)], check=True)
+
+
+def test_terrain_haze_respects_daylight_and_distance(tmp_path):
+    compiler = shutil.which("clang") or shutil.which("cc")
+    if not compiler:
+        pytest.skip("Native terrain requires a C compiler")
+    probe = tmp_path / "haze.c"
+    probe.write_text("""
+#include "bench_camera.c"
+#include <assert.h>
+int main(void) {
+    Vec field = {.08f, .20f, .04f}, weights = {.2126f,.7152f,.0722f};
+    Vec near = terrain_air(field, 4500, 1);
+    assert(near.x == field.x && near.y == field.y && near.z == field.z);
+    Vec mid = terrain_air(field, 165000, 1);
+    Vec far = terrain_air(field, 4000000, 1);
+    assert(field.z < mid.z && mid.z < far.z && far.z < .52f);
+    Vec dark = terrain_air((Vec){0}, 4000000, 0);
+    assert(dot(dark, weights) == 0);
+    Vec night = terrain_air(field, 4000000, 0);
+    assert(night.z > field.z && night.z < far.z);
+    assert(fabsf(dot(night,weights)/dot(field,weights)-1) < .01f);
+}
+""")
+    exe = tmp_path / "haze"
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    subprocess.run(
+        [compiler, "-O2", "-I", str(scripts), str(probe), "-lm", "-pthread", "-o", str(exe)],
+        check=True,
+    )
+    subprocess.run([str(exe)], check=True)
