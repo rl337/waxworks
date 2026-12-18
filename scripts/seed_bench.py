@@ -9,8 +9,10 @@ import numpy as np
 from storm_study import RainHistory
 
 from waxworks.environment.storm import StormOpening
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
 
-OUT = Path("build/productions/reed-bed/bench")
+OUT = ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/bench")
 
 
 def foreground_rain():

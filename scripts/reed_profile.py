@@ -30,11 +30,14 @@ from collections import Counter
 from contextlib import contextmanager
 from time import perf_counter
 
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
+
 STAGES = (
     ("W, H = self.size", "setup"),
     ("plant = self.planting", "pimpernel_build"),
     ("terrain = fast.n", "terrain"),
-    ("self.draw(self.stone", "stone"),
+    ("draw_landmark(self, self.stone", "stone"),
     ("if d < 340:", "grains"),
     ("for centers, radius", "scree"),
     ("if plant is not None:", "pimpernel_draw"),
@@ -51,7 +54,7 @@ STAGES = (
     ("if sky.any():", "sky"),
     ("tint = (", "tint"),
     ("rgb = defocus(", "focus"),
-    ('if "post" in flags:', "tone_map"),
+    ('linear = getattr(self, "linear_output", False)', "tone_map"),
     # The transition can draw the entire incoming board before blending.
     ("return approach.render(self, t)", "approach"),
     ("return approach.render(self, t, frame)", "approach"),
@@ -109,6 +112,7 @@ def track(method, stages=STAGES):
 
 def profile(frame, flags=()):
     from reed_exposure import load_plan
+    from reed_metrics import measure_objects
     from reed_production import Cycle
 
     if not 38 * 24 <= frame < 128 * 24:
@@ -181,7 +185,8 @@ def profile(frame, flags=()):
                 print("Check", checks[-1], flush=True)
             samples.clear()
         start = perf_counter()
-        image = cycle.frame(frame)
+        with measure_objects(cycle.take) as costs:
+            image = cycle.frame(frame)
         elapsed = perf_counter() - start
         if parallel and "compare" in flags:
             delta = np.abs(image.astype("i2") - baseline)
@@ -198,6 +203,7 @@ def profile(frame, flags=()):
     total = sum(samples, Counter())
     stats = dict(
         comparisons=checks,
+        objects=costs.snapshot(),
         shutter_samples=1 << levels[frame],
         workers=workers,
         frame=frame,
@@ -228,7 +234,7 @@ def native_sample(frame):
     from reed_exposure import load_plan
     from reed_production import Cycle
 
-    folder = Path("build/productions/reed-bed/profiles")
+    folder = ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/profiles")
     folder.mkdir(parents=True, exist_ok=True)
     cycle = Cycle(load_plan(), [frame], None)
     with TemporaryDirectory() as tmp:

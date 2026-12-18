@@ -119,6 +119,10 @@ def test_mina_private_default_reference_cache_and_public_round_trip(host, tmp_pa
     projects = host.inject(ProjectActions)
     created = projects.init("study", "Study", "Mina")
     assert created["visibility"] == "private"
+    projects.set_active("study", True)
+    assert [row["id"] for row in projects.list(active=True)] == ["study"]
+    projects.set_active("study", False)
+    assert projects.list(active=True) == []
     source = projects.source("study")
     projects.init("props", "Props", "Mina")
     (projects.source("props") / "assets/mesh.txt").write_text("shared original")

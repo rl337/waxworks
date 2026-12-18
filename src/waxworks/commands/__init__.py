@@ -14,6 +14,7 @@ from waxworks.commands.generator import GeneratorCommand
 from waxworks.commands.info import InfoCommand
 from waxworks.commands.operator_tools import (
     CheckCommand,
+    GalleryCommand,
     ProductionCommand,
     RenderStudyCommand,
 )
@@ -27,6 +28,7 @@ ROOT_COMMANDS: Dict[str, Type[Command]] = {
     "render": RenderCommand,
     "info": InfoCommand,
     "check": CheckCommand,
+    "gallery": GalleryCommand,
     "render-study": RenderStudyCommand,
     "production": ProductionCommand,
     "projects": ProjectsCommand,

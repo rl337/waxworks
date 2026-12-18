@@ -5,8 +5,10 @@ from dataclasses import dataclass
 
 from waxworks.mesh_preview.container_mesh import Mesh, lathe, tube
 from waxworks.models.base import MeshObject, validate_segments
+from waxworks.models.exhibition import Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class ContainerAccessory(MeshObject):
     """Dimensioned accessory; dimensions are metres."""

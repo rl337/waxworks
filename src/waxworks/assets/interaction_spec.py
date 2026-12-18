@@ -9,10 +9,12 @@ from typing import Any
 
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.vocabulary import INTERACTION_KINDS
+from waxworks.models.exhibition import Exhibit
 
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class InteractionSpec:
     """Something a game runtime can do to a part.

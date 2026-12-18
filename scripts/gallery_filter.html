@@ -1,0 +1,57 @@
+<p>Production packs on GitHub · <a href="https://github.com/rl337/waxworks/releases?q=pack-first-light-v">First Light releases</a> · <a href="https://github.com/rl337/waxworks/releases?q=pack-riverbed-resonance-v">Riverbed Resonance releases</a></p>
+<div class="ww-filters" data-default="@default@">
+<label>Production <select id="ww-build"><option value="">All productions</option>@options@</select></label>
+<label>Collection <select id="ww-collection"><option value="">All collections</option></select></label>
+<label>Pack <select id="ww-pack"><option value="">All packs</option></select></label>
+<label>Status <select id="ww-status"><option value="">All statuses</option></select></label>
+<button type="button" id="ww-reset">Show all</button>
+<div><button id="ww-prev">Previous</button> <output id="ww-count" aria-live="polite"></output> <button id="ww-next">Next</button></div>
+</div>
+<style>.ww-filters{padding:12px 0 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}.ww-filters label{display:grid;font-size:.85em}.ww-filters div{width:100%}.ww-filters select,.ww-filters button{font:inherit;padding:7px;border:1px solid #aebfb6;border-radius:7px}.ww-filters button:enabled{cursor:pointer}.ww-gallery [hidden],section[hidden]{display:none!important}.ww-gallery img{max-height:290px;object-fit:contain}#ww-count{margin:0 .7em}</style>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const el=k=>document.getElementById('ww-'+k), filters=document.querySelector('.ww-filters');
+ const groups=[...document.querySelectorAll('.ww-gallery')], items=groups.flatMap(g=>[...g.querySelectorAll('article')]);
+ const axes=['build','collection','pack','status'];
+ for(const option of [...el('build').options]){
+   const kind=option.value.split(':')[0];
+   if(axes.includes(kind))el(kind).add(option);
+ }
+ const tags=items.map(item=>(item.dataset.builds||'').split(' '));
+ function read(){
+   const q=new URLSearchParams(location.search);
+   for(const axis of axes){
+     const field=el(axis), value=q.get(axis)??q.get('build')??(axis==='build'?filters.dataset.default:'');
+     field.value=[...field.options].some(o=>o.value===value)?value:'';
+   }
+   apply(Number(q.get('page')),false);
+ }
+ function apply(n,save=true){
+   const chosen=axes.map(k=>el(k).value).filter(Boolean);
+   const matches=items.filter((item,i)=>chosen.every(v=>tags[i].includes(v)));
+   const pages=Math.max(1,Math.ceil(matches.length/12)),page=Math.min(pages,Math.max(1,Math.floor(n)||1));
+   items.forEach(i=>i.hidden=true);
+   matches.slice(12*(page-1),12*page).forEach(i=>i.hidden=false);
+   for(const grid of groups){
+     const section=grid.closest('section');
+     if(section&&section.querySelectorAll('.ww-gallery').length===1)section.hidden=!grid.querySelector('article:not([hidden])');
+   }
+   el('count').textContent=matches.length+(matches.length===1?' match':' matches')+' · Page '+page+' of '+pages;
+   el('prev').disabled=page===1;el('next').disabled=page===pages;
+   el('prev').onclick=()=>apply(page-1);el('next').onclick=()=>apply(page+1);
+   if(save){
+     const url=new URL(location.href);
+     for(const axis of axes){
+       if(axis==='build'||el(axis).value)url.searchParams.set(axis,el(axis).value);
+       else url.searchParams.delete(axis);
+     }
+     url.searchParams.set('page',page);
+     history.pushState(null,'',url);
+   }
+ }
+ axes.forEach(k=>el(k).onchange=()=>apply(1));
+ el('reset').onclick=()=>{axes.forEach(k=>el(k).value='');apply(1)};
+ window.addEventListener('popstate',read);
+ read();
+});
+</script>

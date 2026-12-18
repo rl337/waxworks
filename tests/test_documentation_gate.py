@@ -29,3 +29,28 @@ def test_public_documentation_targets(tmp_path, monkeypatch, body, error):
             check_documentation.check_html(html)
     else:
         check_documentation.check_html(html)
+
+
+def test_reed_card_matches_picture_clock_and_frame_provenance():
+    import hashlib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    project = root / "productions/reed_bed"
+    manifest = json.loads((project / "production.json").read_text())
+    timing = json.loads((project / "timing.json").read_text())
+    extent = manifest["frame_rate"] * manifest["duration_seconds"]
+    assert timing["clock"]["frames"] == extent == 5472
+    assert timing["sections"][-1]["end_frame_exclusive"] == extent
+    site = root / "docs/sphinx"
+    card = (site / manifest["card"]).with_suffix(".rst").read_text()
+    folder = site / "_static/productions/002-reed-bed"
+    stills = json.loads((folder / "stills.json").read_text())
+    assert stills["fps"] == manifest["frame_rate"] == 24
+    for row in stills["frames"]:
+        assert 0 <= row["frame"] < extent
+        second, offset = divmod(row["frame"], stills["fps"])
+        assert offset == 0
+        assert f"{second // 60:02}:{second % 60:02}" in card
+        assert row["image"] in card
+        assert hashlib.sha256((folder / row["image"]).read_bytes()).hexdigest() == row["sha256"]

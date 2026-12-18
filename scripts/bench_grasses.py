@@ -43,8 +43,8 @@ def panel(renderer, air, kind, day, t):
     renderer.meadow(ct.byref(view), 1, site.ctypes.data, contacts.ctypes.data)
     rgb = cv2.resize(rgb, (480, 540), interpolation=cv2.INTER_AREA)
     im = np.uint8(np.clip(rgb * 1.42, 0, 1) ** 0.455 * 255)
-    label = "Silver hairgrass" if kind == 2 else "Annual bluegrass"
-    latin = "Aira caryophyllea" if kind == 2 else "Poa annua"
+    label = "Early hair-grass" if kind == 2 else "Annual bluegrass"
+    latin = "Aira praecox" if kind == 2 else "Poa annua"
     cv2.putText(
         im,
         label,

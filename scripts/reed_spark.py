@@ -8,6 +8,10 @@ uploads count towards wall time. The worker uses them to measure the
 raw RGB difference before H.264 compression. An unequal image is useful
 diagnostic evidence and must never enter the delivery cache.
 
+Use --mode spark --seconds 126 --shutter-workers 4 or 8 to isolate
+CPU scheduling on the same corrected geometry. Compare raw frame hashes
+and both segment and wall times. Omit the override for production policy.
+
 Use --mode spark-resident --seconds 0 16 to compare the standard and
 persistent local CUDA path inside two separate SparkStation jobs. This
 mode checks every uncompressed RGB hash and the number of compilations.
@@ -17,7 +21,8 @@ Use --mode spark-segment --seconds 0 for all 24 frames without references.
 For residency use --mode spark --seconds 62 70 for two excerpts, or
 --mode spark-segment --seconds 62 70 for two whole seconds. The worker
 loads the scene once, retains its allocations through the final encode
-and exits. No permanent service or remote files survive. Keep a batch
+and exits. Only spark-preview may retain a private compiled volume worker
+across jobs. The working directory is always temporary. Keep a batch
 in one section with at most 48 shutter samples. Full segments cover
 storm and growth. Other sections support sampled excerpts.
 
@@ -31,6 +36,8 @@ excludes watcher queue time, exposure planning and reference generation.
 import hashlib
 import io
 import json
+import os
+import re
 from pathlib import Path
 from time import perf_counter
 
@@ -38,20 +45,97 @@ from waxworks.di import ProjectConfigs, TimelineRenderer, build_injector
 from waxworks.rendering.coverage import CoverageBudget
 from waxworks.rendering.devices import NvidiaTarget
 from waxworks.rendering.nvidia import JobTransport, _verified
+from waxworks.rendering.render_contract import RenderStopped
+
+HEARTBEAT_TIMEOUT = 300
+
+
+class RenderPulse:
+    """Watch structured worker pings. Ignore SSH noise and partial lines."""
+
+    def __init__(self, frames, notify, start):
+        self.frames = frames
+        self.notify = notify
+        self.last_signal = self.last_progress = start
+        self.offset = self.done = 0
+        self.partial = b""
+        self.stage = "provisioning"
+
+    def poll(self, log, now):
+        if now - self.last_signal >= HEARTBEAT_TIMEOUT:
+            raise RenderStopped(
+                f"Reed heartbeat absent for {HEARTBEAT_TIMEOUT}s during "
+                f"{self.stage} ({self.done}/{len(self.frames)} frames)"
+            )
+        # pread leaves the shared child stderr cursor untouched.
+        data = os.pread(log.fileno(), 65536, self.offset)
+        self.offset += len(data)
+        lines = (self.partial + data).split(b"\n")
+        self.partial = lines.pop()[-100:]
+        for line in lines:
+            match = re.fullmatch(rb"WW-REED (preparing|rendering|returning) ([0-9]{1,4})", line)
+            if not match:
+                continue
+            stage, count = match[1].decode(), int(match[2])
+            if not self.done <= count <= len(self.frames):
+                continue
+            if stage == "preparing" and (self.stage != "provisioning" or count):
+                continue
+            if self.stage == "returning" or (stage == "returning" and count != len(self.frames)):
+                continue
+            if count > self.done:
+                self.last_progress = now
+            self.last_signal = now
+            self.stage, self.done = stage, count
+            if self.notify:
+                self.notify(
+                    stage=stage, batch_frames=len(self.frames),
+                    completed_frames=count,
+                    last_frame=self.frames[count-1] if count else None,
+                    seconds_without_progress=round(now-self.last_progress,1),
+                    heartbeat_timeout_seconds=HEARTBEAT_TIMEOUT,
+                )
 
 
 class SparkJob(JobTransport):
+    def __init__(self, frames=(), notify=None):
+        self.frames = frames
+        self.notify = notify
+
+    archive = None
+
+    def _read_output(self, received, limit):
+        if self.archive is None:
+            return super()._read_output(received, limit)
+        from reed_cache import receive
+
+        return receive(received, limit, self.frames, *self.archive)
+
+    def _monitor(self, request, start, log, received):
+        pulse = RenderPulse(self.frames, self.notify, start)
+
+        def poll():
+            if request.cancellation.is_set():
+                raise RenderStopped("Render cancelled")
+            pulse.poll(log, perf_counter())
+
+        return poll
+
     worker = (
-        JobTransport.workspace
+        'preview_home="$HOME"\n' + JobTransport.workspace
         + """
+if (test -f preview-480 || test -f preview-1080) && test -f resident-storm; then
+  export WW_PREVIEW_CACHE="$preview_home/.cache/waxworks/reed-preview"
+fi
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 timeout 100 python3 -m pip --isolated install --disable-pip-version-check --no-cache-dir --only-binary=:all: --retries 1 --target "$d/deps" -q numpy==2.5.5 opencv-python-headless==5.1.0.95 imageio-ffmpeg==0.8.2 mechaharness==0.18.0 pyiv==1.1.1 Pillow==13.0.0 >&2
 export PYTHONPATH="$d/deps:$d/src"
 bash guard
-timeout 270 nice -n 10 python3 scripts/reed_worker.py >&2
+nice -n 10 python3 scripts/reed_worker.py >&2
 cat stats clip.mp4 > output
 sha256sum output
 cat output
+if test -f archive; then cat pixels; fi
 """
     )
 
@@ -69,6 +153,20 @@ def schedule(second, levels, segment=False):
             )
         return frames
     return list(range(first, first + 4)) if second < 38 else [first + 12, first + 13]
+
+
+def preview_frames(seconds, levels):
+    """Share one temporary deployment across contiguous full seconds of one shot."""
+    if not seconds or any(type(s) is not int or not 0 <= s < 228 for s in seconds):
+        raise ValueError("Choose preview seconds in the film")
+    if list(seconds) != list(range(seconds[0], seconds[-1] + 1)):
+        raise ValueError("Preview seconds must be contiguous")
+    if any(seconds[0] < s <= seconds[-1] for s in (38, 128, 198, 222)):
+        raise ValueError("Split preview at renderer changes")
+    frames = list(range(24 * seconds[0], 24 * (seconds[-1] + 1)))
+    if len(seconds) > 8 or sum(1 << levels[f] for f in frames) > 384:
+        raise ValueError("Split preview into at most eight seconds and 384 shutter samples")
+    return frames
 
 
 def batch(seconds, levels, segment=False):
@@ -129,8 +227,14 @@ def run(
     profile=False,
     flags=(),
     resident=False,
+    shutter_workers=None,
+    preview=False,
+    preview_height=480,
+    idle=None,
+    notify=None,
+    archive=None,
 ):
-    from reed_draft import ROOT
+    from reed_draft import ROOT, STORM_PLATE
     from reed_exposure import PLAN, detect
 
     if not seconds or ((profile or temporal) and len(seconds) != 1):
@@ -140,10 +244,16 @@ def run(
     host = NvidiaTarget(graph.inject(TimelineRenderer).spark_host).host
     if not host:
         raise ValueError("Missing SparkStation")
-    levels = detect()
+    if idle is not None:
+        from reed_exposure import load_plan
+        levels = load_plan()
+    else:
+        levels = detect()
     if segment and reference:
         raise ValueError("Full trial does not accept reference images")
-    frames = batch(seconds, levels, segment)
+    if preview and (reference or segment or temporal or profile or resident or shutter_workers):
+        raise ValueError('Preview jobs use their own delivery settings')
+    frames = preview_frames(seconds, levels) if preview else batch(seconds, levels, segment)
     if temporal or profile:
         frames = frames[:1]
     mac = None
@@ -188,11 +298,24 @@ def run(
             "storm_volume.c",
         )
     )
-    files.append(PLAN)
+    entries = {p.as_posix(): p.read_bytes() for p in files}
+    # Transfer relative archive members even when the host build is absolute.
+    build = graph.inject(TimelineRenderer).manager.workspace.root
+    entries[PLAN.relative_to(build).as_posix()] = PLAN.read_bytes()
     if any(29 * 24 <= f < 3072 for f in frames):
-        files.append(ROOT / "000911.png")
-    entries = {str(p): p.read_bytes() for p in files}
+        plate = ROOT / STORM_PLATE
+        entries[plate.relative_to(build).as_posix()] = plate.read_bytes()
     entries["frames.json"] = json.dumps(frames).encode()
+    if preview:
+        if preview_height not in (480,1080,2160):
+            raise ValueError("Unsupported preview height")
+        entries[f"preview-{preview_height}"] = b"1"
+        if frames[0] < (41 if archive is not None else 38) * 24 or frames[-1] >= 222 * 24:
+            entries["resident-storm"] = b"1"
+    if shutter_workers is not None:
+        if shutter_workers not in (4, 8) or min(frames) < 38 * 24 or profile or temporal or segment:
+            raise ValueError("Worker overrides require CPU scene frame trials")
+        entries["shutter-workers"] = str(shutter_workers).encode()
     if resident:
         if frames[-1] >= 38 * 24 or segment or profile or temporal or reference:
             raise ValueError(
@@ -201,8 +324,6 @@ def run(
         entries["resident-storm"] = b"1"
     entries.update(refs)
     if reference and reference != "local":
-        import re
-
         if not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[a-f0-9]{8}", reference):
             raise ValueError("Expected an existing watcher job ID")
         for frame in frames:
@@ -218,10 +339,24 @@ def run(
         entries["temporal"] = b"1"
     if profile:
         entries["profile"] = json.dumps(flags).encode()
+    if archive is not None:
+        if not preview:
+            raise ValueError("Archive needs preview mode")
+        entries["archive"] = b"1"
     payload = SparkJob.pack(entries)
-    result = _verified(
-        SparkJob().run(host, payload, CoverageBudget(max_seconds=390), start)
-    )
+    from reed_idle import leased_worker
+    job = SparkJob(frames, notify)
+    if archive is not None:
+        job.archive = (archive, preview_height)
+    job.worker = leased_worker(job.worker, len(payload))
+    job.hold_input_open = True
+    # Silence budget only. Provisioning has its own 100-second install limit.
+    budget = CoverageBudget(max_seconds=HEARTBEAT_TIMEOUT)
+    if idle is not None:
+        if not preview:
+            raise ValueError("Only preview jobs can be preempted")
+        budget.cancellation = idle
+    result = _verified(job.run(host, payload, budget, perf_counter()))
     meta, clip = result.split(b"\n", 1)
     stats = json.loads(meta)
     stats.update(

@@ -40,9 +40,14 @@ class OperatorActions:
         """Return actual coverage errors without mistaking structural validity for acceptance."""
         return self.tasks.story_coverage(self.root.path)
 
-    def gallery(self, output: Path) -> set[str]:
-        """Write the real curated gallery; return included IDs and propagate build errors."""
-        return self.tasks.gallery(self.root.path, output)
+    def gallery(self, output: Path, *, build: str | None = None) -> set[str]:
+        """Build public gallery sources or one standalone named gallery.
+
+        With build set to production:ID, collection:ID or pack:ID, write a standalone
+        index and manifest into a fresh output directory. Return included IDs.
+        Unknown builds raise ValueError. Existing files are never replaced.
+        """
+        return self.tasks.gallery(self.root.path, output, build=build)
 
     def render_study(self, output: Path, metal: bool = False) -> int:
         """Run the explicit CPU/Metal study; write images/reports, propagate GPU failures."""

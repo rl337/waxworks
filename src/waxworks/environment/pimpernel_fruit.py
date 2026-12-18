@@ -1,5 +1,6 @@
 """Flowering, circumscissile dehiscence and a slowed seed drop, in mm."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 from math import cos, pi, sin, sqrt
 
@@ -9,6 +10,31 @@ from waxworks.environment.pimpernel import UP, ramp, seed_profile, surface
 from waxworks.environment.pimpernel_growth import age_leaf, folded_lobe, tube
 from waxworks.environment.pimpernel_growth import pose as juvenile
 from waxworks.environment.shell_contact import separate
+
+
+@dataclass(frozen=True)
+class BloomDetail:
+    """Flower-local dimensions in mm. Ratios are independent of opening."""
+
+    tip_ratio: float = 0.64
+    hair_spacing: float = 1.0
+    hair_reach: float = 0.21
+    anther_width: float = 0.249
+    petal_gain: float = 1.0
+    cleft: float = 0.28
+    dry_delay: float = 0.0
+    mottle: float = 1.0
+    release_delay: float = 0.0
+
+    def __post_init__(self):
+        bounds = ((self.tip_ratio, 0.3, 1), (self.hair_spacing, 0.5, 1.5),
+                  (self.hair_reach, 0.1, 0.35), (self.anther_width, 0.16, 0.3),
+                  (self.petal_gain, 0.6, 1.2), (self.cleft, 0, 0.45),
+                  (self.dry_delay, -0.5, 0.5), (self.mottle, 0, 2),
+                  (self.release_delay, 0, 0.5))
+        if any(not lo <= value <= hi for value, lo, hi in bounds):
+            raise ValueError("Bloom dimensions outside the study range")
+
 
 SECONDS = 24
 ABSCISSION = 10.8
@@ -45,11 +71,15 @@ def seed_mesh(index):
     return local, color
 
 
-def ellipsoid(name, centre, axes, radii, color):
+def ellipsoid(name, centre, axes, radii, color, *, cleft=0):
     u = np.linspace(0.003, pi - 0.003, 11)[:, None]
     v = np.linspace(0, 2 * pi, 16, endpoint=False)[None, :]
     x, y, z = axes
     radial = radii[0] * np.cos(v)[:, :, None] * x + radii[1] * np.sin(v)[:, :, None] * y
+    # Paired sacs share the same closed topology at every sampling level.
+    # Pin the poles and the broad axis. Only indent the two facing walls.
+    if cleft:
+        radial = radial * (1 - cleft * np.exp(-15 * np.sin(v)**2))[..., None]
     points = (
         centre
         + (np.sin(u))[:, :, None] * radial
@@ -114,13 +144,13 @@ def flower_frame(i, t):
     return path, front, np.cross(axis, front), axis
 
 
-def seeds(t, centre, axes, heights):
+def seeds(t, centre, axes, heights, *, delay=0):
     x, y, axis = axes
     for j in range(12):
         angle = j * pi / 3 + (j // 6) * pi / 6
         radial = x * cos(angle) + y * sin(angle)
         start = centre + 1.22 * radial + (0.62 if j < 6 else -0.62) * axis
-        time = max(0, t - RELEASE - 0.023 * j)
+        time = max(0, t - RELEASE - delay - 0.023 * j)
         floor = heights[j]
         flight = sqrt(2 * max(0, start[2] - floor) / GRAVITY)
         impact = max(0, time - flight)
@@ -145,18 +175,18 @@ def seeds(t, centre, axes, heights):
 
 
 @lru_cache(maxsize=4)
-def abscission_pose(i):
+def abscission_pose(i, detail=BloomDetail()):
     """Cache the attached corolla's last pose for random-access free fall."""
     return {
         name: (triangles, color, normals, bump)
         for name, triangles, color, normals, bump in reproductive(
-            i, ABSCISSION, np.zeros(12)
+            i, ABSCISSION, np.zeros(12), detail=detail
         )
         if any(part in name for part in ("-lobe", "-filament", "-hair", "-anther"))
     }
 
 
-def fallen_corolla(i, t):
+def fallen_corolla(i, t, detail=BloomDetail()):
     path, _, _, axis = flower_frame(i, ABSCISSION)
     elapsed = t - ABSCISSION
     # Gravity projected along the style guides the ring out of the calyx.
@@ -177,7 +207,7 @@ def fallen_corolla(i, t):
     spin = 2.6 * flight * ramp(flight, 0, 0.38)
     c, s = cos(spin), sin(spin)
     rotation = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-    for name, (triangles, color, normals, bump) in abscission_pose(i).items():
+    for name, (triangles, color, normals, bump) in abscission_pose(i, detail).items():
         points = (triangles - path[-1]) @ rotation.T + centre
         yield name, points, color, np.rint(normals @ rotation.T).astype("i1"), bump
 
@@ -200,7 +230,7 @@ def drying_color(t, onset, duration, green, straw, retention=0.0):
     return mix(green, straw, (w * w * (3 - 2 * w) * (1 - retention))[..., None])
 
 
-def reproductive(i, t, heights):
+def reproductive(i, t, heights, *, detail=BloomDetail()):
     name = f"bud{i}"
     old = mature_bud(i)
     if t <= 0:
@@ -365,7 +395,7 @@ def reproductive(i, t, heights):
         sepals = mix(calyx + tip, sepals, ramp(t, ABSCISSION, ABSCISSION + 0.44))
     for j in range(5):
         if t <= ABSCISSION:
-            yield surface(name + "-lobe" + str(j), lobes[j], pigments[j])
+            yield surface(name + "-lobe" + str(j), lobes[j], pigments[j] * detail.petal_gain)
             # Stamens are adnate to the corolla. Anchor each filament
             # to the actual centre of its sector after shell contact.
             phi = 2 * pi * j / 5 + 0.16 * i
@@ -378,13 +408,16 @@ def reproductive(i, t, heights):
             yield tube(
                 name + "-filament" + str(j),
                 filament,
-                np.full(len(s), 0.064 * size),
+                np.linspace(0.064, 0.064 * detail.tip_ratio, len(s)) * size,
                 [0.37, 0.028, 0.142],
             )
             # Short violet filament hairs catch light around the dark eye.
             for k in range(5):
-                tuft = filament[3 + k] + size * s * (
-                    side * 0.21 * (-1) ** k + axis * 0.11
+                position = 5 + (k - 2) * detail.hair_spacing
+                lower = int(position)
+                root = mix(filament[lower], filament[lower + 1], position - lower)
+                tuft = root + size * s * (
+                    side * detail.hair_reach * (-1) ** k + axis * 0.11
                 )
                 yield tube(
                     name + f"-hair{j}/{k}",
@@ -396,8 +429,9 @@ def reproductive(i, t, heights):
                 name + "-anther" + str(j),
                 filament[-1],
                 (radial, side, axis),
-                np.array([0.165, 0.249, 0.138]) * size,
+                np.array([0.165, detail.anther_width, 0.138]) * size,
                 [0.99, 0.53, 0.027],
+                cleft=detail.cleft,
             )
         sep = old[6 + j]
         # The free tips and exposed edges dry first. Leave a wash of
@@ -425,7 +459,7 @@ def reproductive(i, t, heights):
         )
         yield sepal
     if t > ABSCISSION:
-        yield from fallen_corolla(i, t)
+        yield from fallen_corolla(i, t, detail)
     # Retain the slender bent style on the lid through separation.
     size = 0.005 + opening * (1 - 0.42 * ramp(t, ABSCISSION, FRUIT_SET + 0.45))
     style = (
@@ -442,9 +476,9 @@ def reproductive(i, t, heights):
     # One continuous drying front from the style end towards the stalk.
     # Longitude-dependent variation vanishes at both poles.
     onset = (
-        15.45
+        15.45 + detail.dry_delay
         - 1.15 * np.cos(b)
-        + np.sin(b) * (0.24 * np.sin(5 * a + i) + 0.13 * np.cos(9 * a + 4 * b))
+        + detail.mottle * np.sin(b) * (0.24 * np.sin(5 * a + i) + 0.13 * np.cos(9 * a + 4 * b))
     )
     # The pollinated ovary pales to ivory, with a rosy blush around
     # the attachment and a warm ochre cap as the wall dries.
@@ -509,10 +543,10 @@ def reproductive(i, t, heights):
     )
     yield name + "-lid", lid, rgb[:half], lid_normals, bump
     if i == 1 and t >= 14.5:
-        yield from seeds(t, centre, (x, y, axis), heights)
+        yield from seeds(t, centre, (x, y, axis), heights, delay=detail.release_delay)
 
 
-def pose(t, *, corner_attributes=None, heights=None):
+def pose(t, *, corner_attributes=None, heights=None, detail=BloomDetail()):
     if not 0 <= t <= SECONDS:
         raise ValueError("Outside reproductive study")
     organs, attr = mature()
@@ -530,6 +564,6 @@ def pose(t, *, corner_attributes=None, heights=None):
             result.append(organ)
     for i, delay in enumerate((1.65, 0, 0.81, 3.32)):
         result.extend(
-            reproductive(i, t - delay, np.zeros(12) if heights is None else heights)
+            reproductive(i, t - delay, np.zeros(12) if heights is None else heights, detail=detail)
         )
     return result

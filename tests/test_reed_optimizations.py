@@ -423,7 +423,7 @@ def test_review_clips_resume_from_last_missing_second(tmp_path, monkeypatch):
     import reed_production
 
     monkeypatch.chdir(tmp_path)
-    plate = tmp_path / "000911.png"
+    plate = tmp_path / reed_draft.STORM_PLATE
     plate.write_bytes(b"plate")
     monkeypatch.setattr(reed_exposure, "ROOT", tmp_path)
     monkeypatch.setattr(reed_exposure, "DIRECTORY", tmp_path)
@@ -455,3 +455,21 @@ def test_review_clips_resume_from_last_missing_second(tmp_path, monkeypatch):
     reed_exposure.motion(selected)
     assert events == ["review-118-4k", 49, "review-045-4k"]
     assert not list(reed_exposure.review_ranges(range(228)))
+
+
+def test_worn_landmark_normals_follow_scaled_faces_and_ignore_translation(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from bench_take import landmark_normals
+
+    faces = np.array(
+        [[[0, 0, 0], [2, 0, 0], [0, 1, 0]], [[0, 0, 0], [0, 0, 2], [2, 0, 0]]],
+        dtype=float,
+    )
+    normals = landmark_normals(faces)
+    assert normals.dtype == np.int8
+    np.testing.assert_array_equal(normals, landmark_normals(faces + [4, -3, 7]))
+    np.testing.assert_array_equal(normals[0, 0], normals[1, 0])
+    np.testing.assert_array_equal(normals[0, 0], [0, 114, 57])
+    np.testing.assert_array_equal(normals[0, 2], [0, 0, 127])

@@ -483,3 +483,48 @@ def test_wing_modifier_partitions_entire_mesh(assets):
     assert rest | sweep.keys() == parts.keys()
     for name, part in sweep.items():
         np.testing.assert_array_equal(part.triangles, parts[name].triangles)
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_basket_load_is_seated_and_widens_distally(side):
+    for fill in (0.1, 0.5, 1.0, 1.5):
+        part = model.basket_load(
+            "hind", np.zeros(3), 4 * model.Z, model.X, model.Y, model.Z, fill, side
+        )
+        x, y, z = part.triangles.reshape(-1, 3).T
+        assert 0.12 < y.min() < 0.18 < y.max()
+        assert np.ptp(x[z > 2.38]) > np.ptp(x[z < 2.38])
+        assert z.min() > 0 and z.max() <= 4.1
+
+
+def test_vein_radius_leaves_membranes_and_articulation_unchanged(assets):
+    def wing(radius):
+        bee = assets.bumblebee(vein_radius=radius, seed=41)
+        return {p.name: p.triangles for p in bee.wing_mesh()}
+
+    thin, thick = wing(0.6), wing(1.4)
+    assert thin.keys() == thick.keys()
+    assert any("/vein" in name for name in thin)
+    for name, tri in thin.items():
+        assert tri.shape == thick[name].shape
+        assert np.array_equal(tri, thick[name]) == ("/vein" not in name)
+
+
+def test_each_fork_follows_the_arched_corolla(assets):
+    visit = support.ArchedVisit()
+    bee = assets.bumblebee(length_m=0.016, density=0.05)
+    assert visit.placement(visit.touch - 0.1, bee)[0].claw_offsets is None
+    assert visit.placement(visit.lift + 0.1, bee)[0].claw_offsets is None
+    assert np.all(np.linalg.norm(np.diff(visit.fork_sites, axis=1), axis=2) > 0.0001)
+    for t in (visit.touch, visit.touch + 0.125, visit.touch + 0.25):
+        stem, rotation = visit.frame(t)
+        tips = np.array(
+            [
+                part.triangles[-16::2, 2].mean(0)
+                for part in visit.visitor(t, bee)
+                if "/claw" in part.name
+            ]
+        )
+        np.testing.assert_allclose(
+            tips.reshape(6, 2, 3), visit.fork_sites @ rotation + stem[-1], atol=1e-10
+        )

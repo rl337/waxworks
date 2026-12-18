@@ -61,7 +61,8 @@ def test_camera_returns_to_open_pimpernel_for_first_visit():
     from scripts.bench_timing import scarlet_stage
     from waxworks.environment.pimpernel_fruit import flower_frame
 
-    assert np.allclose([scarlet_stage(t) for t in (90, 108, 117, 128)], [0, 24, 29, 29])
+    assert scarlet_stage(74) == 0 and 22.8 < scarlet_stage(85) < 24
+    assert np.allclose([scarlet_stage(t) for t in (108, 117, 128)], [24, 29, 29])
     path, _, _, normal = flower_frame(1, scarlet_stage(128) - 24)
     landing = path[-1] + normal * 0.65
     draba = np.array([-12, 0, 50])
@@ -69,7 +70,70 @@ def test_camera_returns_to_open_pimpernel_for_first_visit():
     assert np.allclose(poses[0][0], draba)
     assert np.allclose(poses[-1][0], landing)
     assert np.max(np.linalg.norm(np.diff([p[0] for p in poses], axis=0), axis=1)) < 1
-    assert max(p[1] for p in poses) > poses[-1][1] > poses[0][1]
+    assert max(p[1] for p in poses) > poses[0][1] > poses[-1][1]
     assert np.allclose(
         [np.r_[p[0], p[1:]] for p in poses[-13:]], np.r_[landing, poses[-1][1:]]
     )
+
+
+def test_moonset_eases_without_shifting_the_day_cycle():
+    centre = 88.52
+    times = np.linspace(centre - 1.41, centre + 1.41, 2821)
+    days = np.array([clock(t) for t in times])
+    speed = np.diff(days) / np.diff(times)
+    assert 0.03 < speed.min() < 0.04
+    assert speed.max() < 0.32
+    for t in (centre - 1.4, centre, centre + 1.4):
+        assert np.isclose(clock(t), 7.86 + (t - 80) * 0.2)
+    assert np.allclose(speed[[0, -1]], 0.2)
+
+
+def test_opening_rays_stay_on_the_sunward_side():
+    opening = StormOpening()
+    # The dot product is affine over the image plane. Check its worst corner.
+    for t in np.linspace(0, opening.duration, opening.duration * 24 * 4 + 1):
+        x, y, z = opening.solar.direction(opening.initial, t * opening.rate)
+        assert y - 0.81 * abs(x) + min(-0.28 * z, 0.72 * z) * 0.91125 > 0
+
+
+def test_shared_moon_and_delayed_adaptation():
+    from scripts.bench_timing import night_lighting
+
+    opening = StormOpening()
+
+    def sample(frame):
+        t = frame / 24
+        raw = opening.solar.direction(opening.initial, clock(t) * 86400)
+        _, key = exposure(t, raw)
+        return night_lighting(t, opening, raw, key)
+
+    # Random seeks and reverse playback should produce identical gains.
+    for dip, midnight, dawn in [(1820, 1845, 1885), (2079, 2098, 2136)]:
+        direction, gain = sample(midnight)
+        assert gain[2] > gain[1] > gain[0]
+        assert gain[1] > 1.5 * sample(dip)[1][1]
+        assert sample(dawn)[1][1] > gain[1]
+        assert np.allclose(
+            direction,
+            opening.solar.full_moon(opening.initial, clock(midnight / 24) * 86400)[0],
+        )
+        assert np.array_equal(sample(midnight)[1], gain)
+
+    for f in (42 * 24, 92 * 24, 99 * 24, 106 * 24, 120 * 24):
+        assert np.array_equal(sample(f)[1], np.ones(3))
+    gains = np.array([sample(frame)[1] for frame in range(43 * 24, 120 * 24)])
+    assert np.max(np.abs(np.diff(np.log2(gains), axis=0))) < 0.20
+
+
+def test_daylight_palette_tracks_weather_and_full_cycle():
+    from scripts.bench_timing import sky_palette
+
+    assert np.isclose(clock(90) - clock(85), 1)
+    dusk, gold = sky_palette(0.8, 0.04)
+    noon, horizon = sky_palette(1, 0.79)
+    night, _ = sky_palette(0, -0.8)
+    assert np.allclose(dusk, (np.array([98, 151, 203]) / 255) ** (1 / 0.455))
+    assert np.all(dusk > night)
+    assert gold[0] > gold[2] and horizon[2] > horizon[0]
+    assert noon[2] > dusk[2]
+    assert np.allclose(sky_palette(0.73, -0.8, 1), sky_palette(0.73, 0.8, 1))

@@ -1,0 +1,24 @@
+{
+  "aspect": [9, 16],
+  "shots": [
+    {"start_frame": 0, "subject": "Sun over the stubble, then first tower", "center_x": [[0, 0.25], [144, 0.49]]},
+    {"start_frame": 240, "subject": "Flanking cells", "center_x": [[240, 0.49]]},
+    {"start_frame": 456, "subject": "Rain shaft below the cloud shelf", "center_x": [[456, 0.52]]},
+    {"start_frame": 696, "subject": "Light reflected in the pools", "center_x": [[696, 0.47], [768, 0.34]]},
+    {"start_frame": 912, "subject": "Crack fork beside the worn stone", "center_x": [[912, 0.47], [1080, 0.48]]},
+    {"start_frame": 1104, "subject": "Seed coat and emerging cotyledons", "center_x": [[1104, 0.48], [1296, 0.50]]},
+    {"start_frame": 1392, "subject": "Stem and first leaf pairs", "center_x": [[1392, 0.52], [1488, 0.55], [1680, 0.52]]},
+    {"start_frame": 1776, "subject": "Raised red bud", "center_x": [[1776, 0.48], [1872, 0.36], [2016, 0.54]]},
+    {"start_frame": 2040, "subject": "Travelling shadow", "center_x": [[2040, 0.54]]},
+    {"start_frame": 2256, "subject": "Descent between blades", "center_x": [[2256, 0.50]]},
+    {"start_frame": 2592, "subject": "White draba flowers", "center_x": [[2592, 0.50], [2688, 0.47], [2832, 0.31]]},
+    {"start_frame": 2880, "subject": "Leave draba and enter the red corolla", "center_x": [[2880, 0.31], [2928, 0.44], [2976, 0.50], [3024, 0.50]]},
+    {"start_frame": 3072, "subject": "Pick up the worker entering from the left and follow the landing", "center_x": [[3072, 0.50], [3090, 0.50], [3108, 0.17], [3120, 0.40], [3144, 0.47], [3168, 0.68], [3186, 0.40], [3198, 0.55], [3216, 0.62], [3240, 0.55], [3252, 0.45], [3336, 0.45]]},
+    {"start_frame": 3408, "subject": "Worker against the yellow cup, then departure", "center_x": [[3408, 0.49], [3456, 0.40], [3504, 0.33], [3552, 0.37], [3600, 0.49], [3744, 0.49], [3792, 0.47]]},
+    {"start_frame": 3840, "subject": "Incoming worker and resident", "center_x": [[3840, 0.51], [3936, 0.50], [4080, 0.45]]},
+    {"start_frame": 4224, "subject": "Worker exchange above stamens", "center_x": [[4224, 0.46], [4512, 0.50]]},
+    {"start_frame": 4752, "subject": "Falling petals and ripening capsule", "center_x": [[4752, 0.50]]},
+    {"start_frame": 5088, "subject": "Capsule lid and seed landing", "center_x": [[5088, 0.50]]},
+    {"start_frame": 5232, "subject": "Pull back to the opening sun", "center_x": [[5232, 0.50], [5328, 0.50], [5471, 0.25]]}
+  ]
+}

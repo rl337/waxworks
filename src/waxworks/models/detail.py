@@ -11,6 +11,7 @@ class DetailLevel(IntEnum):
     MEDIUM = 1
     CLOSE = 2
     FULL = 3
+    MACRO = 4
 
 
 class SceneRole(IntEnum):
@@ -20,6 +21,7 @@ class SceneRole(IntEnum):
     DISTANT = 1
     BACKGROUND = 2
     FOREGROUND = 3
+    MACRO = 4
 
     @property
     def requested(self):
@@ -28,6 +30,7 @@ class SceneRole(IntEnum):
             self.DISTANT: DetailLevel.DISTANT,
             self.BACKGROUND: DetailLevel.MEDIUM,
             self.FOREGROUND: DetailLevel.FULL,
+            self.MACRO: DetailLevel.MACRO,
         }[self]
 
 
@@ -87,14 +90,28 @@ class DetailProfile:
             previous = size, level
 
     def select(self, context: DetailContext, role=SceneRole.AUTO):
+        """Select by radius or fall back down the authored levels for a pinned role.
+
+        >>> DetailProfile(((0, DetailLevel.CLOSE),)).select(DetailContext(0), SceneRole.MACRO).name
+        'CLOSE'
+        """
         requested = role.requested
         if requested is not None:
             return next(
-                (level for _, level in self.levels if level >= requested),
-                self.levels[-1][1],
+                (level for _, level in reversed(self.levels) if level <= requested),
+                self.levels[0][1],
             )
         return next(
-            level for size, level in reversed(self.levels) if context.resolved >= size
+            level
+            for size, level in reversed(self.levels)
+            # Keep a silhouette floor only for ordinary geometry. Fine structures
+            # must survive the actual lens blur even on a frame-filling object.
+            if (
+                context.pixels / max(1, context.blur)
+                if level == DetailLevel.MACRO
+                else context.resolved
+            )
+            >= size
         )
 
 

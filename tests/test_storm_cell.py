@@ -268,9 +268,11 @@ def test_particle_discharge_endpoints_and_replay(tmp_path, monkeypatch):
     assert np.array_equal(late, history.sample(911, grid))
     assert np.array_equal(mid, history.sample(504, grid))
     assert np.array_equal(arrivals, history.arrivals)
-    elevation = np.zeros((90, 160), "f")
-    plan = storm_study.plan_drops(history, grid, elevation)
-    assert plan == storm_study.plan_drops(history, grid, elevation)
+    basins = np.zeros((90, 160), "f")
+    basins[:, 80:] = 1
+    np.testing.assert_array_equal(storm_study.pool_mask(1, basins, 1), basins)
+    plan = storm_study.plan_drops(history, grid, basins)
+    assert plan == storm_study.plan_drops(history, grid, basins)
     kinds = set()
     for f, drops in plan.items():
         history.sample(f, grid)
@@ -358,3 +360,20 @@ def test_full_moon_opposes_sun_and_sets_in_west():
     moon, fill = solar.full_moon(cell, 43200)
     assert moon[1] > 0 and fill > 0
     assert solar.full_moon(cell, 86400) == solar.full_moon(cell, 0)
+
+
+def test_airborne_splash_has_round_antialiased_edges(monkeypatch):
+    from PIL import Image
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from storm_study import splash_drop
+
+    layer = Image.new("RGBA", (20, 20))
+    splash_drop(layer, 10.5, 10.5, 8, (220, 235, 243), 160)
+    alpha = layer.getchannel("A")
+    assert alpha.getpixel((10, 10)) == 160
+    assert alpha.getpixel((13, 13)) < 80
+    assert 0 < alpha.getpixel((14, 10)) < 160
+    assert alpha.getpixel((14, 14)) == 0
+    splash_drop(layer, 0.25, 0.25, 6, (220, 235, 243), 180)
+    assert layer.getpixel((0, 0))[3] > 0

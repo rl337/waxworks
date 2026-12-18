@@ -92,3 +92,39 @@ def test_poppy_takeover_comes_from_behind_and_deflects_resident(monkeypatch):
     assert centre(board.worker(44.96, 0))[1] < frame(1, 44.96)[0][-1, 1] - 15
     assert board.worker(45.4, 0)[0].spread > 0.8
     assert board.challenger(45.7, 0)[0].spread < 0.25
+
+
+def test_pollen_gathering_keeps_rear_claws_planted():
+    route = Route(density=0)
+    feet = []
+    sweeps = []
+    for t in np.linspace(17.2, 20, 48):
+        pose, r, origin = route.worker(t, 0)
+        path, tilt = route.stem.frame(t, CUP)
+        claws = np.array(pose.feet)*1000 + [.12, 0, -.086]
+        feet.append((claws @ r + origin - path[-1]) @ tilt.T)
+        sweeps.append(pose.antenna_sweep)
+    travel = np.ptp(feet, axis=0)
+    assert travel[[2, 5]].max() < 1e-6
+    assert travel[[0, 3]].max() > .5
+    assert np.ptp(sweeps) > 1
+
+
+def test_workers_visit_distinct_open_poppies(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from bee_foraging import routes
+    from bench_bee_patch import Patch
+    from bench_bee_sequence import field
+
+    layout = field(Patch.clearings)[2]
+    workers = routes(layout, Patch.clearings)
+    sites = set()
+    assert len(workers) > 1
+    for worker in workers:
+        assert len(worker.stops) > 2
+        for stop in worker.stops:
+            assert stop.site not in sites
+            sites.add(stop.site)
+            np.testing.assert_allclose(stop.tip, layout[0][stop.site]+layout[1][stop.site])

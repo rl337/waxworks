@@ -22,19 +22,21 @@ def wing_exposure(
         poses = poses[:1]
 
     def geometry(p):
-        tri, color = pack(board.bee.wing_mesh(p), 1000)
+        parts = list(board.bee.wing_mesh(p))
+        # Keep opaque veins ahead of the thin sheet in the same depth test.
+        veins = [part for part in parts if part.material != "wing"]
+        sheets = [part for part in parts if part.material == "wing"]
+        split = sum(len(part.triangles) for part in veins)
+        tri, color = pack(veins + sheets, 1000)
         if guest:
             color = color * [1, 0.73, 0.52]
-        return tri @ transform + origin, color
+        return tri @ transform + origin, color, split
 
-    if len(poses) == 1:
-        board.draw(*geometry(poses[0]), 0.14)
-        return
     # Bound the swept volume by its sampled vertices, including the veins.
     batches = [geometry(p) for p in poses]
     v = board.view
     x0, y0, x1, y1 = v.w, v.h, 0, 0
-    for tri, _ in batches:
+    for tri, _, _ in batches:
         vec = tri.reshape(-1, 3) - np.asarray(v.eye)
         d = vec @ np.asarray(v.front)
         if d.min() <= 0.001:
@@ -49,11 +51,33 @@ def wing_exposure(
     box = np.s_[max(0, y0) : y1, max(0, x0) : x1]
     base, z = rgb[box].copy(), depth[box].copy()
     total = np.zeros_like(base)
-    for tri, color in batches:
-        board.draw(tri, color, 0.14)
-        total += rgb[box]
+    # Approximate the stroke envelope in radians. Fade focal ownership
+    # over the last part of settling, avoiding a sharp mask on fast beats.
+    excursion = np.ptp([p.stroke for p in poses]) + np.ptp([p.spread for p in poses])
+    rest = float(np.clip(1 - excursion / 0.12, 0, 1))
+    rest = rest * rest * (3 - 2 * rest)
+    near = np.zeros_like(z) if rest else None
+    for tri, color, split in batches:
+        board.draw(tri[:split], color[:split], 0.14)
+        # Preserve the receiver, including any veins behind the membrane.
+        # A single effective sheet approximates overlapping wing panels.
+        receiver = rgb[box].copy()
+        board.draw(tri[split:], color[split:], 0.14)
+        # The same exposure integral applies to a resting wing and a sweep.
+        total += receiver + 0.32 * (rgb[box] - receiver)
+        if rest:
+            # Blend inverse depth, which is linear in lens defocus.
+            near += 1 / np.maximum(depth[box], 1e-6)
         depth[box] = z
         rgb[box] = base
+    # A settled wing owns the focal plane. Brief sweeps leave the receiver
+    # in focus. Restore foreground occluders throughout the integration.
+    if rest:
+        inv = near / len(batches)
+        original = 1 / np.maximum(z, 1e-6)
+        np.copyto(
+            depth[box], 1 / (rest * inv + (1 - rest) * original), where=inv > original
+        )
     rgb[box] = total / len(batches)
 
 

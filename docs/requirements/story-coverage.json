@@ -30,6 +30,12 @@
         "scripts/check_documentation.py",
         "tests/test_material_bake.py",
         "tests/test_object_gallery.py",
+        "tests/test_exhibit_dependencies.py",
+        "tests/test_plant_gallery.py",
+        "scripts/gallery_library.py",
+        "scripts/render_library.py",
+        "scripts/library_inspection.html",
+        "tests/test_bottle_inspection.py",
         "tests/test_action_acceptance.py"
       ],
       "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
@@ -103,6 +109,11 @@
       "path": "docs/requirements/stories/librarian-builds-attributed-asset-pack.md",
       "evidence": [
         "tests/test_asset_pack.py",
+        "tests/test_exhibit_dependencies.py",
+        "tests/test_production_payload.py",
+        "scripts/production_release.py",
+        "scripts/pack_scene.py",
+        ".github/workflows/asset-pack-release.yml",
         "tests/test_material_bake.py",
         "tests/test_action_acceptance.py"
       ],
@@ -117,7 +128,10 @@
         "tests/test_production_management.py",
         "tests/test_project_config.py",
         "tests/test_action_acceptance.py",
-        "tests/test_production_build_policy.py"
+        "tests/test_production_build_policy.py",
+        "tests/test_timeline_benchmark.py",
+        "tests/test_production_handoffs.py",
+        "tests/test_reed_idle.py"
       ],
       "limits": "Build policy tests cover declared paths, source hygiene and cold validation. They do not prove renderer rebuilds or inspect arbitrary script dependencies."
     },
@@ -196,6 +210,8 @@
         "tests/fixtures/documentation-api.json",
         "tests/fixtures/documentation-urls.json",
         "tests/test_documentation_gate.py",
+        "tests/test_object_gallery.py",
+        "tests/test_bottle_inspection.py",
         "tests/test_action_acceptance.py"
       ],
       "limits": "Implemented operations are mapped in action-coverage.json. Story acceptance uses real actions; service/CLI tests are supporting unit/adapter evidence. Planned, private and visual criteria remain explicit in the story and implementation plan."
@@ -254,6 +270,9 @@
         "docs/living-environments.md",
         "tests/test_mesh_motion.py",
         "tests/test_pimpernel.py",
+        "tests/test_adaptable_detail.py",
+        "tests/test_macro_surface.py",
+        "tests/test_macro_infrastructure.py",
         "tests/test_germination.py",
         "scripts/fruit_study.py",
         "tests/test_weighted_mesh.py",
@@ -262,7 +281,7 @@
         "tests/test_soil_macro.py",
         "scripts/emergence_study.py"
       ],
-      "limits": "Four-species emergence studies use prescribed growth curves and sampled soil contact. The complete lifecycle action remains open."
+      "limits": "Four-species emergence studies use prescribed growth curves and sampled soil contact. Physical macro scattering and caustics remain unverified. The complete lifecycle action remains open."
     },
     {
       "id": "modeller_displaces_soil",
@@ -305,7 +324,6 @@
         "docs/living-environments.md",
         "tests/test_mesh_motion.py",
         "tests/test_moving_geometry.py",
-        "tests/metal_trace_simulation.py",
         "tests/test_mesh_animation.py",
         "tests/test_soil_macro.py",
         "scripts/soil_macro.py",
@@ -344,6 +362,13 @@
         "PACK-07",
         "PACK-10",
         "PACK-11",
+        "PACK-12",
+        "PACK-13",
+        "PACK-14",
+        "PACK-15",
+        "PACK-16",
+        "PACK-18",
+        "PACK-17",
         "PACK-08",
         "PACK-09"
       ],
@@ -455,7 +480,15 @@
         "GAL-02",
         "GAL-03",
         "GAL-04",
-        "GAL-05"
+        "GAL-05",
+        "GAL-06",
+        "GAL-07",
+        "GAL-08",
+        "GAL-09",
+        "GAL-10",
+        "GAL-11",
+        "GAL-13",
+        "GAL-12"
       ],
       "stories": [
         "artist_inspects_public_galleries"
@@ -497,7 +530,10 @@
         "PROD-10",
         "PROD-11",
         "PROD-12",
-        "PROD-13"
+        "PROD-13",
+        "PROD-14",
+        "PROD-15",
+        "PROD-16"
       ],
       "stories": [
         "librarian_manages_production_sources"
@@ -511,7 +547,8 @@
         "RENDER-03",
         "RENDER-04",
         "RENDER-05",
-        "RENDER-06"
+        "RENDER-06",
+        "RENDER-07"
       ],
       "stories": [
         "producer_recovers_film_render"
@@ -527,7 +564,12 @@
         "SCENE-05",
         "SCENE-06",
         "SCENE-07",
-        "SCENE-08"
+        "SCENE-08",
+        "SCENE-09",
+        "SCENE-10",
+        "SCENE-11",
+        "SCENE-12",
+        "SCENE-13"
       ],
       "stories": [
         "modeller_builds_first_reference_scene",

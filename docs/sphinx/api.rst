@@ -59,6 +59,12 @@ meta-object docstrings describe units, defaults and examples.
 .. autoclass:: waxworks.di.ProjectConfigs
    :members:
 
+.. autoclass:: waxworks.di.IdlePreview
+   :members:
+
+.. autoclass:: waxworks.di.PreviewCancellation
+   :members:
+
 .. autoclass:: waxworks.di.TimelineRenderer
    :members:
 
@@ -125,6 +131,51 @@ meta-object docstrings describe units, defaults and examples.
    :members:
 
 .. autoclass:: waxworks.models.base.MeshObject
+   :members:
+
+.. autoclass:: waxworks.models.exhibition.Dependency
+
+.. autofunction:: waxworks.models.exhibition.dependency_fields
+
+.. autofunction:: waxworks.models.exhibition.dependencies
+
+.. autoclass:: waxworks.models.decals.BottleDressing
+
+.. autoclass:: waxworks.models.decals.LabelAtlas
+
+.. autofunction:: waxworks.models.decals.label_bindings
+
+.. autoclass:: waxworks.models.exhibition.Control
+   :members:
+
+.. autoclass:: waxworks.models.decals.Decal
+
+.. autoclass:: waxworks.models.decals.BottleLabel
+
+.. autoclass:: waxworks.models.decals.TinWrap
+
+.. autoclass:: waxworks.environment.plant_exhibit.Season
+
+.. autoclass:: waxworks.environment.plant_exhibit.PlantExhibit
+
+.. autoclass:: waxworks.environment.plant_exhibit.GrassExhibit
+
+.. autoclass:: waxworks.models.exhibition.NativeView
+
+.. autoclass:: waxworks.models.exhibition.SvgView
+
+.. autoclass:: waxworks.models.exhibition.Exhibit
+   :members:
+
+.. autofunction:: waxworks.models.exhibition.controls
+
+.. autoclass:: waxworks.models.containers.weathering.BottleStudy
+   :members:
+
+.. autoclass:: waxworks.models.containers.weathering.PaperLabel
+   :members:
+
+.. autoclass:: waxworks.models.containers.weathering.WeatheredBottle
    :members:
 
 .. autoclass:: waxworks.models.containers.container.Container
@@ -207,6 +258,18 @@ Shared dielectric materials
 
 Production management
 ---------------------
+
+.. autoclass:: waxworks.production.delivery.ExportTarget
+   :members: size
+
+.. autoclass:: waxworks.production.mastering.AutoExposure
+   :members:
+
+.. autoclass:: waxworks.production.mastering.Look
+   :members:
+
+.. autoclass:: waxworks.production.mastering.PictureProfile
+   :members:
 
 .. autoclass:: waxworks.production.project.ProductionWorkspace
    :members:

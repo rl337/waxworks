@@ -57,10 +57,85 @@ Workflow: [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL
   `workflow_dispatch` or an explicit local build command. Pushes, PRs and tags
   MUST NOT automatically publish objects. Ordinary tests may build temporary packs.
 - **PACK-09:** The manual workflow MUST default to artifact-only mode. Publication
-  requires selecting `publish`, a new `assets-vMAJOR.MINOR.PATCH` tag, successful
+  requires selecting `publish`, the reviewed report digest and a fresh per-production tag, successful
   checks and artifact checksum verification. Run only from this repository's main
   branch. Publish the tested source commit, never silently move an existing tag.
 
 Workflow: `.github/workflows/asset-pack-release.yml`. It must reach the default
 branch before GitHub's manual trigger is available. No dispatch or release has
 been performed during local implementation. GitHub execution remains unverified.
+
+## Production-scoped releases (target contract)
+
+- **PACK-12:** Replace the cumulative catalog release with one self-contained,
+  versioned pack per released production. Initially register First Light
+  (original masthead) and Riverbed Resonance (Scene v1); do not create an
+  all-productions archive. A single explicit local command or manual workflow
+  evaluates every registered production. Routine CI and documentation builds
+  must not generate or publish release packs; bounded temporary test fixtures
+  remain permitted. Publication is a separate explicit decision.
+- **PACK-13:** Each production has a maintained Python recipe exercising current
+  public APIs with its originally accepted parameters, seeds and authored inputs.
+  Generate concrete objects, meshes, materials, textures, decals, scene
+  composition, camera/light tracks, rigs and animation data as applicable.
+  Preserve original provenance and immutable approved baselines independently
+  of the recipe. Promote private inputs only through explicit licensed review.
+  Do not substitute catalog approximations or include rendered movies.
+- **PACK-14:** All runtime resource references must resolve inside each pack
+  using portable relative paths or manifest IDs. Include schema versions,
+  units, coordinate conventions, dependency graph, hashes, licenses, and
+  generator/API documentation references (informational, not runtime dependencies).
+  Deduplicate identical resources within a pack; never require another pack
+  or a network fetch to reconstruct the scene data. Retain GLB delivery where
+  supported and document renderer/runtime requirements and unsupported features.
+- **PACK-15:** Validate decoded final exported geometry, surface attributes,
+  transforms, material/texture assignments, rig pose samples and dependency
+  closure against independently approved production baselines. Allow only
+  explicitly versioned numerical tolerances and geometric equivalence; visual
+  tests are supplementary for optical/shading behaviour, not mandatory
+  exhaustive turntables. Fail closed on structural or regression failures.
+  Intentional changes require explicit production approval and a new retained
+  baseline; never automatically refresh expected results or waive integrity.
+- **PACK-16:** Every explicitly triggered release build must regenerate each
+  registered production twice, once from the previous accepted release source
+  revision and once from the candidate revision, in isolated reproducible
+  environments with their respective pinned recipes and toolchains. Compare
+  canonical unpacked export payloads directly, not predicted dependencies,
+  timestamps, Git diffs or ZIP container bytes. Exports must be deterministic
+  for identical inputs; canonicalize ordering, serialization and incidental
+  metadata, but retain meaningful geometry, scene, material, texture, rig,
+  animation, schema and licensing changes. Record source revision and build
+  timestamps separately from the content comparison identity. Verify the
+  reconstructed previous payload against its accepted manifest/hashes; fail
+  closed if it cannot be reproduced. Validate every candidate against the
+  approved production baseline and structural contract, even when unchanged.
+  Generate a new ZIP only for a new production or a changed canonical payload;
+  retain the previously accepted archive and provenance for unchanged outputs.
+  Report changed, unchanged, new and failed productions, with per-resource
+  differences and hashes. Missing/corrupt retained archives require explicit
+  recovery from verified equivalent payloads; do not silently publish a partial
+  or failing release. A first production without a previous baseline requires
+  explicit initial acceptance. Maintain explicit, automatically generated dependency graphs and content
+  fingerprints for documentation, impact analysis and diagnostics, including
+  transitive generator/API, mesh, material, texture, decal and scene references.
+  Publish the public-safe graph with production and asset documentation, with
+  forward dependencies and reverse production usage links. Validate graph
+  references against the exported manifest; exclude private paths and sources.
+  Dependency predictions must never skip generation or validation in a release
+  build; actual canonical output comparison determines changed packs.
+- **PACK-17:** Target at most 100 MB (100,000,000 bytes) compressed per production
+  pack; exceeding the target requires explicit approval, not silent fidelity
+  reduction. Report compressed/uncompressed size, duplication and growth.
+  Prefer scene tracks/instancing to per-frame geometry when faithful.
+
+The manual production workflow uses scripts/production_release.py and
+scripts/pack_scene.py. First publication and intentional updates require
+review of the exact candidate report. A successful build alone does not
+establish visual acceptance. Third-party visual review, live GitHub
+publication and historical recovery remain separate evidence.
+
+- **PACK-18:** Annotate owned model and resource fields with Dependency.
+  Traverse configured values recursively in authored order, deduplicate shared
+  nodes by identity and stop at repeats while continuing sibling branches. Include dependencies in the requesting pack
+  without requiring duplicate membership. Compatibility alone is insufficient.
+  Resolve resource paths through the public production manager.

@@ -65,10 +65,11 @@ def test_grass_blades_emerge_in_turn_and_old_tips_age(blue):
 
 
 @pytest.mark.parametrize(("sparse", "count"), [(True, 24), (False, 48)])
-def test_each_seed_fits_inside_its_closed_valve(sparse, count):
+@pytest.mark.parametrize("valve_depth", [0.57, 0.58, 0.75])
+def test_each_seed_fits_inside_its_closed_valve(sparse, count, valve_depth):
     parts = {
         name: p
-        for name, p, *_ in d.silicle("", np.zeros(3), *np.eye(3), 8, 1, sparse=sparse)
+        for name, p, *_ in d.silicle("", np.zeros(3), *np.eye(3), 8, 1, sparse=sparse, valve_depth=valve_depth)
     }
     seeds = parts["seeds"].reshape(count, -1, 3)
     attachments = parts["funicles"].reshape(count, -1, 3)

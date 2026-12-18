@@ -37,22 +37,8 @@ for filename, script in [("masthead-data.js","build_masthead.py"),
         raise FileNotFoundError(f"Prepare First Light with build_scene.py and {script} before rendering")
 source=(inputs/"masthead-data.js").read_text()
 data=json.loads(source.split('=',1)[1].rstrip(';'))
-from tasklight_scene import LampPose, LampCord, TaskLamp, scene_meshes
+from original_masthead import posed,bulb
 from build_scene import _documents
-pose=LampPose(shoulder_deg=-65,elbow_deg=145,shade_deg=58,yaw_deg=-25.7,lit=True)
-posed=scene_meshes(pose=pose)
-class RearCord(LampCord):
-    def curves(self):
-        socket=super().curves()[0][0]
-        # Pre-composition coordinates; final lamp translation is (.35,-.28,0).
-        z=self.tabletop_m+.004; x=socket[0]; edge=.37465+.28
-        return ((socket,(x,socket[1]+.06,socket[2]),(x,.32,z),(x,.42,z)),
-                ((x,.42,z),(x,.52,z),(x,edge-.04,z),(x,edge,z)),
-                ((x,edge,z),(x,edge+.025,z),(x,edge+.025,z-.04),(x,edge+.025,z-.10)),
-                ((x,edge+.025,z-.10),(x,edge+.025,z-.25),(x+.02,edge+.025,z-.4),(x+.02,edge+.025,z-.55)))
-posed['cord']=RearCord(lamp_pose=pose).mesh()
-for m in posed['cord']:m.name='cord_'+m.name
-bulb=np.array(TaskLamp(pose).emitter()[0])+[0,-.18,.7493]
 opt=json.loads(Path('build/scenes/001_tasklight/optical-data.js').read_text().split('=',1)[1].rstrip(';'))
 opt['label'][3]-=.7
 opt['cap_offset']=[.0425,-.0225,-opt['bottle_height']+.009]

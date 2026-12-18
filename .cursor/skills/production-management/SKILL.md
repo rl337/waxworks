@@ -1,9 +1,21 @@
 ---
 name: production-management
-description: Check shared build paths and cache independence. Create, inventory, validate or move public/private production source packages through waxworks projects. Use whenever starting a new creative project, film, still, scene or production study, and for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
+description: Track research passes, per-object acceptance and reopened checks. Check shared build paths and cache independence. Create, inventory, validate or move public/private production source packages through waxworks projects. Use whenever starting a new creative project, film, still, scene or production study, and for production manifests, legacy registration, dependency declarations or relocation, with Git handled manually.
 ---
 
 # Production management
+
+At shot design time, follow PROD-16 and RENDER-07. Record a specific
+`subject` and absolute `start_frame` for every shot in
+`$project/shot-framing.json`, including stills, studies and landscape-only
+work. Name what the viewer should follow, including any handoff. For example,
+use "Worker leaves the poppy and passes the incoming bee". A camera move,
+a placeholder or coordinates alone cannot identify the subject. Split a
+continuous take into visual beats when attention changes. Author any portrait
+crop keys alongside the subject. Check every timed section, run
+`waxworks projects validate ID`, and review the framing at entrances, exits
+and transitions before approving the shot.
+
 
 Read `docs/requirements/production-management.md` (PROD-01–10) and
 `docs/reference/production-structure.md` before changing source locations.
@@ -36,6 +48,11 @@ Read `docs/requirements/production-management.md` (PROD-01–10) and
    films as a side effect of registration. Run management tests and the full gate.
 
 ## Reference media and portable paths
+
+Follow the [three reference passes](../parameterized-assets/SKILL.md#three-reference-passes)
+for modelling research. Reuse a source ID across passes when appropriate.
+Keep the dated observations, affected controls and review evidence in the
+object notes so the manifest stays within its supported schema.
 
 Apply PROD-09–10 whenever researching or rebinding production inputs. Record a
 reference's stable ID, permalink and specific modelling purpose in production.json.
@@ -83,6 +100,22 @@ rejection. Distinguish that from actually running a full renderer rebuild.
 Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.
 
+## Research pass tracking
+
+For [SCENE-09 through SCENE-13](../../../docs/requirements/reference-scene-workflow.md#iterative-reference-research),
+use the production's existing notes or a linked checklist. Start with the
+[Pass 0 inventory](../parameterized-assets/SKILL.md#pass-0--whole-production-review).
+Keep stable row IDs, object and shot scope, dependencies and one decision
+per pass. Link dated iterations and the observations supporting each decision.
+Keep references in the manifest under PROD-09 and generated media under build.
+
+At each boundary reconcile accepted, accepted approximation, excluded and open
+counts against the inventory. Explain every approximation and exclusion.
+A reviewed row can still be open. Preserve superseded decisions and record
+what reopened them. Report the open IDs, shared causes and the next targeted
+checks. Resume that work before advancing. After Pass 3, review the assembled
+production in motion for continuity, shared lighting, contact and render cost.
+
 ## Check renderer discovery (PROD-13)
 
 Keep __init__.py at the collection root. Never edit the Python path in a
@@ -90,3 +123,18 @@ project. Inventory first, then use waxworks projects status ID on trusted
 code. Verify the exported ProjectConfig, concrete renderer and optional
 timeline binding separately. For frame jobs compare ordinary and measured
 output using the [robustness checklist](../renderer-robustness/SKILL.md).
+
+Use projects init --kind film for a new film. Check projects list --active and
+use projects activate ID or projects deactivate ID for background work (PROD-14).
+Only activate trusted sources. The watcher loads their Python preview bindings.
+
+PROD-15: Use $project/<relative> for source roles and $build/<relative>
+for production output. Quote these literals in shells. Keep configured absolute
+parents outside authored data. Never serialize resolved host paths, even as JSON
+keys. Keep external web references as URLs. Do not rewrite immutable receipts.
+
+For PACK-18 and GAL-13, require explicit or inherited Exhibit metadata for
+production objects and annotate configured resource and constituent fields with
+Dependency. Reuse the binding consumed by the scene. Verify the recursive
+closure, reverse usage, omitted alternatives, attribution and visibility before
+staging. A gallery selection is not an approved production release.

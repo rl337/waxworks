@@ -21,7 +21,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 from waxworks.assets.archive_guard import assert_catalog_id_allowed
 from waxworks.assets.compile_error import AssetCompileError
@@ -31,6 +31,7 @@ from waxworks.assets.parameter_spec import (
     coerce_parameter,
 )
 from waxworks.assets.vocabulary import SCHEMA_SCENE_OBJECTS
+from waxworks.models.exhibition import Dependency, Exhibit
 
 _DOTTED = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 _IDENT = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -563,7 +564,7 @@ class Texture:
     texture_id: str
     label: str
     summary: str
-    parameters: tuple[ParameterSpec, ...]
+    parameters: Annotated[tuple[ParameterSpec, ...], Dependency("Parameter schema")]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "texture_id", _dotted(self.texture_id, "texture id"))
@@ -591,6 +592,7 @@ class Texture:
         }
 
 
+@Exhibit(collections=("materials",))
 @dataclass(frozen=True)
 class Shader:
     """A reusable surface: principled or emission.
@@ -662,7 +664,7 @@ class Shader:
     material_name: str
     label: str
     summary: str
-    parameters: tuple[ParameterSpec, ...]
+    parameters: Annotated[tuple[ParameterSpec, ...], Dependency("Parameter schema")]
     texture_id: str = ""
 
     def __post_init__(self) -> None:
@@ -708,6 +710,11 @@ class Shader:
         }
 
 
+# Both types are now defined, so the compatibility target is a real type.
+Exhibit(collections=("textures",), applies_to=(Shader,))(Texture)
+
+
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Light:
     """A reusable light.
@@ -765,7 +772,7 @@ class Light:
     object_name: str
     label: str
     summary: str
-    parameters: tuple[ParameterSpec, ...]
+    parameters: Annotated[tuple[ParameterSpec, ...], Dependency("Parameter schema")]
     anchor_placement: str | None = None
 
     def __post_init__(self) -> None:
@@ -826,6 +833,7 @@ class Light:
         }
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Camera:
     """A reusable camera.
@@ -869,7 +877,7 @@ class Camera:
     object_name: str
     label: str
     summary: str
-    parameters: tuple[ParameterSpec, ...]
+    parameters: Annotated[tuple[ParameterSpec, ...], Dependency("Parameter schema")]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "camera_id", _dotted(self.camera_id, "camera id"))
@@ -914,6 +922,7 @@ class Camera:
         }
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class World:
     """A reusable background and exposure.
@@ -952,7 +961,7 @@ class World:
     object_name: str
     label: str
     summary: str
-    parameters: tuple[ParameterSpec, ...]
+    parameters: Annotated[tuple[ParameterSpec, ...], Dependency("Parameter schema")]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "world_id", _dotted(self.world_id, "world id"))
@@ -1070,6 +1079,7 @@ def _placement_origins(
     return origins
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class SceneLook:
     """Textures, shaders, lights, one camera, and one world.
@@ -1132,11 +1142,11 @@ class SceneLook:
     look_id: str
     label: str
     summary: str
-    textures: tuple[Texture, ...]
-    shaders: tuple[Shader, ...]
-    lights: tuple[Light, ...]
-    camera: Camera
-    world: World
+    textures: Annotated[tuple[Texture, ...], Dependency("Procedural surface inputs")]
+    shaders: Annotated[tuple[Shader, ...], Dependency("Bound material definitions")]
+    lights: Annotated[tuple[Light, ...], Dependency("Lighting rig")]
+    camera: Annotated[Camera, Dependency("Scene camera")]
+    world: Annotated[World, Dependency("Environment")]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "look_id", _dotted(self.look_id, "look id"))

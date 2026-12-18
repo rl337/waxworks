@@ -4,10 +4,13 @@ Static axisymmetric meniscus approximation, not a fluid dynamics solver.
 Colour is linear RGB transmittance through 10 mm; lengths are metres.
 Viscosity is retained for future settling/motion and does not alter equilibrium.
 """
+from typing import Annotated
+from waxworks.models.exhibition import Dependency, Exhibit
 from dataclasses import dataclass
 import math
 from waxworks.mesh_preview.container_mesh import lathe
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class LiquidMaterial:
     transmittance_rgb: tuple[float,float,float] = (.80,.95,.98)
@@ -28,9 +31,10 @@ class LiquidMaterial:
     def absorption_per_m(self):
         return tuple(-math.log(v)/.01 for v in self.transmittance_rgb)
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class LiquidFill:
-    material: LiquidMaterial = LiquidMaterial()
+    material: Annotated[LiquidMaterial, Dependency("Optical and physical properties")] = LiquidMaterial()
     height_fraction: float = .65
 
     def __post_init__(self):

@@ -28,7 +28,7 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script not in (ROOT/"scripts/reed_draft.py",ROOT/"scripts/reed_idle.py",ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 
@@ -84,6 +84,68 @@ class TimelineRender(ProductionCommand):
             self.args.project, self.args.job_id, frames, benchmark=self.args.benchmark)
 
 
+class IdlePreview(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'idle-preview'
+    @classmethod
+    def get_description(cls):return 'Preview active production timelines'
+    def invocation(self):
+        return ROOT/'scripts/reed_idle.py',['work']
+
+
+class ReedDraft(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'reed-draft'
+    @classmethod
+    def get_description(cls):return 'Render the authored Reed Bed 4K draft'
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        parser.add_argument('--mode',choices=('idle-preview','spark-preview','resolution-study','sky','film','proof','cycle','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'),required=True)
+        parser.add_argument('--height',type=int,choices=(480,1080,2160))
+        parser.add_argument('--seconds',type=int,nargs='+',choices=range(228),metavar='SECOND')
+        parser.add_argument('--reference')
+        parser.add_argument('--shutter-workers',type=int,choices=(4,8))
+        parser.add_argument('--passes',nargs='+',choices=('grass','terrain','shadow','post','gpu','clock','compare','parallel'))
+    def invocation(self):
+        args=['--mode',self.args.mode]
+        if getattr(self.args, 'height', None):
+            if self.args.mode != 'spark-preview':raise ValueError('Height requires spark-preview')
+            args.extend(['--height',str(self.args.height)])
+        if self.args.shutter_workers:
+            if self.args.mode != 'spark':raise ValueError('Only Spark frame trials accept a worker override')
+            args.extend(['--shutter-workers',str(self.args.shutter_workers)])
+        if self.args.passes:
+            if not self.args.mode.startswith('growth-'):raise ValueError('Select growth mode')
+            args.extend(['--passes',*self.args.passes])
+        if self.args.reference:
+            if self.args.mode not in ('spark','hybrid'):raise ValueError('Reference requires spark or hybrid mode')
+            args.extend(['--reference',self.args.reference])
+        if self.args.seconds:
+            if self.args.mode not in ('spark-preview','motion','trial','spark','spark-segment','spark-resident','hybrid','growth-mac','growth-spark','profile-mac','profile-spark','profile-native','temporal-metal','temporal-cuda','temporal-cpu'):raise ValueError('This mode does not accept seconds')
+            args.extend(['--seconds',*map(str,self.args.seconds)])
+        return ROOT/'scripts/reed_draft.py',args
+
+class ReedVolume(TimelineRender):
+    """Bounded CUDA comparison using the private project's configured target."""
+    @classmethod
+    def get_name(cls):return 'reed-volume'
+    @classmethod
+    def get_description(cls):return 'Inspect selected Reed Bed storm frames on the configured CUDA worker'
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        parser.add_argument('--frames',required=True,nargs='+',type=int)
+        parser.add_argument('--air-study',action='store_true')
+        parser.add_argument('--mist',action='store_true')
+        parser.add_argument('--morning',action='store_true')
+        parser.add_argument('--samples',type=int,choices=(144,432,864),default=144)
+    def invocation(self):
+        frames=self.args.frames
+        if len(frames)>12 or any(f<0 or f>=(912 if self.args.mist or self.args.morning else 696) for f in frames):raise ValueError('Choose up to twelve opening frames')
+        script,args=self.injector.inject(TimelineProjects).invocation('reed-bed',self.args.job_id,frames)
+        return script,['--cuda','--samples',str(self.args.samples),*(['--air-study'] if self.args.air_study else []),*(['--mist'] if self.args.mist else []),*(['--morning'] if self.args.morning else []),*args]
+
 class TimelineBenchmark(TimelineRender):
     """Compatibility spelling for existing watcher jobs."""
     @classmethod
@@ -105,6 +167,8 @@ class SnowBenchmark(ProductionCommand):
         group = parser.add_mutually_exclusive_group()
         parser.add_argument("--frames", nargs="+", type=int, help="Absolute Snowdrift frames in render order (0..215)")
         for option, description in (
+            ("--pose-serial", "Time the injected plan with serial CPU geometry"),
+            ("--pose-ahead", "Prepare one future pose while rendering the current frame"),
             ("--optimized", "Check the injected renderer against the original expanded reference"),
             ("--wide", "Test 8, 16 and 32 sample lanes"),
             ("--shadow-audit", "Check rejected sunlight rays against actual traversal"),
@@ -138,6 +202,88 @@ class SnowBenchmark(ProductionCommand):
         if self.args.frames:
             args.extend(["--frames", *map(str, self.args.frames)])
         return ROOT/'local-assets/productions/snowdrift/source/benchmark/trial.py', args
+class MovingRays(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'moving-rays'
+    @classmethod
+    def get_description(cls):return 'Verify Metal ray refits against animated CPU geometry'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--metal-job',self.args.job_id]
+
+class Germination(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'germination'
+    @classmethod
+    def get_description(cls):return 'Render scarlet pimpernel from swelling through the first true leaves'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--proof',action='store_true')
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--germination','proof' if self.args.proof else 'take','--metal-job',self.args.job_id]
+
+class VegetativeGrowth(Germination):
+    @classmethod
+    def get_name(cls):return 'vegetative-growth'
+    @classmethod
+    def get_description(cls):return 'Render branching scarlet pimpernel through closed flower buds'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--vegetative-growth','proof' if self.args.proof else 'take','--metal-job',self.args.job_id]
+
+class BumblebeeStudy(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'bumblebee-study'
+    @classmethod
+    def get_description(cls):return 'Compare Bombus colour patterns and flower loads'
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        parser.add_argument('--mode',choices=('proof','contact','landing','arch','arch-frames'),default='proof')
+    def invocation(self):
+        return ROOT/'scripts/moving_ray_study.py',['--bumblebee-study',self.args.mode,'--metal-job',self.args.job_id]
+
+class FruitStudy(Germination):
+    @classmethod
+    def get_name(cls):return 'fruit-study'
+    @classmethod
+    def get_description(cls):return 'Render pimpernel seed release and a four-species patch'
+    @classmethod
+    def add_args(cls,parser):
+        ProductionCommand.add_args(parser)
+        modes=parser.add_mutually_exclusive_group()
+        modes.add_argument('--proof',action='store_true')
+        modes.add_argument('--patch-only',action='store_true')
+        modes.add_argument('--emergence',action='store_true')
+    def invocation(self):
+        mode='emergence' if self.args.emergence else 'patch' if self.args.patch_only else 'proof' if self.args.proof else 'take'
+        return ROOT/'scripts/moving_ray_study.py',['--fruit-study',mode,'--metal-job',self.args.job_id]
+
+class SoilComparison(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'soil-comparison'
+    @classmethod
+    def get_description(cls):return 'Compare three 3D soil treatments with a fixed camera'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--compare-soil','--metal-job',self.args.job_id]
+
+class SoilMacro(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'soil-macro'
+    @classmethod
+    def get_description(cls):return 'Render a native perspective soil emergence study'
+    def invocation(self):return ROOT/'scripts/moving_ray_study.py',['--macro','--metal-job',self.args.job_id]
+
+class MovingMesh(ProductionCommand):
+    @classmethod
+    def get_name(cls):return 'moving-mesh'
+    @classmethod
+    def get_description(cls):return 'Render checkpointed Metal cutaway frames and encode the full sequence'
+    @classmethod
+    def add_args(cls,parser):
+        super().add_args(parser)
+        parser.add_argument('--resume-id',type=job_id)
+        parser.add_argument('--limit',type=int)
+    def invocation(self):
+        args=['--deliver','--metal-job',self.args.job_id]
+        if self.args.resume_id:args.extend(['--resume-id',self.args.resume_id])
+        if self.args.limit is not None:args.extend(['--limit',str(self.args.limit)])
+        return ROOT/'scripts/moving_ray_study.py',args
 
 class Preflight(ProductionCommand):
     @classmethod
@@ -364,7 +510,7 @@ class RecoveryStudy(ProductionCommand):
     def invocation(self):return 'native_pipeline/recovery_study.py',['--job-id',self.args.job_id]
 
 
-COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,TimelineBenchmark,SnowBenchmark]}
+COMMANDS={c.get_name():c for c in [Preflight,Diagnose,References,QualityReferences,Film,Benchmark,AgingStudy,AgingComponents,ExportServer,DebrisBuild,CameraOptics,GlassStudy,LabelAtlas,PrepareScene,BuildShader,RenderFrames,AdaptiveStudy,ExperimentStudy,RayAudit,CheckPort,TasklightBuild,Watch,PipelineBenchmark,OvernightRender,ReliabilityStudy,RecoveryStudy,TimelineRender,IdlePreview,ReedDraft,ReedVolume,TimelineBenchmark,SnowBenchmark,MovingRays,MovingMesh,SoilMacro,SoilComparison,Germination,VegetativeGrowth,FruitStudy,BumblebeeStudy]}
 
 def main(argv=None,config=None):
     config=config or ProductionConfig()

@@ -2,7 +2,7 @@
 
 from hashlib import sha256
 
-from reed_draft import ROOT, SIZE, plate, still, with_weather
+from reed_draft import ROOT, SIZE, STORM_PLATE, plate, still, with_weather
 from reed_exposure import DELIVERY, expose, integrate, wings
 
 from waxworks.environment.meadow_scene import MeadowScene
@@ -12,35 +12,61 @@ FRAMES = 228 * FPS
 WIDE, GROWTH, VISITS, RETURN, BLEND = (s * FPS for s in (29, 38, 128, 198, 222))
 
 
-def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene()):
+def delivery_workers(frames, default):
+    """Select CPU concurrency for a recognised SparkStation production shot.
+
+    On GB10, four to eight lanes took 29.54 to 23.75 seconds across the
+    corrected meadow and entry excerpts, and 10.28 to 6.83 on the dry
+    return. Bee visits regressed from 24.26 to 27.84. These are encoded
+    segment times, excluding remote setup. Keep mixed jobs, storm blends,
+    serial overrides and unknown devices on their normal host budget.
+    """
+    if default != 4 or not (
+        GROWTH <= min(frames) and max(frames) < VISITS
+        or RETURN <= min(frames) and max(frames) < BLEND
+    ):
+        return default
+    from waxworks.rendering.devices import Backend, Discovery
+
+    return 8 if Discovery().probe(Backend.CUDA).profile == "gb10" else default
+
+
+def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene(),workers=None,output_size=None,hdr_sky=False):
     """Prepare only the requested scenes, keeping the storm pool alive during work."""
     if len(levels) != FRAMES or not frames or any(not 0 <= f < FRAMES for f in frames):
         raise ValueError("Invalid production schedule")
 
     def run(weather):
-        cycle = Cycle(levels, frames, weather,scene=scene)
+        cycle = Cycle(levels, frames, weather,scene=scene,output_size=output_size,hdr_sky=hdr_sky)
         from contextlib import ExitStack
 
         from reed_samples import lanes, samples
 
+        if workers is not None and (workers not in (4, 8) or lanes() < 4):
+            raise ValueError("Expected a supported parallel host and four or eight workers")
+        budget = workers or delivery_workers(frames, lanes())
+        cycle.shutter_workers = budget
         with ExitStack() as stack:
             if any(GROWTH <= f < VISITS for f in frames):
                 from reed_growth import acceleration, delivery_passes
 
-                stack.enter_context(acceleration(cycle.take, delivery_passes()))
+                stack.enter_context(acceleration(cycle.take, delivery_passes(), workers=budget))
             if any(f >= VISITS for f in frames):
-                stack.enter_context(samples(cycle, lanes()))
+                stack.enter_context(samples(cycle, budget))
             return work(cycle)
 
     if (
-        min(frames) < GROWTH
+        hdr_sky or min(frames) < GROWTH
         or max(frames) >= BLEND
         or (
             any(WIDE <= f < VISITS for f in frames)
-            and not (ROOT / "000911.png").exists()
+            and not (ROOT / STORM_PLATE).exists()
         )
     ):
-        return with_weather(run, session_size=session_size, local_cuda=local_cuda)
+        options = {} if output_size is None else dict(output_size=output_size)
+        if hdr_sky:
+            options["hdr_sky"] = True
+        return with_weather(run, session_size=session_size, local_cuda=local_cuda, **options)
     return run(None)
 
 
@@ -57,8 +83,10 @@ def visit_board(size,scene=MeadowScene()):
 
 
 class Cycle:
-    def __init__(self, levels, frames, weather,*,scene=MeadowScene()):
+    def __init__(self, levels, frames, weather,*,scene=MeadowScene(),output_size=None,hdr_sky=False):
+        size = output_size or SIZE
         self.levels = tuple(levels)
+        self.hdr_sky = hdr_sky
         self.weather = weather
         self.stats = {}
         self.inputs = {}
@@ -66,12 +94,21 @@ class Cycle:
         if any(WIDE <= f < VISITS for f in frames):
             from bench_take import Take
 
-            path = ROOT / "000911.png"
-            if not path.exists():
-                ROOT.mkdir(parents=True, exist_ok=True)
-                weather([911 / FPS], lambda _, rgb: still(911, rgb))
-            self.inputs["plate_sha256"] = sha256(path.read_bytes()).hexdigest()
-            self.take = Take(plate_factory=plate, size=SIZE, ss=2,scene=scene)
+            if hdr_sky:
+                # Recreate the transition plate at native precision and resolution.
+                key = []
+                weather([911 / FPS], lambda _, rgb: key.append(rgb))
+                if len(key) != 1 or key[0].dtype.kind != "f":
+                    raise ValueError("Missing float transition plate")
+                self.inputs["plate_sha256"] = sha256(key[0].tobytes()).hexdigest()
+                self.take = Take(plate_factory=lambda: key,size=size,ss=2,scene=scene,linear_output=True)
+            else:
+                path = ROOT / STORM_PLATE
+                if not path.exists():
+                    ROOT.mkdir(parents=True, exist_ok=True)
+                    weather([911 / FPS], lambda _, rgb: still(911, rgb))
+                self.inputs["plate_sha256"] = sha256(path.read_bytes()).hexdigest()
+                self.take = Take(plate_factory=plate, size=size, ss=2,scene=scene)
             # The exact float64 implementation is the delivery path. Compile
             # once for the whole growth section, including arbitrary seeks.
             # Explicit device trials replace this binding within their own cycle.
@@ -83,14 +120,14 @@ class Cycle:
             self.take.temporal_leaves = partial(
                 blades.generate, blades.transform.evaluate
             )
-        if any(VISITS - 2 * FPS <= f < RETURN for f in frames):
-            self.patch = visit_board(SIZE,scene)
-            if any(VISITS - 2 * FPS <= f < VISITS for f in frames):
+        if any(VISITS - 5 * FPS <= f < RETURN for f in frames):
+            self.patch = visit_board(size,scene)
+            if any(VISITS - 5 * FPS <= f < VISITS for f in frames):
                 self.take.approach = Approach(self.take, self.patch)
         if max(frames) >= RETURN:
             from reed_return import Return
 
-            self.closing = Return(size=tuple(2 * x for x in SIZE),scene=scene)
+            self.closing = Return(size=tuple(2 * x for x in size),scene=scene)
         if max(frames) >= BLEND:
             # Same uncompressed first pose for a random seek and the movie.
             self.opening = self.storm_frames([0])[0]
@@ -102,9 +139,9 @@ class Cycle:
         images = []
         pending = []
 
-        def collect(_, image):
+        def collect(t, image):
             f = frames[len(images)]
-            pending.append(self.take.composite_wide(image) if f >= WIDE else image)
+            pending.append(self.take.composite_wide(image, t) if f >= WIDE else image)
             count = 1 << self.levels[f]
             if len(pending) == count:
                 images.append(integrate(pending, count))
@@ -166,8 +203,24 @@ class Approach:
         stem, rotation = patch.first.frame(0)
         self.origin = take.rooted(path[-1])
         self.basis = take.rot.T @ np.stack([x, y, z], axis=1) @ rotation
+        from bench_bee_sequence import VISIT_KEY
+
+        self.key = VISIT_KEY @ self.basis.T
         self.tip = stem[-1] * 1000
         self.patch = patch
+
+    def prepare(self):
+        """Reuse the first pose through the blend. Camera and focus still move.
+
+        The incoming board always sees time zero while the outgoing meadow
+        advances. Only cache world-space flower geometry. Compute projection,
+        screen-dependent detail, wings, shading and depth for each shutter.
+        """
+        from copy import copy
+
+        self.patch = copy(self.patch)
+        self.patch.fast_field = True
+        self.patch.entry_geometry = tuple(self.patch.flower_geometry(0))
 
     def optics(self, take, t):
         import numpy as np
@@ -182,9 +235,14 @@ class Approach:
         eye = target - d * (front @ self.basis)
         dest, look = self.patch.camera(0, np.zeros(3))
         w = ramp(t, 126.85, 128)
+        # Follow an arc at logarithmic distance so the lens cannot cut
+        # through the petals or accelerate abruptly on the way out.
+        end = np.linalg.norm(dest - look)
+        radial = mix((eye - target) / d, (dest - look) / end, w)
+        aim = mix(target, look, w)
         return (
-            mix(eye, dest, w),
-            mix(target, look, w),
+            aim + radial / np.linalg.norm(radial) * d * (end / d) ** w,
+            aim,
             mix(UP @ self.basis, UP, w),
             mix(focal, 1.12, w),
         )
@@ -199,8 +257,11 @@ class Approach:
         # Isolate depth, view and wing state for each concurrent shutter.
         patch = copy(self.patch)
         wings(patch, 0)
+        patch.object_costs = getattr(take,"object_costs",None)
+        patch.approach_seconds = t
+        patch.shutter_pose = self.optics(take, min(128,t+1/60))
         visit = patch.render(0, optics=self.optics(take, t))
-        weight = ramp(t, 126, 126.85)
+        weight = ramp(t, 126.55, 126.85)
         if growth is None:
             return visit
         return cv2.addWeighted(growth, 1 - weight, visit, weight, 0)

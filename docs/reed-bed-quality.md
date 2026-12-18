@@ -7,11 +7,11 @@ The running cut is 5,472 frames at 24 fps. The longer narrative cue sheet uses a
 | 0–29 | Solar disc, cloud silhouette, rain, lightning | CUDA weather, 432 samples, mist and session batching |
 | 29–38 | Puddle registration as the weather clears | Composite the cached foreground into each weather sample before integration |
 | 38–74 | Bank, wet grit, shell thickness, cotyledons | Interpolated terrain, mineral and packed earth shading, rounded grain cages, contact, seed surfaces |
-| 74–108 | Horizon, day changes, meadow movement | Temporal leaves, native grass, shadows and linear coverage resolve |
+| 74–108 | Closed scarlet bud by 85 s, panorama, meadow descent | Temporal leaves, native grass, shadows and linear coverage resolve |
 | 108–126 | Flower opening and nearby white petals | Select petal detail from projection and lens blur, cull offscreen heads |
-| 126–128 | Track one flower through the camera change | Register the two cameras to the same corolla. Blend the surrounding views until 126.85 s, then ease into the visit pose |
+| 126–128 | Track one flower through the camera change | Register the two cameras to the same corolla. Blend inside the corolla from 126.55 to 126.85 s, then ease into the visit pose |
 | 128–198 | Wing beats, takeover, landing, fur | Stabilised camera, shared seed clearing, 4×4 strand grid, separate wing sampling for close workers, paired exposures where eligible |
-| 198–217 | Fruit split and seed contact | Smooth capsule normals, periodic seed coats, soft soil contact, shared terrain and worn stones |
+| 198–217 | Staggered fruiting, grass drying, seed contact | Smooth capsule normals, periodic seed coats, soft soil contact, shared terrain and worn stones |
 | 217–222 | Pull away from the spent corolla | At frame 5208 the clearing fills the frame. Keep the fallen petals, lid and seeds. Replace off-camera plants with cracked soil and short fragments of straw before the view widens. |
 | 222–228 | One skyline, no terrain underside, final pose | Tilt about the raised eye. Reproject the opening plate and settle on the original first frame |
 

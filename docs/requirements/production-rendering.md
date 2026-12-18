@@ -51,6 +51,13 @@ the implementation status below is separate from that contract.
   Store generated evidence under ignored `build/`; promote compact records into
   a scene edition under ASSET-07. Report unavailable metrics explicitly.
 
+- **RENDER-07 — Shot subject:** Before rendering a new shot, the author MUST
+  identify its primary visual subject in the shot metadata defined by PROD-16.
+  Record changes of attention during a continuous take. When portrait delivery
+  is planned, author its framing alongside the shot. Review subject visibility
+  at entrances, transitions and exits in each intended aspect ratio. Changing
+  only the delivery crop MUST preserve source frame validity.
+
 ## Acceptance anchors
 
 1. RENDER-01–02: Run a short job through the real watcher/CLI; observe heartbeat,

@@ -1,18 +1,33 @@
 """Return from the last pollinator to the opening view. Units are millimetres."""
 
 import ctypes as ct
+from time import perf_counter
 
 import cv2
 import numpy as np
 from bee_route import UP, mix
 from bench_bee_patch import Patch, curve, pack
-from bench_seed import whole_seed
-from bench_take import Take, V, View, grain_cache
+from bench_seed import (
+    bloom_surface,
+    capsule_surface,
+    draw_surface,
+    track_organ,
+    whole_seed,
+)
+from bench_take import (
+    Take,
+    V,
+    View,
+    draw_landmark,
+    grain_cache,
+    landmark_bounds,
+    landmark_normals,
+)
 from reed_draft import encode, join, segment
 from soil_rounding import rounded
 
 from waxworks.environment.bumblebee import tube
-from waxworks.environment.grassland import field
+from waxworks.environment.grassland import Grassland, field
 from waxworks.environment.meadow_scene import MeadowScene
 from waxworks.environment.pimpernel import ramp
 from waxworks.environment.pimpernel_fruit import (
@@ -35,8 +50,8 @@ def horizon(im, opening, s, front_z):
     src = h * 0.5 + f * np.tan(np.arctan((y - h * 0.5) / f) + pitch + 0.09)
     if src.min() >= h:
         return im
-    a = np.clip((src / h - 0.68) / 0.31, 0, 1)
-    a = (a * a * (3 - 2 * a)) * (1 - ramp(s, 28, 29.95))
+    a = np.clip((src / h - 0.59) / 0.41, 0, 1)
+    a = (a * a * (3 - 2 * a)) * (1 - ramp(s, 26.2, 29.95) * ramp(1 - src.min() / h, 0, .5))
     # Compress the last strip of foreground instead of extending the last
     # row when the lens is still pointing down.
     edge = 0.70 * h
@@ -48,12 +63,41 @@ def horizon(im, opening, s, front_z):
     fraction = (src - low).astype("f")[..., None]
     sky = opening[low[:, 0]].astype("f")
     sky += fraction * (opening[np.minimum(low[:, 0] + 1, h - 1)] - sky)
-    return np.rint(sky + a[..., None] * (im - sky)).astype("u1")
+    result = sky + a[..., None] * (im - sky)
+    return result if im.dtype.kind == "f" else np.rint(result).astype("u1")
 
 
 # At 217 seconds the lens sees only the fallen seeds inside the clearing.
 # Change the off-camera surroundings here, before the camera rises again.
 BARE = 19.0
+
+
+def ground_height(bed, xy):
+    """Sample the actual two triangles per cell, including the jittered apron."""
+    shape = xy.shape[:-1]
+    q = xy.reshape(-1, 2)
+    mid = len(bed) // 2
+    i = np.searchsorted(bed[mid, :, 0], q[:, 0]) - 1
+    j = np.searchsorted(bed[:, mid, 1], q[:, 1]) - 1
+    z = np.full(len(q), np.nan)
+    for dx, dy in ((0,0),(-1,0),(1,0),(0,-1),(0,1),(-1,-1),(1,1),(-1,1),(1,-1)):
+        k = np.flatnonzero(np.isnan(z))
+        if not len(k):
+            break
+        x = np.clip(i[k] + dx, 0, bed.shape[1] - 2)
+        y = np.clip(j[k] + dy, 0, bed.shape[0] - 2)
+        b, c = bed[y, x+1, :3], bed[y+1, x, :3]
+        for a in (bed[y, x, :3], bed[y+1, x+1, :3]):
+            u, v = b - a, c - a
+            px, py = (q[k] - a[:, :2]).T
+            det = u[:, 0]*v[:, 1] - v[:, 0]*u[:, 1]
+            s = (px*v[:, 1] - py*v[:, 0]) / det
+            t = (py*u[:, 0] - px*u[:, 1]) / det
+            inside = (s >= -1e-6) & (t >= -1e-6) & (s+t <= 1.000001)
+            z[k[inside]] = (a[:, 2] + s*u[:, 2] + t*v[:, 2])[inside]
+    if not np.isfinite(z).all():
+        raise ValueError("Straw outside the return terrain")
+    return z.reshape(shape)
 
 
 def dry_plain(core, anchor):
@@ -101,19 +145,28 @@ def dry_plain(core, anchor):
     angle = rng.normal(0.6, 0.75, len(x))
     along = np.stack([np.cos(angle), np.sin(angle)], axis=1)
     tip = along * rng.uniform(3, 21, (len(x), 1))
-    side = along[:, ::-1] * [-1, 1] * rng.uniform(0.13, 0.59, (len(x), 1))
+    from waxworks.environment.plant_patch import BLUE_HALF_MM, DRY_BLADE, HAIR_HALF_MM
+
+    # Preserve the draw sequence and carry the parent blade section into litter.
+    u = rng.random((len(x), 1))
+    lo, hi = np.where((u < 0.5).T, np.array(HAIR_HALF_MM)[:, None],
+                      np.array(BLUE_HALF_MM)[:, None])
+    half = lo[:, None] + (hi - lo)[:, None] * ((2 * u) % 1)
+    side = along[:, ::-1] * [-1, 1] * half
     base = np.c_[x, y]
     xy = np.stack(
         [base - side, base + side, base + tip + 0.3 * side, base + tip - 0.3 * side],
         axis=1,
     )
     x, y = xy.transpose(2, 0, 1)
-    h = np.where(np.hypot(x, y) < 83, -0.000093 * (x * x + y * y), relief(x, y))
-    h += rng.uniform(0.05, 0.35, (len(h), 1))
-    h[:, 2:] += rng.uniform(0, 1.8, (len(h), 1))
+    h = ground_height(bed, xy)
+    # Seat the broken basal edge on the bed. Only the free end can lift.
+    lean = rng.uniform(0.05, 0.35, (len(h), 1))
+    h[:, :2] -= 0.005
+    h[:, 2:] += lean * rng.uniform(0, 1.8, (len(h), 1))
     debris = np.dstack([xy, h]) + anchor
     tri = debris[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3, 3)
-    straw = rng.uniform(0.45, 1.25, (len(h), 1)) * [0.32, 0.21, 0.091]
+    straw = rng.uniform(0.45, 1.25, (len(h), 1)) * DRY_BLADE
     return bed, (tri.astype("f"), np.repeat(straw, 2, axis=0).astype("f"))
 
 
@@ -167,6 +220,24 @@ class Landing(FullDetailObject):
         x += rng.uniform(-0.033, 0.033, x.shape)
         y += rng.uniform(-0.033, 0.033, y.shape)
         hills = rng.normal(0, 0.012, x.shape) - 0.000093 * (x * x + y * y)
+        # Use the same channel coordinates as the opening. Keep the landing
+        # shelf at the solved seed height and retain a shallower silted seam.
+        land = Grassland()
+        from reed_runoff import return_channel
+
+        from waxworks.environment.storm import StormOpening
+
+        opening = StormOpening()
+
+        cut, deposit = return_channel(land, x, y, opening)
+        hills -= cut
+        foot = xyz.mean(axis=1)
+        offset, _ = return_channel(land, *(foot[:, :2] - self.anchor[:2]).T, opening=opening)
+        xyz[:, :, 2] -= offset[:, None]
+        stone, _ = land.landmarks()
+        self.landmark = stone * 1000 + [0, 0, 13] + self.anchor
+        self.landmark_normals = landmark_normals(self.landmark)
+        self.rock_bounds = landmark_bounds(self.landmark - self.anchor)
         # The shared terrain shader expects millimetres relative to the
         # landing site. Interpolate vertex pigment across the coarse apron.
         self.bed = np.zeros((*x.shape, 12), "f")
@@ -176,7 +247,11 @@ class Landing(FullDetailObject):
             0.092,
             0.046,
         ]
-        self.bed[..., 8] = 1
+        self.bed[..., 3:6] *= np.clip(1 - 0.35 * cut + 2 * deposit, 0.55, 1.18)[..., None]
+        dx = np.gradient(hills, axis=1) / np.gradient(x, axis=1)
+        dy = np.gradient(hills, axis=0) / np.gradient(y, axis=0)
+        normal = np.stack([-dx, -dy, np.ones_like(x)], axis=-1)
+        self.bed[..., 6:9] = normal / np.linalg.norm(normal, axis=-1, keepdims=True)
         self.sand, self.normals = rounded(xyz[:, grains["faces"]], 1)
         self.sand = np.ascontiguousarray(self.sand, "f")
         self.pigment = np.ascontiguousarray(
@@ -192,9 +267,10 @@ class Landing(FullDetailObject):
         if rel @ np.asarray(local.front) < -118:
             return
         local.wet = 0
+        local.rock_center, local.rock_radius = self.rock_bounds
         # The terrain pass needs a pristine depth buffer for its grit pass.
         bed = self.bed if plain is None else plain
-        if plain is not None:
+        if plain is not None or hasattr(patch, "elapsed"):
             local.age = 0
             local.dry_plain = 1
         h, w = bed.shape[:2]
@@ -214,9 +290,22 @@ class Landing(FullDetailObject):
                 bed[..., 3:6] *= (1 - 0.76 * np.exp(-r2 / 0.25 - 4 * max(height, 0)))[
                     ..., None
                 ]
-        patch.n.terrain(ct.byref(local), w, h, bed.ctypes.data)
-        if np.linalg.norm(local.eye) < 340:
-            Take.draw_pebbles(patch, self.sand, self.normals, self.pigment)
+        bands = getattr(patch, "terrain_workers", 1)
+        if plain is not None and bands > 1:
+            patch.n.terrain_bands(ct.byref(local), w, h, bed.ctypes.data, bands)
+        else:
+            patch.n.terrain(ct.byref(local), w, h, bed.ctypes.data)
+        # Keep world-space projection but match the dry receiver for every stone.
+        previous_wet = patch.view.wet
+        patch.view.wet = local.wet
+        try:
+            draw_landmark(patch, self.landmark, self.landmark_normals)
+            if np.linalg.norm(local.eye) < 560:
+                sink = ramp(np.linalg.norm(local.eye), 210, 560)
+                sand = self.sand if not sink else self.sand - np.array([0, 0, 1.5*sink], "f")
+                Take.draw_pebbles(patch, sand, self.normals, self.pigment)
+        finally:
+            patch.view.wet = previous_wet
 
 
 class Return(Patch):
@@ -227,22 +316,18 @@ class Return(Patch):
         p, x, y, z = flower_frame(1, 5)
         self.offset = self.stem0[-1] - p[-1]
         self.start = cv2.Rodrigues(np.stack([x, y, z], axis=1) @ rotation)[0]
-        self.foliage = pack(
-            [
-                q
-                for q in self.first.flower(0)
-                if q.name != "stalk" and not q.name.startswith("bud1-")
-            ],
-            1000,
-        )
         self.visits = []
         self.landing = Landing(self)
         self.plain, self.debris = dry_plain(self.landing.bed, self.landing.anchor)
-        self.fresh = self.field[1]
+        self.green, self.fresh = self.field
         self.straw = self.fresh.mean(1, keepdims=True) * np.array(
             [1.62, 1.05, 0.43], "f"
         )
-        self.maturity = np.sin(self.field[0][:, 0, 0:1] * 0.009) * 0.13
+        # A continuous world-space bend keeps shared blade vertices together.
+        x, y, z = self.green.transpose(2, 0, 1)
+        height = np.maximum(0, z - (.000014*(x*x+y*y) + 7*np.sin(x/185)*np.sin(y/250)))
+        self.wilt = np.stack([.32*height, .12*height, -.48*height], axis=-1)
+        self.maturity = np.sin(x[:, :1]*.009 + y[:, :1]*.012)*.38
         # Resolve the seed resting plane against the finest aggregates.
         self.floor = np.full(12, 3.52 - self.offset[2])
         for _ in range(2):
@@ -307,6 +392,15 @@ class Return(Patch):
         )
         return mix(end, eye, ramp(s, 0, 1.4)), target
 
+    def closing_pose(self, t, centre):
+        """Approximate shutter travel without changing the current pose."""
+        from copy import copy
+
+        later = copy(self)
+        later.elapsed += 1/60
+        later.age = min(24, 5+later.elapsed)
+        return (*later.camera(t,centre), UP, 1.12)
+
     def draw_ground(self):
         self.landing.draw(self, self.plain if self.elapsed >= BARE else None)
 
@@ -316,12 +410,10 @@ class Return(Patch):
         else:
             self.draw(*self.debris)
 
-    def encounters(self, t, pose, rot, pos, eye):
+    def _posed_organs(self):
         age = self.age
         path, *_ = flower_frame(1, age)
         tip = path[-1] + self.offset + self.tipshift()
-        if self.elapsed < BARE:
-            self.draw_shoot(tip, age)
         orient = cv2.Rodrigues(self.start * (1 - ramp(age, 5, 9.6)))[0]
         for name, xyz, col, normals, _ in self.organs:
             if name.endswith("pedicel"):
@@ -349,26 +441,43 @@ class Return(Patch):
                     ramp(self.elapsed, 19, 23),
                 )
                 points[:, :, 2] -= ramp(age, 11.55, 12.38) * (self.offset[2] - 3)
-            if name.startswith("seed-") and np.linalg.norm(eye - points[0, 0]) < 65:
-                mesh = whole_seed(points, col, np.asarray(self.view.sun))
+            yield name,points,col,-(normals @ orient)/127 if name.endswith(("-lid","-bowl")) else None
+
+    def encounters(self, t, pose, rot, pos, eye):
+        from copy import copy
+
+        if self.elapsed < BARE:
+            path,*_=flower_frame(1,self.age)
+            self.draw_shoot(path[-1]+self.offset+self.tipshift(),self.age)
+        if self.age < 24 and self.view.focus < 110:
+            later=copy(self)
+            later.elapsed+=1/60
+            later.age=min(24,5+later.elapsed)
+            later.organs=tuple(reproductive(1,later.age,self.floor))
+            self.view.future_organs={name:p for name,p,*_ in later._posed_organs()}
+        for name,points,col,n in self._posed_organs():
+            costs=getattr(self,"object_costs",None)
+            if costs is not None:
+                started=perf_counter()
+            track_organ(self.view,name,points)
+            if name.startswith("seed-"):
+                mesh = whole_seed(points,col,np.asarray(self.view.sun),self.view)
                 self.n.seed_mesh(ct.byref(self.view), len(mesh), mesh.ctypes.data)
             elif name.endswith(("-lid", "-bowl")):
                 # Retain the original smooth normals on both halves at release.
-                n = -(normals @ orient) / 127
-                diffuse = (
-                    0.49
-                    + 0.64 * np.maximum(0, n @ np.asarray(self.view.sun))
-                    + 0.12 * n[..., 2]
-                )
-                mesh = np.ascontiguousarray(
-                    np.concatenate(
-                        [points, col[:, None, :] * diffuse[..., None]], axis=2
-                    ),
-                    "f",
-                )
+                mesh = capsule_surface(name,points,col,n,self.view,self.senescence)
                 self.n.seed_mesh(ct.byref(self.view), len(mesh), mesh.ctypes.data)
             else:
-                self.draw(points, col, 0.42)
+                surface=bloom_surface(name,points,col,np.asarray(self.view.eye),np.asarray(self.view.sun),view=self.view,samples=2)
+                if surface is None:
+                    self.draw(points,col,.42)
+                    mesh=points
+                else:
+                    mesh=np.ascontiguousarray(surface,"f")
+                    draw_surface(self.n,self.view,mesh)
+
+            if costs is not None:
+                costs.record(name,started,len(mesh),mesh.nbytes,self.view.macro_active)
 
     def draw_shoot(self, tip, age):
         u = np.linspace(0, 1, len(self.stem0))[:, None]
@@ -385,7 +494,7 @@ class Return(Patch):
                 ]
             )
         )
-        tri, rgb = self.foliage
+        tri, rgb = pack(self.first.on_shoot(0, self.first.canopy_at(age)), 1000)
         moved = tri.copy()
         moved[:, :, 1] += ramp(age, 8, 17) * np.maximum(0, 1 - tri[:, :, 2] / 78) * 12
         self.draw(
@@ -397,16 +506,14 @@ class Return(Patch):
     def shot(self, s, opening=None):
         if s >= 29.95 and opening is not None:
             return opening.copy()
-        self.senescence = ramp(s, 10, 23)
         self.elapsed = s
         self.age = min(24, 5 + s)
-        dry = np.clip((s - 10) / 13 + self.maturity, 0, 1) if 8 < s < BARE else 0
-        color = (
-            self.fresh
-            if not 8 < s < BARE
-            else self.fresh + (self.straw - self.fresh) * dry
-        )
-        self.field = (self.field[0], color)
+        self.senescence = ramp(self.age, 5, 19)
+        if s < BARE:
+            season = self.senescence
+            dry = season + self.maturity * (4 * season * (1 - season)) * .6
+            self.field = (self.green + self.wilt * season,
+                          self.fresh + (self.straw - self.fresh) * dry)
         self.organs = tuple(reproductive(1, self.age, self.floor))
         im = self.render(70)
         if s > 24 and opening is not None:

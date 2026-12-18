@@ -54,3 +54,38 @@ offered to inspection and ray geometry before attempting GPU acceleration.
   without sliding the buried tip. Let the shoot turn up from the same seed.
   Compare opposing orientations, including both grasses, and preserve the
   established mature poses and organ topology when seeking.
+
+### LIVE-03 — Scarlet pimpernel macro pass
+
+As Harlan, I want to follow the same stamens through the Reed Bed camera
+handoff. Seek 125–128 s at 24 fps and inspect the eye, petal colour and
+silhouettes on both sides. Require stable powder grains and tapered filament
+hairs in object space, continuous lighting, and no extra geometry on distant
+plants. A requested missing representation falls back to the nearest lower
+authored level, or the lowest available. Review backlighting and highlights
+separately from physically validated scattering and caustics.
+
+For each macro asset record a fresh whole-object reference pass, including
+non-featured surfaces and life stages. Document unknowns before modelling.
+In automatic mode compare resolved features in delivery pixels. A large
+blurred silhouette alone must not trigger macro. Verify the same framing at
+different sampling factors, out of focus, and outside the frame.
+
+### LIVE-03 — Pimpernel surface continuity
+
+As Harlan, compare the same camera and seed with and without fine surfaces.
+Check the split seed, cotyledons, shoot, true leaves, bud, open flower,
+persistent calyx, drying lid and released seeds. Keep surface features in
+organ coordinates through motion. Resolve optical detail independently of
+extra geometry. Check blur, offscreen rejection, energetic response to
+backlighting, seam continuity and cost. Distinguish thin-sheet approximation
+from measured scattering and refractive caustics.
+
+### LIVE-03 — Macro infrastructure across moving subjects
+
+Compare a moving seed, bending flower and tracking camera with stationary
+controls. Check foreground coverage at depth jumps without staining focused
+pixels. Compare opaque and transmitting grains at matched thickness under
+front and back light in both painted sediment and mesh shading. Record
+per-object timings, counts and buffer sizes without changing the image.
+Separate measured backend parity from unavailable hardware.

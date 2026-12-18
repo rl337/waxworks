@@ -14,6 +14,7 @@ from waxworks.environment.plant_age import Plant
 
 
 class Emergence(Take):
+    adapt_to_night = False
     plant = Plant("poppy", age_days=0, seed=1)
 
     def framing(self, t, flower, landing):

@@ -128,6 +128,7 @@ typedef struct {
     float drift_m_s,rise_m_s,tilt,rotation_rad_s,shelf_km;
     float anvil_km,flare_km,texture,bands,band_spacing_km;
     float background,opacity,rain,rain_offset_km,sun_x,sun_z,haze,billows,sun_strength;
+    float mist_density,dust_density;
 } Storm;
 static WW_DEVICE inline float extent(const Storm *cfg){
     return fmaxf(10.2f,cfg->distance_km+fmaxf(cfg->shelf_km,cfg->radius_km)+1);
@@ -312,23 +313,39 @@ void prepare_cluster(const float *p,const Storm *cfg,float *grid,float t,int wid
 }
 // Rebuild just the two precipitation slices bracketing ground level
 // for skipped frames. Use the same delayed parcel paths as the curtain.
+static void ground_slices(const float *p,const Storm *cfg,float *grid,float t){
+    int first=(int)(NZRAIN-7*cfg->base_km);
+    for(int k=first;k<=first+1;k++){
+        memset(grid+k*PLANE,0,PLANE*sizeof(float));
+        for(int side=-1;side<=1;side++)
+            paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,side<0?-2:side,1,NULL);
+    }
+}
+
+static float arrival(const Storm *cfg,const float *grid,float x,float y,float t){
+    float mass=sample_field(grid,x-cfg->center_km-.001f*cfg->drift_m_s*t,
+                            y-cfg->distance_km,-cfg->base_km,1);
+    return cfg->rain*mass/58;
+}
+
+// The seed is below the wide crop. Accumulate its world-space catchment
+// directly from the same ground slices, independent of camera resolution.
+void rain_patch(const float *p,const Storm *cfg,float *grid,float *total,
+                float y0,float t){
+    ground_slices(p,cfg,grid,t);
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
+        total[(j+1)*3+i+1]+=arrival(cfg,grid,i*.000048f,y0+j*.000048f,t);
+}
+
 void rain_contact(const float *p,const Storm *cfg,float *grid,float *water,
                   int w,int h,int top,float t,int rebuild){
-    if(rebuild){
-        int first=(int)(NZRAIN-7*cfg->base_km);
-        for(int k=first;k<=first+1;k++){
-            memset(grid+k*PLANE,0,PLANE*sizeof(float));
-            for(int side=-1;side<=1;side++)
-                paths(p,cfg,grid,t-(NZRAIN-k)/.056f,k,side<0?-2:side,1,NULL);
-        }
-    }
+    if(rebuild)ground_slices(p,cfg,grid,t);
     for(int j=top;j<h;j++){
         float v=(.72f-(j+.5f)/h)*.91125f;
         float y=.12f+12.88f*expf(-35*fmaxf(0,-v));
         for(int i=0;i<w;i++){
-            float x=((i+.5f)/w-.5f)*1.62f*y-cfg->center_km-.001f*cfg->drift_m_s*t;
-            float mass=sample_field(grid,x,y-cfg->distance_km,-cfg->base_km,1);
-            water[(j-top)*w+i]=cfg->rain*mass/58;
+            float x=((i+.5f)/w-.5f)*1.62f*y;
+            water[(j-top)*w+i]=arrival(cfg,grid,x,y,t);
         }
     }
 }
@@ -410,14 +427,19 @@ static WW_DEVICE float beam(const float *grid,const float *p,const Storm *cfg,fl
 #endif
 }
 
-WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples,const float *flash){
+#ifdef WW_HDR_SKY
+typedef float SkySample;
+#else
+typedef uint8_t SkySample;
+#endif
+WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,SkySample *rgb,int w,int start,int stop,float t,int samples,const float *flash){
     WW_PIXEL_LOOP {
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float d2=(u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z);
         float glow=1/(1+24*d2), disc=1-ease(sat((sqrtf(d2)-.007f)/.003f));
         float haze=sat(1.1f-v*1.72f);
         float high=noise(p,u*3-t*.008f,v*6,t*.004f);
-        float R=44+194*haze+high*19,G=60+109*haze+high*17,B=87+26*haze+high*12;
+        float R=98+148*haze+high*10,G=151+45*haze+high*10,B=203-70*haze+high*8;
         // Approximate forward scattering from the actual view/sun angle.
         float mu=(1+u*cfg->sun_x+v*cfg->sun_z)/
             sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
@@ -503,12 +525,16 @@ WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t 
             }
             tr-=alpha;
         }
-        float direct=cfg->sun_strength*tr*(200*glow+125*glow*glow+1200*disc);
-        r+=tr*R+direct;g+=tr*G+direct*.76f;b+=tr*B+direct*.49f;
+        float direct=cfg->sun_strength*tr*(62*glow+70*glow*glow*glow+1200*disc);
+        r+=tr*R+direct;g+=tr*G+direct*.91f;b+=tr*B+direct*.69f;
         int idx=3*(j*w+i);
+#ifdef WW_HDR_SKY
+        rgb[idx]=r; rgb[idx+1]=g; rgb[idx+2]=b;
+#else
         rgb[idx]=255*sat(r/255);
         rgb[idx+1]=255*sat(g/255);
         rgb[idx+2]=255*sat(b/255);
+#endif
     }
 }
 
@@ -542,7 +568,7 @@ static WW_DEVICE float mist_light(const float *grid,const float *p,const Storm *
         float front=expf(-.38f*(dy+6.8f)*(dy+6.8f));
         float dust=front*sat(1-.006f*dx*dx)*ease(sat(1.5f-z*.64f))
                     *ease(sat((z+.16f)*5));
-        mist+=4.8f*dust;
+        mist=cfg->mist_density*mist+4.8f*cfg->dust_density*dust;
         if(mist<.001f)continue;
         mist*=1+.24f*noise(p,dx*.64f,dy*.54f,z*.8f+.002f*t);
         float optical=0;

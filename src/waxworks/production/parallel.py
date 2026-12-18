@@ -19,19 +19,25 @@ def parallel_delivery(worker, local, remote):
     Failure on either side stops subsequent units. Publish a final movie
     only after both workers complete. No child is needed for a single queue.
     """
+    from waxworks.rendering.nvidia import delivery_retries
+
     local, remote = tuple(local), tuple(remote)
     if len(set(local + remote)) != len(local) + len(remote):
         raise ValueError("Duplicate delivery output")
     ctx = get_context("spawn")
     stop = ctx.Event()
     if not (remote and local):
-        if local or remote:
-            worker(local or remote, stop)
+        if remote:
+            with delivery_retries(stop):
+                worker(remote, stop)
+        elif local:
+            worker(local, stop)
         return
     child = ctx.Process(target=_local, args=(worker, local, stop))
     child.start()
     try:
-        worker(remote, stop)
+        with delivery_retries(stop):
+            worker(remote, stop)
     except BaseException:
         stop.set()
         raise

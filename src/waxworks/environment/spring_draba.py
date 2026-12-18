@@ -17,6 +17,7 @@ BLADE_COLS = 24
 BLADE_FACES = 2 * BLADE_ROWS * BLADE_COLS
 WINE = np.array([0.135, 0.032, 0.041])
 POD_LENGTH = 5.05
+POD_WIDTH_SCALE = 0.91
 GREEN = np.array([0.102, 0.202, 0.03])
 STRAW = np.array([0.42, 0.254, 0.083])
 U = np.linspace(0, 1, 15)[:, None]
@@ -42,7 +43,7 @@ def grain():
 
 
 def half_width(u):
-    return 0.018 + 1.32 * np.sin(pi * u) ** 0.48 * (0.90 + 0.20 * u)
+    return POD_WIDTH_SCALE * (0.018 + 1.32 * np.sin(pi * u) ** 0.48 * (0.90 + 0.20 * u))
 
 
 def contents(name, origin, x, y, axis, size, age, *, sparse=False):
@@ -68,7 +69,7 @@ def contents(name, origin, x, y, axis, size, age, *, sparse=False):
     )
     seeds = origin + size * (
         (POD_LENGTH * u)[:, None] * axis
-        + (offset * across)[:, None] * x
+        + (POD_WIDTH_SCALE * offset * across)[:, None] * x
         + 0.148 * face[:, None] * y
     )
     elapsed = np.maximum(0, age - 9.41 - 0.044 * (j % 6) - 0.013 * row)
@@ -115,18 +116,27 @@ def contents(name, origin, x, y, axis, size, age, *, sparse=False):
     def rotate(data):
         return (data.reshape(-1, 3) @ basis).reshape(-1, 3, 3)
 
-    vertices = seeds[:, None, None, :] + size * rotate(p).reshape(len(j), -1, 3, 3)
+    # Apply the same transverse fit to both ranks after rotating each seed.
+    # Normals follow the inverse transpose of that stretch.
+    local = rotate(p)
+    local += (POD_WIDTH_SCALE - 1) * (local @ x)[..., None] * x
+    n = rotate(normals)
+    n += (1 / POD_WIDTH_SCALE - 1) * (n @ x)[..., None] * x
+    n *= 127 / np.maximum(1e-12, np.linalg.norm(n, axis=-1, keepdims=True))
+    vertices = seeds[:, None, None, :] + size * local.reshape(len(j), -1, 3, 3)
     yield (
         name + "seeds",
         vertices.reshape(-1, 3, 3),
         (rgb[None, :, :] * (0.83 + 0.18 * np.cos(4 * j))[:, None, None]).reshape(-1, 3),
-        np.rint(rotate(normals)).astype("i1"),
+        np.rint(n).astype("i1"),
         bump,
     )
 
 
-def silicle(name, tip, x, y, axis, age, scale, *, sparse=False):
+def silicle(name, tip, x, y, axis, age, scale, *, sparse=False, valve_depth=0.58):
     """Two bowed valves peel off a persistent, flat central partition."""
+    if not 0.57 <= valve_depth <= 0.75:
+        raise ValueError("Invalid valve depth in mm")
     size = scale * (0.073 + 0.927 * ramp(age, 2.6, 5.75))
     dry = ramp(age, 5.85, 8.76)
     u, v = U, V
@@ -160,7 +170,7 @@ def silicle(name, tip, x, y, axis, age, scale, *, sparse=False):
     for sign in (-1, 1):
         opening = ramp(age, 8.58 + 0.10 * sign, 9.78 + 0.10 * sign)
         angle = sign * opening * 1.08
-        bulge = sign * 0.58 * span**0.48 * (1 - v**6)
+        bulge = sign * valve_depth * span**0.48 * (1 - v**6)
         points = base + size * (
             (bulge * cos(angle) + POD_LENGTH * (1 - u) * sin(angle))[:, :, None] * y
             + (POD_LENGTH * (1 - u) * (1 - cos(angle)) + bulge * sin(angle))[:, :, None]
@@ -198,7 +208,7 @@ def scape(height, reach, t, crown):
 
 def bloom_time(j, height):
     # Uneven intervals within each raceme. Keep the filmed lower fruit on cue.
-    pauses = (0.0, 0.43, 1.32, 1.71, 2.67, 3.12, 4.15)
+    pauses = (0.0, 0.43, 0.70, 2.58, 2.97, 3.42, 4.15)
     return 7.72 + pauses[j] + 0.14 * sin((height - 53) * 1.31) * sin(1.9 * j)
 
 
@@ -460,7 +470,7 @@ def hair_bindings(j):
     return indices, weights, outward, rng.uniform(0, 2 * pi, len(rows))
 
 
-def leaf_hairs(j, points, grow, along, side, elevation, dry):
+def leaf_hairs(j, points, grow, along, side, elevation, dry, *, fork_spread=0.6):
     """Forked hairs follow the blade as it uncurls, including both margins."""
     indices, weights, outward, phase = hair_bindings(j)
     roots = (points.reshape(-1, 3)[indices] * weights[:, :, None]).sum(axis=1)
@@ -471,7 +481,9 @@ def leaf_hairs(j, points, grow, along, side, elevation, dry):
     branch = np.sin(phase)[:, None] * side + np.cos(phase)[:, None] * tangent
     width = grow * 0.018 * tangent
     ends = fork + length[:, None] * (0.47 * normal + 0.48 * outward[:, None] * side)
-    tips = 0.6 * length[:, None] * branch
+    if not 0.25 <= fork_spread <= 0.95:
+        raise ValueError("Invalid hair fork spread")
+    tips = fork_spread * length[:, None] * branch
     hairs = np.concatenate(
         [
             np.stack([roots - width, roots + width, fork], axis=1),

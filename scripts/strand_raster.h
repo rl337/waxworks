@@ -30,8 +30,16 @@ static inline int resolve_tiles(const StrandBatch *batch,int start,int end) {
     int x0=k%cols*TILE,y0=k/cols*TILE;
     int width=fminf(TILE,v->w-x0),height=fminf(TILE,v->h-y0);
     touched+=width*height;
+#ifdef WW_STRAND_LANES
+    // A ribbon behind even the furthest opaque pixel cannot contribute
+    // to this tile. Still resolve untouched pixels in the original order.
+    float farthest=0;
+#endif
     for(int y=0;y<height;y++) for(int x=0;x<width;x++){
       int p=(y+y0)*v->w+x+x0, base=(y*TILE+x)*samples;
+#ifdef WW_STRAND_LANES
+      farthest=fmaxf(farthest,v->depth[p]);
+#endif
       for(int s=0;s<samples;s++){
         depth[base+s]=v->depth[p];
         rgb[base+s]=v->rgb[p];
@@ -39,6 +47,9 @@ static inline int resolve_tiles(const StrandBatch *batch,int start,int end) {
     }
     for(size_t j=offset[k];j<offset[k+1];j++){
       StrandFace f=faces[ids[j]];
+#ifdef WW_STRAND_LANES
+      if(f.a.z>=farthest && f.b.z>=farthest && f.c.z>=farthest) continue;
+#endif
       Vec a=f.a,b=f.b,c=f.c,u=sub(b,a),w=sub(c,a);
       float det=u.x*w.y-u.y*w.x;
       if(fabsf(det)*samples<1e-6f) continue;
@@ -57,6 +68,16 @@ static inline int resolve_tiles(const StrandBatch *batch,int start,int end) {
       float um=.375f*(fabsf(w.x)+fabsf(w.y))+pad;
       float un=.375f*(fabsf(u.x)+fabsf(u.y))+pad;
       float us=.375f*(fabsf(w.x-u.x)+fabsf(w.y-u.y))+pad+fabsf(det);
+      // Reject a whole clipped tile when every centre fails the same
+      // edge test. Linear edge extrema occur at rectangle corners.
+      if(grid==4 && r-l>=4 && bot-t>=4) {
+        float hx=.5f*(r-l),hy=.5f*(bot-t);
+        float cx=l-a.x+hx+.5f,cy=t-a.y+hy+.5f;
+        float m=sign*(cx*w.y-cy*w.x),n=sign*(cy*u.x-cx*u.y);
+        if(m < -um-hx*fabsf(w.y)-hy*fabsf(w.x) ||
+           n < -un-hx*fabsf(u.y)-hy*fabsf(u.x) ||
+           m+n > us+hx*fabsf(w.y-u.y)+hy*fabsf(w.x-u.x)) continue;
+      }
 #endif
       for(int y=t;y<=bot;y++) for(int x=l;x<=r;x++){
         if (near>=v->depth[y*v->w+x]) continue;
@@ -110,6 +131,32 @@ static void *strand_tiles(void *data) {
 }
 #endif
 
+// A long diagonal hair intersects only a narrow strip of its bounding
+// box. Clip all three projected edges to a tile row before allocating
+// links. Use identical bounds for prefix counts and ordered insertion.
+static inline void strand_columns(const StrandFace *f, int row, int *lo, int *hi) {
+  *lo=f->l/TILE;
+  *hi=f->r/TILE;
+  if (*hi-*lo<3 || f->bottom-f->t<TILE) return;
+  Vec p[3]={f->a,f->b,f->c};
+  float top=row*TILE-1.f, bottom=(row+1)*TILE+1.f;
+  float left=f->r, right=f->l;
+  for(int k=0;k<3;k++) {
+    Vec a=p[k], b=p[(k+1)%3];
+    if (a.y>b.y) { Vec tmp=a; a=b; b=tmp; }
+    if (a.y>bottom || b.y<top) continue;
+    float x=a.x, z=b.x;
+    if (b.y-a.y>1.e-5f) {
+      if (a.y<top) x=a.x+(b.x-a.x)*((top-a.y)/(b.y-a.y));
+      if (b.y>bottom) z=a.x+(b.x-a.x)*((bottom-a.y)/(b.y-a.y));
+    }
+    left=fminf(left,fminf(x,z));
+    right=fmaxf(right,fmaxf(x,z));
+  }
+  *lo=(int)fmaxf(f->l,left-1.f)/TILE;
+  *hi=(int)fminf(f->r,right+1.f)/TILE;
+}
+
 int strand_pass(View *v, int count, const Vec *points, const Vec *colors,
                 const Vec *normals, int grid) {
   if (grid < 1 || grid > MAX_GRID || count < 0) return -1;
@@ -133,11 +180,14 @@ int strand_pass(View *v, int count, const Vec *points, const Vec *colors,
     float rim=1-sat(dot(eye,n));
     float diffuse=.42f+.65f*sat((dot(n,v->sun)+.4f)/1.4f)+.13f*n.z+.22f*rim*rim*rim;
     faces[used++]=(StrandFace){a,b,c,mul(colors[i],diffuse),l,r,t,bot};
-    for(int y=t/TILE;y<=bot/TILE;y++)
-      for(int x=l/TILE;x<=r/TILE;x++) {
+    for(int y=t/TILE;y<=bot/TILE;y++) {
+      int lo,hi;
+      strand_columns(&faces[used-1],y,&lo,&hi);
+      for(int x=lo;x<=hi;x++) {
         if (++links>32000000) goto fail;
         offset[y*cols+x]++;
       }
+    }
   }
   if (links) {
     ids=malloc(links*sizeof(int));
@@ -147,9 +197,12 @@ int strand_pass(View *v, int count, const Vec *points, const Vec *colors,
   for(int i=1;i<=tiles;i++) offset[i]+=offset[i-1];
   for(int i=used-1;i>=0;i--){
     StrandFace f=faces[i];
-    for(int y=f.t/TILE;y<=f.bottom/TILE;y++)
-      for(int x=f.l/TILE;x<=f.r/TILE;x++)
+    for(int y=f.t/TILE;y<=f.bottom/TILE;y++) {
+      int lo,hi;
+      strand_columns(&f,y,&lo,&hi);
+      for(int x=lo;x<=hi;x++)
         ids[--offset[y*cols+x]]=i;
+    }
   }
   StrandBatch batch={v,cols,tiles,grid,offset,faces,ids};
 #ifdef WW_STRAND_LANES

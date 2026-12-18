@@ -22,8 +22,10 @@ from waxworks.models.containers import (
     SwingTopBottle,
 )
 from waxworks.models.containers.parameters import CONTAINER_CONSTRAINTS, dimension_specs
+from waxworks.models.exhibition import Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class ContainerShape:
     key: str

@@ -37,7 +37,7 @@ See also [development workflow](development-workflow.md).
 
 - [Mesh object model](mesh-object-model.md): semantic inheritance, parameterization and mesh-only construction.
 
-- [Reference-led scene production](reference-scene-workflow.md): Scene 001, product-to-mesh/material/rig workflow and optical acceptance.
+- [Reference-led scene production](reference-scene-workflow.md): Pass 0 inventory, iterative whole-production research, per-object acceptance, regression checks and Scene 001 optics.
 
 - [Production source management](production-management.md): manifests, validation and explicit public/private moves without Git operations.
 

@@ -1,6 +1,6 @@
 """A one-mode flower support in SI units, driven by a prescribed load transfer."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 from math import cos, isfinite, pi, sin, sqrt
 
@@ -11,6 +11,7 @@ from waxworks.environment.pimpernel import ramp
 from waxworks.environment.pimpernel_fruit import flower_frame, reproductive
 from waxworks.environment.pimpernel_growth import tube
 from waxworks.models.detail import FullDetailObject
+from waxworks.models.exhibition import Exhibit
 
 TOUCH = 1.25
 LIFT = 3.72
@@ -22,6 +23,7 @@ DURATION = 5.5
 HEADING = np.array([[cos(0.48), sin(0.48), 0], [-sin(0.48), cos(0.48), 0], [0, 0, 1]])
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class FlowerLoad(FullDetailObject):
     """A frozen pimpernel on a bending stalk with a unilateral ground stop.
@@ -416,6 +418,9 @@ class ArchedVisit(FlowerLoad):
 
     @cached_property
     def canopy(self):
+        return self.canopy_at(5)
+
+    def canopy_at(self, age):
         """Bind the growth study's organs to their original shoot nodes."""
         from waxworks.environment.pimpernel_fruit import pose
         from waxworks.environment.pimpernel_growth import (
@@ -431,7 +436,7 @@ class ArchedVisit(FlowerLoad):
         )
         nodes = path[::STEPS]
         organs = []
-        for name, tri, rgb, normals, _ in pose(5):
+        for name, tri, rgb, normals, _ in pose(age):
             if name.startswith("lateral"):
                 j = int(name[7]) // 2
             elif name.startswith("main"):
@@ -472,6 +477,10 @@ class ArchedVisit(FlowerLoad):
     def flower(self, t):
         stem, rotation = self.frame(t)
         yield from self.on_stem(stem, rotation)
+        yield from self.on_shoot(t, self.canopy)
+
+    def on_shoot(self, t, canopy):
+        stem, _ = self.frame(t)
         # Space the internodes along the taller support. The upper shoot
         # branches away from the loaded pedicel at node four.
         frames = []
@@ -490,7 +499,7 @@ class ArchedVisit(FlowerLoad):
             if j == 4:
                 orient = pitch(0.68) @ yaw(1.8) @ pitch(angle)
             frames.append((point, orient))
-        for j, part in self.canopy:
+        for j, part in canopy:
             point, orient = frames[j]
             yield part._replace(
                 triangles=part.triangles @ orient + point,
@@ -542,6 +551,39 @@ class ArchedVisit(FlowerLoad):
                 [0, TOUCH, TOUCH + 0.23, TOUCH + 0.35, LIFT - 0.5, LIFT, DURATION],
             )
         )
+
+    @cached_property
+    def fork_sites(self):
+        """Seat each fork on the local corolla, narrowing at exposed margins."""
+        faces = np.concatenate([p.triangles for p in self.bloom if "-lobe" in p.name])
+        a, b, c = faces.transpose(1, 0, 2)
+        u, v = b - a, c - a
+
+        def cross(x, y):
+            return x[..., 0] * y[..., 1] - x[..., 1] * y[..., 0]
+
+        det = cross(u, v)
+        valid = abs(det) > 1e-16
+        det = np.where(valid, det, 1)
+        sites = []
+        for center in self.landing_sites:
+            for width in (0.00012, 0.00009, 0.00006, 0.00003, 0.000015, 0):
+                pair = []
+                for sign in (-1, 1):
+                    d = center + sign * width * self.heading[1] - a
+                    m, n = cross(d, v) / det, cross(u, d) / det
+                    hit = valid & (m >= 0) & (n >= 0) & (m + n <= 1)
+                    if not hit.any():
+                        break
+                    xyz = a[hit] + m[hit, None] * u[hit] + n[hit, None] * v[hit]
+                    pair.append(xyz[np.argmin(abs(xyz[:, 2] - center[2]))])
+                if (
+                    len(pair) == 2
+                    and np.linalg.norm(np.mean(pair, axis=0) - center) < 0.000016
+                ):
+                    break
+            sites.append(pair if len(pair) == 2 else [center, center])
+        return np.array(sites)
 
     def placement(self, t, bee, phase=0.0):
         local = self.clock(t)
@@ -615,4 +657,27 @@ class ArchedVisit(FlowerLoad):
                 ]
             )
         body = posture @ rotation
-        return pose, body, center - pivot @ body
+        offset = center - pivot @ body
+        grip = ramp(t, self.touch - 0.08, self.touch) * (
+            1 - ramp(t, self.lift, self.lift + 0.08)
+        )
+        if grip:
+            # Use the seated attitude during approach and release. Never pull
+            # an airborne toe back to the receiver or constrain a pollen sweep.
+            scale = bee.instance.parameters["length_m"] / 16
+            rest = np.array([[0.12, -0.12, -0.086], [0.12, 0.12, -0.086]]) * scale
+            shift = np.linalg.norm(self.foot_sites(local) - self.landing_sites, axis=1)
+            blend = grip * np.clip(1 - shift / 0.00025, 0, 1)
+            delta = (
+                (self.fork_sites - self.landing_sites[:, None])
+                @ self.heading.T
+                @ posture.T
+            )
+            target = delta + np.array([0.12, 0, -0.096]) * scale
+            tips = rest + blend[:, None, None] * (target - rest)
+            pose = replace(
+                pose,
+                grip=grip,
+                claw_offsets=tuple(tuple(map(tuple, pair)) for pair in tips),
+            )
+        return pose, body, offset

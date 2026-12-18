@@ -23,6 +23,17 @@ Metal render shows refraction and a caustic on the desktop.
 5. Native Metal optical stills and motion satisfy the first-scene brief, including
    feature-isolation checks for caustics. Browser inspection alone does not pass.
 
+6. Harlan records the Pass 0 inventory and the three research passes under
+   [SCENE-09 through SCENE-13](../reference-scene-workflow.md#iterative-reference-research).
+   For example, if the lamp moves and the bottle caustic no longer matches
+   the predicted footprint, he reopens the affected lamp, glass and tabletop
+   checks. He searches for evidence about the discrepancy, records the
+   expected footprint before rendering and compares matched views with Dace.
+   Drawer travel retains its prior evidence unless the change affects it.
+   The pass remains open until each applicable check has supporting evidence.
+
 Implementation/evidence: [Scene 001 brief](../../../scenes/001_tasklight/SCENE_BRIEF.md).
 The first modelling pass implements 1–4 with remaining fidelity review recorded;
-criterion 5 is pending renderer capabilities, not passed or waived.
+criterion 5 is pending renderer capabilities. Criterion 6 requires a dated
+review record before acceptance. Automated story coverage checks the mapping
+only.

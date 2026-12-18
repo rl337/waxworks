@@ -15,8 +15,15 @@ AIRA = ((-52, -7), (-33, -12), (-19, -21), (-6, 31), (18, 30), (47, -8), (56, 10
 POA = ((-48, 24), (44, 33), (-17, 35))
 
 
-def grass(rng, blue, t, *, crown=None):
+HAIR_HALF_MM = (0.15, 0.25)
+BLUE_HALF_MM = (0.49, 0.89)
+DRY_BLADE = (0.36, 0.229, 0.06)
+
+
+def grass(rng, blue, t, *, crown=None, width_scale=1.0, fold_scale=1.0):
     """A continuous leaf surface from split basal sheath to free blade."""
+    if not (0.5 <= width_scale <= 1.5 and 0.5 <= fold_scale <= 1.5):
+        raise ValueError("Grass dimensions outside the study range")
     # Reserve six cross sections below the collar, even on a short shoot.
     s = np.linspace(0, 1, 7)[:-1, None]
     u = np.linspace(0, 1, 19)[:, None]
@@ -24,7 +31,7 @@ def grass(rng, blue, t, *, crown=None):
     for j in range(13 if blue else 19):
         theta = j * 2.4 + rng.uniform(-0.3, 0.3)
         along, side = direction(theta), direction(theta + pi / 2)
-        width = rng.uniform(0.49, 0.89) if blue else rng.uniform(0.105, 0.235)
+        width = width_scale * rng.uniform(*(BLUE_HALF_MM if blue else HAIR_HALF_MM))
         height = rng.uniform(16, 31) if blue else rng.uniform(12, 24)
         arc = rng.uniform(0.12, 0.61)
         reach = rng.uniform(4, 13)
@@ -54,7 +61,7 @@ def grass(rng, blue, t, *, crown=None):
         free = np.clip(u * (0.15 + opened * 5), 0, 1)
         free = free * free * (3 - 2 * free)
         taper = 1 - u ** (6 if blue else 2.2) + 0.008
-        fold = abs(v) * 0.39 if blue else v * v * 0.82
+        fold = fold_scale * (abs(v) * 0.39 if blue else v * v * 0.82)
         x = bend + taper * (
             (1 - free) * radius * np.cos(v * 3.04) + free * width * fold
         )
@@ -79,7 +86,7 @@ def grass(rng, blue, t, *, crown=None):
         points[:, :, 2] *= emergence * ramp(t, 0.98 + min(j, 3) * 0.22, 3.8)
         if crown is not None:
             points += crown
-        color = mix(color, [0.36, 0.229, 0.06], (senescence * tip**2)[:, :, None])
+        color = mix(color, DRY_BLADE, (senescence * tip**2)[:, :, None])
         yield surface("blade" + str(j), points, color)
 
 

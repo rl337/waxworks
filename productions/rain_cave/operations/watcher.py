@@ -56,6 +56,8 @@ def run(start_quality=False):
         if not result.exists():atomic(result,{'phase':'interrupted','request':json.loads(old.read_text()),'updated':time.time()})
         old.unlink()
     if start_quality:submit('references-quality')
+    if (QUEUE/'preview.enabled').exists():
+        subprocess.run([str(ROOT/'.venv/bin/python'),str(ROOT/'scripts/reed_idle.py'),'enable'],cwd=ROOT,check=True)
     print(f'Watching {QUEUE}/pending; Ctrl-C stops the worker and its active task.',flush=True)
     child=None
     try:

@@ -8,13 +8,14 @@ from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
 import shutil, hashlib
 master=ProductionManager(ProductionWorkspace(repo_root())).build_path('riverbed-resonance','handoff-v5-camera/master.wav')
-if not master.is_file():
+pack_only=globals().get("PACK_ONLY",False)
+if not pack_only and not master.is_file():
     raise FileNotFoundError(f"Rebuild the soundtrack from Submediant sources at {master}")
 scope=runpy.run_path(str(root/'build_blockout.py'))
 out=Path('build/scenes/rain_cave')
 def audio_hash(path):
  with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
-if not (out/'listen.wav').exists() or audio_hash(out/'listen.wav') != audio_hash(master):
+if not pack_only and (not (out/'listen.wav').exists() or audio_hash(out/'listen.wav') != audio_hash(master)):
  shutil.copyfile(master,out/'listen.wav')
 @dataclass(frozen=True)
 class CameraKey:
@@ -60,6 +61,9 @@ positions=[];normals=[];colours=[];materials=[];motion=[];plants=[]
 from grasses import GrassMesh
 import numpy as np
 for m in scope['meshes']:
+ if pack_only:
+  if isinstance(m,GrassMesh):plants.extend(m.particles)
+  continue
  v=np.array(m.vertices,dtype=float);f=np.array(m.triangles);n=np.zeros_like(v)
  fn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
  for j in range(3):np.add.at(n,f[:,j],fn)
@@ -111,29 +115,31 @@ for c in cameras:
  c['focus_distance_m']=math.dist(c['eye'],c['target']);c['aperture_f_number']=2.8
 (out/'camera.json').write_text(json.dumps(cameras,separators=(',',':')))
 (out/'review.json').write_text(json.dumps({'duration_seconds':216,'fps':24,'sensor_width_mm':36,'dof':False,'vertices':len(positions)//3,'keys':[k.__dict__ for k in keys],'studies':{'glass':{'contact_seconds':2,'contact_m':[0,0,.0604]},'tin':{'contact_seconds':2,'contact_m':[0,0,.004]}},'status':'WebGL greybox and optical approximation studies; not production photoreal acceptance'},indent=2))
-for name in ['index.html','review.js','scene.vert','scene.frag','proof.frag','subtidal-amber-ale.svg','tidemark-pilsner.svg','lantern-lager.svg','bottle-references.html']:(out/name).write_text((root/name).read_text())
-print('Exported 5185 camera samples and',len(positions)//3,'vertices')
+if not pack_only:
+    for name in ['index.html','review.js','scene.vert','scene.frag','proof.frag','subtidal-amber-ale.svg','tidemark-pilsner.svg','lantern-lager.svg','bottle-references.html']:(out/name).write_text((root/name).read_text())
+    print('Exported 5185 camera samples and',len(positions)//3,'vertices')
 
-from glass_study import export_all
-export_all(out)
+    from glass_study import export_all
+    export_all(out)
 
-# Preserve the isolated hollow-shell optics study with each preview rebuild.
-import shutil
-shutil.copytree(root/"refraction",out/"refraction",dirs_exist_ok=True)
+    # Preserve the isolated hollow-shell optics study with each preview rebuild.
+    import shutil
+    shutil.copytree(root/"refraction",out/"refraction",dirs_exist_ok=True)
 
-from optical_scene import OpticalScene
-OpticalScene(surfaces,objects=scope["objects"]).export(scope["meshes"],out)
-shutil.copyfile(root/"optical_scene.glsl",out/"optical_scene.glsl")
+    from optical_scene import OpticalScene
+    OpticalScene(surfaces,objects=scope["objects"]).export(scope["meshes"],out)
+    shutil.copyfile(root/"optical_scene.glsl",out/"optical_scene.glsl")
 
-from build_label_atlas import build as build_atlas
-build_atlas(out)
+    from build_label_atlas import build as build_atlas
+    build_atlas(out)
 
-shutil.copyfile(root/'preview_cache.js',out/'preview_cache.js')
+    shutil.copyfile(root/'preview_cache.js',out/'preview_cache.js')
 
 from weather_details import export_weather_details
 export_weather_details(out,events,scope['meshes'],scope['objects'])
 
-runpy.run_path(str(root/'build_support_study.py'))
+if not pack_only:
+    runpy.run_path(str(root/'build_support_study.py'))
 
 from debris_particles import export_debris
 export_debris(out)

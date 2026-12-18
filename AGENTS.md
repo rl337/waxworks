@@ -130,3 +130,9 @@ until migration tests demonstrate it is implemented.
 
 Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.
+
+## Object annotations
+
+Every object must declare or deliberately inherit appropriate Exhibit metadata
+and annotate its owned dependencies. Follow GAL-13 and PACK-18 in the
+parameterized-assets and project-docs workflows, including internal objects.

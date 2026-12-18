@@ -190,7 +190,7 @@ Record an authored camera interchange payload and export it::
 Replace example paths and parent keys with actual inspected artifacts. Parents
 must already be present in verified receipts. ``--clock``, ``--space`` and
 ``--parents`` accept inline JSON. ``--storage build`` selects a source path relative
-to the checkout's build directory. Record only explicit interchange payloads,
+to the production’s own build directory. Record only explicit interchange payloads,
 not entire render directories or downloaded references. Recording intentionally
 keeps a source snapshot even when the selected input was generated under build.
 
@@ -292,12 +292,12 @@ lack a timeline or a usable GPU. Inspect the timeline_renderer field and
 any injection_error separately.
 
 For production frames override get_timeline_renderer_class() to return a
-concrete TimelineRenderer. Give it the manifest project_id, frame_count
+concrete TimelineRenderer. Give it the manifest project_id
 and an injected ProductionManager. Its command() returns the worker path
 and invariant settings. The worker accepts --output, --selected-frames and
 --benchmark. Prepare one FrameScene and pass it to FrameActions.render.
 Keep scheduling out of the frame callback. A watcher also needs a trusted
-worker path. See the two public project_config.py files for examples.
+worker path. See the three public project_config.py files for examples.
 
 Run the same selection twice to check parity::
 
@@ -315,3 +315,128 @@ Its inspection binding uses Metal, while frame zero uses the NumPy masthead
 worker with reusable photon maps. A new backend tuning benefits only the
 worker paths that actually invoke it. See :doc:`renderer-optimizations`
 and :doc:`renderer-robustness` before enabling a new default.
+
+Active previews
+---------------
+
+Use ``waxworks projects init my-film --kind film --title "My film" --author Mina``
+for a new active film. The default kind is study. Studies, stills and older
+manifests without an explicit flag start inactive. Completion and archival
+suppress previews even when the stored flag is true.
+
+.. code-block:: console
+
+   waxworks projects list --active
+   waxworks projects activate my-film
+   waxworks projects deactivate my-film
+
+These commands edit or inspect production.json. Deactivation preserves previews.
+The user-started watcher must also be enabled with
+``python scripts/reed_idle.py enable``. Use ``status`` to inspect the last
+selection or ``pause`` to suspend all background previews. Only activate trusted
+projects. The worker loads Python bindings from active public and private sources.
+Each timeline can supply an idle_preview adapter. Missing support is reported
+in the queue status. At each batch boundary the worker rotates between projects
+with missing 480p frames before filling 1080p gaps. Foreground work takes priority.
+
+The Reed Bed Spark worker sends status at startup, every 60 seconds and
+when returning the result. Five minutes without a valid ping cancels the
+job and closes the remote lease. A slow frame may span several pings.
+Provisioning and SSH connection checks retain separate safety limits.
+
+In preview/status.json, completed_frames and batch_frames refer to the
+current batch. The last_frame value is the absolute frame number.
+Reed Bed reports playable frame coverage in ``covered``, validated EXR counts
+in ``counts`` and scene-linear counts in ``linear``. The worker fills seconds
+containing uncovered frames at 480p first. It then completes 480p, 1080p
+and 2160p archives in order. It retains the same batch limits and one-second
+MP4 derivatives. EXR files contain ZIP-compressed RGB half floats. Older storm and transition
+frames tagged ``sdr-derived`` cannot recover clipped highlights. Resident
+CUDA archive jobs now request a floating-point sky and blend the transition
+plate and loop in linear RGB. The legacy display path remains available.
+Check the source tag on each frame before HDR delivery.
+
+Silent picture delivery
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Run ``python scripts/reed_master.py audit youtube --hdr`` to list coverage
+and blocked ranges without rendering. Use ``encode`` in place of ``audit``
+to produce a checked picture and a JSON receipt under the revision's
+``masters`` directory. With ``--proof``, current lower-resolution EXRs are
+accepted for review. HDR always requires scene-linear sources.
+See the Reed Bed export plan for edits, grade controls and review criteria.
+
+Install the repository inspection dependencies in scripts/gallery-requirements.txt
+on the watcher host. After verifying the previous revision uses the same timeline
+and picture, run ``python scripts/reed_idle.py register --legacy-key KEY``.
+Optionally append ``--stills 397 730`` to register specific six-digit PNGs in
+the production quality directory. Registration replaces the current fallback
+list. It leaves the originals in place. Recheck compatibility after a revision
+change. The old clips supply coverage only while their checksums match.
+
+Use ``python scripts/reed_idle.py assemble 0 --stop 48 --height 480`` for an
+SDR review of frames 0 through 47. Omit the range for the full timeline.
+The assembler selects the highest available EXR per frame, then a registered
+still or clip. A lower-right badge identifies the source resolution and
+format on each frame. UPSCALED indicates a smaller source than the review.
+STALE indicates an invalidated fallback. The badge is applied only to the
+assembled review. Missing frames stop the export. This is a silent review,
+with no production mastering or publication step.
+
+If seconds_without_progress keeps rising while updated advances,
+the worker is alive but may be stuck. Pause the queue to interrupt it.
+A failed attempt reports backoff and the watcher records a failure before
+picking up the next queued request.
+
+Revising Reed Bed previews
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Mark a half-open range within the current source fingerprint. Run one of
+these commands from the checkout that owns the watcher.
+
+.. code-block:: shell
+
+   python scripts/reed_idle.py dirty --frames 3800:3900
+   python scripts/reed_idle.py dirty --seconds 128:142
+   python scripts/reed_idle.py dirty --all --height 2160
+
+Omitting height targets all tiers. An isolated height targets the whole film.
+Playback retains old images until there is a current replacement. The
+assembler prefers a current 480p frame to an obsolete 4K frame. The queue
+first fills uncovered seconds. At each resolution it then refreshes dirty
+frames before ordinary upgrades. Requests are rounded out to full seconds
+for rendering. A revision made in flight blocks publication of the affected
+second. Other seconds in that batch can still be accepted.
+
+Submit a foreground watcher job named ``reed-draft`` with arguments such as
+``--mode spark-preview --seconds 142 143 144 --height 2160``. Height defaults
+to 480. The same checks and receipts apply to foreground and idle batches.
+A current higher tier can satisfy a lower tier through resizing at assembly
+time. The physical file counts therefore need not reach the full frame count
+at every tier. The ``dirty`` counts report outstanding invalidations.
+Reference comparisons, Spark segment trials and alternate camera studies
+stay separate. Changes to the source fingerprint still select a new cache.
+No automatic object-based invalidation is inferred.
+
+Portable production paths
+-------------------------
+
+Use $project for a registered source directory and $build for its disposable
+output directory. Both derive from the configured absolute workspace. Stable
+IDs keep outputs under build/productions even when the source directory moves.
+Existing unprefixed paths remain relative to their declared role.
+
+.. code-block:: console
+
+   waxworks projects build-path reed-bed '$build/preview/status.json'
+
+Quote literal tokens in the shell. Source roles accept $project/README.md
+and reject $build inputs. Artifact recording with --storage build takes a
+production-relative name such as $build/cues.json. Older callers that passed
+productions/ID/cues.json must remove the productions/ID prefix. Never persist
+an absolute local filename as a provenance key. Existing receipts stay intact.
+
+The project status command reports preview_capable when a timeline supplies
+a preview adapter. It does not open a device. A film normally inherits its
+frame count from duration_seconds times frame_rate, which must give a whole
+number of frames. A still has one frame. A study can supply its own bounds.

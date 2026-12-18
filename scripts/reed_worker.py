@@ -2,14 +2,32 @@
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
+import threading
 import time
 from itertools import groupby
 from pathlib import Path
 
 
-def render(frames, folder, *, local_cuda, references=None):
+class Heartbeat:
+    """Signal liveness independently of frame duration. Only the render thread increments completed."""
+
+    def __init__(self):
+        self.completed = 0
+        self.stop = threading.Event()
+
+    def send(self, phase):
+        # Keep diagnostics separate from the checksummed binary stream.
+        os.write(2, f"\nWW-REED {phase} {self.completed}\n".encode())
+
+    def run(self):
+        while not self.stop.wait(60):
+            self.send("rendering")
+
+
+def render(frames, folder, *, local_cuda, references=None, shutter_workers=None, preview=False, preview_height=480, heartbeat=None, archive=False):
     """Keep geometry, motion integration and encoding in a single process.
 
     Only the volumes use CUDA. The production native CPU routines still
@@ -32,11 +50,23 @@ def render(frames, folder, *, local_cuda, references=None):
 
     levels = load_plan()
     rows = []
+    dimensions = {480: (856, 480), 1080: (1920, 1080), 2160: (3840, 2160)}[preview_height]
+    encoding = dict(size=dimensions) if preview else {}
 
     def excerpt(cycle, frames, target):
         # Each excerpt gets an independent encoder, including non-adjacent
         # seeks. Retain just one second of storm buffers at a time.
         began = time.perf_counter()
+        # Old non-resident weather studies still use display plates.
+        scene_linear = archive and (getattr(cycle, "hdr_sky", False) or 41 <= frames[0] // 24 < 222)
+        if archive:
+            for name in ("take", "patch", "closing"):
+                board = getattr(cycle, name, None)
+                if board is not None:
+                    board.linear_output = scene_linear
+            approach = getattr(getattr(cycle, "take", None), "approach", None)
+            if approach is not None:
+                approach.patch.linear_output = scene_linear
         storm = None
         if frames[0] < 38 * 24:
             t = time.perf_counter()
@@ -65,6 +95,20 @@ def render(frames, folder, *, local_cuda, references=None):
 
         def images():
             for f, image, elapsed in rendered():
+                if archive:
+                    import numpy as np
+                    from reed_lens import tone_map
+
+                    if scene_linear != (image.dtype.kind == "f"):
+                        raise ValueError("Unexpected shutter colour representation")
+                    rgb = image if scene_linear else (image.astype("f") / 255) ** (1 / 0.455)
+                    half = rgb.astype("<f2")
+                    if not np.isfinite(half).all():
+                        raise ValueError("Invalid half float frame")
+                    with (folder / "pixels").open("ab") as stream:
+                        half.tofile(stream)
+                    if scene_linear:
+                        image = tone_map(half.astype("f"))
                 rows.append(
                     dict(
                         frame=f,
@@ -76,6 +120,9 @@ def render(frames, folder, *, local_cuda, references=None):
                         else [],
                     )
                 )
+                if archive:
+                    rows[-1]["source"] = "scene-linear" if scene_linear else "sdr-derived"
+                    rows[-1]["pixel_hash"] = hashlib.sha256(half.tobytes()).hexdigest()
                 if references is not None:
                     references[f] = image
                 ref = folder / f"ref-{f}.png"
@@ -91,9 +138,11 @@ def render(frames, folder, *, local_cuda, references=None):
                         peak=int(diff.max()),
                         mean=float(diff.mean()),
                     )
+                if heartbeat is not None:
+                    heartbeat.completed += 1
                 yield image
 
-        encode(frames[0] // 24, images(), path=target, expected=len(frames))
+        encode(frames[0] // 24, images(), path=target, expected=len(frames), **encoding)
         return dict(
             second=frames[0] // 24,
             count=len(frames),
@@ -112,16 +161,25 @@ def render(frames, folder, *, local_cuda, references=None):
         return dict(
             segments=clips,
             prepared=prepared,
+            shutter_workers=getattr(cycle, "shutter_workers", shutter_workers),
             elapsed=time.perf_counter() - start,
             rows=rows,
             inputs=cycle.inputs,
         )
 
-    return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda)
+    options = {} if shutter_workers is None else {"workers": shutter_workers}
+    if preview:
+        options['output_size'] = dimensions
+        if archive and local_cuda and (min(frames) < 41*24 or max(frames) >= 222*24):
+            options["hdr_sky"] = True
+    return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda, **options)
 
 
 if __name__ == "__main__":
     frames = json.loads(Path("frames.json").read_text())
+    heartbeat = Heartbeat()
+    heartbeat.send("preparing")
+    threading.Thread(target=heartbeat.run, daemon=True).start()
     if Path("profile").exists():
         from reed_draft import encode
         from reed_profile import profile
@@ -137,7 +195,15 @@ if __name__ == "__main__":
         encode(frames[0] // 24, [image], path=Path("clip.mp4"), expected=1)
         report = {"rows": [stats]}
     else:
-        report = render(frames, Path("."), local_cuda=True)
+        option = Path("shutter-workers")
+        count = int(option.read_text()) if option.exists() else None
+        heights = [h for h in (480, 1080, 2160) if Path(f"preview-{h}").exists()]
+        if len(heights) > 1:
+            raise ValueError("Conflicting preview sizes")
+        report = render(
+            frames, Path("."), local_cuda=True, shutter_workers=count,
+            heartbeat=heartbeat, archive=Path("archive").exists(), preview=bool(heights), preview_height=heights[0] if heights else 480,
+        )
         # The transport hashes one envelope. Concatenate only for transport,
         # then split by the recorded byte lengths before playback.
         with Path("clip.mp4").open("wb") as output:
@@ -147,3 +213,6 @@ if __name__ == "__main__":
                 with path.open("rb") as source:
                     shutil.copyfileobj(source, output)
     Path("stats").write_text(json.dumps(report) + "\n")
+    heartbeat.stop.set()
+    heartbeat.completed = len(frames)
+    heartbeat.send("returning")

@@ -208,12 +208,9 @@ class OpticalExecution:
         cuda = self.discovery.probe(Backend.CUDA)
         backend = self.chain.resolve(cuda)
         headers = policy.target.headers
-        ready = (
-            headers is not None
-            and headers.is_file()
-            and self.discovery.probe(Backend.OPTIX).detected
-        )
-        return replace(policy, backend=backend.optical_api(ready), allow_cpu=False)
+        ready = (headers is not None and headers.is_file()
+                 and self.discovery.probe(Backend.OPTIX).detected)
+        return replace(policy,backend=backend.optical_api(ready),allow_cpu=False)
 
     def execute(self, batch: OpticalBatch, policy: Selection) -> OpticalDelivery:
         """Return complete checked output or raise on cancellation, timeout or corruption."""

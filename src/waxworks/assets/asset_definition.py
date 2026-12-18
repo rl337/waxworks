@@ -5,17 +5,19 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 from waxworks.assets.archive_guard import assert_catalog_id_allowed
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.interaction_spec import InteractionSpec
 from waxworks.assets.parameter_spec import ParameterSpec
 from waxworks.assets.part_spec import PartSpec
+from waxworks.models.exhibition import Dependency, Exhibit
 
 _ASSET_ID = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class AssetDefinition:
     """Authored asset. Binding parameters produces one instance."""
@@ -23,9 +25,9 @@ class AssetDefinition:
     asset_id: str
     label: str
     summary: str
-    parameters: tuple[ParameterSpec, ...]
-    parts: tuple[PartSpec, ...]
-    interactions: tuple[InteractionSpec, ...] = ()
+    parameters: Annotated[tuple[ParameterSpec, ...], Dependency("Editable parameter schema")]
+    parts: Annotated[tuple[PartSpec, ...], Dependency("Authored parts")]
+    interactions: Annotated[tuple[InteractionSpec, ...], Dependency("Authored interaction rules")] = ()
     constraints: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:

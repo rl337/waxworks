@@ -56,8 +56,8 @@ __global__ void air(const float *grid,const float *p,const Storm *cfg,uint8_t *o
     for(float y=.065f;y<13 && tr>.005f;y+=.13f){
         float vis=visible(y,ground,land),z=fmaxf(0,v*y);
         if(vis<=0||z>cfg->base_km)break;
-        float density=suspended(p,u*y,y,z,t,wake);
-        float dust=mineral(p,u*y,y,z,t,wind,dry);
+        float density=cfg->mist_density*suspended(p,u*y,y,z,t,wake);
+        float dust=cfg->dust_density*mineral(p,u*y,y,z,t,wind,dry);
         density+=dust;
         if(density<.001f)continue;
         float weight=tr*(1-expf(-vis*ds*density));
@@ -69,7 +69,7 @@ __global__ void air(const float *grid,const float *p,const Storm *cfg,uint8_t *o
         tr-=weight;
     }
     direct*=phase*cfg->sun_strength;
-    dustLight*=cfg->sun_strength*(.67f+1.42f/(1+13*(1-mu)));
+    dustLight*=cfg->sun_strength*(.83f+.42f/(1+13*(1-mu)));
     float waterWeight=fmaxf(0,1-tr-dustWeight);
     int idx=4*(j*w+i);
     out[idx]=255*sat(.26f*waterWeight+.81f*direct+.37f*dustWeight+.78f*dustLight);

@@ -30,9 +30,10 @@ from waxworks.rendering.render_contract import RenderUnavailable, _checkpoint
 
 class GenericRendererBackend(Execution):
     """Shared capability and output contract. The reference implementation is CPU."""
+    temporal_engine = "cpu"
+
 
     api = Backend.CPU
-    temporal_engine = "cpu"
     local_optimizations: tuple[str, ...] = ()
 
     @classmethod
@@ -97,9 +98,10 @@ class HardwareAcceleration(GenericRendererBackend):
 
 class MetalBackend(HardwareAcceleration):
     """Metal inspection and conservative shader selection for unmeasured devices."""
+    temporal_engine = "metal"
+
 
     api = Backend.METAL
-    temporal_engine = "metal"
     local_optimizations = (
         "metal-runtime",
         "metal-strips",
@@ -140,9 +142,10 @@ class M5Backend(MetalBackend):
 
 class CudaBackend(HardwareAcceleration):
     """Shared NVIDIA transport, device launch and checked readback."""
+    temporal_engine = "cuda"
+
 
     api = Backend.CUDA
-    temporal_engine = "cuda"
     local_optimizations = (
         "optical-batch",
         "optical-resume",

@@ -7,8 +7,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT = Path("build/productions/reed-bed/quality")
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
+
+ROOT = ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/quality")
 SIZE = (3840, 2160)
+STORM_PLATE = "terrain-recession-000911.png"
 
 
 def weather(frames, consume):
@@ -22,7 +26,7 @@ def weather_seconds(times, consume):
     return with_weather(lambda sample: sample(times, consume))
 
 
-def with_weather(work, session_size=2, *, local_cuda=False):
+def with_weather(work, session_size=2, *, local_cuda=False, output_size=SIZE, hdr_sky=False):
     """Keep the CUDA worker interface and storm history live for one schedule."""
     from storm_cuda import StormCuda
     from storm_study import StormApproach, run
@@ -35,6 +39,8 @@ def with_weather(work, session_size=2, *, local_cuda=False):
     host = None if local_cuda else graph.inject(TimelineRenderer).spark_host
     device = StormCuda(graph, host, mist=True, local_cuda=local_cuda)
     device.uhd = True
+    device.hdr_sky = hdr_sky
+    device.output_size = output_size
     device.session_size = session_size
 
     def schedule(render, rate):
@@ -73,12 +79,14 @@ def with_weather(work, session_size=2, *, local_cuda=False):
         charged=True,
         schedule=schedule,
         uhd=True,
+        output_size=output_size,
     )
 
 
 def still(f, rgb):
     assert rgb.shape == (2160, 3840, 3)
-    Image.fromarray(rgb).save(ROOT / f"{f:06}.png", compress_level=2)
+    name = STORM_PLATE if f == 911 else f"{f:06}.png"
+    Image.fromarray(rgb).save(ROOT / name, compress_level=2)
     print(f, "saved", time.monotonic(), flush=True)
 
 
@@ -98,7 +106,7 @@ def segment(second):
     return ROOT / f"take-{second:03d}.mp4"
 
 
-def encode(second, images, *, path=None, expected=24):
+def encode(second, images, *, path=None, expected=24, size=SIZE):
     import subprocess
 
     import imageio_ffmpeg as ff
@@ -115,7 +123,7 @@ def encode(second, images, *, path=None, expected=24):
         "-pixel_format",
         "rgb24",
         "-video_size",
-        "3840x2160",
+        f"{size[0]}x{size[1]}",
         "-framerate",
         "24",
         "-i",
@@ -146,8 +154,8 @@ def encode(second, images, *, path=None, expected=24):
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         count = 0
         for img in images:
-            if img.shape != (2160, 3840, 3) or img.dtype != np.uint8:
-                raise ValueError("Bad UHD frame")
+            if img.shape != (size[1], size[0], 3) or img.dtype != np.uint8:
+                raise ValueError("Bad UHD frame" if size == SIZE else "Bad preview frame")
             proc.stdin.write(np.ascontiguousarray(img).data)
             count += 1
         proc.stdin.close()
@@ -160,7 +168,7 @@ def encode(second, images, *, path=None, expected=24):
 
 
 def plate():
-    return [np.asarray(Image.open(ROOT / "000911.png"))]
+    return [np.asarray(Image.open(ROOT / STORM_PLATE))]
 
 
 def local():
@@ -193,7 +201,7 @@ def skies():
     pending = []
 
     def collect(f, img):
-        pending.append(take.composite_wide(img) if f >= 696 else img)
+        pending.append(take.composite_wide(img, f / 24) if f >= 696 else img)
         if len(pending) == 24:
             encode(f // 24, pending)
             pending.clear()
@@ -238,7 +246,7 @@ def film():
     import subprocess
     import sys
 
-    if not (ROOT / "000911.png").exists():
+    if not (ROOT / STORM_PLATE).exists():
         weather([911], still)
     with subprocess.Popen([sys.executable, __file__, "--mode", "local"]) as worker:
         for attempt in range(4):
@@ -263,9 +271,29 @@ if __name__ == "__main__":
     parser.add_argument(
         "--seconds", type=int, nargs="+", choices=range(228), metavar="SECOND"
     )
+    parser.add_argument("--height", type=int, choices=(480,1080,2160))
     parser.add_argument("--reference")
     parser.add_argument("--passes", nargs="+")
+    parser.add_argument("--shutter-workers", type=int, choices=(4, 8))
     args = parser.parse_args()
+    if args.mode == "idle-preview":
+        from reed_idle import work
+        work()
+        raise SystemExit(0)
+    if args.mode == "spark-preview":
+        from reed_idle import foreground
+
+        if args.reference or args.passes or args.shutter_workers:
+            parser.error("Experimental settings cannot populate the preview cache")
+        foreground(args.seconds, args.height or 480)
+        raise SystemExit(0)
+    if args.mode == "resolution-study":
+        from reed_resolution_study import weather_study
+
+        weather_study()
+        raise SystemExit(0)
+    if args.shutter_workers is not None and args.mode != "spark":
+        parser.error("--shutter-workers requires --mode spark")
     if args.mode in (
         "growth-mac",
         "growth-spark",
@@ -327,6 +355,7 @@ if __name__ == "__main__":
             args.seconds,
             args.reference,
             segment=args.mode == "spark-segment",
+            shutter_workers=args.shutter_workers,
         )
     if args.mode == "trial":
         from reed_trials import run

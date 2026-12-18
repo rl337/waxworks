@@ -2,17 +2,14 @@
 
 from waxworks.di import ProjectConfig as BaseProjectConfig
 from waxworks.di import TimelineRenderer
-from waxworks.production.manager import ProductionManager
 from waxworks.rendering.metal_renderer import MetalRenderer
 
 
 class FilmRenderer(TimelineRenderer):
     """Launch the same local worker used for this film's measured frames."""
 
-    def __init__(self, manager: ProductionManager):
-        self.manager = manager
 
-    frame_count = 5184
+    project_id = "riverbed-resonance"
 
     def create(self, scene, options, package):
         """Construct the native renderer inside the Metal worker after snapshot setup."""
@@ -20,10 +17,8 @@ class FilmRenderer(TimelineRenderer):
 
         return optimized_backend(scene, options)(package)
 
-    project_id = "riverbed-resonance"
-
     def command(self):
-        return self.manager.source("riverbed-resonance", "native_pipeline/study.py"), [
+        return self.manager.source(self.project_id, "native_pipeline/study.py"), [
             "--samples",
             "128",
             "--no-adaptive",

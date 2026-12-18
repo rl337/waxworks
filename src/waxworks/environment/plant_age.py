@@ -15,8 +15,10 @@ from waxworks.environment.california_poppy import Poppy
 from waxworks.environment.plant_detail import MeadowPlant
 from waxworks.environment.plant_patch import grass, patch_seed
 from waxworks.models.detail import AdaptableDetailObject
+from waxworks.models.exhibition import Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Plant(AdaptableDetailObject):
     """Days since emergence, matching PlantSite.age. Negative ages have no shoot."""

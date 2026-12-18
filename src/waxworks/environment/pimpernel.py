@@ -313,6 +313,9 @@ def blade(
     detail=1,
     *,
     corrugation=0.022,
+    vein_relief=0.025,
+    edge_curl=0.13,
+    tip_taper=1.0,
 ):
     # A folded blade opens around its midrib. Transverse curvature and
     # secondary veins are expressed in the evolving blade's own coordinates.
@@ -325,6 +328,9 @@ def blade(
     )
     # Mature ovate blades widen towards the base, with a pointed apex.
     span += maturity * (0.012 + 2.05 * u**0.51 * (1 - u) ** 0.88 * 1.23 - span)
+    if not (0.5 <= tip_taper <= 1.5 and 0 <= vein_relief <= 0.08 and 0 <= edge_curl <= 0.4):
+        raise ValueError("Blade section outside the study range")
+    span *= 1 + (1 - tip_taper) * u**3
     fold = (1 - age) * 1.06 + 0.12
     transverse = v * width * span
     w = transverse * np.cos(fold)
@@ -346,7 +352,7 @@ def blade(
         * width
         * span
         * (
-            0.13 * v * v
+            edge_curl * v * v
             + 0.09 * v * np.sin(5 * u + theta)
             + 0.022 * np.cos(12 * u + theta) * v * v
         )
@@ -360,7 +366,7 @@ def blade(
         * (1 + 0.18 * np.sin(9 * u + theta + 3 * v))
     )
     lift = edge + width * span * (
-        0.025 * rib - corrugation * maturity * envelope * folds
+        vein_relief * rib - corrugation * maturity * envelope * folds
     )
     pts = (
         base

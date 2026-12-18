@@ -7,13 +7,15 @@ metres, ordered as named sheets with per-face linear colour and corner normals.
 from dataclasses import dataclass
 from functools import cached_property
 from math import cos, isfinite, pi, sin
-from typing import NamedTuple
+from typing import Annotated, NamedTuple
 
 import numpy as np
 
 from waxworks.assets.asset_instance import AssetInstance
 from waxworks.environment.pimpernel import surface
+from waxworks.environment.pollen import DRY_RGB, basket_fraction
 from waxworks.models.detail import AdaptableDetailObject, DetailLevel, DetailProfile
+from waxworks.models.exhibition import Dependency, Exhibit
 
 X, Y, Z = np.eye(3)
 BLACK = np.array([0.013, 0.009, 0.008])
@@ -49,14 +51,24 @@ class BeePose:
     nod: float = 0.0
     flex: float = 0.0
 
+    # Body-local offsets from the toe, in metres, negative fork first.
+    claw_offsets: tuple | None = None
+    grip: float = 0.0
+
     def __post_init__(self):
+        if self.claw_offsets is not None and (
+            np.shape(self.claw_offsets) != (6, 2, 3)
+            or not np.isfinite(self.claw_offsets).all()
+        ):
+            raise ValueError("Expected six finite pairs of claw offsets")
         if self.feet is not None and (
             np.shape(self.feet) != (6, 3) or not np.isfinite(self.feet).all()
         ):
             raise ValueError("Expected six finite foot positions")
         if (
             not all(
-                0 <= v <= 1 for v in (self.spread, self.gather, self.probe, self.flex)
+                0 <= v <= 1
+                for v in (self.spread, self.gather, self.probe, self.flex, self.grip)
             )
             or not -1.0 <= self.antenna_sweep <= 1.0
             or not -1.3 <= self.stroke <= 1.3
@@ -110,6 +122,34 @@ def oval(
         np.broadcast_arrays(width * np.cos(angle), width * np.sin(angle), z), axis=2
     )
     return sheet(name, center + (local * radii) @ np.array(axes), color, material)
+
+
+def basket_load(
+    name, knee, ankle, cross, lateral, tangent, fill, sign, moisture=0.45, packing=0.55
+):
+    """Pack a load against the outer tibia, wider towards the ankle (mm)."""
+    polar = np.linspace(0.003, pi - 0.003, 17)[:, None]
+    angle = np.arange(32) * pi / 16
+    z = np.cos(polar)
+    x = np.sin(polar) * np.cos(angle)
+    y = np.sin(polar) * np.sin(angle)
+    # The inner face rests just inside the 0.18 mm basket rim. The outer
+    # face bulges between the fringes. Preserve topology through filling.
+    width = 0.72 * x * (1 + 0.23 * z + 0.055 * sign * x * z)
+    depth = 0.08 + np.where(y < 0, 0.10 * y, 0.78 * y) * (1 + 0.10 * z)
+    length = 1.09 * z + 0.08 * sign * x
+    # Keep the seated face and polar seams pinned. Flatten only the exposed
+    # side, retaining discrete irregularities as the leg flexes.
+    variation = np.sin(7 * angle + 3 * polar + sign) * np.sin(11 * polar - 4 * angle)
+    rough = variation * np.sin(polar) * (1 - 0.65 * packing)
+    depth += np.maximum(y, 0) * (0.16 * rough - 0.21 * packing)
+    width *= 1 + 0.12 * rough
+    local = np.stack([width, depth, length], axis=-1)
+    anchor = knee + 0.595 * (ankle - knee) + 0.17 * lateral
+    points = anchor + fill * local @ np.array([cross, lateral, tangent])
+    shade = (1 + 0.27 * rough)[..., None]
+    pigment = np.asarray(DRY_RGB) * (1 - moisture * np.array([0.14, 0.46, 0.55]))
+    return sheet(name + "pollen", points, shade * pigment, "pollen")
 
 
 def tube(name, path, radius, color=LEG, sides=8):
@@ -294,7 +334,12 @@ def groom(host, center, p, count):
         + tuft
         + scatter * rng.normal(size=normal.shape)
     )
-    lengths = mean * p["pile"] * rng.lognormal(-0.01, 0.145, count).clip(0.57, 1.48)
+    lengths = (
+        mean
+        * p["pile"]
+        * p[host.name + "_pile"]
+        * rng.lognormal(-0.01, 0.145, count).clip(0.57, 1.48)
+    )
     if p["species"] == "pascuorum":
         lengths *= 1.18
     return bristles(
@@ -473,7 +518,7 @@ def wings(sign, pose, p):
             yield tube(
                 name + f"/vein{j}",
                 point(t, np.interp(t, a, b)),
-                (0.039 if j == 0 else 0.025) * (1 - 0.48 * t),
+                p["vein_radius"] * (0.039 if j == 0 else 0.025) * (1 - 0.48 * t),
                 [0.089, 0.052, 0.027],
                 5,
             )
@@ -559,22 +604,28 @@ def leg(pair, sign, pose, p):
                 roots,
                 n,
                 0.58 * n + 1.39 * tangent - 0.26 * k * cross,
-                p["pile"] * rng.uniform(0.48, 0.84, len(t)) * (1 - 0.72 * t[:, 0]),
+                p["pile"]
+                * p["leg_pile"]
+                * rng.uniform(0.48, 0.84, len(t))
+                * (1 - 0.72 * t[:, 0]),
                 0.008,
                 [0.19, 0.083, 0.022],
                 rng,
             )
-        if p["pollen"] * p["pollen_scale"] > 0:
-            fill = p["pollen_scale"] * p["pollen"] ** 0.42
-            yield oval(
-                name + "pollen",
-                knee + 0.595 * (ankle - knee) + (0.145 + 0.25 * fill) * lateral,
-                [0.83 * fill, 0.65 * fill, 1.09 * fill],
-                [0.98, 0.35, 0.018],
-                (cross, lateral, tangent),
-                "pollen",
-                16,
-                0.18,
+        fraction = basket_fraction(p["pollen"], p["pollen_balance"], sign)
+        if fraction * p["pollen_scale"] > 0:
+            fill = p["pollen_scale"] * fraction**0.42
+            yield basket_load(
+                name,
+                knee,
+                ankle,
+                cross,
+                lateral,
+                tangent,
+                fill,
+                sign,
+                p["pollen_moisture"],
+                p["pollen_packing"],
             )
     # Sample the actual posed facets, leaving the pollen basket exposed.
     for index, (host, start, end) in enumerate(
@@ -615,35 +666,44 @@ def leg(pair, sign, pose, p):
             roots,
             n,
             lean,
-            length * p["pile"] * rng.uniform(0.72, 1.19, len(u)),
+            length * p["pile"] * p["leg_pile"] * rng.uniform(0.72, 1.19, len(u)),
             rng.uniform(0.0046, 0.010, len(u)),
             [0.128, 0.091, 0.054],
             rng,
         )
     # One large basitarsus and four smaller tarsomeres.
     t = np.array([0, 0.49, 0.64, 0.77, 0.89, 1])[:, None]
-    path = ankle + (toe - ankle) * t - 0.29 * np.sin(pi * t) * Z
+    # Lift the tarsal chain clear of the petal without moving either joint.
+    arch = -0.29 + 0.47 * pose.grip
+    path = ankle + (toe - ankle) * t + arch * np.sin(pi * t) * Z
     for i, (a, b) in enumerate(zip(path, path[1:])):
         yield tube(
             name + f"tarsus{i}", [a, b], [0.19, 0.15] if not i else [0.10, 0.076]
         )
     for k in (-1, 1):
+        tip = 0.12 * X + k * 0.12 * Y - 0.086 * Z
+        if pose.claw_offsets is not None:
+            index = pair + (3 if sign == 1 else 0)
+            tip = np.asarray(pose.claw_offsets[index][int(k > 0)]) * 16 / p["length_m"]
         yield tube(
             name + f"claw{k}",
             [
                 toe,
                 toe + 0.14 * X + k * 0.1 * Y - 0.035 * Z,
-                toe + 0.12 * X + k * 0.12 * Y - 0.086 * Z,
+                toe + tip,
             ],
             [0.054, 0.04, 0.012],
         )
 
 
+
+
+@Exhibit(productions=("reed-bed",),collections=("pollinators",))
 @dataclass(frozen=True)
 class Bumblebee(AdaptableDetailObject):
     """A bound female bee. Reuse an instance to pose without resampling the coat."""
 
-    instance: AssetInstance
+    instance: Annotated[AssetInstance, Dependency("Bound body measurements and parts")]
 
     def __post_init__(self):
         if self.instance.asset_id != "waxworks.bumblebee" or any(
@@ -653,7 +713,9 @@ class Bumblebee(AdaptableDetailObject):
         ):
             raise ValueError("Expected finite bumblebee parameters")
 
-    detail_profile = DetailProfile(((0,DetailLevel.DISTANT),(52,DetailLevel.FULL)))
+    detail_profile = DetailProfile(
+        ((0, DetailLevel.DISTANT), (52, DetailLevel.FULL), (200, DetailLevel.MACRO))
+    )
 
     @staticmethod
     def distant_mesh(stroke):
@@ -744,8 +806,13 @@ class Bumblebee(AdaptableDetailObject):
         for index, part in enumerate(parts()):
             cacheable = body_cache is not None and index < len(self.body)
             if cacheable:
-                angle = (pose.curl if part.name.startswith("abdomen") else
-                         pose.nod if part.name.startswith("head") else 0)
+                angle = (
+                    pose.curl
+                    if part.name.startswith("abdomen")
+                    else pose.nod
+                    if part.name.startswith("head")
+                    else 0
+                )
                 key = (scale, angle)
                 previous = body_cache.get(index)
                 if previous and previous[0] is part and previous[1] == key:

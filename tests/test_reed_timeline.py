@@ -240,3 +240,17 @@ def test_production_rejects_board_output_and_out_of_bounds(shutter, tmp_path):
     for frames in ([], [-1], [FRAMES]):
         with pytest.raises(ValueError):
             with_cycle([0] * FRAMES, frames, None)
+
+
+@pytest.mark.parametrize("size", [(856, 480), (1920, 1080)])
+def test_storm_preview_planes(size):
+    from scripts.storm_cuda import decode, frame_bytes
+
+    pixels = size[0] * size[1]
+    length = pixels * 4 + pixels // 4
+    assert frame_bytes(False, True, True, size) == length
+    packet = b"25.5\n" + bytes(length)
+    result = decode(packet, [840], {}, mist=True, uhd=True, output_size=size)
+    assert len(result[840][1]) == length
+    with pytest.raises(ValueError):
+        decode(packet[:-1], [840], {}, mist=True, uhd=True, output_size=size)

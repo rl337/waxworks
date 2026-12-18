@@ -101,3 +101,43 @@ def test_slender_diagonals_match_exhaustive_tiles(camera, grid):
             assert strands.resolve(view) > 0
             images.append(rgb.copy())
         np.testing.assert_array_equal(*images)
+
+
+def test_field_culling_preserves_depth_and_colour(camera):
+    """Include offscreen, near-plane, crossing and subpixel faces in draw order."""
+    from types import SimpleNamespace
+
+    from bench_take import Take
+
+    native, view, rgb, depth = camera
+    board = SimpleNamespace(n=native, view=view)
+    rng = np.random.default_rng(123)
+    points = rng.uniform(-40, 40, (300, 3, 3))
+    points[:, :, 2] = rng.uniform(2, 18, (300, 3))
+    points[::9, 0, 2] = -1
+    points[::3, :, 0] += 90
+    points[1] = [[-17.5, 0, 10], [-16.5, 0, 10], [-17.5, 1, 10]]
+    colours = rng.random((300, 3))
+    images = []
+    for fast in (False, True):
+        rgb.fill(0)
+        depth.fill(20)
+        Take.draw(board, points[::-1], colours[::-1], 0.38, field=fast)
+        assert rgb.any()
+        images.append((rgb.copy(), depth.copy()))
+    for before, after in zip(*images):
+        np.testing.assert_array_equal(before, after)
+
+
+def test_long_diagonal_only_bins_intersecting_tile_rows(camera):
+    native, view, _, _ = camera
+    view.w = view.h = 256
+    rgb = np.zeros((256, 256, 3), dtype="f")
+    depth = np.full(rgb.shape[:2], 20, dtype="f")
+    view.rgb, view.depth = rgb.ctypes.data, depth.ctypes.data
+    strands = StrandPass(native)
+    strands.add_particles(
+        [[[-140, 140, 10], [140, -140, 10]]], 1.5, [1, 0, 0], [0, 0, -1], view.eye
+    )
+    assert strands.resolve(view) < depth.size // 3
+    assert np.all(rgb[:, :, 0].diagonal() > 0)

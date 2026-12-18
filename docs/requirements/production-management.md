@@ -112,3 +112,39 @@ Workflow: [production management](../../.cursor/skills/production-management/SKI
   injection from timeline support and device availability. Frame-producing
   projects MUST bind a TimelineRenderer and follow ROB-02. Verify with
   tests/test_project_config.py and tests/test_timeline_benchmark.py.
+
+- **PROD-14:** Projects MUST support an optional boolean active flag, defaulting
+  off for legacy sources. New films start active. Completion or archival overrides
+  activation. Idle previews MUST prioritise missing 480p work across both managed
+  roots before 1080p and retain cached results across activation changes.
+  Reed Bed MUST fill uncovered seconds at 480p before replacing registered
+  fallbacks. Complete 480p EXR, then 1080p and 2160p. Validate frame identity,
+  pixel integrity and dimensions before publication. Track playable coverage,
+  EXR completion and genuine scene-linear frames separately.
+  Explicit invalidations MUST preserve playback fallbacks, support half-open
+  ranges by frame or second and allow a single tier. Foreground spark-preview
+  and idle batches MUST share publication checks. A superseded second MUST
+  remain pending even when an older job returns. A compatible higher tier
+  MAY satisfy a lower one through resampling.
+  Reed Bed remote rendering MUST send 60-second heartbeats independently of
+  frame completion. Stop after 300 seconds of silence, preserve existing
+  batch sizing and distinguish live frame counts from verified cached output.
+
+- **PROD-15:** Resolve filesystem references from configured absolute parents.
+  $project denotes the registered source directory and $build the production's
+  disposable output directory. The suffix MUST be a canonical relative POSIX
+  path. Existing role-relative names retain their implicit scope. Reject
+  absolute paths, traversal, symlinks, home and arbitrary variable expansion.
+  Source roles cannot select build storage. New JSON handoffs MUST reject
+  machine-local path keys and values, including nested provenance maps.
+  Preserve existing immutable receipts. URLs are not filesystem paths.
+
+- **PROD-16 — Shot metadata:** Every new shot in a film, still or study MUST
+  have a nonblank, descriptive `subject` in `$project/shot-framing.json`,
+  independent of output format. The `shots` array MUST start at frame zero
+  and use increasing integer `start_frame` values on the picture clock.
+  If timing sections exist, match each section start exactly once. Only
+  untimed draft scaffolds may have an empty list. Reject missing subjects
+  and placeholders. Keep historical sources without shot lists readable.
+  A 9:16 track uses `aspect: [9, 16]` and `center_x` pairs of absolute frame
+  and normalised horizontal centre, starting at each shot's opening frame.

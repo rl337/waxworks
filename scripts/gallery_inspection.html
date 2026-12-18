@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@title@ · Waxworks</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{background:#faf8f2;color:#1e322e;margin:auto;max-width:1100px;padding:3vw;font:16px/1.5 system-ui,sans-serif}
+header,nav,.bar{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}
+header{border-bottom:1px solid #bcc6be;padding:12px 0}b,small{letter-spacing:.13em;font-size:12px;font-weight:700;text-transform:uppercase}
+h1,h2{font:normal 2.65em/1.1 Georgia,serif;margin:.3em 0}h2{font-size:1.65em}
+a{color:#865122;text-underline-offset:4px}main{display:grid;grid-template-columns:44% 1fr;gap:5%;margin:32px 0}
+figure{margin:0;background:radial-gradient(ellipse at 45% 46%,#fffdf3,#d8e1da);border:1px solid #d2d8cb;border-radius:18px;display:flex;flex-direction:column;justify-content:center;padding:24px;align-self:start;position:sticky;top:12px}
+svg,img{display:block;width:100%;height:min(62vh,560px);object-fit:contain}figcaption{font-size:.85em;text-align:center}
+table{width:100%;text-align:left;font-size:.9em;margin:18px 0 28px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+td,th{padding:8px 0;border-bottom:1px solid #d8dbd1}td:last-child{text-align:right}th{font-weight:500}
+label{display:grid;grid-template-columns:6em 1fr 6em;align-items:center;gap:8px;margin:12px 0}output{text-align:right;font-variant-numeric:tabular-nums}
+select,button{font:inherit;border:1px solid #a5b2ad;border-radius:6px;background:#fffdf8;padding:5px 10px;color:inherit;cursor:pointer}
+input{width:100%;accent-color:#9b562b}button{font-size:.85em}
+aside{background:#203c36;color:#fff9ec;border-radius:10px;padding:14px 18px;font-variant-numeric:tabular-nums}
+p,footer{color:#50635f;font-size:.95em}footer{border-top:1px solid #ccd5ca;padding:18px 0}
+@media(max-width:740px){main{display:block}figure{position:static;margin-bottom:1em;padding:10px}svg,img{height:32vh}label{grid-template-columns:5em 1fr 5em}h1{font-size:2em}}
+</style>
+<header><a href="../gallery.html">← Object gallery</a><b>Waxworks / Model notes</b></header>
+<main><figure>@art@<figcaption id="caption">Catalog study · front view</figcaption></figure>
+<article><small>Pack · @pack@</small><h1>@title@</h1><p>@description@</p>
+<nav><a href="../gallery-media/@key@.html">Inspect original 3D mesh</a><a href="../api.html#@model@">Python reference</a></nav>
+<table><thead><tr><th>Parameter</th><th>Authored</th><th>Range</th></tr></thead><tbody>@dimensions@</tbody></table>
+@picker@
+<section @hidden@>
+<div class="bar"><h2>Surface ageing</h2><button id="reset" type="button">Reset study</button></div>
+<p>Scrub the years or change exposure while holding the specimen fixed. Macro reveals individual pits. The selected design is fitted to the surviving paper.</p>
+<form>@controls@</form>
+<aside aria-live="polite" id="metrics">Fresh label · No weathering</aside>
+<p>Front projection of the body and paper pattern. Colours and wear are illustrative. Closures and refraction are omitted. The packaged GLB retains its original surface without this study label.</p>
+<noscript>The initial study is shown. Enable JavaScript to compare samples.</noscript>
+</section>
+<nav><a href="@key@.json">Parameter metadata</a><a href="../gallery-media/@key@.json">Construction recipe</a></nav></article></main>
+<footer>Richard Lee / Waxworks · CC BY 4.0 · <a href="../asset-packs.html">Asset packs and attribution</a></footer>
+<script type="application/json" id="samples">@data@</script>
+<script>
+const data=JSON.parse(document.getElementById("samples").textContent);
+const decal=document.getElementById("decal");
+function showDecal(){
+ const key=decal.value;
+ const print=document.getElementById("print");
+ const link=document.getElementById("sheet-link");
+ print.parentElement.style.display=key?"":"none";
+ if(key && print.getAttribute("href")!==data.prints[key])print.setAttribute("href",data.prints[key]);
+ link.href="../decals/index.html"+(key?"#"+key:"");
+ link.textContent=key?"View label in gallery":"Browse labels";
+}
+if(decal){
+ const requested=new URLSearchParams(location.search).get("decal");
+ if([...decal.options].some(option=>option.value===requested))decal.value=requested;
+ showDecal();
+ if(!data.states.length){
+  document.getElementById("caption").textContent="Tin · Front panel";
+  decal.addEventListener("change",showDecal);
+ }
+}
+if(data.states.length){
+ const form=document.querySelector("form");
+ const labels=Array.from(form.querySelectorAll("[data-name]"));
+ function draw(){
+  if(decal)showDecal();
+  const view=data.views[Number(document.getElementById("camera").value)];
+  let index=0;
+  data.axes.forEach((axis,i)=>{
+    const el=labels[i], k=axis.name==="detail"?axis.samples.indexOf(view.detail):Number(el.querySelector("input,select").value);
+    index=index*axis.samples.length+k;
+    el.querySelector("output").value=axis.temporal?axis.samples[k]+" "+axis.unit:axis.unit==="fraction"?Math.round(axis.samples[k]*100)+"%":"";
+  });
+  const state=data.states[index], svg=document.querySelector("svg");
+  document.getElementById("mask").setAttribute("d",state.paper||"M0 0");
+  document.getElementById("frost").setAttribute("opacity",state.roughness);
+  svg.setAttribute("viewBox",[-view.width/2,view.top*data.height,view.width,(view.bottom-view.top)*data.height].join(" "));
+  const pits=document.getElementById("pits");
+  pits.replaceChildren();
+  if(state.macro)for(const [x,y,d] of state.pits){
+    const dot=document.createElementNS(svg.namespaceURI,"circle");
+    dot.setAttribute("cx",x);dot.setAttribute("cy",y*data.height);
+    dot.setAttribute("r",.55+d/185);dot.setAttribute("fill","#33281b");dot.setAttribute("stroke","#fae9c4");
+    dot.setAttribute("stroke-width",".5");pits.appendChild(dot);
+  }
+  document.getElementById("caption").textContent=view.label;
+  document.getElementById("metrics").textContent=(!decal||decal.value?"Paper retained "+state.coverage+"%":"No label")+"   ·   Roughness "+state.roughness.toFixed(2)+(state.macro?"   ·   "+state.pits.length+" front pits":"");
+ }
+ const startingLabel=decal?.value;
+ if(decal)decal.addEventListener("change",draw);
+ form.addEventListener("input",draw);
+ document.getElementById("reset").onclick=()=>{form.reset();draw()};
+ draw();
+}
+</script></html>

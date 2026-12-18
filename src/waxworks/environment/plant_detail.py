@@ -6,8 +6,10 @@ from functools import lru_cache
 import numpy as np
 
 from waxworks.models.detail import AdaptableDetailObject, DetailLevel, DetailProfile
+from waxworks.models.exhibition import Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class MeadowPlant(AdaptableDetailObject):
     species: str
@@ -29,6 +31,8 @@ class MeadowPlant(AdaptableDetailObject):
         from waxworks.environment import pimpernel_fruit as fruit
         from waxworks.environment import spring_draba as draba
 
+        if level == DetailLevel.MACRO:
+            return self.bloom(DetailLevel.FULL)
         if self.species == "pimpernel":
             stem, x, y, z = fruit.flower_frame(1, 5)
             organs = fruit.reproductive(1, 5, None)
@@ -81,7 +85,7 @@ def _surface(tri, rgb, n, width, closed, level):
     data[faces, 3:6] = n
     data[faces, 6:] = rgb[:, None, :]
     # Always retain endpoints, the central cleft and the rounded petal tips.
-    nr, nc = ((4, 5), (6, 9), (10, 17), (rows, width))[level]
+    nr, nc = ((5, 7), (6, 9), (10, 17), (rows, width))[level]
     if closed:
         nr, nc = ((2, 3), (3, 4), (5, 6), (9, 12))[level]
     u = np.linspace(0, rows - 1, min(rows, nr)).round().astype(int)

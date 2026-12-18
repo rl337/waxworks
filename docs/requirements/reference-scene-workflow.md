@@ -8,7 +8,8 @@ has a source-pinned Scene v1 edition. Its numerical/delivery checks do not close
 all visual-realism milestones or establish a general public production renderer.
 See [production rendering](production-rendering.md) for current implementation gaps.
 
-- **SCENE-01:** Each production object MUST have a specific real product reference,
+- **SCENE-01:** Each production object MUST have a specific reference appropriate to
+  its subject (product, species, material or physical phenomenon),
   source URL and date, measured dimensions with units, material observations and a
   separate estimate/unknown ledger. A product category alone is not a reference.
 - **SCENE-02:** Follow reference → mesh → material/texture → rig → scene → render
@@ -37,6 +38,89 @@ See [production rendering](production-rendering.md) for current implementation g
 - **SCENE-08:** Source belongs under local-assets; generated runs belong under build.
   Keep checkpoint/source hashes, seeds, timing, units, budgets and cancellation
   evidence. No automatic commit, promotion, remote push or publication is implied.
+
+## Iterative reference research
+
+These requirements apply across productions, including single-object studies.
+The passes organise evidence for the stages in SCENE-02. They do not replace
+the final integrated scene review.
+
+- **SCENE-09 — Inventory.** Before revising a scene, Pass 0 MUST identify the
+  actual objects, variants, life stages, effects and alternate representations
+  visible across the intended shots. Record current evidence, gaps, shared
+  dependencies and a check per object for each pass. Use the best supported
+  object as the minimum standard of review. Raise that standard when a later
+  object reveals a better test. Equal rigour does not require equal detail.
+- **SCENE-10 — Order.** Work across the inventory in three passes. Pass 1
+  covers shape, scale, support and behaviour. Pass 2 covers construction,
+  materials, parameter ranges and variation. Pass 3 covers whole-object macro
+  appearance and the cost of resolving it in the shot. A pass MUST remain
+  open until every applicable check is accepted. An exclusion MUST identify
+  the specific feature and provide shot or scope evidence. Missing references,
+  unavailable hardware and failed checks MUST NOT count as exclusions.
+- **SCENE-11 — Research and prediction.** For every object under review,
+  each pass and retry MUST include a fresh search addressing its outstanding
+  questions. Inspect the relevant views, measurements or motion across the
+  whole subject. Preserve prior evidence and distinguish observed findings,
+  analogies and estimates. Record the search, sources, observations, modelling
+  implications and unresolved uncertainty. When direct evidence is missing,
+  document the gap, rationale, testable prediction and failure condition
+  before rendering. This exception applies to the unknown property only.
+- **SCENE-12 — Verification.** Each iteration MUST apply the findings or
+  justify retaining the current model, then compare matched high-resolution,
+  high-detail renders with the reference or advance prediction. Include the
+  whole subject, relevant close views and fixed and moving views for motion.
+  Record settings, visible differences, costs and infrastructure findings.
+  Pass 3 MUST include native delivery resolution, unscaled crops and the
+  per-object macro checks. Proxies and automated checks alone cannot establish
+  visual acceptance.
+  For interacting objects, verify cast shadows with the same camera and pose
+  under at least two opposing key-light directions. Remove each caster in
+  turn and inspect the exposed receiver, including its unlit material.
+  Reject missing, detached, duplicated or fixed directional shadows. Record
+  any expected contact darkening or persistent physical marks separately.
+- **SCENE-13 — Decisions and regressions.** Each dated iteration MUST retain
+  its evidence, decision and remaining work. Accept only demonstrated criteria.
+  An artistic approximation may be accepted only when identified as such,
+  supported by a tested prediction, bounded by the intended views and
+  consistent with required behaviour. Otherwise keep it open. Repeat only
+  open and affected checks. Reopen the earliest invalidated pass and dependent
+  later decisions whenever a shared change, new evidence or stronger standard
+  invalidates them. Retest previously accepted subjects that depend on the
+  change. If repeated attempts stall, reassess the assumptions or technique
+  before another iteration. No retry count grants acceptance.
+
+### Film acceptance and asset research
+
+For a film, freeze the decision per shot before iterating. Record the delivery
+format, frame interval, camera, focus, exposure and what the audience must
+read. Use the closest resolved view, actual lighting, motion and adjacent
+frames. Include indirect contributions such as shadows, reflections,
+transmission, silhouettes and focus transitions even for hidden objects.
+When uncertain, render an otherwise identical control with just the feature
+disabled. Pixel counts guide inspection. Judge the result in context and in
+motion at delivery scale.
+
+Track asset research separately. Diagnostic enlargement, alternate lighting,
+hidden surfaces and hypothetical detail switches can inform the model without
+blocking the film. For a film blocker, name the visible failure and its frame
+or identify the specific missing evidence for a plausible on-screen risk.
+Exclude a feature only within a demonstrated camera and effect envelope.
+Retain existing checks on relevant interactions. Reopen affected decisions
+if framing, delivery, light, timing, materials or rendering change.
+
+### Acceptance examples
+
+- A shared surface change affects a flower and an insect. Both receive
+  matched comparisons. Unrelated terrain retains its evidence.
+- A close view exposes an incorrect joint. Reopen shape and behaviour,
+  recheck dependent controls and repeat the close view before proceeding.
+- A search finds no measurement. A dated prediction followed by a failed
+  comparison remains open. A revised prediction preserves the original.
+- A checklist with one unverified applicable row reports the pass as open,
+  even when all automated tests pass.
+
+## Ownership and review
 
 Owners: Harlan (`harlan_jessop`) mesh/reference; Dace (`dace_tsutsuma`) materials and
 lighting; Peter (`peter_docteur`) motion; Pete (`pete`) budgets; Quinn Avery

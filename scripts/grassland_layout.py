@@ -2,7 +2,6 @@
 
 import json
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -10,8 +9,10 @@ from PIL import Image, ImageDraw
 from waxworks.environment.dry_soil import dust, weathered_coat
 from waxworks.environment.grassland import Grassland, field
 from waxworks.environment.pimpernel import coat, coat_profile, grid
+from waxworks.paths import repo_root
+from waxworks.production.project import ProductionWorkspace
 
-OUT = Path("build/productions/reed-bed/world")
+OUT = ProductionWorkspace(repo_root()).output_path("reed-bed", "$build/world")
 W, H = 960, 540
 F = 610
 CX, CY, CZ = 0, -3, 1.2

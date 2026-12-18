@@ -5,11 +5,14 @@ from __future__ import annotations
 import hashlib
 import io
 import math
+import os
 import shlex
 import struct
 import subprocess
 import tarfile
 import tempfile
+from contextlib import contextmanager
+from contextvars import ContextVar
 from importlib.resources import files
 from time import perf_counter
 
@@ -19,6 +22,7 @@ from waxworks.rendering.nvidia_optimization import NvidiaPolicies
 from waxworks.rendering.render_contract import (
     RenderCapabilities,
     RenderResult,
+    RenderStopped,
     RenderUnavailable,
     _checkpoint,
 )
@@ -111,12 +115,48 @@ def _archive(entries, policy, ray, policies, *, compresslevel=9):
     return JobTransport.pack(entries, compresslevel=compresslevel)
 
 
+_delivery_stop = ContextVar("nvidia_delivery_stop", default=None)
+
+
+@contextmanager
+def delivery_retries(stop):
+    """Allow same-host retries only in the remote production coordinator."""
+    token = _delivery_stop.set(stop)
+    try:
+        yield
+    finally:
+        _delivery_stop.reset(token)
+
+
+class _TransientJob(RenderUnavailable):
+    """Temporary admission or SSH failure on an isolated render job."""
+
+
+def _transient(code, errors):
+    """Require guard cleanup for busy workers. SSH loss may hide cleanup."""
+    if code == 8:
+        lines = errors.splitlines()
+        return b"cleaned" in lines and any(
+            line in (b"GPU busy", b"Queue busy or inaccessible") for line in lines
+        )
+    return code == 255 and any(
+        reason in errors.lower()
+        for reason in (
+            b"not responding", b"connection timed out", b"connection reset",
+            b"connection refused", b"broken pipe", b"no route to host",
+            b"network is unreachable", b"temporary failure in name resolution",
+            b"connection closed by",
+        )
+    )
+
+
 class JobTransport:
     """Send a self-contained job to a single process. Never retry on a different host."""
 
     # Production programs share the verified temporary workspace, idle-device
     # guard and teardown with standalone CUDA jobs. Only the program differs.
     workspace = _WORKSPACE
+    hold_input_open = False
     worker = _WORKER
 
     @staticmethod
@@ -151,6 +191,45 @@ class JobTransport:
         return buf.getvalue()
 
     def run(self, host, payload, request, start):
+        """Replay the identical archive when production temporarily loses its GPU.
+
+        A busy queue or dropped SSH session used to stop the Mac as well.
+        Wait 30, 60, 120, 240 then 300 seconds between attempts, up to
+        two hours per batch. Each attempt has its own normal execution
+        budget and fresh temporary workspace. A dropped reply can repeat
+        computation, but only verified output is delivered. Never override
+        the device guard, switch hosts or retry a failed compilation.
+        """
+        stop = _delivery_stop.get()
+        if not host or stop is None:
+            return self._attempt(host, payload, request, start)
+        deadline = start + 7200
+        delay = 30
+        while True:
+            if stop.is_set() or request.cancellation.is_set():
+                raise RenderStopped("Delivery cancelled")
+            try:
+                return self._attempt(host, payload, request, start)
+            except _TransientJob as error:
+                if perf_counter() + delay >= deadline:
+                    raise
+                print(f"{error}\nRetrying NVIDIA batch in {delay}s", flush=True)
+                for _ in range(delay):
+                    if stop.wait(1) or request.cancellation.is_set():
+                        raise RenderStopped("Delivery cancelled") from error
+                start = perf_counter()
+                if start >= deadline:
+                    raise
+                delay = min(300, delay * 2)
+
+    def _monitor(self, request, start, log, received):
+        """Ordinary inspection requests retain their absolute wall-clock budget."""
+        return lambda: _checkpoint(request, start)
+
+    def _read_output(self, received, limit):
+        return received.read(limit + 1)
+
+    def _attempt(self, host, payload, request, start):
         """Return verified-cleanup worker stdout. Poll cancellation while waiting."""
         # A bounded production session may return several UHD frames.
         # Leave the inspection budget intact and reject truncation explicitly.
@@ -182,23 +261,47 @@ class JobTransport:
                 tempfile.TemporaryFile() as received,
                 tempfile.TemporaryFile() as log,
             ):
+                poll_job = self._monitor(request, start, log, received)
                 stream.write(payload)
                 stream.seek(0)
                 with subprocess.Popen(
                     command,
-                    stdin=stream,
+                    stdin=subprocess.PIPE if self.hold_input_open else stream,
                     stdout=received,
                     stderr=log,
                 ) as proc:
                     try:
+                        if self.hold_input_open:
+                            # After the length-delimited upload the pipe is a lease.
+                            # EOF cancels the remote group even on local worker exit.
+                            fd = proc.stdin.fileno()
+                            os.set_blocking(fd, False)
+                            remaining = memoryview(payload)
+                            while remaining:
+                                poll_job()
+                                try:
+                                    remaining = remaining[os.write(fd, remaining):]
+                                except BlockingIOError:
+                                    if proc.poll() is not None:
+                                        break
+                                    try:
+                                        proc.wait(timeout=0.01)
+                                    except subprocess.TimeoutExpired:
+                                        pass
                         while True:
-                            _checkpoint(request, start)
+                            poll_job()
                             try:
                                 proc.wait(timeout=0.1)
                                 break
                             except subprocess.TimeoutExpired:
                                 continue
                     except BaseException:
+                        if self.hold_input_open:
+                            proc.stdin.close()
+                            try:
+                                proc.wait(timeout=1.5)
+                            except subprocess.TimeoutExpired:
+                                pass
                         proc.terminate()
                         try:
                             proc.wait(timeout=2)
@@ -208,14 +311,15 @@ class JobTransport:
                         raise
                 received.seek(0)
                 log.seek(0)
-                output = received.read(limit + 1)
+                output = b"" if proc.returncode else self._read_output(received, limit)
                 if len(output) > limit:
                     raise RenderUnavailable("NVIDIA output exceeds request budget")
                 errors = log.read(1_000_000)
         except OSError as exc:
             raise RenderUnavailable(str(exc)) from exc
         if proc.returncode or b"cleaned" not in errors.splitlines():
-            raise RenderUnavailable(
+            failure = _TransientJob if _transient(proc.returncode, errors) else RenderUnavailable
+            raise failure(
                 f"NVIDIA job failed ({proc.returncode}): {errors.decode(errors='replace')[-1500:]}"
             )
         return output

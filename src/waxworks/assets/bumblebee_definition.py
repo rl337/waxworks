@@ -46,6 +46,12 @@ def bumblebee_definition():
             ParameterSpec(
                 "wing_scale", "number", "Wing span multiplier.", 1.0, 0.8, 1.2
             ),
+            ParameterSpec("vein_radius", "number", "Wing vein radius multiplier.", 1.0, 0.6, 1.4),
+            *(ParameterSpec(region + "_pile", "number", region.title() + " hair length ratio.", 1.0, 0.6, 1.4)
+              for region in ("head", "thorax", "abdomen", "leg")),
+            ParameterSpec("pollen_balance", "number", "Signed allocation between baskets.", 0.0, -1.0, 1.0),
+            ParameterSpec("pollen_moisture", "number", "Relative wetting of packed pollen.", 0.45, 0.0, 1.0),
+            ParameterSpec("pollen_packing", "number", "Relative compression of the load.", 0.55, 0.0, 1.0),
             ParameterSpec("pile", "number", "Hair length multiplier.", 1.0, 0.35, 1.5),
             ParameterSpec(
                 "density",

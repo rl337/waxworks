@@ -1,6 +1,7 @@
 """California poppy study. Geometry in millimetres, season in days, visits in seconds."""
 
 from dataclasses import dataclass
+from functools import cached_property
 from math import cos, exp, pi, sin, sqrt
 
 import numpy as np
@@ -13,12 +14,16 @@ from waxworks.models.detail import (
     DetailProfile,
     FullDetailObject,
 )
+from waxworks.models.exhibition import Exhibit
 
 UP = np.array([0.0, 0.0, 1.0])
 GREEN = np.array([0.071, 0.205, 0.115])
 GOLD = np.array([1.0, 0.32, 0.007])
+CUP_TOUCH = 16.0
+CUP_LIFT = 21.2
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Peduncle(FullDetailObject):
     length_mm: float = 136.3
@@ -41,7 +46,7 @@ class Peduncle(FullDetailObject):
     def rigidity(self):
         return self.modulus_pa * pi * (self.radius_mm * 0.001) ** 4 / 4
 
-    def response(self, t, start=16.1, stop=21.1):
+    def response(self, t, start=CUP_TOUCH, stop=CUP_LIFT):
         # First-mode approximation with an effective moving floral mass.
         w = sqrt(
             3
@@ -65,7 +70,7 @@ class Peduncle(FullDetailObject):
         length = self.length_mm * 0.001
         # Each contact is (weight on, weight off, signed offset in mm).
         if contacts is None:
-            contacts = ((16.1, 21.1, self.eccentricity_mm),)
+            contacts = ((CUP_TOUCH, CUP_LIFT, self.eccentricity_mm),)
         loads = [
             (self.mass_kg * 9.81 * self.response(t, start, stop), offset)
             for start, stop, offset in contacts
@@ -88,6 +93,7 @@ class Peduncle(FullDetailObject):
         return path, pitch(-angle(1.0))
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Poppy(AdaptableDetailObject):
     seed: int
@@ -98,6 +104,11 @@ class Poppy(AdaptableDetailObject):
     patch: float
     stamens: int
     bloom_day: float
+    pleat: float = 1.0
+
+    def __post_init__(self):
+        if not 0 <= self.pleat <= 1.5:
+            raise ValueError("Petal pleat multiplier outside study range")
 
     detail_profile = DetailProfile(((0,DetailLevel.DISTANT),(14,DetailLevel.MEDIUM),(64,DetailLevel.CLOSE),(240,DetailLevel.FULL)))
 
@@ -115,9 +126,38 @@ class Poppy(AdaptableDetailObject):
             rng.uniform(115, 144),
         )
 
+    @cached_property
+    def footholds(self):
+        return self.landing_sites(0.)
+
+    def landing_sites(self, heading):
+        """Upper petal surface under the six landing claws in the open cup, mm."""
+        faces = np.concatenate([part.triangles for part in self.flower() if part.name == "petal"])
+        a, b, c = faces.transpose(1, 0, 2)
+        u, v = b - a, c - a
+        det = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
+        holds = []
+        for sign in (-1, 1):
+            for x, spread in ((-3.6, 3.1), (-6.4, 3.5), (-9.2, 2.8)):
+                y = sign * spread
+                # Both claw tips must clear the higher of the two supporting faces.
+                sweep = np.array([y - .12, y + .12])[:, None]
+                dx = x * cos(heading) - sweep * sin(heading) - a[:, 0]
+                dy = x * sin(heading) + sweep * cos(heading) - a[:, 1]
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    m = (dx * v[:, 1] - dy * v[:, 0]) / det
+                    n = (dy * u[:, 0] - dx * u[:, 1]) / det
+                inside = (m >= 0) & (n >= 0) & (m + n <= 1)
+                height = (a[:, 2] + m * u[:, 2] + n * v[:, 2])[inside]
+                holds.append((x, y, height.max()))
+        result = np.array(holds)
+        result.flags.writeable = False
+        return result
+
     def flower(self, age=1.0, light=1.0, detail=True):
         """Age relative to first opening. The cap drops before the daily cycles."""
         level = detail if isinstance(detail, DetailLevel) else (DetailLevel.FULL if detail else DetailLevel.DISTANT)
+        level = min(level, self.detail_profile.levels[-1][1])
         rows, columns = ((5,10),(9,17),(16,31),(30,57))[level]
         detail = level == DetailLevel.FULL
         rng = np.random.default_rng(self.seed)
@@ -184,7 +224,9 @@ class Poppy(AdaptableDetailObject):
                 )
                 slope = 1.553 * (1 - opening) + opening * slope
                 r = 1.52 + arc * np.cos(slope) + 0.65 * inner * (1 - opening)
-                z = arc * np.sin(slope) + opening * u * u * (
+                # Retain shallow folds in the closed bud. Pin the basal rim.
+                fold = self.pleat * (0.24 + 0.76 * opening) * u**2
+                z = arc * np.sin(slope) + fold * (
                     0.23 * np.sin(14 * w + i)
                     + 0.14 * np.sin(29 * w + i)
                     + 0.42 * np.sin(5 * w + i)
@@ -207,7 +249,7 @@ class Poppy(AdaptableDetailObject):
                     ],
                     -1,
                 )
-                color *= (1 + 0.021 * np.sin(37 * w) + 0.012 * np.sin(64 * w + i))[
+                color *= (1 + self.pleat * (0.021 * np.sin(37 * w) + 0.012 * np.sin(64 * w + i)))[
                     ..., None
                 ]
                 yield sheet("petal", pts, color, "flower", False)
