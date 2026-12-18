@@ -439,7 +439,7 @@ WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,SkySampl
         float glow=1/(1+24*d2), disc=1-ease(sat((sqrtf(d2)-.007f)/.003f));
         float haze=sat(1.1f-v*1.72f);
         float high=noise(p,u*3-t*.008f,v*6,t*.004f);
-        float R=44+194*haze+high*19,G=60+109*haze+high*17,B=87+26*haze+high*12;
+        float R=98+148*haze+high*10,G=151+45*haze+high*10,B=203-70*haze+high*8;
         // Approximate forward scattering from the actual view/sun angle.
         float mu=(1+u*cfg->sun_x+v*cfg->sun_z)/
             sqrtf((1+u*u+v*v)*(1+cfg->sun_x*cfg->sun_x+cfg->sun_z*cfg->sun_z));
@@ -525,8 +525,8 @@ WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,SkySampl
             }
             tr-=alpha;
         }
-        float direct=cfg->sun_strength*tr*(200*glow+125*glow*glow+1200*disc);
-        r+=tr*R+direct;g+=tr*G+direct*.76f;b+=tr*B+direct*.49f;
+        float direct=cfg->sun_strength*tr*(62*glow+70*glow*glow*glow+1200*disc);
+        r+=tr*R+direct;g+=tr*G+direct*.91f;b+=tr*B+direct*.69f;
         int idx=3*(j*w+i);
 #ifdef WW_HDR_SKY
         rgb[idx]=r; rgb[idx+1]=g; rgb[idx+2]=b;

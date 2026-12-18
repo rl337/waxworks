@@ -208,6 +208,7 @@ if __name__ == "__main__":
         parser.add_argument("--ae-" + key.replace("_", "-"), **options)
     for key, value in asdict(Look()).items():
         parser.add_argument("--" + key, type=float, default=value)
+    parser.set_defaults(highlight_fade=0.96)
     args = parser.parse_args()
     start, stop = (
         (2880, 3840) if args.target.size[0] < args.target.size[1] else (0, 5472)

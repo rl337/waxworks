@@ -204,3 +204,16 @@ def test_master_uses_verified_preroll(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="missing-exr"):
         run(36)
     assert run(36, None).exists()
+
+
+def test_highlight_fade_preserves_halo_and_recovers_disc():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("cv2")
+    source = np.array([[[2.2, 1.24, 0.7], [23.31, 12.89, 5.36]]], "f")
+    original = Look().apply(source)
+    proof = Look(highlight_fade=0.96).apply(source)
+    assert np.array_equal(proof[0, 0], original[0, 0])
+    assert proof[0, 1].min() > 0.96
+    assert proof[0, 1].max() <= 1
+    with pytest.raises(ValueError):
+        Look(highlight_fade=1.1)

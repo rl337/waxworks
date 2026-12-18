@@ -69,7 +69,7 @@ __global__ void air(const float *grid,const float *p,const Storm *cfg,uint8_t *o
         tr-=weight;
     }
     direct*=phase*cfg->sun_strength;
-    dustLight*=cfg->sun_strength*(.67f+1.42f/(1+13*(1-mu)));
+    dustLight*=cfg->sun_strength*(.83f+.42f/(1+13*(1-mu)));
     float waterWeight=fmaxf(0,1-tr-dustWeight);
     int idx=4*(j*w+i);
     out[idx]=255*sat(.26f*waterWeight+.81f*direct+.37f*dustWeight+.78f*dustLight);

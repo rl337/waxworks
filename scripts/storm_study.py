@@ -57,9 +57,9 @@ def relight(frame, land, lighting, rays, distant=False, *, source_degrees=0.53):
     soil = land.convert("RGB")
     if distant:
         sunlit = ImageChops.multiply(
-            soil, Image.new("RGB", size, (255, 217, 152))
+            soil, Image.new("RGB", size, (255, 231, 193))
         )
-        cool = ImageChops.multiply(soil, Image.new("RGB", size, (67, 86, 119)))
+        cool = ImageChops.multiply(soil, Image.new("RGB", size, (112, 145, 177)))
         cool = ImageChops.add(cool, Image.new("RGB", size, (6, 9, 15)))
         shade = Image.composite(sunlit, cool, mask)
     else:
@@ -101,8 +101,8 @@ def relight(frame, land, lighting, rays, distant=False, *, source_degrees=0.53):
 
         frame += np.asarray(shafts.resize(size)) * np.maximum(0, 1 - frame / 255)
         small = cv2.resize(frame, lighting.size, interpolation=cv2.INTER_AREA)
-        glow = cv2.GaussianBlur(np.maximum(small - 164, 0), (0, 0), 9)
-        return frame + cv2.resize(glow, size) * np.maximum(0, 1 - frame / 255)
+        glow = cv2.GaussianBlur(np.maximum(small - 218, 0), (0, 0), 9)
+        return frame + 0.32 * cv2.resize(glow, size) * np.maximum(0, 1 - frame / 255)
     frame = ImageChops.screen(frame, shafts.resize(size))
     # Soft optical bloom from the visible highlights, after occultation.
     small = frame.resize(lighting.size)

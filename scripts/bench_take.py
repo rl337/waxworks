@@ -18,9 +18,11 @@ from bench_timing import (
     camera,
     clock,
     exposure,
+    integrated_daylight,
     night_lighting,
     normalize,
     scarlet_stage,
+    sky_palette,
     spring,
     stage,
 )
@@ -979,9 +981,7 @@ class Take:
         if sky.any():
             altitude = np.clip(height[sky], 0, 1)
             horizon = np.exp(-altitude * 5)[:, None]
-            blue = np.array([0.078, 0.235, 0.54]) * (0.38 + 0.62 * day)
-            low = np.array([0.50, 0.58, 0.68]) * (0.32 + 0.68 * day)
-            low += np.array([0.32, -0.14, -0.38]) * twilight
+            blue, low = sky_palette(day, raw[2], integrated_daylight(t))
             color = blue + horizon * (low - blue)
             # Celestial motion is visible only while individual days are legible.
             if t < 92:

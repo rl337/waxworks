@@ -57,6 +57,7 @@ class Look:
     saturation: float = 1
     shoulder: float = 0.65
     sharpen: float = 0
+    highlight_fade: float = 0
 
     def __post_init__(self):
         for value, lo, hi in (
@@ -65,12 +66,13 @@ class Look:
             (self.saturation, 0, 3),
             (self.shoulder, 0.1, 0.95),
             (self.sharpen, 0, 1),
+            (self.highlight_fade, 0, 1),
         ):
             if not isfinite(value) or not lo <= value <= hi:
                 raise ValueError("Look parameter outside range")
 
     def apply(self, rgb, *, hdr=False):
-        """Return display-encoded RGB floats. Preserve hue through the shoulder."""
+        """Return display-encoded RGB floats. Optionally fade extreme highlights towards white."""
         import cv2
         import numpy as np
 
@@ -105,6 +107,13 @@ class Look:
         above = np.maximum(peak - self.shoulder, 0)
         rolled = self.shoulder + above / (1 + above / (1 - self.shoulder))
         x *= np.minimum(1, rolled / np.maximum(peak, 1e-8))[..., None]
+        if self.highlight_fade:
+            # Keep the warm halo intact. Restore luminance contrast by moving
+            # extreme highlights towards neutral at the rolled channel peak.
+            start = 2.5 * (0.25 if hdr else 1.0)
+            u = np.clip(np.log2(np.maximum(peak, start) / start) / 3, 0, 1)
+            fade = self.highlight_fade * u * u * (3 - 2 * u)
+            x += fade[..., None] * (rolled[..., None] - x)
         if hdr:
             x = np.where(
                 x <= 1 / 12,

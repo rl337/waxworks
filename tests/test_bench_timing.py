@@ -123,3 +123,17 @@ def test_shared_moon_and_delayed_adaptation():
         assert np.array_equal(sample(f)[1], np.ones(3))
     gains = np.array([sample(frame)[1] for frame in range(43 * 24, 120 * 24)])
     assert np.max(np.abs(np.diff(np.log2(gains), axis=0))) < 0.20
+
+
+def test_daylight_palette_tracks_weather_and_full_cycle():
+    from scripts.bench_timing import sky_palette
+
+    assert np.isclose(clock(90) - clock(85), 1)
+    dusk, gold = sky_palette(0.8, 0.04)
+    noon, horizon = sky_palette(1, 0.79)
+    night, _ = sky_palette(0, -0.8)
+    assert np.allclose(dusk, (np.array([98, 151, 203]) / 255) ** (1 / 0.455))
+    assert np.all(dusk > night)
+    assert gold[0] > gold[2] and horizon[2] > horizon[0]
+    assert noon[2] > dusk[2]
+    assert np.allclose(sky_palette(0.73, -0.8, 1), sky_palette(0.73, 0.8, 1))

@@ -20,6 +20,7 @@ from bench_seed import (
     track_organ,
 )
 from bench_take import OUT, Take, V, View, native, normalize
+from bench_timing import sky_palette
 from poppy_stand import batches, stand
 from reed_lens import defocus, lens_sigma, pimpernel_lens, resolve_depth
 
@@ -164,9 +165,8 @@ class Board(Route):
         self.visits = routes(self.poppies, self.clearings)
         self.background = np.zeros((H, W, 3), "f")
         u = np.linspace(0, 1, H)[:, None, None]
-        self.background[:] = (
-            np.array([0.25, 0.46, 0.69]) * (1 - u) + np.array([0.92, 0.74, 0.39]) * u
-        )
+        zenith, horizon = sky_palette(1.0, VISIT_KEY[2])
+        self.background[:] = zenith * (1 - u) + horizon * u
 
     def draw_visible_worker(self, pose, rotation, origin, phase, sampler=None, sweep=False, *, lead=False):
         view = self.view

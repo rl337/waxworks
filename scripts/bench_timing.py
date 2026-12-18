@@ -82,6 +82,26 @@ def exposure(t, raw):
     )
 
 
+def sky_palette(day, altitude, seasonal=0.0):
+    """Linear zenith and horizon for the growth camera and visiting bees.
+
+    Match the storm renderer's painted clear sky at low sun. Dissolve the
+    daily colour cycle into stable daylight during accelerated growth.
+    """
+    noon = ramp(altitude, 0.04, 0.68)
+    noon += seasonal * (1 - noon)
+    daylight = ramp(day, 0.06, 0.80)
+    twilight = 4 * day * (1 - day)
+    blue = (np.array([98, 151, 203]) / 255) ** (1 / 0.455)
+    gold = (np.array([246, 196, 133]) / 255) ** (1 / 0.455)
+    zenith = blue + noon * (np.array([0.09, 0.30, 0.73]) - blue)
+    horizon = gold + noon * (np.array([0.58, 0.72, 0.86]) - gold)
+    horizon += twilight * np.array([0.08, -0.12, 0.03])
+    night = np.array([0.030, 0.089, 0.205])
+    low = np.array([0.16, 0.186, 0.218])
+    return night + daylight * (zenith - night), low + daylight * (horizon - low)
+
+
 def stage(t):
     return np.interp(t, [46, 52, 58, 64, 74], [0, 3, 7, 10, 15])
 
