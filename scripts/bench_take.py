@@ -342,7 +342,8 @@ def draw_landmark(board, points, normals):
 
 
 class Take:
-    def __init__(self, *, plate_factory=sky_plate, size=(W, H), ss=1,scene=MeadowScene()):
+    def __init__(self, *, plate_factory=sky_plate, size=(W, H), ss=1,scene=MeadowScene(),linear_output=False):
+        self.linear_output = linear_output
         self.scene=scene
         self.size = size
         self.ss = ss
@@ -414,11 +415,12 @@ class Take:
         # Preserve the storm's ambient exposure and transient rain detail
         # while the fixed camera waits for the tilt.
         horizon = round(255 * self.scale)
-        light = storm[horizon:].mean((0, 1)) / final[horizon:].mean((0, 1))
+        light = storm[horizon:].mean((0, 1)) / np.maximum(final[horizon:].mean((0, 1)), 1e-8)
         difference = storm.astype("f") - final
         transient = difference - cv2.GaussianBlur(difference, (7, 7), 1.35)
         ground = self.foreground * light + 0.64 * transient
-        return np.uint8(np.clip(storm + (ground - storm) * (self.wide_mask * weight), 0, 255))
+        result = storm + (ground - storm) * (self.wide_mask * weight)
+        return result.astype("f") if storm.dtype.kind == "f" else np.uint8(np.clip(result, 0, 255))
 
     def rooted(self, points):
         return points @ self.rot + self.shift
@@ -713,7 +715,10 @@ class Take:
         Never remove a blade just because its base is outside the view.
         """
         if t < 38:
-            return self.wide_frame(round((t - 29) * FPS))
+            # The first growth shutter can straddle 38 s. Its early samples
+            # round to the frame immediately beyond the last storm plate.
+            index = round((t - 29) * FPS)
+            return self.wide if index >= len(self.plate) else self.wide_frame(index)
         W, H = self.size
         approach = (
             getattr(self, "approach", None)
@@ -1005,9 +1010,10 @@ class Take:
         tint += handoff * (1 - tint)
         rgb *= (tint * gain_rgb).astype("f")
         # Soft shoulder preserves texture on white petals across the solar cycle.
-        if getattr(self, "linear_output", False) and not ground_only:
-            return approach.render(self, t, rgb) if approach else rgb
-        if "post" in flags:
+        linear = getattr(self, "linear_output", False)
+        if linear:
+            frame = rgb
+        elif "post" in flags:
             frame = fast.tone(rgb, self.noise)
         else:
             frame = tone_map(rgb, self.noise)
@@ -1018,15 +1024,11 @@ class Take:
             warmth = ramp(raw[2], -0.33, 0.2)
             oblique = np.clip((0.48 + height) / 0.38, 0, 1)
             gain = 1 - 0.22 * warmth * oblique
-            frame = np.uint8(
-                np.clip(
-                    frame
-                    * gain[..., None]
-                    * [1 + 0.09 * warmth, 1 - 0.055 * warmth, 1 - 0.25 * warmth],
-                    0,
-                    255,
-                )
-            )
+            tint = [1 + 0.09 * warmth, 1 - 0.055 * warmth, 1 - 0.25 * warmth]
+            if linear:
+                frame *= (gain[..., None] * tint) ** (1 / .455)
+            else:
+                frame = np.uint8(np.clip(frame * gain[..., None] * tint, 0, 255))
         if ground_only:
             return frame
         if t < 40.4:
@@ -1048,7 +1050,8 @@ class Take:
             side = np.clip((14 - np.minimum(u0, W - 1 - u0) / self.scale) / 14, 0, 1)
             a = np.maximum(a, side * np.clip((v0 - 256) / 25, 0, 1) * ramp(t, 38, 38.5))
             a = (a * a * (3 - 2 * a))[..., None]
-            frame = np.uint8(np.rint(prior * (1 - a) + frame * a))
+            blend = prior * (1 - a) + frame * a
+            frame = blend.astype("f") if linear else np.uint8(np.rint(blend))
         if approach:
             return approach.render(self, t, frame)
         return frame

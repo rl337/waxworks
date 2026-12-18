@@ -63,7 +63,8 @@ def horizon(im, opening, s, front_z):
     fraction = (src - low).astype("f")[..., None]
     sky = opening[low[:, 0]].astype("f")
     sky += fraction * (opening[np.minimum(low[:, 0] + 1, h - 1)] - sky)
-    return np.rint(sky + a[..., None] * (im - sky)).astype("u1")
+    result = sky + a[..., None] * (im - sky)
+    return result if im.dtype.kind == "f" else np.rint(result).astype("u1")
 
 
 # At 217 seconds the lens sees only the fallen seeds inside the clearing.

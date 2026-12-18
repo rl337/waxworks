@@ -54,7 +54,7 @@ STAGES = (
     ("if sky.any():", "sky"),
     ("tint = (", "tint"),
     ("rgb = defocus(", "focus"),
-    ('if "post" in flags:', "tone_map"),
+    ('linear = getattr(self, "linear_output", False)', "tone_map"),
     # The transition can draw the entire incoming board before blending.
     ("return approach.render(self, t)", "approach"),
     ("return approach.render(self, t, frame)", "approach"),

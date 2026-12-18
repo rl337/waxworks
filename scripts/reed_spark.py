@@ -310,7 +310,7 @@ def run(
         if preview_height not in (480,1080,2160):
             raise ValueError("Unsupported preview height")
         entries[f"preview-{preview_height}"] = b"1"
-        if frames[0] < 38 * 24 or frames[-1] >= 222 * 24:
+        if frames[0] < (41 if archive is not None else 38) * 24 or frames[-1] >= 222 * 24:
             entries["resident-storm"] = b"1"
     if shutter_workers is not None:
         if shutter_workers not in (4, 8) or min(frames) < 38 * 24 or profile or temporal or segment:

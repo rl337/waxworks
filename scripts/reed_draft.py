@@ -26,7 +26,7 @@ def weather_seconds(times, consume):
     return with_weather(lambda sample: sample(times, consume))
 
 
-def with_weather(work, session_size=2, *, local_cuda=False, output_size=SIZE):
+def with_weather(work, session_size=2, *, local_cuda=False, output_size=SIZE, hdr_sky=False):
     """Keep the CUDA worker interface and storm history live for one schedule."""
     from storm_cuda import StormCuda
     from storm_study import StormApproach, run
@@ -39,6 +39,7 @@ def with_weather(work, session_size=2, *, local_cuda=False, output_size=SIZE):
     host = None if local_cuda else graph.inject(TimelineRenderer).spark_host
     device = StormCuda(graph, host, mist=True, local_cuda=local_cuda)
     device.uhd = True
+    device.hdr_sky = hdr_sky
     device.output_size = output_size
     device.session_size = session_size
 

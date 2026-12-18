@@ -57,8 +57,8 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
         # Each excerpt gets an independent encoder, including non-adjacent
         # seeks. Retain just one second of storm buffers at a time.
         began = time.perf_counter()
-        # The storm, its graded handoff and the closing sky use SDR plates.
-        scene_linear = archive and 46 <= frames[0] // 24 < 222
+        # Old non-resident weather studies still use display plates.
+        scene_linear = archive and (getattr(cycle, "hdr_sky", False) or 41 <= frames[0] // 24 < 222)
         if archive:
             for name in ("take", "patch", "closing"):
                 board = getattr(cycle, name, None)
@@ -170,6 +170,8 @@ def render(frames, folder, *, local_cuda, references=None, shutter_workers=None,
     options = {} if shutter_workers is None else {"workers": shutter_workers}
     if preview:
         options['output_size'] = dimensions
+        if archive and local_cuda and (min(frames) < 41*24 or max(frames) >= 222*24):
+            options["hdr_sky"] = True
     return with_cycle(levels, frames, deliver, session_size=8, local_cuda=local_cuda, **options)
 
 

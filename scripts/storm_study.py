@@ -42,28 +42,30 @@ def landscape(width):
 def relight(frame, land, lighting, rays, distant=False, *, source_degrees=0.53):
     # The landscape is a fixed colour key. Project the cloud shadow onto
     # it separately from the atmospheric light scattered by distant rain.
+    wide = isinstance(frame, np.ndarray)
+    size = (width, height) = frame.shape[1::-1] if wide else frame.size
     shadow, rain, light = lighting.split()
     # Match the existing 2-pixel solar blur at quarter UHD. Scale with
     # apparent source diameter and lighting-buffer resolution.
     if not 0 <= source_degrees <= 2:
         raise ValueError("Invalid light source diameter")
     sigma = 2 * (source_degrees / 0.53) * lighting.width / 960
-    mask = shadow.filter(ImageFilter.GaussianBlur(sigma)).resize(frame.size)
+    mask = shadow.filter(ImageFilter.GaussianBlur(sigma)).resize(size)
     mask = mask.crop(
-        (0, round(frame.height * 0.22), frame.width, round(frame.height * 1.22))
+        (0, round(height * 0.22), width, round(height * 1.22))
     )
     soil = land.convert("RGB")
     if distant:
         sunlit = ImageChops.multiply(
-            soil, Image.new("RGB", frame.size, (255, 217, 152))
+            soil, Image.new("RGB", size, (255, 217, 152))
         )
-        cool = ImageChops.multiply(soil, Image.new("RGB", frame.size, (67, 86, 119)))
-        cool = ImageChops.add(cool, Image.new("RGB", frame.size, (6, 9, 15)))
+        cool = ImageChops.multiply(soil, Image.new("RGB", size, (67, 86, 119)))
+        cool = ImageChops.add(cool, Image.new("RGB", size, (6, 9, 15)))
         shade = Image.composite(sunlit, cool, mask)
     else:
         shade = ImageChops.multiply(soil, Image.merge("RGB", (mask, mask, mask)))
         shade = ImageChops.multiply(
-            shade, Image.new("RGB", frame.size, (255, 223, 197))
+            shade, Image.new("RGB", size, (255, 223, 197))
         )
         shade = ImageChops.add(shade, shade, 1, 8)
     curtain = Image.composite(
@@ -71,9 +73,17 @@ def relight(frame, land, lighting, rays, distant=False, *, source_degrees=0.53):
         Image.new("RGB", lighting.size, (52, 47, 52)),
         light,
     )
-    offset = (0, round(0.22 * frame.height))
-    frame.paste(shade, offset, land)
-    frame.paste(curtain.resize(frame.size), (0, 0), rain.resize(frame.size))
+    offset = (0, round(0.22 * height))
+    if wide:
+        frame = frame.copy()
+        lower = frame[offset[1]:]
+        alpha = np.asarray(land.getchannel("A"), dtype="f")[:len(lower), :, None] / 255
+        lower += alpha * (np.asarray(shade)[:len(lower)] - lower)
+        mist = np.asarray(rain.resize(size), dtype="f")[:, :, None] / 255
+        frame += mist * (np.asarray(curtain.resize(size)) - frame)
+    else:
+        frame.paste(shade, offset, land)
+        frame.paste(curtain.resize(size), (0, 0), rain.resize(size))
 
     if distant:
         # Keep broad haze subdued while preserving narrow sunlit gaps.
@@ -86,12 +96,19 @@ def relight(frame, land, lighting, rays, distant=False, *, source_degrees=0.53):
         Image.new("RGB", lighting.size),
         rays.filter(ImageFilter.GaussianBlur(0.55 if distant else 1.2)),
     )
-    frame = ImageChops.screen(frame, shafts.resize(frame.size))
+    if wide:
+        import cv2
+
+        frame += np.asarray(shafts.resize(size)) * np.maximum(0, 1 - frame / 255)
+        small = cv2.resize(frame, lighting.size, interpolation=cv2.INTER_AREA)
+        glow = cv2.GaussianBlur(np.maximum(small - 164, 0), (0, 0), 9)
+        return frame + cv2.resize(glow, size) * np.maximum(0, 1 - frame / 255)
+    frame = ImageChops.screen(frame, shafts.resize(size))
     # Soft optical bloom from the visible highlights, after occultation.
     small = frame.resize(lighting.size)
     highlights = small.point(lambda n: max(0, n - 164))
     glow = highlights.filter(ImageFilter.GaussianBlur(9))
-    return ImageChops.screen(frame, glow.resize(frame.size))
+    return ImageChops.screen(frame, glow.resize(size))
 
 
 def discharge_plan(native, lut, block, opening):
@@ -267,7 +284,8 @@ def flash_receiver(size, points):
 
 def strike_light(frame, flash, energy, *, receiver=None):
     """Project a seeded descending channel and illuminate the lower atmosphere."""
-    w, h = frame.size
+    wide = isinstance(frame, np.ndarray)
+    w, h = frame.shape[1::-1] if wide else frame.size
 
     def project(x, y, z):
         return (w * (0.5 + x / y / 1.62), h * (0.72 - z / y / 0.91125))
@@ -281,6 +299,8 @@ def strike_light(frame, flash, energy, *, receiver=None):
         gain = spill
         if visibility is not None:
             gain = spill * (0.25 + 0.75 * np.asarray(visibility, dtype="f") / 255)
+        if wide:
+            return frame + gain[:, :, None].astype("f") * np.array([175, 195, 255], "f")
         layer = Image.fromarray(np.uint8(gain[:, :, None] * np.array([175, 195, 255])))
         return ImageChops.screen(frame, layer)
 
@@ -312,7 +332,7 @@ def strike_light(frame, flash, energy, *, receiver=None):
     foot = np.array([flash.x, flash.y, flash.y * np.log((flash.y - 0.12) / 12.88) / 35])
     top = np.array([flash.x - 0.32, flash.y, flash.z])
     pts = channel(top, foot, 54, 255, max(3, round(w * 0.005)), False)
-    frame = illuminate(flash_receiver(frame.size, pts) if receiver is None else receiver)
+    frame = illuminate(flash_receiver((w, h), pts) if receiver is None else receiver)
     for k in (3, 9, 16, 24, 33):
         a = pts[k]
         b = a + np.array(
@@ -326,6 +346,8 @@ def strike_light(frame, flash, energy, *, receiver=None):
     mask = mask.resize((w, h), Image.Resampling.LANCZOS)
     glow = np.asarray(mask.filter(ImageFilter.GaussianBlur(0.009 * w)), dtype="f")
     core = np.asarray(mask, dtype="f")
+    if wide:
+        return frame + ((core * 2.3 + glow * 3.4) * energy)[:, :, None] * np.array([.89, .92, 1], "f")
     opacity = np.clip((core * 2.3 + glow * 3.4) * energy, 0, 255)
     light = Image.fromarray(np.uint8(opacity[:, :, None] * np.array([0.89, 0.92, 1.0])))
     return ImageChops.screen(frame, light)
@@ -520,11 +542,12 @@ def foreground_rain(frame, plan, index, pool, air=None, *, shutter=0.42, diamete
     """Resolve a short shutter and ballistic ejecta in presentation time."""
     if not (0 < shutter <= 1 and 0.5 <= diameter_scale <= 1.5):
         raise ValueError("Invalid exposure fraction or rain scale")
-    w, h = frame.size
+    wide = isinstance(frame, np.ndarray)
+    w, h = frame.shape[1::-1] if wide else frame.size
     top = h - len(pool)
     scale = w / 576
     rgb = np.array(frame, dtype="f")
-    streaks = Image.new("RGBA", frame.size)
+    streaks = Image.new("RGBA", (w, h))
     pen = ImageDraw.Draw(streaks)
     for f in range(index - 17, index + 13):
         age = index - f
@@ -615,6 +638,9 @@ def foreground_rain(frame, plan, index, pool, air=None, *, shutter=0.42, diamete
                     (x - 3 * s, y - s, x + 3 * s, y + s),
                     fill=(30, 24, 18, int(100 * (1 - t))),
                 )
+    if wide:
+        layer = np.asarray(streaks, dtype="f")
+        return rgb + (layer[:, :, :3] - rgb) * (layer[:, :, 3:] / 255)
     result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
     result.paste(streaks, mask=streaks.getchannel("A"))
     return result
@@ -660,7 +686,8 @@ def wet_bench(frame, basins, water, plan=None, index=0, air=None, *, stored=0, d
     """Shade water retained in the same hollows as the moving ground camera."""
     if not water.any() and not np.any(stored) and not plan:
         return frame
-    width, height = frame.size
+    wide = isinstance(frame, np.ndarray)
+    width, height = frame.shape[1::-1] if wide else frame.size
     top = round(0.72 * height)
     moisture = 1 - np.exp(-(water + stored))
     water = 1 - np.exp(-water)
@@ -684,13 +711,18 @@ def wet_bench(frame, basins, water, plan=None, index=0, air=None, *, stored=0, d
     rim = 4 * pool * (1 - pool)
     reflected = reflected.astype("f") * (1 - 0.12 * rim[..., None])
     mix = pool[:, :, None] * (0.78 - 0.35 * y[:, :, None] / len(y))
-    frame.paste(
-        Image.fromarray((dark * (1 - mix) + reflected * mix).astype("uint8")), (0, top)
-    )
+    surface = dark * (1 - mix) + reflected * mix
+    if wide:
+        frame[top:] = surface
+    else:
+        frame.paste(Image.fromarray(surface.astype("uint8")), (0, top))
     if air is not None:
-        scatter = Image.fromarray(air[:, :, :3]).resize(frame.size)
-        trans = Image.fromarray(air[:, :, 3]).resize(frame.size).convert("RGB")
-        frame = ImageChops.add(ImageChops.multiply(frame, trans), scatter)
+        scatter = Image.fromarray(air[:, :, :3]).resize((width, height))
+        trans = Image.fromarray(air[:, :, 3]).resize((width, height)).convert("RGB")
+        if wide:
+            frame = frame * (np.asarray(trans, dtype="f") / 255) + np.asarray(scatter)
+        else:
+            frame = ImageChops.add(ImageChops.multiply(frame, trans), scatter)
     if plan and any(plan.get(f) for f in range(index - 17, index + 13)):
         return foreground_rain(frame, plan, index, pool, air)
     return frame
@@ -970,7 +1002,8 @@ def run(
                     ]
                     for job in jobs:
                         job.result()
-            frame = Image.fromarray(data)
+            wide = getattr(device, "hdr_sky", False)
+            frame = device.sky_key if wide else Image.fromarray(data)
             if backlit:
                 diameter = 0.53 if solar_time is None else 0.52 + 0.01 * daylight
                 result = relight(
@@ -1000,7 +1033,7 @@ def run(
                         rgb[:, :, 0:1] * np.array([0.69, 0.91, 1.05], dtype="f") - rgb
                     )
                     moonlight(rgb, np.asarray(terrain), opening, solar_time)
-                    result = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
+                    result = rgb if wide else Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"))
                 if opening:
                     water, stored, deposit = rain_partition(water, flow_basins, seconds=t / opening.rate)
                     if uhd:
@@ -1020,6 +1053,9 @@ def run(
                         air if device and device.mist else None,
                         stored=stored, deposit=deposit,
                     )
+                if wide:
+                    # Decode the extended-range painted sky key once, before the shutter.
+                    return (np.maximum(result, 0).astype("f") / 255) ** (1 / .455)
                 return result
             frame.paste(land, (0, round(0.22 * height)), land)
             return frame

@@ -86,6 +86,38 @@ def test_audit_blocks(tmp_path, monkeypatch):
     assert blocks[-1]["stop"] == 5
 
 
+def test_float_weather_payload():
+    np = pytest.importorskip("numpy")
+    from storm_cuda import StormCuda, frame_bytes
+
+    device = object.__new__(StormCuda)
+    device.hdr_sky = True
+    sky = np.full((8, 16, 3), 400, "<f2")
+    raw = sky.tobytes() + bytes([87]) * 32 + bytes([255]) * 128
+    assert len(raw) == frame_bytes(False, True, True, (16, 8), True)
+    device.results = {0: ({}, raw)}
+    masks = np.empty(32, "uint8")
+    air = np.empty(128, "uint8")
+    device(
+        None, None, None, None, 0, None, None, np.empty(sky.shape, "uint8"), masks, air
+    )
+    assert np.all(device.sky_key == 400) and np.all(masks == 87) and np.all(air == 255)
+
+
+def test_transition_shutter_uses_last_float_plate():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("cv2")
+    pytest.importorskip("imageio_ffmpeg")
+    from bench_take import Take
+    from reed_exposure import DELIVERY
+
+    take = object.__new__(Take)
+    take.wide = np.full((8, 16, 3), 2.0, "f")
+    take.plate = [take.wide]
+    early = DELIVERY.times(912, 3)[0]
+    assert early < 38 and take.frame(early) is take.wide
+
+
 def test_exposure_recovery_retrigger_and_random_access():
     from waxworks.production.mastering import AutoExposure
 

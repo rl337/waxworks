@@ -350,9 +350,11 @@ Reed Bed reports playable frame coverage in ``covered``, validated EXR counts
 in ``counts`` and scene-linear counts in ``linear``. The worker fills seconds
 containing uncovered frames at 480p first. It then completes 480p, 1080p
 and 2160p archives in order. It retains the same batch limits and one-second
-MP4 derivatives. EXR files contain ZIP-compressed RGB half floats. The opening
-through second 45 and the final six seconds use SDR imagery and carry the
-``sdr-derived`` marker. These frames cannot recover clipped highlights.
+MP4 derivatives. EXR files contain ZIP-compressed RGB half floats. Older storm and transition
+frames tagged ``sdr-derived`` cannot recover clipped highlights. Resident
+CUDA archive jobs now request a floating-point sky and blend the transition
+plate and loop in linear RGB. The legacy display path remains available.
+Check the source tag on each frame before HDR delivery.
 
 Silent picture delivery
 ~~~~~~~~~~~~~~~~~~~~~~~

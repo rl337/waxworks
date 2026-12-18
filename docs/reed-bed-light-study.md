@@ -143,3 +143,28 @@ edits with the same source tier, crop and profile. For this proof, starting
 the export at frame 400 yielded the same ten EV values as frames 400–409 of
 the longer export starting at 385. Check the response again with native
 production frames before accepting the final grade.
+
+## GB10 archive validation
+
+The production watcher rendered 192 scene-linear RGB half EXRs across
+three tiers. Checks covered file hashes, frame indices, dimensions, source
+tags and finite samples. Peak values below use linear Rec.709 luminance
+relative to scene white.
+
+| Height | Production seconds | Result |
+| --- | --- | --- |
+| 480p | 0, 16, 23, 37, 38, 227 | Opening 14.55, ground strikes 13.10 and 10.53 |
+| 1080p | 16 | Frame 397 peaked at 12.97 |
+| 2160p | 0 | Opening 14.57, 24 frames decoded from a 10-bit HLG proof |
+
+The two transition jobs independently produced identical float plate hashes.
+Mean absolute linear RGB difference between frames 911 and 912 was 0.0000062.
+Frames 5471 and 0 matched exactly. The 4K proof validates the video stream
+and decoded timestamps. HDR display review is still outstanding.
+
+The production shutter, sky and mist yield a different meter response from
+the small CPU studies. On the isolated native one-second samples the first
+strike triggered 0.08 stops at 480p and 0.05 at 1080p. The second triggered
+0.34 stops at 480p. These are direct source measurements through the end of
+each sampled second. Review the full response after reframing with the
+complete storm sequence before changing the approved limits.

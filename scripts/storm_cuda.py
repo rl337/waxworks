@@ -22,6 +22,7 @@ class Budget:
 
 
 class StormCuda:
+    hdr_sky = False
     uhd = False
     output_size = (3840, 2160)
     session_size = 2
@@ -91,6 +92,7 @@ class StormCuda:
                 if self.uhd
                 else b""
             )
+            + (b"#define WW_HDR_SKY 1\n" if self.hdr_sky else b"")
             + (b"#define AIR_STUDY 1\n" if self.air_study else b"")
             + (b"#define MIST 1\n" if self.mist else b"")
             + (b"#define MORNING 1\n" if self.morning else b"")
@@ -98,7 +100,12 @@ class StormCuda:
             "storm_volume.c": (root / "storm_volume.c").read_bytes(),
         }
         budget = Budget()
-        if self.uhd:
+        if self.hdr_sky:
+            if not self.uhd or self.stream is None or self.morning or not self.mist:
+                raise ValueError("Float sky requires a local resident production session")
+            # Local child pipe only. The SSH inspection limit is unchanged.
+            budget.max_output_bytes = 4096 + len(keys)*frame_bytes(False,True,True,self.output_size,True)
+        elif self.uhd:
             budget.max_output_bytes = self.session.reply_budget(
                 len(keys), frame_bytes(self.morning, self.mist, True, self.output_size)
             )
@@ -146,11 +153,16 @@ class StormCuda:
                 common["build_inputs"] = getattr(self.stream, "cache_trace", {})
         print(common, flush=True)
         self.results = decode(
-            data, keys, common, self.morning, self.mist, self.uhd, self.output_size
+            data, keys, common, self.morning, self.mist, self.uhd, self.output_size, self.hdr_sky
         )
 
     def __call__(self, grid, lut, block, source, t, samples, coverage, *outputs):
         self.stats, raw = self.results[t]
+        if self.hdr_sky:
+            count=outputs[0].size
+            self.sky_key=np.frombuffer(raw,dtype="<f2",count=count).reshape(outputs[0].shape).astype("f")
+            raw=raw[2*count:]
+            outputs=outputs[1:]
         for x in outputs:
             x[:] = np.frombuffer(raw, dtype="uint8", count=x.size).reshape(x.shape)
             raw = raw[x.nbytes :]
@@ -159,16 +171,16 @@ class StormCuda:
 FRAME_BYTES = 576 * 324 * 3 + 144 * 81 * 4
 
 
-def frame_bytes(morning, mist, uhd, output_size=(3840, 2160)):
+def frame_bytes(morning, mist, uhd, output_size=(3840, 2160), hdr_sky=False):
     """Planar RGB, quarter-scale lighting, optional bow and half-scale air."""
     pixels = output_size[0] * output_size[1] if uhd else 576 * 324
-    return pixels * 3 + pixels // 4 + pixels * (int(mist) + 3 * int(morning))
+    return pixels * (6 if hdr_sky else 3) + pixels // 4 + pixels * (int(mist) + 3 * int(morning))
 
 
 def decode(
-    data, keys, common, morning=False, mist=False, uhd=False, output_size=(3840, 2160)
+    data, keys, common, morning=False, mist=False, uhd=False, output_size=(3840, 2160), hdr_sky=False
 ):
-    size = frame_bytes(morning, mist, uhd, output_size)
+    size = frame_bytes(morning, mist, uhd, output_size, hdr_sky)
     passes = 1 if uhd else 5
     results = {}
     for key in keys:

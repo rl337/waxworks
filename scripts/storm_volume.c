@@ -427,7 +427,12 @@ static WW_DEVICE float beam(const float *grid,const float *p,const Storm *cfg,fl
 #endif
 }
 
-WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t *rgb,int w,int start,int stop,float t,int samples,const float *flash){
+#ifdef WW_HDR_SKY
+typedef float SkySample;
+#else
+typedef uint8_t SkySample;
+#endif
+WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,SkySample *rgb,int w,int start,int stop,float t,int samples,const float *flash){
     WW_PIXEL_LOOP {
         float u=((i+.5f)/w-.5f)*1.62f,v=(.72f-(j+.5f)*16/(9*w))*.91125f;
         float d2=(u-cfg->sun_x)*(u-cfg->sun_x)+(v-cfg->sun_z)*(v-cfg->sun_z);
@@ -523,9 +528,13 @@ WW_KERNEL void sunset(const float *grid,const float *p,const Storm *cfg,uint8_t 
         float direct=cfg->sun_strength*tr*(200*glow+125*glow*glow+1200*disc);
         r+=tr*R+direct;g+=tr*G+direct*.76f;b+=tr*B+direct*.49f;
         int idx=3*(j*w+i);
+#ifdef WW_HDR_SKY
+        rgb[idx]=r; rgb[idx+1]=g; rgb[idx+2]=b;
+#else
         rgb[idx]=255*sat(r/255);
         rgb[idx+1]=255*sat(g/255);
         rgb[idx+2]=255*sat(b/255);
+#endif
     }
 }
 

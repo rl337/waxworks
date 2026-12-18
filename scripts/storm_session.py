@@ -78,7 +78,8 @@ class StormSession:
     def submit(self, entries, defines, shared, records, limit):
         if not 1 <= len(records) <= 8:
             raise ValueError("Invalid storm group")
-        size = self.output_size[0] * self.output_size[1] * 17 // 4
+        hdr = b"#define WW_HDR_SKY 1" in entries.get("inspection_host.cu", b"")
+        size = self.output_size[0] * self.output_size[1] * (29 if hdr else 17) // 4
         if size * len(records) + 4096 > limit:
             raise ValueError("Session exceeds reply budget")
         compiled = 0

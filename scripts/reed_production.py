@@ -31,13 +31,13 @@ def delivery_workers(frames, default):
     return 8 if Discovery().probe(Backend.CUDA).profile == "gb10" else default
 
 
-def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene(),workers=None,output_size=None):
+def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=MeadowScene(),workers=None,output_size=None,hdr_sky=False):
     """Prepare only the requested scenes, keeping the storm pool alive during work."""
     if len(levels) != FRAMES or not frames or any(not 0 <= f < FRAMES for f in frames):
         raise ValueError("Invalid production schedule")
 
     def run(weather):
-        cycle = Cycle(levels, frames, weather,scene=scene,output_size=output_size)
+        cycle = Cycle(levels, frames, weather,scene=scene,output_size=output_size,hdr_sky=hdr_sky)
         from contextlib import ExitStack
 
         from reed_samples import lanes, samples
@@ -56,7 +56,7 @@ def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=M
             return work(cycle)
 
     if (
-        min(frames) < GROWTH
+        hdr_sky or min(frames) < GROWTH
         or max(frames) >= BLEND
         or (
             any(WIDE <= f < VISITS for f in frames)
@@ -64,6 +64,8 @@ def with_cycle(levels, frames, work, *, session_size=2, local_cuda=False,scene=M
         )
     ):
         options = {} if output_size is None else dict(output_size=output_size)
+        if hdr_sky:
+            options["hdr_sky"] = True
         return with_weather(run, session_size=session_size, local_cuda=local_cuda, **options)
     return run(None)
 
@@ -81,9 +83,10 @@ def visit_board(size,scene=MeadowScene()):
 
 
 class Cycle:
-    def __init__(self, levels, frames, weather,*,scene=MeadowScene(),output_size=None):
+    def __init__(self, levels, frames, weather,*,scene=MeadowScene(),output_size=None,hdr_sky=False):
         size = output_size or SIZE
         self.levels = tuple(levels)
+        self.hdr_sky = hdr_sky
         self.weather = weather
         self.stats = {}
         self.inputs = {}
@@ -91,12 +94,21 @@ class Cycle:
         if any(WIDE <= f < VISITS for f in frames):
             from bench_take import Take
 
-            path = ROOT / STORM_PLATE
-            if not path.exists():
-                ROOT.mkdir(parents=True, exist_ok=True)
-                weather([911 / FPS], lambda _, rgb: still(911, rgb))
-            self.inputs["plate_sha256"] = sha256(path.read_bytes()).hexdigest()
-            self.take = Take(plate_factory=plate, size=size, ss=2,scene=scene)
+            if hdr_sky:
+                # Recreate the transition plate at native precision and resolution.
+                key = []
+                weather([911 / FPS], lambda _, rgb: key.append(rgb))
+                if len(key) != 1 or key[0].dtype.kind != "f":
+                    raise ValueError("Missing float transition plate")
+                self.inputs["plate_sha256"] = sha256(key[0].tobytes()).hexdigest()
+                self.take = Take(plate_factory=lambda: key,size=size,ss=2,scene=scene,linear_output=True)
+            else:
+                path = ROOT / STORM_PLATE
+                if not path.exists():
+                    ROOT.mkdir(parents=True, exist_ok=True)
+                    weather([911 / FPS], lambda _, rgb: still(911, rgb))
+                self.inputs["plate_sha256"] = sha256(path.read_bytes()).hexdigest()
+                self.take = Take(plate_factory=plate, size=size, ss=2,scene=scene)
             # The exact float64 implementation is the delivery path. Compile
             # once for the whole growth section, including arbitrary seeks.
             # Explicit device trials replace this binding within their own cycle.
