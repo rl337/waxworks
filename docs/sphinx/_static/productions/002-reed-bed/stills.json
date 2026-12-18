@@ -1,0 +1,57 @@
+{
+  "creator": "Richard Lee / Waxworks",
+  "license": "CC-BY-4.0",
+  "edition": "2026-12-15 UHD draft",
+  "fps": 24,
+  "frames": [
+    {
+      "frame": 384,
+      "image": "000384.jpg",
+      "source_segment": "take-016.mp4",
+      "source_sha256": "75651aa80c09186966fdca34778d998101e32cbb4cf5e1445827f9e391307536",
+      "sha256": "c8a85831c83750b82350793e9410c8bf67e836be8e2e57424a4739051b907c91"
+    },
+    {
+      "frame": 1200,
+      "image": "001200.jpg",
+      "source_segment": "take-050.mp4",
+      "source_sha256": "18c6374d6012722f083917884825dba9aa714891fadd762e492d27578fec4b13",
+      "sha256": "312458d8ed51b24a56e8fc6bbe4babefcc14b9a682bdda3a3ef1106a9d7e54ec"
+    },
+    {
+      "frame": 2856,
+      "image": "002856.jpg",
+      "source_segment": "take-119.mp4",
+      "source_sha256": "c90793d01e55f4276d7aa2bb57b9ddfb1aef7fc53ca72ea1d92274f0aa5e38a4",
+      "sha256": "35b0c5f7878595c36613d9fcbd8cca79aec0353cad03b7536931d8a9074eb755"
+    },
+    {
+      "frame": 3480,
+      "image": "003480.jpg",
+      "source_segment": "take-145.mp4",
+      "source_sha256": "2ad8fae0d02deb7f8beabf9f8c102c3d82a16ed8ccee813985227fca8815ac1d",
+      "sha256": "7d1856fa9fa3f8eca8e50af0814cb05f0c9bf52bc94072dbd2ae2827eac29cbe"
+    },
+    {
+      "frame": 4824,
+      "image": "004824.jpg",
+      "source_segment": "take-201.mp4",
+      "source_sha256": "ba8cdb159d4a5dad4e27465e21cea72b9eba5687fc40948731c762713c4a827f",
+      "sha256": "01ea08dd5075b9b4836accd5b8a581a3d57e4db48c19b489321dd4b3a50f1446"
+    },
+    {
+      "frame": 5088,
+      "image": "005088.jpg",
+      "source_segment": "take-212.mp4",
+      "source_sha256": "49148006e5f1f57eca1ee1efec3f99bc8338d5d7db040e9271b3921225fbae79",
+      "sha256": "15c6204cc25165a70becc6b191e01daa828a596f5ae8ba1b3fb88d7c958d67c1"
+    },
+    {
+      "frame": 5376,
+      "image": "005376.jpg",
+      "source_segment": "take-224.mp4",
+      "source_sha256": "1caf6b707567ceabfbc256a3fd00bdae2008f5c2313f94d607ff6fb5420f03e1",
+      "sha256": "95ec022584fc6080246c6e8105e237cc7dafc0c2d59fa9b1c0e9445e2a6cb493"
+    }
+  ]
+}

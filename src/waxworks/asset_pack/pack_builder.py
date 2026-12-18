@@ -74,6 +74,7 @@ class AssetPackBuilder:
         content['sources/container-look.json'] = _json(source_look)
         resources = files('waxworks')
         source_modules = [
+            'models/exhibition.py', 'models/containers/weathering.py', 'models/detail.py','models/lathe_profile.py',
             'models/containers/parameters.py', 'models/base.py', 'models/containers/container.py', 'models/containers/components.py', 'models/containers/__init__.py', 'models/__init__.py','assets/container_catalog.py', 'assets/container_look.py',
                           'mesh_preview/container_mesh.py', 'asset_pack/glb_export.py',
                           'asset_pack/pack_builder.py', 'asset_pack/material_bake.py', 'mesh_preview/material_renderer.js']
@@ -87,13 +88,17 @@ class AssetPackBuilder:
                   'changes': 'Original procedural mesh generation; GLB axes converted from Z up to Y up.'}
         entries = []
         for shape in container_shapes():
+            exhibit = getattr(shape.model_class, "__exhibit__", None)
+            if exhibit is None or "containers" not in exhibit.packs:
+                continue
+            description = exhibit.describe(shape)
             definition = shape.definition()
             parameters = {p.name: p.default for p in definition.parameters}
             meshes = shape.model(parameters).mesh(segments)
             name = f'meshes/{shape.key}.glb'
             content[name] = encode_glb(meshes, bound, {**credit, 'asset_id': shape.asset_id}, textures=[{'texture_id': t.texture_id, 'parameters': t.bind()} for t in look.textures])
             content[f'sources/{shape.key}.json'] = _json({
-                'definition': definition.to_dict(), 'shape': {**asdict(shape), 'model_class': shape.model_class.__name__}, 'parameters': parameters})
+                'inspection': description, 'definition': definition.to_dict(), 'shape': {**asdict(shape), 'model_class': shape.model_class.__name__}, 'parameters': parameters})
             if include_obj:
                 content[f'obj/{shape.key}.obj'] = obj_text(meshes).encode()
             entries.append({'id': shape.asset_id, 'label': shape.label, 'file': name,

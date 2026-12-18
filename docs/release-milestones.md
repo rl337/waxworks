@@ -33,10 +33,13 @@ RF-01–03 are not fully closed by adding recovery alone.
 
 ## 2. Living environments
 
-**Demonstration:** *Reed Bed*, approximately three minutes moving from a calm,
-backlit river margin through gusts and rain, then into a wet settling environment.
-Include close vegetation, droplets on porous and nonporous materials, airborne
-leaves and wider wind patterns. The title is provisional.
+[Story sequence, render experiments and production gates](living-environments.md)
+
+**Demonstration:** *Reed Bed* (working title), one 3–4 minute camera move.
+The [4:00 treatment](living-environments.md) travels from a dry plain through
+a storm, one drop's impact, mass germination, a flowering meadow and many
+pollinators. Follow one flower through seed release and pull back to match
+the opening landscape with a field of dry plants.
 
 **Groundwork now:** immutable weather keys, seeded spatial gusts, seekable wind/rain/
 cloud state, analytic rainfall accumulation and versioned cache dependencies.
@@ -45,14 +48,12 @@ by the scene author. Consumers share the timeline rather than separate clocks.
 
 **Next build sequence:**
 
-1. Bind the weather field into production scene export; compare existing authored
-   motion before changing the approved film.
-2. Derive leaf, grass and debris response from shared weather with different drag
-   and stiffness. Ray-visible positions must match raster positions at shutter time.
-3. Add instanced geometry/update policies, then measured refit versus rebuild.
-4. Add absorption, saturation, runoff and drying responses per material; rainfall
-   accumulation alone is not surface wetness. Invalidate affected surface/lighting
-   caches without invalidating unrelated static geometry.
+1. Match the stubble-covered, blooming and dry landscapes at wide scale.
+2. Track three storms across the bench. Keep the accumulated water
+   through the dawn zoom and follow the receding edge into emergence.
+3. Test the time cues, mass growth and real-time pollinator handoffs.
+4. Follow one visited flower through capsule opening and seed contact
+   in time-lapse. Verify the final pullback and inspect the silent cut.
 5. Build the production, request the matching Submediant handoff, capture a card
    with stills/experiments and run the same recovery/delivery gates as milestone 1.
 

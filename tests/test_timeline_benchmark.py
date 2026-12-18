@@ -91,7 +91,7 @@ def test_one_scene_one_renderer_two_schedules(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "ident,frames", [("first-light", [0]), ("riverbed-resonance", [103, 0])]
+    "ident,frames", [("first-light", [0]), ("riverbed-resonance", [103, 0]), ("reed-bed", [5471, 0])]
 )
 def test_project_worker_and_quality_match_between_modes(ident, frames):
     from waxworks.di import ProjectConfigs, TimelineRenderer

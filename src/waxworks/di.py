@@ -15,6 +15,7 @@ import sys
 import threading
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import Protocol
 
 from mechaharness.config import Settings
 from mechaharness.core.access import GraphEscalate, GraphExecute
@@ -63,6 +64,8 @@ from waxworks.rendering.backends import (
     InspectionDefaults,
     LocalExecution,
 )
+from waxworks.rendering.coverage import CudaCoverage
+from waxworks.rendering.cuda_session import CudaSession
 from waxworks.rendering.devices import (
     Backend,
     Discovery,
@@ -89,6 +92,8 @@ from waxworks.rendering.ray_query import (
     Traversal,
 )
 from waxworks.rendering.render_contract import Renderer, RenderService
+from waxworks.rendering.resident import ResidentGeometry
+from waxworks.rendering.temporal import TemporalCompiler
 from waxworks.repository_tasks import RepositoryTasks
 
 
@@ -193,6 +198,22 @@ class WaxworksConfig(SettingsConfig):
     def get_nvidia_adapter_class(self) -> type[NvidiaAdapter]:
         """Bind the CUDA and OptiX inspection adapter."""
         return NvidiaExecution
+
+    def get_cuda_session_class(self) -> type[CudaSession]:
+        """Choose grouping for bounded batches of production shutter samples."""
+        return CudaSession
+
+    def get_temporal_compiler_class(self) -> type[TemporalCompiler]:
+        """Select the local temporal surface compiler."""
+        return TemporalCompiler
+
+    def get_resident_geometry_class(self) -> type[ResidentGeometry]:
+        """Select the opt-in device geometry trial."""
+        return ResidentGeometry
+
+    def get_cuda_coverage_class(self) -> type[CudaCoverage]:
+        """Choose the experimental projected triangle coverage worker."""
+        return CudaCoverage
 
     def get_job_transport_class(self) -> type[JobTransport]:
         """Select the transport for explicitly requested NVIDIA jobs."""
@@ -320,6 +341,10 @@ class WaxworksConfig(SettingsConfig):
         self.register(NvidiaPolicies, NvidiaPolicies)
         self.register(Discovery, self.get_discovery_class())
         self.register(JobTransport, self.get_job_transport_class())
+        self.register(TemporalCompiler, self.get_temporal_compiler_class())
+        self.register(ResidentGeometry, self.get_resident_geometry_class())
+        self.register(CudaCoverage, self.get_cuda_coverage_class())
+        self.register(CudaSession, self.get_cuda_session_class())
         self.register(OpticalExecution, self.get_optical_execution_class())
         self.register(NvidiaAdapter, self.get_nvidia_adapter_class())
         self.register(Execution, self.get_execution_class())
@@ -343,6 +368,26 @@ class WaxworksConfig(SettingsConfig):
         self.register(FrameActions, self.get_frame_actions_class())
 
 
+class PreviewCancellation(Protocol):
+    """Cooperative cancellation shared by local and remote workers."""
+
+    def is_set(self) -> bool:
+        """Return true when foreground work or a change of selection interrupts a batch."""
+        ...
+
+
+class IdlePreview(Protocol):
+    """Optional batch interface for a production with preview support."""
+
+    def next_height(self) -> int | None:
+        """Return 480 or 1080 for the next gap, or None when complete."""
+        ...
+
+    def render_batch(self, priority: PreviewCancellation) -> None:
+        """Render one bounded batch and publish only while the source is current."""
+        ...
+
+
 class TimelineRenderer(ABC):
     """Project-specific production entry point for the local frame watcher.
 
@@ -351,9 +396,33 @@ class TimelineRenderer(ABC):
     normal Renderer without advertising a timeline.
     """
 
-    frame_count: int
     project_id: str
-    manager: ProductionManager
+
+    def __init__(self, manager: ProductionManager):
+        self.manager = manager
+
+    @property
+    def frame_count(self) -> int:
+        """Read the authored duration and frame rate. Reject fractional frame extents."""
+        from fractions import Fraction
+
+        data = self.manager.get(self.project_id)["manifest"]
+        if data["kind"] == "still":
+            return 1
+        if "duration_seconds" not in data or "frame_rate" not in data:
+            raise ValueError("Timeline needs duration_seconds and frame_rate")
+        count = Fraction(str(data["duration_seconds"])) * Fraction(str(data["frame_rate"]))
+        if count.denominator != 1:
+            raise ValueError("Timeline must contain a whole number of frames")
+        return int(count)
+
+    def idle_preview(self) -> IdlePreview | None:
+        """Return an optional local preview adapter for a trusted active timeline.
+
+        next_height() reports 480, 1080 or None when complete. render_batch(stop)
+        renders one bounded batch, polling stop.is_set() before publishing.
+        """
+        return None
 
     @abstractmethod
     def command(self) -> tuple[Path, list[str]]:
@@ -366,10 +435,11 @@ class TimelineRenderer(ABC):
         cheaper scene, camera or shader for timings. Preserve absolute indices
         and isolate measured outputs from delivery and resume checkpoints.
         """
+        count = self.frame_count
         if not frames or len(set(frames)) != len(frames) or any(
-            type(f) is not int or not 0 <= f < self.frame_count for f in frames
+            type(f) is not int or not 0 <= f < count for f in frames
         ):
-            raise ValueError(f"Expected distinct frames in 0..{self.frame_count - 1}")
+            raise ValueError(f"Expected distinct frames in 0..{count - 1}")
         folder = "benchmarks" if benchmark else "renders"
         output = self.manager.build_path(self.project_id, f"{folder}/{job}")
         script, settings = self.command()
@@ -468,6 +538,7 @@ class ProjectConfigs(ProjectInjectionStatus):
                 "injectable": True,
                 "renderer": config.get_renderer_class().__name__,
                 "timeline_renderer": timeline.__name__ if timeline else None,
+                "preview_capable": bool(timeline and timeline.idle_preview is not TimelineRenderer.idle_preview),
             }
         except (Exception, SystemExit) as exc:
             return {"injectable": False, "injection_error": f"{type(exc).__name__}: {exc}"}

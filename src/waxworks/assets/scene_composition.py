@@ -5,15 +5,17 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 from waxworks.assets.archive_guard import assert_catalog_id_allowed
 from waxworks.assets.compile_error import AssetCompileError
+from waxworks.models.exhibition import Dependency, Exhibit
 
 _SCENE_ID = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 _PLACEMENT_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class Placement:
     """One instance in a scene. Location is the asset origin in meters, Z up."""
@@ -69,6 +71,7 @@ class Placement:
         )
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class SceneComposition:
     """Named arrangement of asset instances. It does not embed mesh bytes."""
@@ -76,7 +79,7 @@ class SceneComposition:
     scene_id: str
     label: str
     summary: str
-    placements: tuple[Placement, ...]
+    placements: Annotated[tuple[Placement, ...], Dependency("Configured scene placements")]
 
     def __post_init__(self) -> None:
         if not isinstance(self.scene_id, str) or _SCENE_ID.fullmatch(self.scene_id) is None:

@@ -9,10 +9,12 @@ from typing import Any
 
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.vocabulary import PRIMITIVES
+from waxworks.models.exhibition import Exhibit
 
 _PART_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class PartSpec:
     """A primitive in asset-local space. Origin is the ground center, Z up.

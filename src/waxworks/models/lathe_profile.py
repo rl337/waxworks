@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from waxworks.models.exhibition import Exhibit
+
 
 class RadialProfile(Protocol):
     """Normalized height to normalized radius and derivative dr/dz."""
@@ -12,6 +14,7 @@ class RadialProfile(Protocol):
         ...
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class BezierProfile:
     """Cubic Bézier radius spans with linear height parameterization.

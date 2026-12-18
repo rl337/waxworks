@@ -45,6 +45,25 @@ class AssetActions:
         """Compile typed/JSON source inputs into a manifest; invalid inputs raise AssetCompileError."""
         return compile_foundry_request(self.catalog, request)
 
+    def bumblebee(self, **overrides):
+        """Bind a reusable detailed bee without loading the renderer."""
+        from waxworks.assets.asset_instance import resolve_instance
+        from waxworks.environment.bumblebee import Bumblebee
+
+        return Bumblebee(resolve_instance(self.catalog.asset("waxworks.bumblebee"), overrides))
+
+    def export_bee(self, output: Path, overrides: dict, *, pose=None) -> Path:
+        """Write a named, coloured, static GLB using a validated Bombus definition."""
+        from waxworks.asset_pack.bee_glb import encode_bee
+        from waxworks.environment.bumblebee import BeePose
+        from waxworks.production.checkpoints import atomic_bytes
+
+        if output.suffix.lower() != ".glb":
+            raise ValueError("Expected a .glb destination")
+        data = encode_bee(self.bumblebee(**overrides), pose or BeePose())
+        atomic_bytes(output, data)
+        return output
+
     def preview(self, output: Path, segments: int = 64) -> Path:
         """Write an offline mesh viewer and OBJs; invalid dimensions raise ValueError."""
         return self.webgl.preview(self.catalog, output, segments)

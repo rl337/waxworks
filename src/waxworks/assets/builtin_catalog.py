@@ -20,10 +20,11 @@ from waxworks.assets.scene_composition import Placement, SceneComposition
 
 def builtin_catalog() -> AssetCatalog:
     """Return the foundry's curated asset and scene catalog."""
+    from waxworks.assets.bumblebee_definition import bumblebee_definition
     from waxworks.assets.container_catalog import container_scene, container_shapes
 
     return AssetCatalog(
-        assets=(desk_lamp_definition(), crate_definition(), *MINIMALIST_OFFICE_ASSETS,
+        assets=(desk_lamp_definition(), crate_definition(), *MINIMALIST_OFFICE_ASSETS, bumblebee_definition(),
                 *(shape.definition() for shape in container_shapes())),
         scenes=(lamp_pair_scene(), minimalist_office_scene(), container_scene()),
     )

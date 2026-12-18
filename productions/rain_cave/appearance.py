@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import hashlib
 from grasses import GrassMesh
+from waxworks.models.exhibition import Exhibit
 
 @dataclass(frozen=True)
 class Surface:
@@ -11,6 +12,7 @@ class Surface:
     kind: float
     exposure: float=1.
 
+@Exhibit(productions=("riverbed-resonance",), packs=("riverbed-resonance",), finish_roles=("amber", "green", "clear"))
 class SceneSurfaces:
     def resolve(self,mesh):
         if isinstance(mesh,GrassMesh):return Surface(mesh.spec.colour,.9+.08*(1-mesh.spec.vitality),0,7)

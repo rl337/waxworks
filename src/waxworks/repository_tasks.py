@@ -47,7 +47,10 @@ class RepositoryTasks:
         errors.extend(actions["check"](root))
         return {"valid": not errors, "errors": errors}
 
-    def gallery(self, root: Path, output: Path) -> set[str]:
+    def gallery(self, root: Path, output: Path, *, build=None) -> set[str]:
         """Build the real public object/material gallery in an explicit output directory."""
         module = runpy.run_path(str(root / "scripts/build_gallery.py"))
+        if build is not None:
+            from scripts.gallery_builds import build_selection
+            return build_selection(root, output, build)
         return module["build_gallery"](output)

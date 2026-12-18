@@ -66,3 +66,22 @@ Keep private sources and masters outside the published tree. Generate QR assets
 for the canonical production URL, preserve the quiet zone, and keep the logo
 separate. Validate the live destination and scan a final encoded frame before
 distributing the video; local Sphinx success does not prove deployment.
+
+For GAL-13 and PACK-18 inspect stock pydoc on new and changed object families.
+Describe owned fields with Dependency, compatibility with applies_to, controls
+with units and sample values, and inherited views and pack membership. Include
+a deterministic example using actual configured objects. Update the Sphinx API
+and both reference inventories. Run tests/test_exhibit_dependencies.py and
+the complete checks. An internal component still needs a documented decision.
+
+
+For GAL-03–08, verify each public placement against the production source.
+Declare gallery membership, actual dependencies and compatible alternatives
+separately. Test reverse links, static poses and opt-in loops. Only released
+works get a positive gallery_release_order. Verify intersecting filters and
+twelve-card pages, including a selection without optional artwork.
+
+
+Declare interchangeable production finishes with Exhibit.finish_roles.
+Keep optional previews out of dependency closure, test both view and pose
+retention, and label procedural texture channels with physical dimensions.

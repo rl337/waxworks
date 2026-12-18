@@ -34,8 +34,48 @@ class ProjectsList(_ProjectAction):
     def get_description(cls):
         return "List production IDs, locations and registration state"
 
+    @classmethod
+    def add_args(cls, parser):
+        parser.add_argument(
+            "--active", action="store_true", help="Only active managed productions"
+        )
+
     def action(self, manager):
-        return manager.list(), 0
+        return (manager.list(active=True) if self.args.active else manager.list()), 0
+
+
+class ProjectsActivate(_ProjectAction):
+    """Select a trusted production for idle previews."""
+
+    @classmethod
+    def get_name(cls):
+        return "activate"
+
+    @classmethod
+    def get_description(cls):
+        return "Enable idle previews for a trusted production"
+
+    @classmethod
+    def add_args(cls, parser):
+        parser.add_argument("id")
+
+    def action(self, manager):
+        return manager.set_active(self.args.id, True), 0
+
+
+class ProjectsDeactivate(ProjectsActivate):
+    """Stop scheduling previews and preserve cached frames."""
+
+    @classmethod
+    def get_name(cls):
+        return "deactivate"
+
+    @classmethod
+    def get_description(cls):
+        return "Suspend previews without clearing cache"
+
+    def action(self, manager):
+        return manager.set_active(self.args.id, False), 0
 
 
 class ProjectsStatus(_ProjectAction):
@@ -47,7 +87,9 @@ class ProjectsStatus(_ProjectAction):
 
     @classmethod
     def get_description(cls):
-        return "Check pyiv injection for one or all trusted projects (loads Python code)"
+        return (
+            "Check pyiv injection for one or all trusted projects (loads Python code)"
+        )
 
     @classmethod
     def add_args(cls, parser):
@@ -117,6 +159,9 @@ class ProjectsInit(_ProjectAction):
     @classmethod
     def add_args(cls, parser: argparse.ArgumentParser):
         parser.add_argument("id")
+        parser.add_argument(
+            "--kind", choices=["study", "still", "film"], default="study"
+        )
         parser.add_argument("--title", required=True)
         parser.add_argument("--author", required=True)
         parser.add_argument(
@@ -125,7 +170,11 @@ class ProjectsInit(_ProjectAction):
 
     def action(self, manager):
         return manager.init(
-            self.args.id, self.args.title, self.args.author, self.args.visibility
+            self.args.id,
+            self.args.title,
+            self.args.author,
+            self.args.visibility,
+            self.args.kind,
         ), 0
 
 
@@ -289,6 +338,8 @@ class ProjectsCommand(Command):
         """Return the explicitly registered management actions."""
         return [
             ProjectsList,
+            ProjectsActivate,
+            ProjectsDeactivate,
             ProjectsStatus,
             ProjectsShow,
             ProjectsValidate,

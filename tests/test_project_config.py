@@ -159,3 +159,19 @@ def test_default_project_dirs_are_workspace_relative_and_additive(
         [str(public), str(private)],
         [str(public), str(private), str(extra)],
     ]
+
+
+def test_public_clock_and_preview_capabilities(monkeypatch):
+    from waxworks.di import TimelineRenderer
+
+    monkeypatch.delenv("WAXWORKS_SPARK_HOST", raising=False)
+    configs = build_injector().inject(ProjectConfigs)
+    for ident, count, preview in (("first-light", 1, False), ("riverbed-resonance", 5184, False),
+                                  ("reed-bed", 5472, True)):
+        assert configs.status(ident)["preview_capable"] is preview
+        timeline = configs.injector(ident).inject(TimelineRenderer)
+        assert timeline.frame_count == count
+        if preview:
+            assert timeline.spark_host is None
+            with pytest.raises(ValueError, match="WAXWORKS_SPARK_HOST"):
+                timeline.idle_preview()

@@ -125,3 +125,28 @@ def test_rendered_sound_stays_out_of_public_sources(tmp_path, name):
     assert actions.validate("film", strict=True)["valid"]
     (actions.source("film") / "scores" / name).write_bytes(b"rendered")
     assert not actions.validate("film")["valid"]
+
+
+def test_scoped_production_paths(tmp_path):
+    actions = build_injector(WaxworksConfig(workspace=tmp_path)).inject(ProjectActions)
+    actions.init("film", "Film", "Artist")
+    root = actions.source("film")
+    doc = root / "production.json"
+    data = json.loads(doc.read_text())
+    data["paths"]["notes"] = "$project/notes"
+    doc.write_text(json.dumps(data))
+    assert actions.validate("film")["valid"]
+    output = actions.build_path("film", "$build/stills/a.jpg")
+    assert output == tmp_path / "build/productions/film/stills/a.jpg"
+    actions.move("film", "public", apply=True)
+    assert actions.source("film", "$project/notes") == tmp_path / "productions/film/notes"
+    assert actions.build_path("film", "$build/stills/a.jpg") == output
+    for bad in ("$project/a", "$HOME/a", "$build/../a", "$build//a", "~/a", "C:/a", "/a", "$build/$project/a"):
+        with pytest.raises(ValueError):
+            actions.build_path("film", bad)
+    with pytest.raises(ValueError):
+        actions.source("film", "$build/notes")
+    output.parent.parent.mkdir(parents=True)
+    output.parent.symlink_to(tmp_path)
+    with pytest.raises(ValueError):
+        actions.build_path("film", "$build/stills/a.jpg")

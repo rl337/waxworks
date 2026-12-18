@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 from contextlib import contextmanager
@@ -16,7 +17,8 @@ from waxworks.production.handoff_model import (
     Handoff,
     relative_path,
 )
-from waxworks.production.manager import ProductionManager, _safe
+from waxworks.production.manager import ProductionManager
+from waxworks.production.project import _safe, _scoped_path
 
 _METADATA_LIMIT = 8_000_000
 _PAYLOAD_LIMIT = 4 * 1024**3
@@ -55,6 +57,31 @@ def _file(root: Path, relative: str) -> Path:
     if not path.is_file() or path.stat().st_size > _PAYLOAD_LIMIT:
         raise ValueError("Missing, special or oversized artifact payload")
     return path
+
+
+def _portable_json(value):
+    """Reject host filesystem locators in new authored JSON, including map keys."""
+    from waxworks.production.project import relative_path as local_path
+
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _portable_json(key)
+            _portable_json(item)
+    elif isinstance(value, list):
+        for item in value:
+            _portable_json(item)
+    elif isinstance(value, str):
+        if value.startswith(("https://", "http://")):
+            return
+        if value.startswith(("$project/", "$build/")):
+            local_path(value.split("/", 1)[1])
+        elif (
+            value.startswith(("/", "~/", "$", "file:"))
+            or "\\" in value
+            or re.match(r"^[A-Za-z]:[/\\]", value)
+            or ".." in value.split("/")
+        ):
+            raise ValueError("Non-portable path in authored JSON")
 
 
 def _merge(nodes: dict, graph: Handoff) -> None:
@@ -331,10 +358,10 @@ class ProductionHandoffs:
                 raise ValueError("Unknown source storage")
             if role.lower() in {"reference", "reference-media", "downloaded-reference"}:
                 raise ValueError("Downloaded references are not authored artifacts")
-            path = _file(
-                root if storage == "project" else self.manager.workspace.root / "build",
-                source,
-            )
+            parent = root if storage == "project" else self.manager.build_path(ident)
+            path = _file(parent, _scoped_path(source, storage))
+            if path.suffix.lower() == ".json" or format.split(";")[0] == "application/json":
+                _portable_json(json.loads(_bytes(path)))
             nodes, _, _ = self._load(root)
             key = ArtifactKey("waxworks", ident, edition, artifact_id, _hash(path))
             if key.identity in nodes:

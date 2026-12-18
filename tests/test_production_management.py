@@ -421,3 +421,46 @@ def test_invalid_reference_metadata_is_rejected(manager, field, value):
                            'purpose': 'Shape study', field: value}]
     with pytest.raises(ValueError):
         ProductionManifest.parse(data)
+
+
+def test_active_selection(workspace, manager, capsys):
+    class LocalConfig(WaxworksConfig):
+        def get_production_workspace(self):
+            return workspace
+
+    def projects(*args):
+        assert main(["projects", *args], config=LocalConfig()) == 0
+        return json.loads(capsys.readouterr().out)
+
+    for kind in ("film", "study", "still"):
+        projects("init", kind, "--kind", kind, "--title", kind, "--author", "Artist")
+    assert [r["id"] for r in projects("list", "--active")] == ["film"]
+    projects("deactivate", "film")
+    assert not projects("list", "--active")
+    projects("activate", "study")
+    assert [r["id"] for r in projects("list", "--active")] == ["study"]
+    change(manager, "study", lambda d: d.update(status="complete"))
+    assert not projects("list", "--active")
+    with pytest.raises(ValueError):
+        manager.set_active("study", True)
+    change(manager, "still", lambda d: d.update(active="yes"))
+    assert any(r["state"] == "invalid" for r in projects("list"))
+
+
+def test_shot_subject_is_required_without_portrait_crop(manager):
+    project = manager.create("subjects", "Subjects", "Artist", kind="film")
+    path = Path(project["path"]) / "shot-framing.json"
+    assert not manager.validate("subjects")["errors"]
+    change(manager, "subjects", lambda d: d.update(duration_seconds=2, frame_rate=24))
+    assert manager.validate("subjects")["errors"]
+    for shot in ({}, {"subject": "   "}, {"subject": None}, {"subject": "TBD"}):
+        path.write_text(json.dumps({"shots": [{"start_frame": 0, **shot}]}))
+        assert "subject" in str(manager.validate("subjects")["errors"])
+    path.write_text(
+        json.dumps({"shots": [{"start_frame": 0, "subject": "Light through rain"}]})
+    )
+    assert not manager.validate("subjects")["errors"]
+    (path.parent / "timing.json").write_text(
+        '{"sections":[{"start_frame":0},{"start_frame":24}]}'
+    )
+    assert manager.validate("subjects")["errors"]

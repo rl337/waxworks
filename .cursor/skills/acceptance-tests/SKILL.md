@@ -45,3 +45,8 @@ success, or exposing a test-only workflow. Every implemented story outcome needs
 an analogous real action; list planned outcomes without placeholder methods.
 Update action-to-story coverage and test the same Config binding through both
 CLI and programmatic callers. Terminal formatting belongs only to CLI adapters.
+
+For PACK-18 and GAL-13 exercise annotation discovery through public build
+actions. Assert actual required files and omitted compatible alternatives.
+Cover nested/shared bindings, absent optional members, cycles with later siblings and rejection
+of missing metadata on concrete objects. Compare stock pydoc with the output.

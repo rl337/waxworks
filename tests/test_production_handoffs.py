@@ -273,3 +273,19 @@ def test_failed_commit_never_exposes_a_receipt(actions, tmp_path, monkeypatch):
     assert not list(actions.source("film").glob(".handoff-*"))
     actions.handoff_consume("film", descriptor, root, review["sha256"])
     assert actions.handoff_inspect("film")["verified_payloads"] == 1
+
+
+@pytest.mark.acceptance
+def test_no_local_paths_in_authored_json(actions):
+    source = actions.build_path("film", "$build/cues.json")
+    source.parent.mkdir(parents=True, exist_ok=True)
+    def record():
+        actions.artifact_record("film", "$build/cues.json", "score-v1", "cues",
+                                "cues", "application/json", storage="build")
+    for bad in ("/Users/editor/clip", "C:/local/clip", "../outside", "$HOME/path", "$build/../secret"):
+        source.write_text(json.dumps({"sources": [{bad: "digest"}]}))
+        with pytest.raises(ValueError):
+            record()
+    source.write_text(json.dumps({"sources": {"$project/notes/a": "digest"}}))
+    record()
+    assert actions.handoff_inspect("film")["valid"]

@@ -69,9 +69,35 @@ def thumbnail(meshes, *, checkerboard=False):
 
 def build_gallery(source: Path):
     """Represent every public catalog definition, explicitly labelling blockouts."""
+    from scripts.gallery_builds import members
+    from scripts.gallery_decals import write_decals
+    from scripts.gallery_inspection import write_inspection
+    from scripts.gallery_plants import plant_cards
+    from waxworks.actions import AssetActions
+    from waxworks.assets.container_catalog import container_shapes
+    from waxworks.di import build_injector
+    from waxworks.production.manager import ProductionManager
+
     catalog = builtin_catalog()
     target = source / "gallery-static" / "gallery-media"
     target.mkdir(parents=True)
+    host = build_injector()
+    entries=list(members(host.inject(ProductionManager)))
+    from scripts.gallery_library import write_library
+
+    manager=host.inject(ProductionManager)
+    projects={g.split(":")[1] for _,groups,_ in entries for g in groups if g.startswith("production:")}
+    manifests={name:manager.get(name)["manifest"] for name in projects}
+    releases=[(m["gallery_release_order"],"production:"+name) for name,m in manifests.items() if "gallery_release_order" in m and m["status"]=="complete" and m["publication"]["reviewed"]]
+    default=max(releases,default=(0,""))[1]
+    statuses={"production:"+name:"status:"+m["status"] for name,m in manifests.items()}
+    def status(groups):
+        return next((statuses[g] for g in groups if g in statuses),"status:study")
+    entries=[(key,(*groups,status(groups)),obj) for key,groups,obj in entries]
+    memberships={key:html.escape(" ".join(groups)) for key,groups,_ in entries}
+    options="".join(f'<option value="{html.escape(name)}">{html.escape(name.replace(":", " · "))}</option>' for name in sorted({g for _,groups,_ in entries for g in groups}|{"status:blockout","collection:stills"}))
+    filters=Path(__file__).with_name("gallery_filter.html").read_text().replace("@default@",default).replace("@options@",options).replace("\n","\n   ").rstrip()
+    bee = host.inject(AssetActions).export_bee(target / "bumblebee.glb", {})
     page = write_container_preview(catalog, target / "containers")
     data = json.loads((page.parent / "container_meshes.json").read_text())
     build_material_gallery(source, data["look"])
@@ -80,6 +106,9 @@ def build_gallery(source: Path):
         s["material_name"]: [s["parameters"][f"base_{c}"] ** (1 / 2.2) for c in "rgb"]
         for s in data["look"]["shaders"]
     }
+    exhibited = {shape.asset_id:shape for shape in container_shapes()
+                 if getattr(shape.model_class, "__exhibit__", None) and shape.model_class.__exhibit__.gallery}
+    choices = write_decals(target.parent / "decals", exhibited.values(), host.inject(ProductionManager))
     cards = []
     for asset in catalog.assets:
         key = asset.asset_id.split(".")[-1]
@@ -134,12 +163,93 @@ def build_gallery(source: Path):
                 )
             status = "Part-bounds blockout · detailed mesh pending"
             link = ""
+        if asset.asset_id in exhibited:
+            shape = exhibited[asset.asset_id]
+            write_inspection(shape, target, choices[shape.key])
+            link += f'<p><a href="objects/{key}.html">Parameters and studies →</a></p>'
         (target / f"{key}.svg").write_text(thumbnail(meshes))
         cards.append(
-            f'<article><img src="gallery-media/{key}.svg" alt="{html.escape(asset.label)} — {status}" loading="lazy"/><h3>{html.escape(asset.label)}</h3><p class="status">{status}</p><p>{html.escape(asset.summary)}</p>{link}<p><a href="gallery-media/{key}.json">Construction definition</a></p></article>'
+            f'<article data-builds="{memberships.get(asset.asset_id,"status:blockout")}"><img src="gallery-media/{key}.svg" alt="{html.escape(asset.label)} — {status}" loading="lazy"/><h3>{html.escape(asset.label)}</h3><p class="status">{status}</p><p>{html.escape(asset.summary)}</p>{link}<p><a href="gallery-media/{key}.json">Construction definition</a></p></article>'
         )
     style = "<style>.ww-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}.ww-gallery article{padding:14px;border:1px solid #cbd5dc;border-radius:16px;background:#f5f8fa}.ww-gallery img{width:100%;border-radius:12px}.ww-gallery h3{margin:12px 0 6px}.ww-gallery .status{font-size:12px;color:#526472}</style>"
-    rst = "Object gallery\n==============\n\nEvery public catalog object appears below. Thumbnails are geometry illustrations,\nnot physically based renders. Detailed containers include interactive material\npreviews; other objects show labelled part-bounds blockouts. Private assets are\nexcluded. Original assets are CC BY 4.0; see the asset pack for attribution.\n\nNo rigged objects are available yet. Future rigged entries must include animated\nGIF demonstrations of their working controls, plus a static reduced-motion preview.\n\n.. raw:: html\n\n"
+    rst = "Object gallery\n==============\n\nBrowse the `Label and decal gallery <decals/index.html>`_ to inspect original artwork and try it on compatible objects.\n\nThe construction catalog follows the film studies. Catalog thumbnails are geometry illustrations,\nnot physically based renders. Detailed containers include interactive material\npreviews; other objects show labelled part-bounds blockouts. Private assets are\nexcluded. Original assets are CC BY 4.0; see the asset pack for attribution.\n\nRig demonstrations start on a still. Step through poses or play a loop.\n\n.. raw:: html\n\n"
+    studies = [
+        ("001200", "Seed coat", "Wet soil and individual grains"),
+        ("002856", "Spring draba", "White petals opening amid grasses"),
+        ("003480", "Bumblebee", "A worker in a California poppy"),
+        ("004824", "Scarlet pimpernel", "The flower after pollination"),
+        ("005088", "Seed capsule", "The lid opening above the seeds"),
+    ]
+    import shutil
+
+    stills = Path("_static/productions/002-reed-bed")
+    originals = Path(__file__).resolve().parents[1] / "docs/sphinx" / stills
+    (source / stills).mkdir(exist_ok=True, parents=True)
+    panels = []
+    for frame, label, detail in studies:
+        image = originals / f"{frame}.jpg"
+        copy = source / stills / image.name
+        if not copy.exists():
+            shutil.copyfile(image, copy)
+        link = ""
+        if label == "Bumblebee":
+            link = f'<a href="gallery-media/{bee.name}" download>Static bee GLB · {bee.stat().st_size / 2**20:.1f} MiB</a>'
+        panels.append(
+            f'<article data-builds="{"production:reed-bed collection:stills "+statuses["production:reed-bed"]}"><img src="_static/productions/002-reed-bed/{frame}.jpg" alt="{detail}" loading="lazy">'
+            f'<h3>{label}</h3><p>{detail}</p>{link}</article>'
+        )
+    plants = plant_cards(target, Path(__file__).resolve().parents[1], [obj for key,_,obj in entries if key.startswith("plant.")])
+    sheets="".join(f'<article data-builds="{memberships[key]}"><a href="decals/index.html#{obj.key}"><img src="decals/{obj.key}.svg" alt="{html.escape(obj.title)}"><h3>{html.escape(obj.title)}</h3></a></article>' for key,_,obj in entries if key.startswith("decal."))
+    library_cards=write_library(target.parent,{k:v for k,_,v in entries})
+    for name,value in statuses.items():
+        prefix=f'data-builds="{name} '
+        for_self=prefix+value+" "
+        library_cards=library_cards.replace(prefix,for_self)
+        plants=plants.replace(prefix,for_self)
+    library_cards=library_cards.replace('data-builds="collection:', 'data-builds="status:study collection:')
+    rst = rst.replace(".. raw:: html", """.. raw:: html
+
+   """ + filters + """
+
+Production objects and surfaces
+-------------------------------
+
+.. raw:: html
+
+   """ + style + '<div class="ww-gallery">' + library_cards + "</div>" + """
+
+Reed Bed · Plant life cycles
+----------------------------
+
+Follow a single specimen through the season. Each view uses the production
+plant geometry and the native inspection renderer under fixed studio lighting.
+
+.. raw:: html
+
+   """ + style + '<div class="ww-gallery">' + plants + "</div>" + """
+
+Reed Bed · Field studies
+------------------------
+
+These draft frames show the subjects in context. The static GLB is a
+separate export of the default bee model. These field studies are film stills.
+See :doc:`productions/002-reed-bed` for the full sequence.
+
+.. raw:: html
+
+   """ + style + '<div class="ww-gallery">' + "".join(panels) + "</div>" + """
+
+Labels and decals
+-----------------
+
+.. raw:: html
+
+   """ + style + '<div class="ww-gallery">' + sheets + "</div>" + """
+
+Construction catalog
+--------------------
+
+.. raw:: html""")
     (source / "gallery.rst").write_text(
         rst + "   " + style + '<div class="ww-gallery">' + "".join(cards) + "</div>\n"
     )

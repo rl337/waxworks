@@ -7,18 +7,21 @@ value the injector holds, not a process-wide register function.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Annotated
 
 from waxworks.assets.asset_definition import AssetDefinition
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.scene_composition import SceneComposition
+from waxworks.models.exhibition import Dependency, Exhibit
 
 
+@Exhibit(gallery=False)
 @dataclass(frozen=True)
 class AssetCatalog:
     """Curated definitions a foundry run is allowed to instantiate."""
 
-    assets: tuple[AssetDefinition, ...]
-    scenes: tuple[SceneComposition, ...]
+    assets: Annotated[tuple[AssetDefinition, ...], Dependency("Curated asset definitions")]
+    scenes: Annotated[tuple[SceneComposition, ...], Dependency("Curated scene definitions")]
 
     def __post_init__(self) -> None:
         asset_ids = [item.asset_id for item in self.assets]

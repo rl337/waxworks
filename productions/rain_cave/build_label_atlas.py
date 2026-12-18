@@ -2,7 +2,9 @@
 from pathlib import Path
 import re
 root=Path(__file__).parent
-files=['subtidal-amber-ale.svg','tidemark-pilsner.svg','lantern-lager.svg','tins/towpath.svg','tins/lowbank.svg','tins/nightshift.svg','tins/shallows.svg']
+from waxworks.models.decals import label_bindings
+
+files = [sheet.source for sheet in label_bindings()[1].sheets]
 def build(out):
  parts=['<svg xmlns="http://www.w3.org/2000/svg" width="3584" height="768" viewBox="0 0 3584 768">']
  for i,name in enumerate(files):

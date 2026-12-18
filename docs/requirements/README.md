@@ -6,6 +6,7 @@ Durable product and technical constraints for agents and humans.
 
 | File | Topic |
 |------|-------|
+| [Living environments](living-environments.md) | Growth, macro camera, soil, pollinators and retimed delivery |
 | [`asset-workspaces.md`](./asset-workspaces.md) | Shared objects, local Git production sources, generated outputs |
 | [`rendering-performance.md`](./rendering-performance.md) | Python, C acceleration, GPU backends and comparison budgets |
 | [Renderer robustness](./renderer-robustness.md) | ROB-01 through ROB-05, backend drift and qualification |
@@ -36,7 +37,7 @@ See also [development workflow](development-workflow.md).
 
 - [Mesh object model](mesh-object-model.md): semantic inheritance, parameterization and mesh-only construction.
 
-- [Reference-led scene production](reference-scene-workflow.md): Scene 001, product-to-mesh/material/rig workflow and optical acceptance.
+- [Reference-led scene production](reference-scene-workflow.md): Pass 0 inventory, iterative whole-production research, per-object acceptance, regression checks and Scene 001 optics.
 
 - [Production source management](production-management.md): manifests, validation and explicit public/private moves without Git operations.
 

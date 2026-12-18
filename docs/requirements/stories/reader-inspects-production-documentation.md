@@ -32,3 +32,10 @@ must not break the card URL. I keep a QR code separate for later video assembly.
 Documentation and local URL checks are automated. A real production card exists; live deployment and QR-bearing final video acceptance require their own evidence. No Waxworks/Submediant adapter is claimed.
 
 Use temporary fixture outputs or ignored build/ for checks; retain authored sources.
+
+## DOC-09 · Reed Bed
+
+As Mina, I can reach production 002 from the index and the object gallery,
+trace each caption to a real source frame, distinguish studies from available
+assets and see which picture and sound editions have been approved. The public
+checkout must resolve the production without a private source tree or host.

@@ -1,0 +1,543 @@
+{
+  "edition": "public-timing-v1",
+  "producer": "waxworks",
+  "recipient": "submediant",
+  "clock": {
+    "timeline": "reed-bed",
+    "rate": [
+      24,
+      1
+    ],
+    "origin": 0,
+    "frames": 5472,
+    "offset": [
+      0,
+      1
+    ]
+  },
+  "seconds": 228,
+  "authority": "Public timing reference derived from score-lock-v1. The private exchange retains its original identity.",
+  "direction": [
+    "Keep the accepted airy score and release as the musical starting point. No global retime. Musical phrases can anticipate camera changes.",
+    "Use presentation time throughout. Frame zero is sample zero. End exclusive at 5472000 samples at 24 kHz or 10944000 at 48 kHz. Keep tails inside the cut.",
+    "Use the 22 charged events including two ground cracks. Thunder frames already include propagation delay at 40x. Do not delay again. Pan is signed, negative left. Keep rain unpitched and responsive to the score.",
+    "Follow lead wingbeats and perspective. Soften at contact, restore on lift. Treat the seed cluster as a short scatter. Check balance and panning against picture when available.",
+    "Return a timed stereo audition, isolated score and effects stems and source edition with this artifact as parent. No mastering or publication approval implied."
+  ],
+  "marker_policy": "Use markers over broad spotting windows for individual events. Nearest authored frame except seed impacts which are first sampled contact frames. Storm table controls all flashes and thunder. Ranges are half-open.",
+  "sections": [
+    {
+      "start_s": 0,
+      "end_s": 10,
+      "start_frame": 0,
+      "end_frame_exclusive": 240,
+      "mode": "timelapse",
+      "picture": "Clear sky and first distant tower over last year’s stubble",
+      "submediant_direction": "Open with a brittle two-beat stem rattle. Build wind over the ridge."
+    },
+    {
+      "start_s": 10,
+      "end_s": 19,
+      "start_frame": 240,
+      "end_frame_exclusive": 456,
+      "mode": "timelapse",
+      "picture": "Flanking cells gather and rain darkens the cracks",
+      "submediant_direction": "Rain builds. Follow the embedded storm table for rolls and the first ground strike."
+    },
+    {
+      "start_s": 19,
+      "end_s": 29,
+      "start_frame": 456,
+      "end_frame_exclusive": 696,
+      "mode": "timelapse",
+      "picture": "Overlapping cells fill the sky",
+      "submediant_direction": "Second ground strike. Peak with rain on pooled water."
+    },
+    {
+      "start_s": 29,
+      "end_s": 38,
+      "start_frame": 696,
+      "end_frame_exclusive": 912,
+      "mode": "timelapse",
+      "picture": "Clouds disperse above connected pools",
+      "submediant_direction": "Let the last rolls and downpour recede to individual drips before the zoom."
+    },
+    {
+      "start_s": 38,
+      "end_s": 46,
+      "start_frame": 912,
+      "end_frame_exclusive": 1104,
+      "mode": "timelapse",
+      "picture": "Follow the last drips into the reflected sky. Descend to the worn stone as the first night falls. Find one scarlet pimpernel seed wedged against the fork in the crack.",
+      "submediant_direction": "Narrow the field to individual drips and water draining past the stone."
+    },
+    {
+      "start_s": 46,
+      "end_s": 58,
+      "start_frame": 1104,
+      "end_frame_exclusive": 1392,
+      "mode": "timelapse",
+      "picture": "Through the first dawn and into day three, keep the seed sharp. Watch the coat part and the root turn into the soil. Let neighbouring shoots move at the edge of focus.",
+      "submediant_direction": "Let water recede. Keep the nearest grains and root movement intimate."
+    },
+    {
+      "start_s": 58,
+      "end_s": 74,
+      "start_frame": 1392,
+      "end_frame_exclusive": 1776,
+      "mode": "timelapse",
+      "picture": "Track the same stem upward. Read the cotyledons and the next one or two pairs of leaves. Keep the horizon hidden behind the rising leaves until roughly day seven.",
+      "submediant_direction": "Introduce layers of rustling beyond the frame without revealing the scale."
+    },
+    {
+      "start_s": 74,
+      "end_s": 85,
+      "start_frame": 1776,
+      "end_frame_exclusive": 2040,
+      "mode": "timelapse",
+      "picture": "Stay on the growing pimpernel until the red bud is closed and raised.",
+      "submediant_direction": "Let the wind build as the shoot rises."
+    },
+    {
+      "start_s": 85,
+      "end_s": 94,
+      "start_frame": 2040,
+      "end_frame_exclusive": 2256,
+      "mode": "timelapse",
+      "picture": "Pull back across the plain as the shadows travel.",
+      "submediant_direction": "Open the stereo field with the lift."
+    },
+    {
+      "start_s": 94,
+      "end_s": 108,
+      "start_frame": 2256,
+      "end_frame_exclusive": 2592,
+      "mode": "timelapse",
+      "picture": "Descend between blades and find a draba cluster.",
+      "submediant_direction": "Ease the gusts on approach."
+    },
+    {
+      "start_s": 108,
+      "end_s": 120,
+      "start_frame": 2592,
+      "end_frame_exclusive": 2880,
+      "mode": "timelapse",
+      "picture": "Hold on the first three flowers until the white petals spread.",
+      "submediant_direction": "Settle into one morning breeze."
+    },
+    {
+      "start_s": 120,
+      "end_s": 128,
+      "start_frame": 2880,
+      "end_frame_exclusive": 3072,
+      "mode": "real",
+      "picture": "Approach the pimpernel until the corolla fills the frame.",
+      "submediant_direction": "Bring in a distant wingbeat."
+    },
+    {
+      "start_s": 128,
+      "end_s": 142,
+      "start_frame": 3072,
+      "end_frame_exclusive": 3408,
+      "mode": "real",
+      "picture": "Follow the worker from the pimpernel to a poppy.",
+      "submediant_direction": "Follow the approaching worker across the field."
+    },
+    {
+      "start_s": 142,
+      "end_s": 160,
+      "start_frame": 3408,
+      "end_frame_exclusive": 3840,
+      "mode": "real",
+      "picture": "The cup bends at contact. The worker gathers pollen then departs.",
+      "submediant_direction": "Drop the buzz on touchdown and restore it as wings unfold."
+    },
+    {
+      "start_s": 160,
+      "end_s": 176,
+      "start_frame": 3840,
+      "end_frame_exclusive": 4224,
+      "mode": "real",
+      "picture": "A second worker arrives obliquely and displaces the resident.",
+      "submediant_direction": "Separate the two flight paths in stereo."
+    },
+    {
+      "start_s": 176,
+      "end_s": 198,
+      "start_frame": 4224,
+      "end_frame_exclusive": 4752,
+      "mode": "real",
+      "picture": "Two workers meet over the stamens and leave in turn. Return to the pimpernel.",
+      "submediant_direction": "Let the last close wingbeat recede."
+    },
+    {
+      "start_s": 198,
+      "end_s": 212,
+      "start_frame": 4752,
+      "end_frame_exclusive": 5088,
+      "mode": "timelapse",
+      "picture": "The corolla falls as neighbouring fruit develops and the meadow dries.",
+      "submediant_direction": "Return to the compressed wind rhythm."
+    },
+    {
+      "start_s": 212,
+      "end_s": 218,
+      "start_frame": 5088,
+      "end_frame_exclusive": 5232,
+      "mode": "timelapse",
+      "picture": "Follow the lid and seeds to the ground.",
+      "submediant_direction": "Sync the impacts to the falling seeds."
+    },
+    {
+      "start_s": 218,
+      "end_s": 228,
+      "start_frame": 5232,
+      "end_frame_exclusive": 5472,
+      "mode": "timelapse",
+      "picture": "Pull back through straw and cracked earth to the opening skyline.",
+      "submediant_direction": "Widen to the opening wind perspective."
+    }
+  ],
+  "markers": [
+    {
+      "frame": 696,
+      "event": "Wide storm to recession"
+    },
+    {
+      "frame": 912,
+      "event": "Storm to descent. Leave space for drips"
+    },
+    {
+      "frame": 1104,
+      "event": "Germination phrase"
+    },
+    {
+      "frame": 2040,
+      "event": "Widen perspective"
+    },
+    {
+      "frame": 2256,
+      "event": "Descend into grass"
+    },
+    {
+      "frame": 2592,
+      "event": "Draba opening"
+    },
+    {
+      "frame": 2880,
+      "event": "Real time. Distant wings"
+    },
+    {
+      "frame": 3072,
+      "event": "Worker passage begins"
+    },
+    {
+      "frame": 3192,
+      "event": "Pimpernel contact"
+    },
+    {
+      "frame": 3312,
+      "event": "Lift from pimpernel"
+    },
+    {
+      "frame": 3456,
+      "event": "Poppy cup touchdown"
+    },
+    {
+      "frame": 3581,
+      "event": "Lift from poppy"
+    },
+    {
+      "frame": 3974,
+      "event": "Lead lands in patch"
+    },
+    {
+      "frame": 4144,
+      "event": "Challenger bumps lead"
+    },
+    {
+      "frame": 4146,
+      "event": "Lead dislodged"
+    },
+    {
+      "frame": 4153,
+      "event": "Challenger takes load"
+    },
+    {
+      "frame": 4212,
+      "event": "Challenger leaves"
+    },
+    {
+      "frame": 4358,
+      "event": "Shared cup first departure"
+    },
+    {
+      "frame": 4372,
+      "event": "Shared cup second departure"
+    },
+    {
+      "frame": 4752,
+      "event": "Time lapse resumes. Return to opening theme"
+    },
+    {
+      "frame": 4891,
+      "event": "Corolla detaches"
+    },
+    {
+      "frame": 5078,
+      "event": "Capsule begins opening"
+    },
+    {
+      "frame": 5101,
+      "event": "Lid separates"
+    },
+    {
+      "frame": 5102,
+      "event": "First seed released"
+    },
+    {
+      "frame": 5136,
+      "event": "Seed contact",
+      "seeds": [
+        0,
+        1
+      ]
+    },
+    {
+      "frame": 5137,
+      "event": "Seed contact",
+      "seeds": [
+        2,
+        3
+      ]
+    },
+    {
+      "frame": 5138,
+      "event": "Seed contact",
+      "seeds": [
+        4,
+        5
+      ]
+    },
+    {
+      "frame": 5139,
+      "event": "Seed contact",
+      "seeds": [
+        6
+      ]
+    },
+    {
+      "frame": 5140,
+      "event": "Seed contact",
+      "seeds": [
+        7,
+        8
+      ]
+    },
+    {
+      "frame": 5141,
+      "event": "Seed contact",
+      "seeds": [
+        9,
+        10
+      ]
+    },
+    {
+      "frame": 5142,
+      "event": "Seed contact",
+      "seeds": [
+        11
+      ]
+    },
+    {
+      "frame": 5232,
+      "event": "Pull back to skyline"
+    },
+    {
+      "frame": 5328,
+      "event": "Opening blend"
+    },
+    {
+      "frame": 5471,
+      "event": "Opening pose. Match ambience across wrap"
+    }
+  ],
+  "charged_storm": [
+    {
+      "start_frame": 172,
+      "peak_frame": 174,
+      "thunder_frame": 211,
+      "event": "in_cloud",
+      "pan": 0.237,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 210,
+      "peak_frame": 212,
+      "thunder_frame": 243,
+      "event": "in_cloud",
+      "pan": 0.019,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 250,
+      "peak_frame": 252,
+      "thunder_frame": 284,
+      "event": "in_cloud",
+      "pan": 0.125,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 302,
+      "peak_frame": 304,
+      "thunder_frame": 332,
+      "event": "in_cloud",
+      "pan": 0.327,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 342,
+      "peak_frame": 344,
+      "thunder_frame": 374,
+      "event": "in_cloud",
+      "pan": -0.938,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 356,
+      "peak_frame": 358,
+      "thunder_frame": 382,
+      "event": "in_cloud",
+      "pan": 0.251,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 396,
+      "peak_frame": 397,
+      "thunder_frame": 418,
+      "event": "ground",
+      "pan": -0.173,
+      "mix": "distinct crack into rumble"
+    },
+    {
+      "start_frame": 412,
+      "peak_frame": 414,
+      "thunder_frame": 440,
+      "event": "in_cloud",
+      "pan": -0.957,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 432,
+      "peak_frame": 434,
+      "thunder_frame": 455,
+      "event": "in_cloud",
+      "pan": 0.134,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 446,
+      "peak_frame": 448,
+      "thunder_frame": 466,
+      "event": "in_cloud",
+      "pan": 0.955,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 466,
+      "peak_frame": 468,
+      "thunder_frame": 491,
+      "event": "in_cloud",
+      "pan": -0.897,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 482,
+      "peak_frame": 484,
+      "thunder_frame": 497,
+      "event": "in_cloud",
+      "pan": -0.102,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 500,
+      "peak_frame": 502,
+      "thunder_frame": 520,
+      "event": "in_cloud",
+      "pan": 0.774,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 522,
+      "peak_frame": 524,
+      "thunder_frame": 545,
+      "event": "in_cloud",
+      "pan": -0.945,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 548,
+      "peak_frame": 550,
+      "thunder_frame": 561,
+      "event": "in_cloud",
+      "pan": 0.266,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 564,
+      "peak_frame": 565,
+      "thunder_frame": 580,
+      "event": "ground",
+      "pan": 0.732,
+      "mix": "distinct crack into rumble"
+    },
+    {
+      "start_frame": 580,
+      "peak_frame": 582,
+      "thunder_frame": 599,
+      "event": "in_cloud",
+      "pan": -0.964,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 602,
+      "peak_frame": 604,
+      "thunder_frame": 617,
+      "event": "in_cloud",
+      "pan": 0.805,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 616,
+      "peak_frame": 618,
+      "thunder_frame": 628,
+      "event": "in_cloud",
+      "pan": 0.392,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 650,
+      "peak_frame": 652,
+      "thunder_frame": 662,
+      "event": "in_cloud",
+      "pan": 0.537,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 676,
+      "peak_frame": 678,
+      "thunder_frame": 686,
+      "event": "in_cloud",
+      "pan": 0.089,
+      "mix": "blend into rolling bed"
+    },
+    {
+      "start_frame": 720,
+      "peak_frame": 722,
+      "thunder_frame": 731,
+      "event": "in_cloud",
+      "pan": 0.535,
+      "mix": "blend into rolling bed"
+    }
+  ]
+}

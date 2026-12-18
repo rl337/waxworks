@@ -18,6 +18,40 @@ class OperationsTests(unittest.TestCase):
     def run_command(self,args):
         with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(cli.main(args,TestConfig()),0)
         return RecordingProcess.calls[-1]
+    def test_moving_rays_requires_native_job(self):
+        script,args=self.run_command(['moving-rays','--job-id','motion-1'])
+        self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+        self.assertEqual(args,['--metal-job','motion-1'])
+
+    def test_mesh_delivery_resume(self):
+        script,args=self.run_command(['moving-mesh','--job-id','second','--resume-id','first'])
+        self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+        self.assertEqual(args,['--deliver','--metal-job','second','--resume-id','first'])
+
+    def test_germination_dispatch(self):
+        for extra,mode in [([], 'take'),(['--proof'],'proof')]:
+            script,args=self.run_command(['germination','--job-id','seed',*extra])
+            self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+            self.assertEqual(args,['--germination',mode,'--metal-job','seed'])
+
+    def test_growth_dispatch(self):
+        for extra,mode in [([], 'take'),(['--proof'],'proof')]:
+            script,args=self.run_command(['vegetative-growth','--job-id','seed',*extra])
+            self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+            self.assertEqual(args,['--vegetative-growth',mode,'--metal-job','seed'])
+
+    def test_bumblebee_dispatch(self):
+        for mode in ('proof','contact','landing','arch','arch-frames'):
+            script,args=self.run_command(['bumblebee-study','--job-id','bee','--mode',mode])
+            self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+            self.assertEqual(args,['--bumblebee-study',mode,'--metal-job','bee'])
+
+    def test_fruit_study_dispatch(self):
+        for extra,mode in [([], 'take'),(['--proof'],'proof'),(['--patch-only'],'patch'),(['--emergence'],'emergence')]:
+            script,args=self.run_command(['fruit-study','--job-id','seed',*extra])
+            self.assertEqual(script,cli.ROOT/'scripts/moving_ray_study.py')
+            self.assertEqual(args,['--fruit-study',mode,'--metal-job','seed'])
+
     def test_normal_and_high(self):
         for quality,samples in [('normal','128'),('high','256')]:
             script,args=self.run_command(['render-film','--quality',quality,'--job-id','test'])

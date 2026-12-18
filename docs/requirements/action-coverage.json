@@ -12,6 +12,26 @@
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
     },
     {
+      "action": "AssetActions.bumblebee",
+      "stories": [
+        "animator_directs_pollinator"
+      ],
+      "evidence": [
+        "tests/test_bumblebee.py"
+      ],
+      "limits": "Female bee model and static GLB verified by action tests. The spring and Metal study does not establish live landing behaviour, pollen transfer or film acceptance."
+    },
+    {
+      "action": "AssetActions.export_bee",
+      "stories": [
+        "animator_directs_pollinator"
+      ],
+      "evidence": [
+        "tests/test_bumblebee.py"
+      ],
+      "limits": "Female bee model and static GLB verified by action tests. The spring and Metal study does not establish live landing behaviour, pollen transfer or film acceptance."
+    },
+    {
       "action": "AssetActions.instantiate",
       "stories": [
         "foundry_operator_instantiates_asset",
@@ -166,6 +186,7 @@
         "artist_inspects_public_galleries"
       ],
       "evidence": [
+        "tests/test_plant_gallery.py",
         "tests/test_action_acceptance.py"
       ],
       "limits": "Action walk verifies implemented headless behaviour; see story for remaining visual/hardware criteria."
@@ -232,6 +253,12 @@
         "tests/test_project_config.py"
       ],
       "limits": "Resolves the selected project config in pyiv without testing GPU availability."
+    },
+    {
+      "action": "ProjectActions.set_active",
+      "stories": ["librarian_manages_production_sources"],
+      "evidence": ["tests/test_action_acceptance.py", "tests/test_production_management.py"],
+      "limits": "Selection and completion only. Hardware scheduling requires a running watcher."
     },
     {
       "action": "ProjectActions.list",
@@ -519,6 +546,34 @@
     {
       "story": "librarian_traces_asset_derivatives",
       "reason": "Planned capability: no complete source-revision, derivative-lineage or motion-authoring workflow exists yet; no placeholder action or acceptance claim."
+    },
+    {
+      "story": "animator_retimes_growth",
+      "reason": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+    },
+    {
+      "story": "artist_tracks_macro_focus",
+      "reason": "CPU lens calibration and analytic motion study only. Production camera action, full mesh sequence and GPU parity remain open."
+    },
+    {
+      "story": "modeller_grows_plants",
+      "reason": "Four-species emergence studies use prescribed growth curves and sampled soil contact. The complete lifecycle action remains open."
+    },
+    {
+      "story": "modeller_displaces_soil",
+      "reason": "CPU cross-section and fixed-topology samples only. No production action, 3D soil solver, Metal parity or full film budget."
+    },
+    {
+      "story": "animator_releases_seeds",
+      "reason": "Static CPU frames only. No production action, focus, contact dynamics or GPU acceptance."
+    },
+    {
+      "story": "operator_budgets_living_scene",
+      "reason": "Checkpointed cutaway and local 3D soil study verified. Full-scene budget action and film-scale measurements pending."
+    },
+    {
+      "story": "reviewer_checks_continuous_take",
+      "reason": "No production action yet. Planned. Component experiments do not satisfy production acceptance."
     }
   ]
 }
