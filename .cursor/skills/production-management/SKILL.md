@@ -5,6 +5,18 @@ description: Track research passes, per-object acceptance and reopened checks. C
 
 # Production management
 
+At shot design time, follow PROD-16 and RENDER-07. Record a specific
+`subject` and absolute `start_frame` for every shot in
+`$project/shot-framing.json`, including stills, studies and landscape-only
+work. Name what the viewer should follow, including any handoff. For example,
+use "Worker leaves the poppy and passes the incoming bee". A camera move,
+a placeholder or coordinates alone cannot identify the subject. Split a
+continuous take into visual beats when attention changes. Author any portrait
+crop keys alongside the subject. Check every timed section, run
+`waxworks projects validate ID`, and review the framing at entrances, exits
+and transitions before approving the shot.
+
+
 Read `docs/requirements/production-management.md` (PROD-01–10) and
 `docs/reference/production-structure.md` before changing source locations.
 

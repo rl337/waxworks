@@ -8,6 +8,7 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
+from waxworks.production.framing import PortraitTrack, validate_shots
 from waxworks.production.project import (
     _DISPOSABLE,
     ProductionManifest,
@@ -252,6 +253,39 @@ class ProductionManager:
                         )
                 except ValueError as exc:
                     errors.append(str(exc))
+            framing = path / "shot-framing.json"
+            if data["layout"] == "standard" or framing.exists():
+                try:
+                    metadata = json.loads(_safe(framing, path).read_text())
+                    timing = path / "timing.json"
+                    sections = (
+                        json.loads(_safe(timing, path).read_text()).get("sections")
+                        if timing.is_file()
+                        else None
+                    )
+                    shots = validate_shots(
+                        metadata,
+                        allow_empty=data["status"] == "draft"
+                        and not data.get("duration_seconds")
+                        and not sections,
+                    )
+                    if sections is not None:
+                        if [s["start_frame"] for s in sections] != [
+                            s["start_frame"] for s in shots
+                        ]:
+                            raise ValueError(
+                                "Expected one subject for each timed section"
+                            )
+                        if metadata.get("aspect") == [9, 16]:
+                            PortraitTrack.from_shots(metadata, sections)
+                except (
+                    OSError,
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                    AttributeError,
+                ) as exc:
+                    errors.append(f"shot-framing.json: {exc}")
             for item in data.get("inputs", []):
                 try:
                     source = _safe(path / _scoped_path(item["path"], "project"), path)
@@ -471,6 +505,7 @@ class ProductionManager:
                 (path / "README.md").write_text(
                     f"# {title}\n\nProduction ID: `{ident}`.\n\nGenerated outputs: `build/productions/{ident}/`. Git is managed manually.\n"
                 )
+                (path / "shot-framing.json").write_text('{"shots": []}\n')
                 (path / "project_config.py").write_text(_DEFAULT_CONFIG)
                 (path / "production.json").write_text(json.dumps(data, indent=2) + "\n")
             except BaseException:

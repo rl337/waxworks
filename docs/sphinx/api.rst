@@ -259,6 +259,18 @@ Shared dielectric materials
 Production management
 ---------------------
 
+.. autoclass:: waxworks.production.delivery.ExportTarget
+   :members: size
+
+.. autoclass:: waxworks.production.mastering.AutoExposure
+   :members:
+
+.. autoclass:: waxworks.production.mastering.Look
+   :members:
+
+.. autoclass:: waxworks.production.mastering.PictureProfile
+   :members:
+
 .. autoclass:: waxworks.production.project.ProductionWorkspace
    :members:
 

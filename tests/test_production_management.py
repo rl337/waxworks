@@ -445,3 +445,22 @@ def test_active_selection(workspace, manager, capsys):
         manager.set_active("study", True)
     change(manager, "still", lambda d: d.update(active="yes"))
     assert any(r["state"] == "invalid" for r in projects("list"))
+
+
+def test_shot_subject_is_required_without_portrait_crop(manager):
+    project = manager.create("subjects", "Subjects", "Artist", kind="film")
+    path = Path(project["path"]) / "shot-framing.json"
+    assert not manager.validate("subjects")["errors"]
+    change(manager, "subjects", lambda d: d.update(duration_seconds=2, frame_rate=24))
+    assert manager.validate("subjects")["errors"]
+    for shot in ({}, {"subject": "   "}, {"subject": None}, {"subject": "TBD"}):
+        path.write_text(json.dumps({"shots": [{"start_frame": 0, **shot}]}))
+        assert "subject" in str(manager.validate("subjects")["errors"])
+    path.write_text(
+        json.dumps({"shots": [{"start_frame": 0, "subject": "Light through rain"}]})
+    )
+    assert not manager.validate("subjects")["errors"]
+    (path.parent / "timing.json").write_text(
+        '{"sections":[{"start_frame":0},{"start_frame":24}]}'
+    )
+    assert manager.validate("subjects")["errors"]

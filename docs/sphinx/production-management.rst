@@ -354,6 +354,16 @@ MP4 derivatives. EXR files contain ZIP-compressed RGB half floats. The opening
 through second 45 and the final six seconds use SDR imagery and carry the
 ``sdr-derived`` marker. These frames cannot recover clipped highlights.
 
+Silent picture delivery
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Run ``python scripts/reed_master.py audit youtube --hdr`` to list coverage
+and blocked ranges without rendering. Use ``encode`` in place of ``audit``
+to produce a checked picture and a JSON receipt under the revision's
+``masters`` directory. With ``--proof``, current lower-resolution EXRs are
+accepted for review. HDR always requires scene-linear sources.
+See the Reed Bed export plan for edits, grade controls and review criteria.
+
 Install the repository inspection dependencies in scripts/gallery-requirements.txt
 on the watcher host. After verifying the previous revision uses the same timeline
 and picture, run ``python scripts/reed_idle.py register --legacy-key KEY``.

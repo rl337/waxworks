@@ -118,7 +118,12 @@ def fingerprint():
                 and p.is_file()
             )
         )
+    finishing = {project / "shot-framing.json"}
+    finishing.update(ROOT / "scripts" / f"{name}.py" for name in ("reed_master", "picture_delivery", "picture_probe"))
+    finishing.update(ROOT / "src/waxworks/production" / f"{name}.py" for name in ("delivery", "framing", "mastering"))
     for path in paths:
+        if path in finishing:
+            continue  # Assembly-only metadata, never part of the render.
         if path.is_relative_to(build):
             name = "$build/" + path.relative_to(build).as_posix()
         elif path.is_relative_to(project):
@@ -425,7 +430,10 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     import argparse
 
+    from waxworks.production.delivery import ExportTarget
+
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", type=ExportTarget, choices=list(ExportTarget))
     parser.add_argument(
         "op", choices=("work", "enable", "pause", "status", "frame", "playback", "assemble", "register", "dirty")
     )
@@ -440,6 +448,8 @@ if __name__ == "__main__":
     ranges.add_argument("--all", action="store_true")
     args = parser.parse_args()
     op = args.op
+    if args.target and (op != "assemble" or args.height):
+        parser.error("--target sets the size for assemble and cannot be combined with --height")
     if op == "dirty":
         from reed_revisions import mark
 
@@ -472,7 +482,7 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if op == "assemble":
         from reed_cache import assemble
-        print(assemble(CACHE, fingerprint(), cached, args.height, args.index, args.stop))
+        print(assemble(CACHE, fingerprint(), cached, args.height, args.index, args.stop, target=args.target))
         raise SystemExit(0)
     if op in ("playback", "frame"):
         folder = tier_folder(fingerprint(), args.height)

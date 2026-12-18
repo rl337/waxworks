@@ -138,3 +138,13 @@ Workflow: [production management](../../.cursor/skills/production-management/SKI
   Source roles cannot select build storage. New JSON handoffs MUST reject
   machine-local path keys and values, including nested provenance maps.
   Preserve existing immutable receipts. URLs are not filesystem paths.
+
+- **PROD-16 — Shot metadata:** Every new shot in a film, still or study MUST
+  have a nonblank, descriptive `subject` in `$project/shot-framing.json`,
+  independent of output format. The `shots` array MUST start at frame zero
+  and use increasing integer `start_frame` values on the picture clock.
+  If timing sections exist, match each section start exactly once. Only
+  untimed draft scaffolds may have an empty list. Reject missing subjects
+  and placeholders. Keep historical sources without shot lists readable.
+  A 9:16 track uses `aspect: [9, 16]` and `center_x` pairs of absolute frame
+  and normalised horizontal centre, starting at each shot's opening frame.

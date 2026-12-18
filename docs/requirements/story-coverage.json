@@ -532,7 +532,8 @@
         "PROD-12",
         "PROD-13",
         "PROD-14",
-        "PROD-15"
+        "PROD-15",
+        "PROD-16"
       ],
       "stories": [
         "librarian_manages_production_sources"
@@ -546,7 +547,8 @@
         "RENDER-03",
         "RENDER-04",
         "RENDER-05",
-        "RENDER-06"
+        "RENDER-06",
+        "RENDER-07"
       ],
       "stories": [
         "producer_recovers_film_render"

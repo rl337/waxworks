@@ -122,3 +122,24 @@ The comparison uses the same cameras, solar clock and eye adaptation on both
 sides. Clear air is on the left. The right side shows the new haze.
 At frame 2098, mean linear luminance across the top 40 of 162 rows changed
 from 0.05007 to 0.05032. The mean across the bottom 40 rows stayed 0.05313.
+
+## Automatic exposure during lightning
+
+The 20-second study compares fixed exposure on the left with the automatic
+response on the right. Each strike plays once at 24 fps and again at quarter
+speed. The shot clock and EV readout are shown above the picture. The CPU
+weather pass uses the same sampling limits as the first storm study.
+The study meters the 320 × 180 source before enlarging each panel.
+
+| Peak frame | First two frames | Maximum SDR reduction | Maximum HLG reduction |
+| --- | --- | --- | --- |
+| 397 | unchanged | 1.08 stops | 0.85 stops |
+| 565 | unchanged | 1.50 stops | 0.85 stops |
+
+The mastering command meters after reframing. A separate 1080p SDR proof
+using half-float EXRs enlarged from the first study reached 1.29 stops.
+Resampling changes how many pixels cross the highlight percentile. Compare
+edits with the same source tier, crop and profile. For this proof, starting
+the export at frame 400 yielded the same ten EV values as frames 400–409 of
+the longer export starting at 385. Check the response again with native
+production frames before accepting the final grade.

@@ -114,3 +114,10 @@ I can see the current batch and its verified cache count separately. A
 slow shot survives while the worker reports every minute, even with no
 frame boundary. Five minutes of silence terminates the lease. Foreground
 preemption and an explicit pause remain immediate.
+
+## PROD-16 · Shot subjects
+
+When a creator adds a shot, preserve its intended subject alongside its
+start frame. Accept an empty untimed draft scaffold. Reject missing or
+placeholder subjects and timing sections without a corresponding shot.
+Exercise a landscape film in `tests/test_production_management.py`.

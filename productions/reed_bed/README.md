@@ -30,3 +30,17 @@ private handoff for downstream edition tracking.
 
 Original software MIT. Original creative assets CC BY 4.0, Richard Lee /
 Waxworks. Third-party references remain with their respective owners.
+
+## Shot design and portrait review
+
+[Shot framing](shot-framing.json) names the subject of each of the 19
+sections in [the picture clock](timing.json). Edit the subject and crop
+together when staging a shot. For example, the worker enters from the left
+at frame 3108, so its centre key is 0.17 of the landscape width. The crop
+uses the full height and eases between keys across section boundaries.
+
+    python scripts/reed_idle.py assemble 2880 --stop 3840 --target instagram
+
+TikTok uses the same track. Review the silent crop against cached picture
+before accepting it. Later beats without verified picture have provisional
+keys. The score handoff and original landscape camera remain unchanged.

@@ -171,7 +171,7 @@ def review_mark(image, source_height, media, *, stale=False):
     import cv2
 
     height, width = image.shape[:2]
-    scale = height / 480
+    scale = min(height / 480, width / 360)
     label = f"{source_height}p  |  {media}"
     if source_height < height:
         label += "  |  UPSCALED"
@@ -200,7 +200,38 @@ def review_mark(image, source_height, media, *, stale=False):
     return image
 
 
-def assemble(root, key, cached, height, start, stop):
+def portrait_track():
+    """Load shot decisions from the selected production, independent of the EXR cache."""
+    from waxworks.di import build_injector
+    from waxworks.production.framing import PortraitTrack
+    from waxworks.production.manager import ProductionManager
+
+    manager = build_injector().inject(ProductionManager)
+
+    def load(name):
+        return json.loads(manager.source("reed-bed", name).read_text())
+
+    return PortraitTrack.from_shots(
+        load("shot-framing.json"), load("timing.json")["sections"]
+    )
+
+
+def reframe(image, frame, size, track):
+    """Sample the authored full-height window before resizing and display conversion."""
+    import cv2
+
+    h, w = image.shape[:2]
+    if track is not None:
+        center = (track.center(frame) * w - 0.5, (h - 1) / 2)
+        image = cv2.getRectSubPix(image, (round(h * 9 / 16), h), center)
+    if image.shape[:2] == size[::-1]:
+        return image
+    return cv2.resize(
+        image, size, interpolation=cv2.INTER_AREA if h > size[1] else cv2.INTER_LINEAR
+    )
+
+
+def assemble(root, key, cached, height, start, stop, *, target=None):
     """Resolve best available frames and encode a uniform-size SDR review."""
     import cv2
     from reed_draft import encode
@@ -236,14 +267,7 @@ def assemble(root, key, cached, height, start, stop):
                         raise ValueError(f"Corrupt frame {f}")
                     rgb, source = read_frame(path, f, h)
                     rgb = rgb.astype("f")
-                    if height != h:
-                        rgb = cv2.resize(
-                            rgb,
-                            size,
-                            interpolation=cv2.INTER_AREA
-                            if height < h
-                            else cv2.INTER_LINEAR,
-                        )
+                    rgb = reframe(rgb, f, size, track)
                     display = (
                         tone_map(rgb)
                         if source == "scene-linear"
@@ -270,7 +294,7 @@ def assemble(root, key, cached, height, start, stop):
                     last = f
                 if bgr is None:
                     raise ValueError(f"Unreadable fallback at {f}")
-                display = cv2.resize(bgr, size)[:, :, ::-1].copy()
+                display = reframe(bgr, f, size, track)[:, :, ::-1].copy()
                 yield review_mark(
                     display,
                     bgr.shape[0],
@@ -281,8 +305,10 @@ def assemble(root, key, cached, height, start, stop):
             if cap is not None:
                 cap.release()
 
-    size = WIDTH[height], height
-    out = root / key / f"review-{start}-{stop}-{height}p.mp4"
+    size = target.size if target else (WIDTH[height], height)
+    track = portrait_track() if size[0] < size[1] else None
+    label = target.value if target else f"{height}p"
+    out = root / key / f"review-{start}-{stop}-{label}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".part.mp4")
     try:

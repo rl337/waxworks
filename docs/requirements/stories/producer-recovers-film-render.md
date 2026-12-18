@@ -35,3 +35,11 @@ I can choose a quality mode and schedule without guessing from the opening shot.
 
 Old frame-only jobs are not automatically adopted. Retain the original completed
 film and its edition; recovery applies to jobs created with verified receipts.
+
+## RENDER-07 · Shot framing
+
+When a producer requests a portrait review, recover the intended subject
+from each shot and evaluate framing on the original presentation clock.
+Check the worker entrance at frame 3108 in Reed Bed, including a review
+starting mid-shot. Reject missing composition keys and out-of-bounds crops.
+Verify that landscape pixels remain unchanged in `tests/test_shot_framing.py`.
