@@ -256,6 +256,19 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     the parent edition, and show matching before/after source frames beside the
     full evaluated result. Later sphere cuts, sculpting and joining stay separate.
 
+32. Continue with only the settled sphere-bottom bisect, keeping the upper head.
+    Pin and reconstruct the jaw-back parent from maintained sources; keep its jaw,
+    cages, placement and existing planes exact. Infer the horizontal plane from
+    attributed settled source frames, separating transient wrong-side previews.
+    Preserve old vertices/faces and named selections, explicitly capture the new
+    bottom cap and recompute crease rims. Check disjoint temple/bottom caps,
+    unchanged temple surface, closure, orientation, reduced volume, halfspace,
+    sharp delivery normals and actual GLB buffers. Compare the held-out visible
+    endpoint within declared annotation uncertainty; show source/result before
+    and after without fitting either camera again. Later profile cuts and joining
+    remain excluded. Private numerical and visual receipts are separate from the
+    public core gate and user aesthetic approval.
+
 ## CSG implementation status
 
 MESH-23–24 and criteria24–25 record the user's revised architectural condition.

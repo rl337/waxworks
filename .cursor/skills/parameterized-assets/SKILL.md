@@ -530,7 +530,7 @@ surface/contour error and source annotation uncertainty separately. Different
 levels are approximations of the same cage, not independently refitted objects.
 
 
-For consecutive tutorial plane cuts (primitive-blockout criterion31), inspect the
+For consecutive tutorial plane cuts (primitive-blockout criteria31–32), inspect the
 settled operation on the correct selected object before changing geometry; later
 sphere cuts are separate from the jaw back cut. Reconstruct and pin the parent's
 canonical geometry as well as recipe/source hashes. Apply the cut to evaluated
@@ -541,3 +541,10 @@ intersections and name the new cap. Shared cap-edge memberships are legitimate.
 Validate retained surface cycles, new intersections versus interior fill points,
 normal fans at cap corners, closure/volume and actual GLB data. Show actual
 before/after lesson frames; supplementary cap views are not source-camera matches.
+
+For the sphere-bottom continuation, distinguish a transient wrong-side preview
+from the settled retained upper sphere. Freeze parent planes and object placement.
+Check whether old/new caps actually intersect before requiring shared corners;
+disjoint caps must preserve the old cap surface exactly. Fit plane height only,
+reserve the visible horizontal endpoint for validation, and keep later profile
+cuts separate. Record the estimated plane and annotation uncertainty explicitly.
