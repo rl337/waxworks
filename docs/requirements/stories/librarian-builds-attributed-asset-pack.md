@@ -22,3 +22,17 @@ Implemented and numerically verified in `tests/test_asset_pack.py`; source/wheel
 checks use the same packaged builder. Third-party importer visual review and the
 full Khronos validator have not been run. No pixel-parity claim is made.
 See [pack requirements](../asset-packs.md).
+
+## Portable material and release follow-through
+
+As Mina, I also need baked surface detail to travel with my objects and a deliberate
+release step, so a routine build cannot accidentally publish my work.
+
+- PACK-STORY-5 (PACK-10): Decode exported maps and UVs; verify shared preview/export
+  pixels, colour channels, PBR values and documented unsupported effects.
+- PACK-STORY-6 (PACK-08–09): Local tests and automatic CI never publish a pack;
+  manual release defaults to artifact-only, validates checksums and refuses tag reuse.
+
+Evidence: `tests/test_material_bake.py`, `tests/test_asset_pack.py`,
+`.github/workflows/asset-pack-release.yml`. Material data checks are implemented;
+third-party visual parity and an actual release dispatch remain separate evidence.

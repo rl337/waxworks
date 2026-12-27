@@ -14,9 +14,12 @@ MUST live under `.env/` (see `.cursor/rules/env-secrets.mdc`).
 
 ### ENV-02: Optional local data
 
-When a project needs durable local data (SQLite, caches, media), it SHOULD use
+When a project needs durable machine-local data such as SQLite databases, it SHOULD use
 `.env/data/` (or another path under `.env/`) and bind-mount that path into
 containers rather than writing into the tracked tree.
+
+Production outputs and caches MUST follow PROD-08 and PROD-11–12 under outer
+`build/`. Required production inputs belong in maintained sources.
 
 ### ENV-03: Tracked examples
 

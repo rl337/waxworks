@@ -23,6 +23,28 @@ Metal render shows refraction and a caustic on the desktop.
 5. Native Metal optical stills and motion satisfy the first-scene brief, including
    feature-isolation checks for caustics. Browser inspection alone does not pass.
 
+6. Harlan records the Pass 0 inventory and the three research passes under
+   [SCENE-09 through SCENE-13](../reference-scene-workflow.md#iterative-reference-research).
+   For example, if the lamp moves and the bottle caustic no longer matches
+   the predicted footprint, he reopens the affected lamp, glass and tabletop
+   checks. He searches for evidence about the discrepancy, records the
+   expected footprint before rendering and compares matched views with Dace.
+   Drawer travel retains its prior evidence unless the change affects it.
+   The pass remains open until each applicable check has supporting evidence.
+
+7. Before a visual refinement, Harlan locates the exact supporting image or
+   sequence in the reference collection, inspects its quality for the feature
+   and view being changed, and records an attributed entry-to-change mapping.
+   Missing or inadequate evidence leaves the refinement open. Individual image
+   and short text selections retain source identity and terms alongside original
+   curation notes. A matched comparison supports acceptance; a valid link alone
+   does not. See SCENE-14.
+
 Implementation/evidence: [Scene 001 brief](../../../scenes/001_tasklight/SCENE_BRIEF.md).
 The first modelling pass implements 1–4 with remaining fidelity review recorded;
-criterion 5 is pending renderer capabilities, not passed or waived.
+criterion 5 is pending renderer capabilities. Criterion 6 requires a dated
+review record before acceptance. Automated story coverage checks the mapping
+only.
+Criterion 7 is an agent/librarian workflow requirement; collection deposit,
+evidence adequacy and visual agreement need actual production records and are
+not implemented as an automatic core research or library API.

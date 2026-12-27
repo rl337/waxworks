@@ -209,3 +209,12 @@ people's biographies or endorsement. Do not invent ages, accents, appearances,
 relationships, or voice characteristics to fill profile gaps.
 
 [Survey notes](reference/persona-survey.md) explain alternatives and coverage.
+
+## Production and coverage additions
+
+Established personas also own the production-management and rendering stories.
+The complete current assignment inventory is
+[story-coverage.json](requirements/story-coverage.json), validated against this cast.
+Recent additions use Harlan for optical meshes, Dace for public galleries, Mina for
+production documentation and private source management, and Enid for story coverage
+and research-led release planning. These are roles for the same people, not new personas.

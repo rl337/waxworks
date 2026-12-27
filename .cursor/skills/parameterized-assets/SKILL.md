@@ -1,7 +1,9 @@
 ---
 name: parameterized-assets
 description: >-
-  Create parameterized assets and reusable meta objects (textures, shaders,
+  Plan Pass 0, repeat targeted reference research and review acceptance across
+  three passes. Apply findings to meshes, motion,
+  materials and macro detail, and review the results. Create parameterized assets and reusable meta objects (textures, shaders,
   lights, cameras, worlds), instantiate them into scenes, and emit
   interactive game manifests. Use when adding an asset definition, a scene,
   a placement, a collision or interaction, a texture, shader, light, camera,
@@ -21,7 +23,28 @@ Look document: `docs/reference/scene-objects.md`.
 - Binding parameters, placing instances, or writing a game manifest
 - Wiring `waxworks assets`, `waxworks.parameterized_asset`, or a local renderer
 
+For each new creative production, first follow
+[production management](../production-management/SKILL.md) and PROD-08: initialize
+with `waxworks projects init`, validate the scaffold, and default to private unless
+the user explicitly requests public sources. Continue registered projects in place.
+
 ## Source ownership
+
+When following a tutorial, reproduce its demonstrated construction and operation
+order on fresh geometry. Do not add anatomy, props, primitives or shaping choices
+to make an incomplete step seem more finished. Show the corresponding attributed
+source screencap with exact timestamp alongside the Waxworks result at each visual
+handoff, using comparable views and stating camera/scale differences. Record
+demonstrated values, visually estimated values and unresolved settings separately.
+If a required operation is missing, implement/qualify it before advancing; an
+alternative construction needs the user's instruction. Generic capability demos
+must be labelled separately and cannot count as tutorial-following acceptance.
+If the user explicitly discards an attempt, remove its scene sources, outputs
+and archived copies rather than retain a backup or renamed demo. Preserve the
+reusable tools and legitimate reference sources; replace affected held reference
+packages cleanly and record actual local withdrawal without invented archive events.
+Keep bounded member-video captures in the private reference cache with source
+attribution/terms; never place them in the public guide or software distribution.
 
 Follow `docs/requirements/asset-workspaces.md` (ASSET-01–06). Default personal
 assets to `local-assets/`, with its independent local Git history; generated
@@ -32,6 +55,146 @@ force-add the local workspace, add a GitHub remote, or relocate existing `projec
 work implicitly. Tests must not depend on private sources. Use matching `meshes/`, `shaders/`,
 `textures/`, `decals/` and `bundles/` directories for shared/private assets;
 reference common components explicitly instead of duplicating them.
+
+## Pass 0 — whole production review
+
+Before a multi-object revision, inventory the actual shot across time. Include
+variants, background instances, detached parts, painted substitutes, effects
+and shared materials. Compare existing references, code and representative
+frames. Label unseen states. Choose the strongest documented object as the
+minimum review standard and record its remaining weaknesses.
+
+Give each object three checkboxes for the passes below, each with a concrete
+comparison. Record dependencies, who must be retested after shared changes,
+and which views justify the expense. Work across the cast one pass at a time.
+At each boundary, resolve conflicts and reopen affected checks before moving
+on. Equal review depth allows different geometry and sampling budgets.
+
+## Three reference passes
+
+Before a visual improvement, apply
+[reference-led visual improvement](../reference-led-visual-improvement/SKILL.md)
+and SCENE-14. Acquire/inspect direct high-quality evidence and record the
+attributed collection entries before changing the visual result. The prediction
+and approximation provisions below do not waive this gate.
+
+Follow [SCENE-09 through SCENE-13](../../../docs/requirements/reference-scene-workflow.md#iterative-reference-research).
+Complete one pass across the inventory before advancing. Start a
+revision at the first pass affected by the change. Reuse sound earlier evidence
+and reopen it if a closer view contradicts the model. Research the whole object
+at each scale, including hidden supports, undersides, attachments and changes
+with age or use. Only build the detail justified by the intended views.
+
+Inspect the actual images, diagrams, measurements or footage. Match the
+species, product variant, life stage and conditions. Compare multiple views
+to distinguish perspective, lighting and individual variation from structure.
+Use a related subject only for a named analogy and record what cannot transfer.
+
+In the existing asset or production notes, keep a row per modelling decision.
+Link to stable reference IDs and record the date, view or timestamp, units
+and uncertainty. Separate measurements, visual observations, estimates and
+unknowns. Follow [production management](../production-management/SKILL.md)
+for manifest fields and media storage. Keep review results in the notes.
+
+| Pass and source | Observation | Model decision | Review and remaining gap |
+| --- | --- | --- | --- |
+| Shape, side view | Stalk bends under load | Anchor the base and bend the supporting path | Compare tip travel and recovery. Stiffness estimated |
+| Detail, measured views | Stalk narrows towards tip | Drive radius along the path from base and tip dimensions | Check thin and thick variants for gaps |
+| Macro, close views | Hairs confined to one region | Bind a density mask to that surface | Check backlight and a focus sweep. Density estimated |
+
+These rows illustrate the method. Replace them with evidence for the actual
+object. A collected link alone leaves the modelling decision open.
+
+### Iteration checklist for every pass
+
+Use pass.iteration numbering. For example, 1.2 is the second shape and
+behaviour review. For a first iteration take all applicable rows. For a
+retry take the unresolved rows plus any previously accepted dependencies
+affected by the changes. Group questions that share a physical cause.
+
+For film production, first identify the actual shot and visible contribution
+that motivate a retry. Carry extra angles and finer-than-delivery studies as
+asset research. Keep them out of the film decision unless a direct or indirect
+effect survives framing, focus, motion and delivery sampling. Record unknown
+coverage separately from an observed defect. See the film acceptance section
+of the reference scene workflow.
+
+1. **Search again.** Write the discrepancy as a question. Seek a different
+   view, measurement, study or sequence that can distinguish explanations.
+   Log the date, search terms, source IDs, relevant figure or timestamp,
+   observed property, units, limits of transfer and unsuccessful searches.
+2. **Predict.** Before rendering, state what would confirm or contradict the
+   proposed explanation. Record the uncertainty when evidence is indirect.
+3. **Apply.** Map each finding to the model, controls, motion, material,
+   lighting or renderer. Record the change or why the current version fits.
+4. **Render and compare.** Use the [iteration review](../production-rendering/SKILL.md#research-iteration-review).
+   Look for the specified failure as well as improvement. Preserve the
+   original prediction and record any revision separately.
+5. **Regress.** Trace each shared change to its consumers. Recheck the
+   original failure and affected accepted rows. Carry improved tests back
+   to earlier objects. Reopen dependent decisions from the earliest failure.
+6. **Decide.** Record accepted, accepted approximation, open or excluded
+   with evidence and scope. Mark blockers open. If progress stalls, change
+   the hypothesis, measurement or modelling approach. Reconcile the
+   [production checklist](../production-management/SKILL.md#research-pass-tracking)
+   before advancing.
+
+Keep one dated entry per object and iteration. A compact format follows.
+
+| Object and pass.iteration | Question and evidence | Prediction and failure | Change and comparison | Dependencies retested | Decision and next action |
+| --- | --- | --- | --- | --- | --- |
+| Example stem, 1.2 | Side footage shows delayed recovery | Base stays planted, fail on sliding | Revised pivot, compare loaded and released views | Leaf attachment passed, visitor grip pending | Open until grip review |
+
+### Pass 1 — General shape and behaviour
+
+Find overall proportions, silhouettes from several angles, contact points,
+resting poses and the sequence of movement or growth. Use motion references
+for timing, loads and recovery. Identify rigid parts and deforming regions.
+Build a simple mesh and movement study. Compare silhouettes at matched scale
+and camera angle, then compare key poses and transitions in motion. Correct
+the proportions and behaviour before refining surfaces.
+
+### Pass 2 — Details and parameterisation
+
+Research individual parts, joints, seams, thicknesses, surface boundaries
+and how they vary together across real examples. Translate those observations
+into mesh topology, attachments, material regions and controls. Give each
+control a unit where applicable, a default, useful bounds and dependencies.
+Keep fixed relationships derived. Mark artistic choices and inferred ranges.
+
+Review the default and meaningful extremes from several angles and through
+motion. Check contact, clearance, deformation, texture attachment and scale.
+For interacting parts, keep directional shadows out of pigment, bump and
+roughness maps. Identify the receiving surfaces and include the opposing
+light and caster-removal checks in the production rendering review.
+If a parameter breaks a joint, fix the relationship before adding detail.
+
+### Pass 3 — Macro detailing
+
+Before authoring macro detail, make a fresh, focused reference search for
+each object. Survey all its regions, including smooth areas where adding
+texture would be wrong. Compare close photographs and microscopy with scale
+information. Check wet and dry states, grazing light and backlight where
+relevant. Distinguish visible relief from pigmentation and illumination.
+Keep unsupported features at the previous authored level.
+
+Estimate each feature's physical size and projected footprint in the intended
+shot. Use geometry for resolved silhouettes, contacts and fibres, bump or
+normal maps for shallow relief, and roughness or colour variation for finer
+structure. Evaluate transmission, subsurface scattering, specular response
+and caustics where the material warrants them. Record approximations.
+
+Keep macro optional per feature. Use final output pixels, axial depth, focus
+distance and aperture. Supersampling and a large blurred silhouette alone
+must never trigger macro. Fall back to the nearest lower authored level, or
+the lowest available. Record a skip when the shot cannot resolve the feature.
+Use [production rendering](../production-rendering/SKILL.md) to compare
+quality and cost before enabling it in delivery.
+
+For every object, complete the [per-object macro review checklist](../production-rendering/SKILL.md#per-object-macro-review-checklist).
+Write predictions before the first render wherever references are missing.
+Reassess the shared rendering infrastructure each time, then compare native
+high-resolution, high-detail renders against the evidence.
 
 ## Physical assets
 
@@ -122,6 +285,66 @@ private assets to populate the gallery.
 
 ## Mesh object hierarchy
 
+For tutorial-led modelling, follow MESH-10–17 and
+[the capability ledger](../../../docs/modelling-tutorial-capabilities.md).
+Inspect actual operations in lesson order, map them to reusable typed core tools,
+and exercise CLI/API application actions before production integration. Keep
+observed, implemented, tested and visually reviewed states separate. A private
+actor recipe does not close a generic capability gap. Static primitive transforms
+do not imply vertex editing, subdivision cages, geometry union, rig transport or
+interactive sculpting. Preserve the Efficio CSG ownership boundary.
+Use the evaluated Mesh's eager functional methods for discoverability. For bulk
+work, capture each shared source once and send explicit instance data through the
+injected batch kernel; do not locate Config inside mesh methods. Benchmark total
+validation/allocation/encoding as well as arithmetic before adding GPU execution.
+Keep backend precision, cancellation, input/output ownership and unavailable
+capabilities explicit. Region edits use typed VertexIndices/VertexBox selectors
+and explicit evaluated-coordinate pivots on the same Mesh methods. Capture before
+resolving selection; preserve unselected coordinates exactly. Saved IDs preserve
+array membership, not geometry/identity; boxes are reevaluated on each edit.
+Reject partial reflections and collapsed faces, and do not imply collision-free
+results. Batch kernels must explicitly declare selected-transform support and
+outputs must verify unchanged unselected coordinates. A GPU renderer is not a geometry-transform kernel.
+
+For named-set support (MESH-14), naming is opt-in for creation, edits,
+deletion and selection. Omission must not register a set or insert new vertices
+into existing sets. A supplied destination accumulates by union; inverted
+membership removes affected members by difference. Inversion does not invert
+the geometric selection or toggle membership. Missing destinations start empty;
+retain explicitly named empty sets. Unknown source names and blank names fail.
+Resolve input selections before membership updates; count selected edit targets
+even when positions do not change. For topology changes, purge deleted IDs from
+all sets and remap survivors before destination updates to affected output IDs.
+Never interpret compacted IDs as deleted vertices. Set algebra stays transient
+until explicitly named. Return geometry and metadata atomically and preserve the
+input. Normalize raw membership arrays only at construction/JSON ingestion;
+snapshot capture rejects malformed mutable mapping values. Preserve metadata in
+JSON and supported GLB extras; report OBJ omission explicitly. Budget aggregate
+input/output memberships and set entries, including empty sets. Deletion drops
+incident triangles and remaps surviving memberships without hole repair. Other
+topology operations need separate correspondence contracts.
+
+For loop cuts (MESH-15), retain explicit polygon connectivity separately from
+triangulated delivery. Never infer quads from rendered triangles. Validate the
+whole closed strip and both incident cut faces before allocating shared edge
+points. Preserve directed endpoint correspondence; reject unsupported/twisted
+topology and nonplanar/nonconvex traversed quads. Append new vertex IDs without
+changing old memberships; capture only new IDs under an explicit destination.
+Preflight geometry/metadata limits and check cancellation throughout capture,
+incidence and traversal. Preserve the triangulation anchor/diagonal on reflection.
+Use fresh geometry and matched views linked to the inspected reference entry.
+
+For bisect/symmetry (MESH-16), use a captured explicit plane and single vertex
+classification/snap decision. Remap retained sets and purge deleted members;
+new cut/mirror IDs never inherit groups. Require closed consistent input for
+filled caps and symmetry. Preserve every collinear cap-boundary vertex, validate
+opposite cap winding and reject unsupported multiple/hole/ambiguous boundaries.
+Symmetry consumes the uncapped half plan, drops plane-only faces and shares seam
+indices; validate the closed result. No automatic bilateral groups or name swaps.
+State snapping tolerance and participation semantics; distinguish geometric from
+metadata idempotence. Preflight topology/metadata, checkpoint planning and return
+geometry/sets together. Use attributed references and matched fresh-model views.
+
 Follow `docs/requirements/mesh-object-model.md` (MESH-01–08). Define semantic
 MeshObject subclasses with typed constructor parameters and polymorphic mesh()
 behavior; use component objects for owned parts. Keep lathe/sweep arithmetic
@@ -130,6 +353,16 @@ or introduce CSG/boolean solids. Distinguish generic parameters, real standards,
 and concrete use-site instances. Preserve existing parameter validation and verify
 custom dimensions through both previews and exports. Subdivision control topology
 must remain distinct from triangulated delivery meshes.
+
+For MESH-18, keep QuadSphere's cube-grid mapping distinct from UVSphere. State
+cube-edge cell divisions, radius units, deterministic logical ordering and
+explicit materialization. Preflight full counts/metadata without coordinate
+evaluation. Check shared seams, connected closed topology, winding, radius and
+valence as well as counts. Reuse the same recipe for eager and deferred paths.
+Reference topology counts do not identify the original point placement/radius;
+compare native uncut wire layout and silhouette and label remaining uncertainty.
+Render the complete canonical mesh through a supported explicitly selected
+backend; do not bypass inspection budgets or silently substitute a lower LOD.
 
 ## Portable materials and swatches
 
@@ -152,3 +385,59 @@ Keep personal scene sources under local-assets and run outputs under build.
 Scene 001 is `scenes/001_tasklight/SCENE_BRIEF.md`; do not mark its optical final
 complete using WebGL or constant-surface reference images. Preserve the remaining
 refraction/absorption/caustics gates and do not promote sources automatically.
+
+## Scene and masthead editions
+
+Apply ASSET-07–08 in `docs/requirements/asset-workspaces.md`. Preserve a scene
+edition with exact revisions, score/timeline and synthesis provenance; distinguish
+archival version labels from the generator version. Keep generated movies in build
+output by default. For masthead contributions, retain the old image, pin the new
+asset/placement/look/renderer, and verify hashes and dependencies of reused bakes.
+Review the result at website size with the logo overlay. Do not treat an existing
+build file as a reproducible source or publish as a side effect of rendering.
+Use [production rendering](../production-rendering/SKILL.md) for film execution,
+performance evidence and soundtrack delivery.
+
+## Whole-production source moves
+
+For MESH-17, prefer `symmetry_modifier` and full-mesh `transform_modifier` when
+compatible. Distinguish logical IDs/counts from stored source coordinates; do not
+expose lazy mutable vertex arrays or silently materialize during editing. Call
+`materialize()` before eager topology/selected edits, and `triangulated()` for
+concrete delivery. Keep affine order outside a preceding reflection, bound full
+logical expansion before allocation, validate versioned recipes and test source
+ownership plus independent repeated materializations. Existing eager methods
+retain their contract. Count metadata/validation separately from stored XYZ;
+do not claim speed or GPU savings without measurement.
+
+Selected-asset copying remains ASSET-04. For explicit relocation of a complete
+production, follow [production management](../production-management/SKILL.md) and
+PROD-01–10 instead. Use manifests and stable dependency IDs, inspect a move preview,
+and leave Git operations manual. Never treat a successful legacy manifest check
+as proof that path-dependent scripts can be relocated.
+
+For downloaded modelling references, follow PROD-09: retain only reference IDs,
+permalinks and usage notes in the production manifest. Store media under outer
+build/references/<production-id>/ and never commit it, including in private history.
+Original authored textures, labels and meshes remain maintained assets.
+
+For MESH-09 choose Rod for an open centreline with elliptical sections,
+Shell for a bonded triangle surface with thickness. Work in metres, verify
+outward winding and closed edges, and inspect tight bends for intersections.
+
+
+For MESH-19, leave convex bisect caps unchanged by default. Opt-in star caps must
+certify strict edge visibility from the fixed boundary-vertex mean plus exactly
+one radial revolution; no centre search, smoothing or permissive fallback. Keep
+all seam/winding/resource guards. Nonplanar quads require explicit conversion to
+their documented triangle delivery before clipping. Record that topology change,
+original shape preservation, cap naming and source-vs-numerical tolerance. Show
+the actual tutorial operation in order; never apply bilateral cuts automatically.
+
+
+For MESH-20–22, inject captured coordinate layouts without changing primitive
+connectivity implicitly. Primitive selection remains MeshObject polymorphism.
+A ring-profile UVSphere control mesh shares its analytical profile and exact old
+delivery, with planar quad bands and welded triangle pole fans. A sideways
+transverse cut can use strict planar/convex defaults. Do not call this evaluated
+subdivision or all-quad topology; actual subdivision/crease semantics are separate.

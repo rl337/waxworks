@@ -11,6 +11,7 @@ from time import perf_counter
 
 from waxworks.assets.meta_object import SceneLook
 from waxworks.mesh_preview.container_mesh import Mesh
+from waxworks.rendering.macro_lens import LensSample
 
 
 class RenderUnavailable(RuntimeError):
@@ -47,6 +48,7 @@ class RenderRequest:
     are rejected; remove them deliberately to request a constant-surface study.
     Perspective uses lens/sensor dimensions and a fixed 1 mm near plane.
     Geometry crossing either clipping plane is rejected, not silently clipped.
+    An optional lens_sample offsets a single view in metres around the focus plane.
     No animation, shadows, refraction or multi-layer transparency is supported.
     """
 
@@ -57,6 +59,7 @@ class RenderRequest:
     max_seconds: float = 30.0
     max_work: int = 64_000_000
     cancellation: Event = field(default_factory=Event, compare=False, repr=False)
+    lens_sample: LensSample | None = None
 
     def validate(self) -> None:
         """Reject invalid dimensions/budgets and unsupported look features with ValueError."""

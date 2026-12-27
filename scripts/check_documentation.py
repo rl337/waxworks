@@ -10,6 +10,7 @@ import json
 import pkgutil
 import runpy
 import shutil
+import struct
 import subprocess
 import sys
 from collections import Counter
@@ -151,6 +152,40 @@ def main(source_only=False):
     for obj in page.parent.glob('*.obj'):
         text = obj.read_text()
         assert '\nv ' in text and '\nf ' in text, obj
+    regional = runpy.run_path(str(ROOT / 'docs/sphinx/examples/region_edit.py'))
+    regional_output = regional['main'](BUILD / 'examples/region-edit')
+    before = json.loads((regional_output / 'before.json').read_text())
+    after = json.loads((regional_output / 'after.json').read_text())
+    region_review = json.loads((regional_output / 'review.json').read_text())
+    selected_ids = set(region_review['selected_vertices'])
+    assert len(selected_ids) == 25
+    assert set(before['vertex_sets']['bottom']) == selected_ids
+    assert set(after['vertex_sets']['bottom']) == set(after['vertex_sets']['edited']) == selected_ids
+    assert before['triangles'] == after['triangles'] and len(after['triangles']) == 96
+    assert all(before['vertices'][i] == after['vertices'][i] for i in range(len(before['vertices'])) if i not in selected_ids)
+    assert any(before['vertices'][i] != after['vertices'][i] for i in selected_ids)
+    for version in ('before', 'after'):
+        delivered = (regional_output / (version + '.glb')).read_bytes()
+        assert delivered[:4] == b'glTF'
+        json_size = struct.unpack_from('<I', delivered, 12)[0]
+        gltf = json.loads(delivered[20:20 + json_size])
+        assert set(gltf['meshes'][0]['extras']['waxworks_vertex_sets']['bottom']) == selected_ids
+        for view in ('front', 'oblique', 'side'):
+            assert (regional_output / (version + '-' + view + '.png')).read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
+    assert all(v['backend'] == 'python' for v in region_review['views'])
+    loop = runpy.run_path(str(ROOT / 'docs/sphinx/examples/loop_cut.py'))
+    loop_output = loop['main'](BUILD / 'examples/loop-cut')
+    original = json.loads((loop_output / 'before.json').read_text())
+    inserted = json.loads((loop_output / 'inserted.json').read_text())
+    assert len(original['vertices']) == 26 and len(inserted['vertices']) == 38
+    assert inserted['vertices'][:26] == original['vertices']
+    assert inserted['vertex_sets']['original'] == original['vertex_sets']['original']
+    assert inserted['vertex_sets']['jaw_loop'] == list(range(26,38))
+    assert '<svg ' in (loop_output / 'control-edges.svg').read_text()
+    for state in ('before', 'inserted', 'shaped'):
+        assert (loop_output / (state + '.glb')).read_bytes()[:4] == b'glTF'
+        for view in ('front', 'oblique', 'side'):
+            assert (loop_output / (state + '-' + view + '.png')).read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
     for builder, output in [('html', html), ('doctest', BUILD / 'doctest')]:
         subprocess.run([sys.executable, '-m', 'sphinx', '-E', '-a', '-W', '--keep-going', '-b', builder, str(source), str(output)], check=True)
     check_html(html)
@@ -158,6 +193,12 @@ def main(source_only=False):
     downloaded = list((html / '_downloads').glob('*/preview_containers.py'))
     assert len(downloaded) == 1
     assert downloaded[0].read_bytes() == (ROOT / 'docs/sphinx/examples/preview_containers.py').read_bytes()
+    region_download = list((html / '_downloads').glob('*/region_edit.py'))
+    assert len(region_download) == 1
+    assert region_download[0].read_bytes() == (ROOT / 'docs/sphinx/examples/region_edit.py').read_bytes()
+    loop_download = list((html / '_downloads').glob('*/loop_cut.py'))
+    assert len(loop_download) == 1
+    assert loop_download[0].read_bytes() == (ROOT / 'docs/sphinx/examples/loop_cut.py').read_bytes()
     print('Documentation checks passed: source, guides, actions, CLI, artifacts, URLs.')
 
 

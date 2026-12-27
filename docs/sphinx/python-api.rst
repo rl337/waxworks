@@ -50,6 +50,19 @@ Parameterized mesh models
 -------------------------
 
 Container presets now construct typed models through ``shape.model(overrides)``.
+Use a ``Rod`` for a centreline with varying elliptical sections and a
+``Shell`` for a triangle surface with an anchored face and variable thickness.
+Supply lengths in metres. Check for self-contact at tight bends.
+
+.. doctest::
+
+   >>> from waxworks.models import Rod, Shell
+   >>> Rod([(0,0,0), (0,0,1)], [.02,.01]).mesh(16)[0].role
+   'rod'
+   >>> skin = Shell([(0,0,0),(1,0,0),(0,1,0)], [(0,1,2)], [(0,0,1)]*3, .002)
+   >>> skin.surface(.5)[0]
+   (0.0, 0.0, 0.001)
+
 All families implement ``MeshObject.mesh(segments)``. Can and SwingTopBottle compose
 owned accessories. Low-level mesh kernels are implementation details; there is no
 CSG backend. Subdivision control cages are not implemented yet.

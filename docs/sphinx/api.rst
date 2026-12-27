@@ -53,6 +53,15 @@ meta-object docstrings describe units, defaults and examples.
 .. autoclass:: waxworks.assets.scene_composition.SceneComposition
    :members:
 
+.. autoclass:: waxworks.di.ProjectConfig
+   :members:
+
+.. autoclass:: waxworks.di.ProjectConfigs
+   :members:
+
+.. autoclass:: waxworks.di.TimelineRenderer
+   :members:
+
 .. autoclass:: waxworks.di.WaxworksConfig
    :members:
 
@@ -115,6 +124,12 @@ meta-object docstrings describe units, defaults and examples.
 .. autoclass:: waxworks.commands.assets.AssetsBuildPackCommand
    :members:
 
+.. autoclass:: waxworks.models.rod_shell.Rod
+   :members:
+
+.. autoclass:: waxworks.models.rod_shell.Shell
+   :members:
+
 .. autoclass:: waxworks.models.base.MeshObject
    :members:
 
@@ -175,6 +190,12 @@ Native rendering
 .. autoclass:: waxworks.rendering.python_renderer.PythonRenderer
    :members:
 
+.. autoclass:: waxworks.rendering.metal_optimization.MetalPlan
+   :members:
+
+.. autoclass:: waxworks.rendering.metal_optimization.MetalOptimizationPolicy
+   :members:
+
 .. autoclass:: waxworks.rendering.metal_renderer.MetalRenderer
    :members:
 
@@ -188,4 +209,185 @@ Shared dielectric materials
 ---------------------------
 
 .. autoclass:: waxworks.rendering.dielectric.DielectricMaterial
+   :members:
+
+Production management
+---------------------
+
+.. autoclass:: waxworks.production.project.ProductionWorkspace
+   :members:
+
+.. autoclass:: waxworks.production.project.ProductionManifest
+   :members:
+
+.. autoclass:: waxworks.production.manager.ProductionManager
+   :members:
+
+.. autoclass:: waxworks.commands.projects.ProjectsCommand
+   :members:
+
+Application actions
+-------------------
+
+.. autoclass:: waxworks.actions.assets.AssetActions
+   :members:
+
+.. autoclass:: waxworks.actions.generator.GeneratorActions
+   :members:
+
+.. autoclass:: waxworks.actions.operator.OperatorActions
+   :members:
+
+.. autoclass:: waxworks.actions.operator.InfoActions
+   :members:
+
+.. autoclass:: waxworks.actions.projects.ProjectActions
+   :members:
+
+.. autoclass:: waxworks.actions.scene.SceneActions
+   :members:
+
+.. autoclass:: waxworks.actions.frames.FrameActions
+   :members:
+
+.. autoclass:: waxworks.actions.frames.FrameSessionActions
+   :members:
+
+Artifact exchange
+-----------------
+
+.. autoclass:: waxworks.production.handoffs.ProductionHandoffs
+   :members:
+
+Functional meshes and batch execution
+-------------------------------------
+
+.. autoclass:: waxworks.mesh.Mesh
+   :members:
+
+.. autoclass:: waxworks.models.mesh_primitives.UVSphere
+   :members:
+
+.. autoclass:: waxworks.models.mesh_primitives.Cylinder
+   :members:
+
+.. autoclass:: waxworks.models.mesh_transform.MeshTransform
+   :members:
+
+.. autoclass:: waxworks.models.mesh_transform.MeshSnapshot
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshBatchBudget
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshInstance
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.CompiledMeshInstance
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshTransformRequest
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshKernelCapabilities
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshTransformKernel
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.PythonMeshTransformKernel
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshBatchResult
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshBatchService
+   :members:
+
+.. autoclass:: waxworks.models.mesh_batch.MeshTransformStopped
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.MeshSphereCommand
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.MeshCylinderCommand
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.TransformMeshesCommand
+   :members:
+
+.. autoclass:: waxworks.models.mesh_selection.VertexIndices
+   :members:
+
+.. autoclass:: waxworks.models.mesh_selection.VertexBox
+   :members:
+
+.. autoclass:: waxworks.models.mesh_selection.VertexSet
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.DeleteMeshVerticesCommand
+   :members:
+
+.. autoclass:: waxworks.models.polygon_mesh.PolygonMesh
+   :members:
+
+.. autoclass:: waxworks.models.polygon_mesh.LoopCutBudget
+   :members:
+
+.. autoclass:: waxworks.models.polygon_mesh.LoopCutStopped
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.LoopCutMeshCommand
+   :members:
+
+.. autoclass:: waxworks.models.mesh_plane.MeshPlane
+   :members:
+
+.. autoclass:: waxworks.models.polygon_mesh.MeshTopologyBudget
+   :members:
+
+.. autoclass:: waxworks.models.polygon_mesh.MeshTopologyStopped
+   :members:
+
+.. autoclass:: waxworks.models.mesh_modifiers.MirroredMesh
+   :members:
+   :inherited-members:
+
+.. autoclass:: waxworks.models.mesh_modifiers.AffineMesh
+   :members:
+   :inherited-members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.BisectMeshCommand
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.SymmetryModifierCommand
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.MaterializeMeshCommand
+   :members:
+
+.. autoclass:: waxworks.models.quad_sphere.QuadSphere
+   :members:
+
+.. autoclass:: waxworks.models.quad_sphere.QuadSphereMesh
+   :members:
+   :inherited-members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.MeshQuadSphereCommand
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.QuadSphereModifierCommand
+   :members:
+
+
+Sphere coordinate strategies
+----------------------------
+
+.. autoclass:: waxworks.models.sphere_layout.QuadSphereLayout
+   :members:
+
+.. autoclass:: waxworks.models.sphere_layout.RadialCubeLayout
+   :members:
+
+.. autoclass:: waxworks.models.sphere_layout.SpherifiedCubeLayout
    :members:

@@ -43,6 +43,23 @@ Recipes accept caller guidance through `waxworks generator resume`, then compile
 locally. `waxworks generator --help` lists run inspection and control commands.
 Meta-object parameter docs: `python -m pydoc waxworks.assets.minimalist_office_look`.
 
+## Recommended project setup
+
+Use the same two collections as Waxworks. Keep shared projects in
+`productions/` and private work in `local-assets/productions/` under your
+workspace. The CLI automatically searches both when present. This checkout
+ignores `local-assets/` in Git. You can track it in a separate private repository.
+
+```sh
+waxworks projects list
+waxworks projects status
+waxworks --project-dir /path/to/another/collection projects list
+```
+
+Use `list` to inspect manifests. Run `status` only on trusted projects because
+it loads their Python configs. Repeat `--project-dir` to add more collections
+alongside the defaults. See [project setup](productions/README.md).
+
 ## Layout
 
 | Path | Purpose |

@@ -40,6 +40,8 @@
     "waxworks.asset_pack.pack_builder.AssetPackBuilder",
     "waxworks.asset_pack.glb_export.encode_glb",
     "waxworks.commands.assets.AssetsBuildPackCommand",
+    "waxworks.models.rod_shell.Rod",
+    "waxworks.models.rod_shell.Shell",
     "waxworks.models.base.MeshObject",
     "waxworks.models.containers.container.Container",
     "waxworks.models.containers.container.ProfiledContainer",
@@ -53,7 +55,45 @@
     "waxworks.models.containers.components.SwingClosure",
     "waxworks.models.lathe_profile.RadialProfile",
     "waxworks.models.lathe_profile.BezierProfile",
-    "waxworks.rendering.dielectric.DielectricMaterial"
+    "waxworks.rendering.dielectric.DielectricMaterial",
+    "waxworks.production.project.ProductionWorkspace",
+    "waxworks.production.project.ProductionManifest",
+    "waxworks.production.manager.ProductionManager",
+    "waxworks.commands.projects.ProjectsCommand",
+    "waxworks.actions.assets.AssetActions",
+    "waxworks.actions.generator.GeneratorActions",
+    "waxworks.actions.operator.OperatorActions",
+    "waxworks.actions.operator.InfoActions",
+    "waxworks.actions.projects.ProjectActions",
+    "waxworks.actions.scene.SceneActions",
+    "waxworks.actions.frames.FrameActions",
+    "waxworks.actions.frames.FrameSessionActions",
+    "waxworks.mesh.Mesh",
+    "waxworks.models.mesh_primitives.UVSphere",
+    "waxworks.models.mesh_primitives.Cylinder",
+    "waxworks.models.mesh_transform.MeshTransform",
+    "waxworks.models.mesh_transform.MeshSnapshot",
+    "waxworks.models.mesh_batch.MeshBatchBudget",
+    "waxworks.models.mesh_batch.MeshInstance",
+    "waxworks.models.mesh_batch.CompiledMeshInstance",
+    "waxworks.models.mesh_batch.MeshTransformRequest",
+    "waxworks.models.mesh_batch.MeshKernelCapabilities",
+    "waxworks.models.mesh_batch.MeshTransformKernel",
+    "waxworks.models.mesh_batch.PythonMeshTransformKernel",
+    "waxworks.models.mesh_batch.MeshBatchResult",
+    "waxworks.models.mesh_batch.MeshBatchService",
+    "waxworks.models.mesh_batch.MeshTransformStopped",
+    "waxworks.commands.mesh_primitives.MeshSphereCommand",
+    "waxworks.commands.mesh_primitives.MeshCylinderCommand",
+    "waxworks.commands.mesh_primitives.TransformMeshesCommand",
+    "waxworks.models.mesh_selection.VertexIndices",
+    "waxworks.models.mesh_selection.VertexBox",
+    "waxworks.models.mesh_selection.VertexSet",
+    "waxworks.commands.mesh_primitives.DeleteMeshVerticesCommand",
+    "waxworks.models.polygon_mesh.PolygonMesh",
+    "waxworks.models.polygon_mesh.LoopCutBudget",
+    "waxworks.models.polygon_mesh.LoopCutStopped",
+    "waxworks.commands.mesh_primitives.LoopCutMeshCommand"
   ],
   "python-api.html": [
     "compile-asset-example",
@@ -80,5 +120,24 @@
   "native-rendering.html": [
     "native-inspection-rendering"
   ],
-  "scene-history.html": []
+  "scene-history.html": [],
+  "productions/index.html": [
+    "production-cards"
+  ],
+  "productions/001-riverbed.html": [
+    "production-001"
+  ],
+  "production-workflow.html": [],
+  "production-management.html": [],
+  "mesh-modelling.html": [
+    "functional-mesh-modelling",
+    "construct-then-edit",
+    "separate-overlapping-primitives",
+    "bulk-execution-and-gpu-preparation",
+    "logical-and-materialized-vertices",
+    "procedural-quad-spheres",
+    "centre-visible-bisect-caps",
+    "injectable-sphere-layouts",
+    "ring-profile-sphere-control"
+  ]
 }

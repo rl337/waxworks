@@ -5,6 +5,8 @@ import pytest
 
 from waxworks.cli import main
 from waxworks.di import WaxworksConfig
+from waxworks.production.manager import ProductionManager
+from waxworks.production.project import ProductionWorkspace
 from waxworks.repository_tasks import RepositoryTasks
 
 
@@ -47,7 +49,7 @@ def test_production_preserves_separator_and_exit_status():
 
 def test_missing_local_production_fails_explicitly(tmp_path: Path):
     with pytest.raises(RuntimeError, match="no local production"):
-        RepositoryTasks().production(tmp_path, ["help"])
+        RepositoryTasks(ProductionManager(ProductionWorkspace(tmp_path))).production(tmp_path, ["help"])
 
 
 @pytest.mark.parametrize("arguments", [

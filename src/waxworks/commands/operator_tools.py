@@ -6,8 +6,7 @@ from pathlib import Path
 
 from pyiv.command import CLICommand, Command
 
-from waxworks.di import RepoRoot
-from waxworks.repository_tasks import RepositoryTasks
+from waxworks.actions import OperatorActions
 
 
 class DocumentationCommand(CLICommand):
@@ -25,8 +24,7 @@ class DocumentationCommand(CLICommand):
         parser.add_argument("--source-only", action="store_true")
 
     def run(self) -> None:
-        self._exit_code = self.injector.inject(RepositoryTasks).documentation(
-            self.injector.inject(RepoRoot).path, self.args.source_only)
+        self._exit_code = self.injector.inject(OperatorActions).documentation(self.args.source_only)
 
 
 class DistributionCommand(CLICommand):
@@ -40,8 +38,7 @@ class DistributionCommand(CLICommand):
         return "Validate built wheel and sdist artifacts (checkout required)"
 
     def run(self) -> None:
-        self._exit_code = self.injector.inject(RepositoryTasks).distribution(
-            self.injector.inject(RepoRoot).path)
+        self._exit_code = self.injector.inject(OperatorActions).distribution()
 
 
 class AllChecksCommand(CLICommand):
@@ -55,8 +52,7 @@ class AllChecksCommand(CLICommand):
         return "Run lint, tests, distribution and documentation checks"
 
     def run(self) -> None:
-        self._exit_code = self.injector.inject(RepositoryTasks).all_checks(
-            self.injector.inject(RepoRoot).path)
+        self._exit_code = self.injector.inject(OperatorActions).all_checks()
 
 
 class CheckCommand(Command):
@@ -96,8 +92,7 @@ class RenderStudyCommand(CLICommand):
         parser.add_argument("--output", type=Path, default=Path("build/render-study"))
 
     def run(self) -> None:
-        from waxworks.rendering.material_study import run_study
-        self._exit_code = run_study(self.args.output, self.args.metal)
+        self._exit_code = self.injector.inject(OperatorActions).render_study(self.args.output, self.args.metal)
 
 
 class ProductionCommand(CLICommand):
@@ -115,8 +110,4 @@ class ProductionCommand(CLICommand):
         parser.add_argument("arguments", nargs=argparse.REMAINDER, help="Local task and options; use help to list tasks")
 
     def run(self) -> None:
-        arguments = self.args.arguments
-        if not arguments or arguments == ["help"]:
-            arguments = ["--help"]
-        self._exit_code = self.injector.inject(RepositoryTasks).production(
-            self.injector.inject(RepoRoot).path, arguments)
+        self._exit_code = self.injector.inject(OperatorActions).production(self.args.arguments)

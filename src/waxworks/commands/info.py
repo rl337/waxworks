@@ -4,10 +4,7 @@ from __future__ import annotations
 
 from pyiv.command import CLICommand
 
-from waxworks import __version__
-from waxworks.assets.asset_catalog import AssetCatalog
-from waxworks.di import RepoRoot, WorkspaceRoot
-from waxworks.paths import default_generator_store
+from waxworks.actions import InfoActions
 
 
 class InfoCommand(CLICommand):
@@ -28,25 +25,8 @@ class InfoCommand(CLICommand):
 
     def run(self) -> None:
         """Execute InfoCommand with parsed arguments and injected services; emit output and set the exit code."""
-        root = "(unset)"
-        workspace = "(unset)"
-        if self.injector is not None:
-            root = str(self.injector.inject(RepoRoot).path)
-            workspace = str(self.injector.inject(WorkspaceRoot).path)
-        asset_count = 0
-        scene_count = 0
-        if self.injector is not None:
-            catalog = self.injector.inject(AssetCatalog)
-            asset_count = len(catalog.assets)
-            scene_count = len(catalog.scenes)
-        print(f"waxworks {__version__}")
-        print(f"repo_root: {root}")
-        print(f"workspace: {workspace}")
-        print(f"generator_store: {default_generator_store()}")
-        print("product: parameterized assets, scene instances, game manifests")
-        print(f"catalog_assets: {asset_count}")
-        print(f"catalog_scenes: {scene_count}")
-        print("orchestrator: MechaHarness DurableGraphGenerator")
-        print("execution: local only; no inference provider configured")
-        print("entrypoint: waxworks (CLI)")
+        data = self.injector.inject(InfoActions).show()
+        print(f"waxworks {data.pop('version')}")
+        for name, value in data.items():
+            print(f'{name}: {value}')
         self._exit_code = 0

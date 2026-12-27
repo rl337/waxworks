@@ -1,0 +1,45 @@
+{
+  "production_id": "001",
+  "title": "Riverbed Resonance",
+  "permalink": "https://rl337.org/waxworks/productions/001-riverbed.html",
+  "fps": 24,
+  "stills": [
+    {
+      "file": "000000.jpg",
+      "frame": 0,
+      "seconds": 0.0,
+      "source_png_sha256": "5f6ebc4ef20a11bcd6e4cdea3e0ded63f494c3f678436f9a4870cbe5c3b50725",
+      "sha256": "a3b255285c0dee0da58446b447b093d30962cab8dd994f2a613c2d0687ac3c1d"
+    },
+    {
+      "file": "000192.jpg",
+      "frame": 192,
+      "seconds": 8.0,
+      "source_png_sha256": "4b13d16fc5e35b59e928674b537e6b4346572439228b45eae51fced0da2cd8cf",
+      "sha256": "5f66f5f050a87804ce95e8cc433a75391e9267ef525c0aa96c86ab06d6c1c03d"
+    },
+    {
+      "file": "001536.jpg",
+      "frame": 1536,
+      "seconds": 64.0,
+      "source_png_sha256": "8b661d8309825b1188568235c2671ac2481ca4b30a48dce5226d215e96df97c3",
+      "sha256": "5b87f3b0c3e213ed0fc48afecc10d54f0241ca0263e51b0ea90099739a6ab3b1"
+    },
+    {
+      "file": "003552.jpg",
+      "frame": 3552,
+      "seconds": 148.0,
+      "source_png_sha256": "cc3ea5b49a9eb6ffd703bcf2bcb62b31f5d6985763d36c2ba55eb530795b34aa",
+      "sha256": "9fb30dff1ccf69d8d98cf28b0a4dd842b88050c6ff9ab6d6e8b8441bf0927ab0"
+    }
+  ],
+  "processing": "Original rendered frames converted to RGB JPEG, quality 92; no retouching or resizing.",
+  "qr": {
+    "payload": "https://rl337.org/waxworks/productions/001-riverbed.html",
+    "error_correction": "Q",
+    "quiet_zone_modules": 4,
+    "generator": "qrcode 8.2"
+  },
+  "credit": "Richard Lee / Waxworks",
+  "license": "CC-BY-4.0"
+}

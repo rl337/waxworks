@@ -6,11 +6,9 @@ import argparse
 import json
 from typing import Any, Dict, List, Type
 
-from mechaharness.durable_graph_generator import (
-    DurableGraphGenerator,
-    GuidanceResponse,
-)
 from pyiv.command import CLICommand, Command
+
+from waxworks.actions import GeneratorActions
 
 
 def _print_yield(payload: Any) -> None:
@@ -38,9 +36,8 @@ class GeneratorListCommand(CLICommand):
 
     def run(self) -> None:
         """Execute GeneratorListCommand with parsed arguments and injected services; emit output and set the exit code."""
-        assert self.injector is not None
-        gen = self.injector.inject(DurableGraphGenerator)
-        _print_yield({"recipes": [r.model_dump(mode="json") for r in gen.list_recipes()]})
+        gen = self.injector.inject(GeneratorActions)
+        _print_yield({'recipes': [r.model_dump(mode='json') for r in gen.list()]})
         self._exit_code = 0
 
 
@@ -93,7 +90,7 @@ class GeneratorStartCommand(CLICommand):
             if not isinstance(parsed, dict):
                 raise SystemExit("--inputs-json must be an object")
             inputs.update(parsed)
-        gen = self.injector.inject(DurableGraphGenerator)
+        gen = self.injector.inject(GeneratorActions)
         y = gen.start(
             self.args.recipe_id,
             inputs,
@@ -133,24 +130,11 @@ class GeneratorResumeCommand(CLICommand):
 
     def run(self) -> None:
         """Execute GeneratorResumeCommand with parsed arguments and injected services; emit output and set the exit code."""
-        assert self.injector is not None
-        response = None
-        if self.args.choice_id or self.args.text or self.args.request_id:
-            response = GuidanceResponse(
-                request_id=str(self.args.request_id or ""),
-                choice_id=self.args.choice_id,
-                text=self.args.text,
-            )
-        gen = self.injector.inject(DurableGraphGenerator)
-        y = gen.resume(
-            self.args.run_id,
-            response,
-            expected_sequence=self.args.expected_sequence,
-            request_id=self.args.request_id or None,
-            idempotency_key=self.args.idempotency_key,
-            controller_id=self.args.controller_id,
-        )
-        _print_yield(y)
+        result = self.injector.inject(GeneratorActions).resume(
+            self.args.run_id, expected_sequence=self.args.expected_sequence,
+            request_id=self.args.request_id, choice_id=self.args.choice_id, text=self.args.text,
+            controller_id=self.args.controller_id, idempotency_key=self.args.idempotency_key)
+        _print_yield(result)
         self._exit_code = 0
 
 
@@ -178,7 +162,7 @@ class GeneratorInspectCommand(CLICommand):
     def run(self) -> None:
         """Execute GeneratorInspectCommand with parsed arguments and injected services; emit output and set the exit code."""
         assert self.injector is not None
-        gen = self.injector.inject(DurableGraphGenerator)
+        gen = self.injector.inject(GeneratorActions)
         _print_yield(gen.inspect(self.args.run_id))
         self._exit_code = 0
 
@@ -209,7 +193,7 @@ class GeneratorCancelCommand(CLICommand):
     def run(self) -> None:
         """Execute GeneratorCancelCommand with parsed arguments and injected services; emit output and set the exit code."""
         assert self.injector is not None
-        gen = self.injector.inject(DurableGraphGenerator)
+        gen = self.injector.inject(GeneratorActions)
         y = gen.cancel(
             self.args.run_id,
             controller_id=self.args.controller_id,

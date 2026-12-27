@@ -17,3 +17,5 @@ prune local-assets
 
 include LICENSE LICENSE-ASSETS.md
 include src/waxworks/asset_pack/LICENSE
+
+prune local-references

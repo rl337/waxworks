@@ -26,3 +26,7 @@ reproducible demonstrations to `examples/`, or small regression cases to
 as part of promotion. Existing work in ignored `projects/` retains its paths.
 
 See [production workspace requirements](../requirements/asset-workspaces.md).
+
+For whole-production source management, use `waxworks projects`. Explicit validated
+production relocation is separate from selected-asset promotion above. See
+[production structure](production-structure.md); Git operations remain manual.

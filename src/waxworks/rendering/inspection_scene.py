@@ -63,8 +63,9 @@ def _prepare(request, started):
             depth = _dot(relative, forward)
             if not .001 < depth < camera['clip_end_m']:
                 raise ValueError('Geometry crosses near/far plane; clipping is unsupported')
-            projected.append((request.width/2+focal*_dot(relative, right)/depth,
-                              request.height/2-focal*_dot(relative, up)/depth, depth, 1/depth))
+            dx, dy = request.lens_sample.shift(depth) if request.lens_sample else (0., 0.)
+            projected.append((request.width/2+focal*(_dot(relative, right)+dx)/depth,
+                              request.height/2-focal*(_dot(relative, up)+dy)/depth, depth, 1/depth))
         for face in mesh.triangles:
             row = []
             for i in face:

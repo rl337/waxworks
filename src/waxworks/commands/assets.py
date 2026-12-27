@@ -10,10 +10,21 @@ from typing import Any
 
 from pyiv.command import CLICommand, Command
 
-from waxworks.assets.asset_catalog import AssetCatalog
+from waxworks.actions import AssetActions
 from waxworks.assets.compile_error import AssetCompileError
-from waxworks.assets.compile_foundry_request import compile_foundry_request
 from waxworks.assets.vocabulary import CONSTRUCTION_MODES
+from waxworks.commands.mesh_primitives import (
+    BisectMeshCommand,
+    DeleteMeshVerticesCommand,
+    LoopCutMeshCommand,
+    MaterializeMeshCommand,
+    MeshCylinderCommand,
+    MeshQuadSphereCommand,
+    MeshSphereCommand,
+    QuadSphereModifierCommand,
+    SymmetryModifierCommand,
+    TransformMeshesCommand,
+)
 
 
 def _print_json(payload: Any) -> None:
@@ -31,6 +42,7 @@ class AssetsListCommand(CLICommand):
     Invoked through the pyiv command runner with parsed arguments and an injector.
     See the generated CLI reference for options and the action examples for usage.
     """
+
     @classmethod
     def get_name(cls) -> str:
         """Return the stable command token used by the public CLI parser."""
@@ -43,13 +55,7 @@ class AssetsListCommand(CLICommand):
 
     def run(self) -> None:
         """Execute AssetsListCommand with parsed arguments and injected services; emit output and set the exit code."""
-        catalog = _catalog(self)
-        _print_json(
-            {
-                "assets": [item.asset_id for item in catalog.assets],
-                "scenes": [item.scene_id for item in catalog.scenes],
-            }
-        )
+        _print_json(self.injector.inject(AssetActions).list())
         self._exit_code = 0
 
 
@@ -59,6 +65,7 @@ class AssetsShowCommand(CLICommand):
     Invoked through the pyiv command runner with parsed arguments and an injector.
     See the generated CLI reference for options and the action examples for usage.
     """
+
     @classmethod
     def get_name(cls) -> str:
         """Return the stable command token used by the public CLI parser."""
@@ -77,17 +84,10 @@ class AssetsShowCommand(CLICommand):
 
     def run(self) -> None:
         """Execute AssetsShowCommand with parsed arguments and injected services; emit output and set the exit code."""
-        catalog = _catalog(self)
         try:
-            if bool(self.args.asset_id) == bool(self.args.scene_id):
-                raise AssetCompileError(
-                    "ambiguous_request",
-                    "show needs exactly one of --asset-id or --scene-id",
-                )
-            if self.args.asset_id:
-                payload = catalog.asset(self.args.asset_id).to_dict()
-            else:
-                payload = catalog.scene(self.args.scene_id).to_dict()
+            payload = self.injector.inject(AssetActions).show(
+                asset_id=self.args.asset_id, scene_id=self.args.scene_id
+            )
         except AssetCompileError as exc:
             _fail(self, exc)
             return
@@ -101,6 +101,7 @@ class AssetsInstantiateCommand(CLICommand):
     Invoked through the pyiv command runner with parsed arguments and an injector.
     See the generated CLI reference for options and the action examples for usage.
     """
+
     @classmethod
     def get_name(cls) -> str:
         """Return the stable command token used by the public CLI parser."""
@@ -142,7 +143,6 @@ class AssetsInstantiateCommand(CLICommand):
 
     def run(self) -> None:
         """Execute AssetsInstantiateCommand with parsed arguments and injected services; emit output and set the exit code."""
-        catalog = _catalog(self)
         try:
             request: dict[str, Any] = {
                 "construction": self.args.construction,
@@ -157,7 +157,7 @@ class AssetsInstantiateCommand(CLICommand):
                 request["definition"] = _read_json(self.args.definition)
             if self.args.scene:
                 request["scene"] = _read_json(self.args.scene)
-            manifest = compile_foundry_request(catalog, request)
+            manifest = self.injector.inject(AssetActions).instantiate(request)
         except AssetCompileError as exc:
             _fail(self, exc)
             return
@@ -171,6 +171,7 @@ class AssetsPreviewCommand(CLICommand):
     Invoked through the pyiv command runner with parsed arguments and an injector.
     See the generated CLI reference for options and the action examples for usage.
     """
+
     @classmethod
     def get_name(cls) -> str:
         """Return the stable command token used by the public CLI parser."""
@@ -189,9 +190,9 @@ class AssetsPreviewCommand(CLICommand):
 
     def run(self) -> None:
         """Execute AssetsPreviewCommand with parsed arguments and injected services; emit output and set the exit code."""
-        from waxworks.mesh_preview.container_preview import write_container_preview
-
-        path = write_container_preview(_catalog(self), Path(self.args.output), self.args.segments)
+        path = self.injector.inject(AssetActions).preview(
+            Path(self.args.output), self.args.segments
+        )
         print(path.resolve())
         self._exit_code = 0
 
@@ -212,20 +213,20 @@ class AssetsBuildPackCommand(CLICommand):
     @classmethod
     def add_args(cls, parser: argparse.ArgumentParser) -> None:
         """Declare archive path, mesh resolution and optional OBJ export."""
-        parser.add_argument("--output", default="build/asset-packs/waxworks-containers.zip")
+        parser.add_argument(
+            "--output", default="build/asset-packs/waxworks-containers.zip"
+        )
         parser.add_argument("--segments", type=int, choices=range(12, 257), default=64)
         parser.add_argument("--include-obj", action="store_true")
 
     def run(self) -> None:
         """Build through the injected service and report the archive or an error."""
-        from waxworks.asset_pack.pack_builder import AssetPackBuilder
-
-        if self.injector is None:
-            raise RuntimeError("build-pack requires an injector")
         try:
-            path = self.injector.inject(AssetPackBuilder).build(
-                Path(self.args.output), segments=self.args.segments,
-                include_obj=self.args.include_obj)
+            path = self.injector.inject(AssetActions).build_pack(
+                Path(self.args.output),
+                segments=self.args.segments,
+                include_obj=self.args.include_obj,
+            )
         except (ValueError, OSError) as exc:
             print(f"asset_pack: {exc}", file=sys.stderr)
             self._exit_code = 1
@@ -256,6 +257,16 @@ class AssetsCommand(Command):
             AssetsInstantiateCommand,
             AssetsPreviewCommand,
             AssetsBuildPackCommand,
+            MeshSphereCommand,
+            MeshQuadSphereCommand,
+            QuadSphereModifierCommand,
+            MeshCylinderCommand,
+            TransformMeshesCommand,
+            DeleteMeshVerticesCommand,
+            LoopCutMeshCommand,
+            BisectMeshCommand,
+            SymmetryModifierCommand,
+            MaterializeMeshCommand,
         ]
 
     def execute(self) -> int:
@@ -265,12 +276,6 @@ class AssetsCommand(Command):
             if command_cls.get_name() == name or name in command_cls.get_aliases():
                 return command_cls(self.args, injector=self.injector).execute()
         return 2
-
-
-def _catalog(command: CLICommand) -> AssetCatalog:
-    if command.injector is None:
-        raise RuntimeError("assets commands require an injector")
-    return command.injector.inject(AssetCatalog)
 
 
 def _parse_params(items: list[str]) -> dict[str, str]:
@@ -294,8 +299,12 @@ def _read_json(path: str) -> Any:
     try:
         raw = file_path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise AssetCompileError("bad_type", f"cannot read {path}: {exc.strerror}") from exc
+        raise AssetCompileError(
+            "bad_type", f"cannot read {path}: {exc.strerror}"
+        ) from exc
     try:
         return json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise AssetCompileError("bad_type", f"invalid JSON in {path}: {exc.msg}") from exc
+        raise AssetCompileError(
+            "bad_type", f"invalid JSON in {path}: {exc.msg}"
+        ) from exc

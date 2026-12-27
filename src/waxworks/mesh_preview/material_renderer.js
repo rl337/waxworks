@@ -74,17 +74,56 @@ function createMaterialRenderer(data) {
   const pos=gl.getAttribLocation(program,'position'),norm=gl.getAttribLocation(program,'normal');
   const buffers=new WeakMap(),materials=Object.fromEntries(data.look.shaders.map(m=>[m.material_name,m]));
   const textures=Object.fromEntries(data.look.textures.map(t=>[t.texture_id,t.parameters]));
-  function buffer(mesh,yaw,pitch,transparent){
-    if(!transparent&&buffers.has(mesh))return buffers.get(mesh);
+  // A UV belongs to a triangle corner, so store three distinct corners per face.
+  // Only the element order changes when the camera rotates around a glass mesh.
+  function upload(mesh, transparent) {
     const normals=mesh.vertices.map(()=>[0,0,0]);
     for(const t of mesh.triangles){const [a,b,c]=t.map(i=>mesh.vertices[i]);const u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const i of t)for(let k=0;k<3;k++)normals[i][k]+=n[k];}
     for(const n of normals){let d=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=d;}
+    const count=mesh.triangles.length*3;
+    const vertices=new Float32Array(count*8);
+    mesh.triangles.forEach((t,f)=>t.forEach((i,j)=>{
+      const corner=3*f+j;
+      vertices.set(mesh.vertices[i],8*corner);
+      vertices.set(normals[i],8*corner+3);
+      vertices.set(mesh.uvs[corner],8*corner+6);
+    }));
+    const item={buffer:gl.createBuffer(),count};
+    gl.bindBuffer(gl.ARRAY_BUFFER,item.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+    if(transparent){
+      const small=count<=65536;
+      if(data.indexedTransparency!==false && (small || gl.getExtension('OES_element_index_uint'))){
+        item.indices=gl.createBuffer();
+        item.type=small?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
+        item.order=small?new Uint16Array(count):new Uint32Array(count);
+      } else {
+        item.vertices=vertices;
+        item.sorted=new Float32Array(vertices.length);
+      }
+    }
+    buffers.set(mesh,item);
+    return item;
+  }
+  function buffer(mesh,yaw,pitch,transparent){
+    const item=buffers.get(mesh)||upload(mesh,transparent);
+    if(!transparent || (item.yaw===yaw && item.pitch===pitch))return item;
     const depth=v=>(v[0]*Math.sin(yaw)+v[1]*Math.cos(yaw))*Math.cos(pitch)-v[2]*Math.sin(pitch);
-    const faces=mesh.triangles.map((t,i)=>({t,i,z:t.reduce((sum,j)=>sum+depth(mesh.vertices[j]),0)/3}));
-    if(transparent)faces.sort((a,b)=>b.z-a.z);
-    const array=[];for(const face of faces)for(let j=0;j<3;j++){const i=face.t[j];array.push(...mesh.vertices[i],...normals[i],...mesh.uvs[face.i*3+j]);}
-    const b=buffers.has(mesh)?buffers.get(mesh).buffer:gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(array),gl.STATIC_DRAW);
-    const result={buffer:b,count:array.length/8};buffers.set(mesh,result);return result;
+    const faces=mesh.triangles.map((t,i)=>({i,z:t.reduce((sum,j)=>sum+depth(mesh.vertices[j]),0)/3}));
+    faces.sort((a,b)=>b.z-a.z);
+    if(item.indices){
+      faces.forEach(({i},f)=>{
+        for(let j=0;j<3;j++)item.order[3*f+j]=3*i+j;
+      });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,item.indices);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,item.order,gl.DYNAMIC_DRAW);
+    } else {
+      faces.forEach(({i},f)=>item.sorted.set(item.vertices.subarray(24*i,24*i+24),24*f));
+      gl.bindBuffer(gl.ARRAY_BUFFER,item.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,item.sorted,gl.DYNAMIC_DRAW);
+    }
+    item.yaw=yaw;item.pitch=pitch;
+    return item;
   }
   return {draw(ctx,placed,W,H,dpr,scale,cy,yaw,pitch,cut,textured,roughnessScale,lightAngle){
     surface.width=Math.round(W*dpr);surface.height=Math.round(H*dpr);gl.viewport(0,0,surface.width,surface.height);
@@ -104,7 +143,11 @@ function createMaterialRenderer(data) {
       gl.uniform3f(uniforms.baseColor,m.base_r,m.base_g,m.base_b);
       one('roughness',m.roughness*roughnessScale);one('metallic',m.metallic);one('ior',m.ior);one('bump',m.bump);one('transmission',m.transmission||0);
       one('textureScale',t.scale||1);one('textureDetail',t.detail||0);one('textureRoughness',t.noise_roughness||0);one('textureDistortion',t.distortion||0);
-      const b=buffer(mesh,yaw,pitch,item.transparent);gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(norm);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(norm,3,gl.FLOAT,false,32,12);gl.enableVertexAttribArray(uvLocation);gl.vertexAttribPointer(uvLocation,2,gl.FLOAT,false,32,24);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maps.get(mesh.role));gl.uniform1i(mapLocation,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,albedos.get(mesh.role));gl.uniform1i(albedoLocation,1);one("hasAlbedo",material.baked_albedo?1:0);gl.drawArrays(gl.TRIANGLES,0,b.count);
+      const b=buffer(mesh,yaw,pitch,item.transparent);gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(norm);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(norm,3,gl.FLOAT,false,32,12);gl.enableVertexAttribArray(uvLocation);gl.vertexAttribPointer(uvLocation,2,gl.FLOAT,false,32,24);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,maps.get(mesh.role));gl.uniform1i(mapLocation,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,albedos.get(mesh.role));gl.uniform1i(albedoLocation,1);one("hasAlbedo",material.baked_albedo?1:0);
+      if(b.indices){
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.indices);
+        gl.drawElements(gl.TRIANGLES,b.count,b.type,0);
+      } else gl.drawArrays(gl.TRIANGLES,0,b.count);
     }
     gl.depthMask(true);gl.disable(gl.BLEND);
     ctx.drawImage(surface,0,0,W,H);

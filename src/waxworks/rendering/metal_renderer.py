@@ -9,6 +9,7 @@ from threading import Lock
 from time import perf_counter
 
 from waxworks.rendering.inspection_scene import _prepare
+from waxworks.rendering.metal_optimization import MetalOptimizationPolicy
 from waxworks.rendering.render_contract import (
     RenderCapabilities,
     Renderer,
@@ -31,7 +32,14 @@ class MetalRenderer(Renderer):
     No graphics windows or remote services are created.
     """
 
-    def __init__(self):
+    def __init__(self, optimizations: MetalOptimizationPolicy = None):
+        """Use the injected policy for inspection dispatch without touching Metal.
+
+        Direct construction retains the standard policy. WaxworksConfig
+        supplies the override in application code. Inspection never enables
+        the scene-specific ray shader or changes the per-command row limit.
+        """
+        self.optimizations = optimizations if optimizations is not None else MetalOptimizationPolicy()
         self._runtime = None
         self._lock = Lock()
 
@@ -85,6 +93,8 @@ class MetalRenderer(Renderer):
             output = device.newBufferWithLength_options_(size, Metal.MTLResourceStorageModeShared)
             if source is None or output is None:
                 raise RenderUnavailable('Metal buffer allocation failed')
+            group = self.optimizations.inspection().group_size(
+                pipeline.threadExecutionWidth(), pipeline.maxTotalThreadsPerThreadgroup())
             uploaded = perf_counter()
             gpu_seconds = 0.
             for row in range(0, request.height, 16):
@@ -98,7 +108,7 @@ class MetalRenderer(Renderer):
                 encoder.setBytes_length_atIndex_(settings, len(settings), 2)
                 encoder.dispatchThreads_threadsPerThreadgroup_(
                     Metal.MTLSizeMake(request.width, min(16, request.height-row), 1),
-                    Metal.MTLSizeMake(min(32, pipeline.maxTotalThreadsPerThreadgroup()), 1, 1))
+                    Metal.MTLSizeMake(group, 1, 1))
                 encoder.endEncoding()
                 command.commit()
                 while command.status() not in (Metal.MTLCommandBufferStatusCompleted, Metal.MTLCommandBufferStatusError):

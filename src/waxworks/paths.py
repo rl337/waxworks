@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -26,3 +27,17 @@ def default_generator_store() -> Path:
 
 def default_workspace() -> Path:
     return repo_root()
+
+
+@dataclass(frozen=True)
+class RepoRoot:
+    """Injectable repository root path."""
+
+    path: Path
+
+
+@dataclass(frozen=True)
+class WorkspaceRoot:
+    """Injectable workspace root (tools / relative paths)."""
+
+    path: Path

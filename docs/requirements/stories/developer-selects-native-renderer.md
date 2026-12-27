@@ -35,3 +35,70 @@ The restricted agent process still cannot enumerate the device.
 The report marks visual review pending and peak-memory measurement absent.
 These gaps are not waived by passing offline tests. Delete only generated study
 outputs when cleaning up; source inputs are never modified.
+
+## PERF-12 • Numerical robustness experiments
+
+As Fangore reviewing an accelerated take, I want to locate speckles before
+encoding so I can rerun the affected frames with corrected rendering settings.
+
+1. Compare complete matched RGB sequences. Fail on missing frames, incompatible
+   inputs, single large errors, connected errors, persistent errors or flicker.
+   Report frame and pixel locations without modifying either input.
+2. Exercise shared boundaries, grazing rays, extreme scales, close and coincident
+   faces, repeated optical paths and independent camera sampling offline.
+3. Keep device-specific replay and visual sign-off separate. The offline checks
+   cannot rule out common-mode errors or certify a whole film.
+
+Evidence includes the standalone research diagnostic in scripts/render_residuals.py
+and tests/test_render_residuals.py. Native experiments remain separate from
+production actions and require their own compiler and device evidence.
+
+PERF-12 device evidence must compare the same packed probe inputs and RGB
+results with the host reference. An offline launch simulation must run without
+CUDA or SSH and identify itself explicitly. A requested GPU run must fail
+on device, transport or checksum errors without substituting a simulation.
+
+## PERF-08 and PERF-12 • Select a measured Metal plan
+
+As Fangore, rendering integration developer, I can replace the optimisation
+policy through WaxworksConfig without changing a renderer or importing Metal
+on a CPU worker. Inspection keeps its bounded dispatch. For Snowdrift v1
+select direct expanded triangles, preserve the rebuild schedule, specialise
+only known plant-free frames and cap dispatch at the compiled pipeline limit.
+Unknown hardware and unsupported workloads retain a conservative plan.
+Compare the selected path to the original control by exact hashes and to the
+OptiX receipt by residuals. Keep failed experiments opt-in. Record timing
+scope, provenance, negative results and counter limitations in Python help.
+
+## Benchmark selected production frames
+
+As Fangore I can select distinct absolute frames, including backward cuts, in a
+registered production. Preserve their order, warm each renderer once, then
+measure four passes with verified PNG writes. Reject invalid selections before
+rendering. Include seek costs in render time and separate output time from it.
+Do not infer temporal quality across gaps or authorise delivery from a sample.
+
+Run from the checkout with a Metal watcher available.
+
+```sh
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit timeline-benchmark --timeout-seconds 360 -- --project riverbed-resonance --frames 24 0
+.venv/bin/python productions/rain_cave/operations/watcher.py --submit timeline-benchmark --timeout-seconds 360 -- --project snowdrift --frames 103 0 96 215
+```
+
+Read `timeline/frames.jsonl` and `timeline/benchmark.json` under the project's
+benchmark job directory. Riverbed Resonance uses the combined Normal candidate
+at 128 samples, before overnight parity checks and fallback selection. Snowdrift
+requires the local private take and uses its Metal port. Only frames 96–103 have
+pinned OptiX references. Other vortex frames check repeatability and control parity.
+The public metadata format alone does not specify how to evaluate a scene.
+To add a project, declare its timeline renderer in the project's
+`project_config.py` and use the injected `FrameActions.benchmark` API.
+The watcher still enforces its trusted worker paths.
+
+
+Cold-checkout evidence: neutral temporary production configs exercise real
+ProjectConfigs injection and TimelineRenderer command assembly at nondefault
+quality/radius values, preserving worker/settings across schedules. Separate
+legacy-production checks run when those checkouts exist; absent checkouts are
+explicitly unavailable integration evidence, while present malformed checkouts
+fail normally. No private production source is required for the shared contract.

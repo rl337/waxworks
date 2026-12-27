@@ -7,6 +7,7 @@ import struct
 
 from waxworks.asset_pack.material_bake import png_bytes, roughness_pixels, triangle_uvs
 from waxworks.mesh_preview.container_mesh import Mesh
+from waxworks.models.mesh_transform import MeshSnapshot
 
 
 def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, textures: list[dict] | None = None) -> bytes:
@@ -19,6 +20,9 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
     IOR uses KHR_materials_ior. Optional linear roughness PNGs use box UVs.
     Delivery vertices split at face boundaries, preserving smooth normals and
     geometric triangles. No normal map or displacement is baked.
+    Named vertex sets are preserved in each mesh's extras.waxworks_vertex_sets,
+    with IDs remapped to delivered vertices after any UV splits. This is Waxworks
+    metadata; third-party editors need explicit support to restore the sets.
 
     Args:
         meshes: Named mesh parts with material roles and triangle indices.
@@ -97,7 +101,8 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
 
     if not meshes:
         raise ValueError('No mesh parts supplied')
-    for mesh in meshes:
+    for source in meshes:
+        mesh = MeshSnapshot.capture(source)
         if mesh.role not in roles or not mesh.vertices or not mesh.triangles:
             raise ValueError('Mesh must have geometry and a known material')
         vertices = [(float(x), float(z), -float(y)) for x, y, z in mesh.vertices]
@@ -133,7 +138,23 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
         if uv is not None:
             primitive['attributes']['TEXCOORD_0'] = accessor(uv, 'VEC2', 5126, 34962)
         index = len(doc['meshes'])
-        doc['meshes'].append({'name': mesh.name, 'primitives': [primitive]})
+        mesh_document = {'name': mesh.name, 'primitives': [primitive]}
+        if mesh.vertex_sets:
+            delivered_ids = [i for face in mesh.triangles for i in face] if uv is not None else range(len(mesh.vertices))
+            groups = {}
+            memberships = 0
+            for name, ids in mesh.vertex_sets:
+                source_members = set(ids.indices)
+                remapped = []
+                for output_id, source_id in enumerate(delivered_ids):
+                    if source_id in source_members:
+                        if memberships >= 1_000_000:
+                            raise ValueError('GLB vertex membership budget exceeded')
+                        remapped.append(output_id)
+                        memberships += 1
+                groups[name] = remapped
+            mesh_document['extras'] = {'waxworks_vertex_sets': groups}
+        doc['meshes'].append(mesh_document)
         doc['nodes'].append({'name': mesh.name, 'mesh': index})
         doc['scenes'][0]['nodes'].append(index)
     binary.extend(b'\0' * (-len(binary) % 4))

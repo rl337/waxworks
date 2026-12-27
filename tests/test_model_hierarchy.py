@@ -1,4 +1,4 @@
-"""Regression and behavioral acceptance for the polymorphic mesh hierarchy."""
+"""Public-service regression checks for the polymorphic mesh hierarchy."""
 
 import hashlib
 import json

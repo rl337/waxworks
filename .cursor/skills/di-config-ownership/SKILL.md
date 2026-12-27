@@ -44,3 +44,9 @@ Reserve WebGL for gallery/browser preview rendering and browser verification.
 Select PythonRenderer explicitly through a Config override for reference tests or
 requested CPU execution; never silently fall back after a Metal device failure.
 Keep GPU-independent tests explicit about their reference binding.
+
+DEV-10: CLI commands inject application actions selected by WaxworksConfig hooks.
+Actions consume typed services through their constructors and return values or
+raise domain errors. They never receive argparse namespaces or locate an injector.
+Keep formatting in CLI adapters; bind replacements through the same Config hooks
+used by action acceptance tests. Domain services remain independently unit-testable.

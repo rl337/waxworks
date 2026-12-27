@@ -17,13 +17,17 @@ from waxworks.commands.operator_tools import (
     ProductionCommand,
     RenderStudyCommand,
 )
+from waxworks.commands.projects import ProjectsCommand
 from waxworks.commands.recipes import RecipesCommand
+from waxworks.commands.render import RenderCommand
 
 ROOT_COMMANDS: Dict[str, Type[Command]] = {
+    "render": RenderCommand,
     "info": InfoCommand,
     "check": CheckCommand,
     "render-study": RenderStudyCommand,
     "production": ProductionCommand,
+    "projects": ProjectsCommand,
     "assets": AssetsCommand,
     "recipes": RecipesCommand,
     "generator": GeneratorCommand,
