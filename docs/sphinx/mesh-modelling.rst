@@ -804,3 +804,230 @@ not an evaluated subdivision surface. Generic subdivision, limit evaluation,
 creases and sharp-cap behavior remain separate capabilities. Rotated poles change
 edge concentration, so source wire/solid comparison remains required. The native
 source template is not claimed recovered. See ``tests/test_uv_sphere_control.py``.
+
+Planned constructive solid geometry
+-----------------------------------
+
+Waxworks permits deferred constructive solid geometry (CSG) when explicit
+evaluation produces a qualified triangle mesh. This is an accepted design
+condition; there is currently no CSG modifier, Boolean action or CLI command.
+The existing plane bisect is a separate implemented operation.
+
+A future result must qualify triangle data, the canonical solid boundary and
+fidelity to the requested operation independently. Checks include nondegenerate
+faces, manifold edges and vertex links, consistent inside/outside orientation,
+self-intersections, internal interfaces and boundary correspondence. Volume
+checks alone do not prove a correct union. Multiple solids, cavity shells and
+successful empty results need explicit semantics. Render-only sharp-normal or
+UV splits remain distinct from canonical connectivity.
+
+The first planned slice is a bounded local union of captured closed meshes,
+qualified against small known-outcome fixtures before the tutorial head assembly.
+Sources stay unchanged; named vertex sets require evidenced correspondence and
+an explicit operand-name collision policy. Backend selection, result types,
+attribute transport and public interfaces remain open. Clean CSG triangles do
+not establish subdivision edge flow or acting-level deformation quality.
+
+Economical interfaces and source paint
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Clean output also means nonredundant interface loops, edges and faces within
+measured surface and attribute error bounds. Preserve necessary curvature,
+creases, landmarks and paint boundaries. No globally minimum triangle count is
+promised, and simplification must not hide an incorrect Boolean.
+
+For an opaque blue sphere unioned with a red box, the retained surfaces should
+keep their source paint and intended normal behavior without accidental purple
+faces. A welded geometric vertex at a hard colour boundary may require separate
+face-corner attributes or render-only vertex splits. Those splits do not justify
+duplicate canonical faces or loose geometric seams. Field interpolation and
+new/cut-surface ownership require explicit rules; categorical or discontinuous
+values must not be averaged. Geometry, source constraints and actual exported
+shading need independent evidence. These capabilities remain planned.
+
+Blender behavior as a decision default
+--------------------------------------
+
+When otherwise equally suitable modelling choices meet the user's requirements
+and existing Waxworks contracts, prefer documented Blender behavior. This is the
+current MESH-25 decision policy, not a universal compatibility claim. Use one
+declared Blender reference version per operation and record reasons for material
+deviations. Existing defaults retain their normal compatibility and test gates.
+
+Correspondence concerns geometry, attributes and selection semantics. Waxworks
+keeps its functional Python API, explicit evaluation and constructor injection;
+matching behavior does not require Blender's UI or runtime. Operator comparisons
+need versioned inputs/settings, exact topology or membership where appropriate,
+and declared coordinate tolerances. Similar names or images alone do not prove
+parity. Unsupported or unverified operations remain labelled accordingly.
+
+Sparse subdivision primitives
+-----------------------------
+
+The explicit raw-cage APIs start with a sparse editable cage and a deferred
+surface. Preferred shape-intent constructors are described below.
+The preferred general command is ``waxworks assets primitive --shape cylinder
+--ring-vertices 6 --levels 2``. Add ``--glb build/cylinder.glb`` for an explicit
+neutral-material export. It returns the captured recipe and evaluated geometry,
+counts and measured CPU time. The old sampled sphere/cylinder commands keep their
+exact layout, radius and ordering contracts; maintained productions are unchanged.
+
+.. doctest::
+
+   >>> from waxworks.models import SubdivisionBox, SubdivisionSphere, SubdivisionCylinder
+   >>> cylinder = SubdivisionCylinder(cage_radius_m=.1, height_m=.2, ring_vertices=6)
+   >>> surface = cylinder.subdivision_modifier(levels=2, vertex_set_name='refined')
+   >>> surface.stored_vertex_count, surface.logical_vertex_count
+   (14, 242)
+   >>> evaluated = surface.evaluate()
+   >>> len(evaluated.materialize().vertices), len(evaluated.triangulated().vertices)
+   (242, 290)
+   >>> surface.logical_vertex_set('refined').indices[:3]
+   (14, 15, 16)
+   >>> len(surface.control_mesh().vertices)  # independent original cage
+   14
+
+``stored_vertex_count`` counts authored XYZ records. ``logical_vertex_count`` is
+an exact finite canonical count without allocating those XYZ samples. Evaluation
+allocates them; normal-fan delivery splits may allocate more render vertices.
+Named original IDs retain identity and updated positions. New points inherit no
+groups automatically. Optional names capture generated IDs with union/subtract
+semantics, independently of sharp edges. Capture and materialization are owned
+copies, and the versioned recipe codec stores no kernel or evaluated cache.
+
+The CPU reference applies standard Catmull–Clark face/edge/smooth masks, a smooth
+one-edge dart mask, two-edge crease mask and fixed three-or-more-edge corners.
+It supports explicit infinite sharpness on closed manifold triangle/quad cages,
+levels0..6. Triangle source faces become quads after one level. Invalid/richer
+inputs fail explicitly; topology/membership/deadline/cancellation limits bound
+capture, intermediate geometry and output. There is no automatic repair.
+
+A sharp box preserves exact dimensions. ``SubdivisionSphere.cage_radius_m`` is
+the circumradius of its eight cube controls; refinement produces a shrinking
+sphere-like rounded form, not an analytic sphere. ``SubdivisionCylinder`` uses
+4..64vertices per control ring and planar triangle-fan caps, with infinite-sharp
+rims. Its rings shrink while total height stays fixed. Four controls remain a
+coarse circular approximation; choosing six or eight should follow measured
+silhouette requirements. No compensation or radial projection is hidden.
+
+Canonical geometry stays welded; crease-separated delivery fans provide ordinary
+area-weighted finite-mesh normals to the preview/GLB exporter. ``materialize()``
+returns only editable PolygonMesh geometry. Prefer the evaluation's
+``subdivision_modifier`` continuation to preserve creases automatically, or pass
+``evaluated.sharp_edges`` explicitly when refining materialized geometry. A direct nested example is:
+
+.. doctest::
+
+   >>> first = SubdivisionBox().subdivision_modifier(levels=1).evaluate()
+   >>> again = first.subdivision_modifier(levels=1)  # preserves creases automatically
+   >>> again.logical_vertex_count
+   98
+
+Actions receive ``SubdivisionKernel`` through ``WaxworksConfig``. Override
+``get_subdivision_kernel_class`` explicitly to qualify another implementation;
+direct domain evaluation uses the documented CPU reference. The action validates
+injected result topology, counts, valid crease IDs and named correspondence;
+numerical accuracy still needs independent kernel qualification. This is a finite
+reference path, not GPU acceleration, adaptive tessellation, limit sampling or
+analytic limit normals. Semi-sharp creases, face-varying paint/UVs, continuous
+CSG surfaces and acting-level deformation require further implementation.
+
+The design follows the distinctions and sparse-topology guidance in
+`OpenSubdiv 3.8 subdivision surfaces <https://opensubdiv.org/docs/subdivision_surfaces.html>`_
+and `modeling tips <https://opensubdiv.org/docs/mod_notes.html>`_. It does not claim
+universal Blender/OpenSubdiv output parity or import either runtime.
+
+Shape intent and coordinate domains
+-----------------------------------
+
+Use the preferred ``waxworks.models.primitives`` namespace to describe the object
+you intend, rather than manually enlarging a cage to compensate for shrinkage.
+``Sphere(radius_m)`` derives a26-control spherical approximation;
+``Cylinder(radius_m,height_m)`` derives circular rings while preserving height;
+``Box(size_m)`` uses literal XYZ dimensions. Box defaults to sharp edges.
+
+.. doctest::
+
+   >>> from waxworks.models.primitives import Sphere, Cylinder, Box
+   >>> head = Sphere(radius_m=1)
+   >>> head.subdivision_modifier().control_vertex_count
+   26
+   >>> head.subdivision_modifier().levels
+   3
+   >>> jaw = Cylinder(radius_m=.78125, height_m=1.5625, ring_vertices=8)
+   >>> round(jaw.control_radius_m, 6)  # derived authoring data, not its intended radius
+   0.865359
+   >>> jaw.radius_m
+   0.78125
+   >>> Box(size_m=(2, 4, 6)).subdivision_modifier().control_vertex_count
+   8
+
+The fixed sphere profile derives from an independent unit-sphere fit, with
+8corner/12edge/6axis control orbits. Constructors use the qualified coefficients
+without running an optimizer. Cylinder compensation derives from a finite cubic
+crease ring, using exact closest points on its segments. The actual whole side
+surface, cap normals and height are independently tested. Neither constructor
+projects evaluated geometry back onto an analytical primitive.
+
+These are nominal shape dimensions with measured approximation error. At the
+following finite levels, unit shapes have these conservative maximum absolute
+radial-error bounds over delivered triangle surfaces (cylinder side only):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Level
+     - Sphere
+     - Cylinder, 8-point rings
+   * - 0
+     - 23.39%
+     - 10.77%
+   * - 1
+     - 5.34%
+     - 2.66%
+   * - 2
+     - 1.17%
+     - 0.63%
+   * - 3
+     - 0.325%
+     - 0.121%
+   * - 4
+     - 0.384%
+     - 0.153%
+   * - 5
+     - 0.45%
+     - 0.17%
+   * - 6
+     - 0.45%
+     - 0.17%
+
+Level0 displays the authoring cage, not the intended visible object. More
+refinement converges toward the same limit; it does not refit the cage to keep
+radius exact. At level3 the sphere's projected contour error is below0.16%,
+while the full triangle-interior error is larger. A level3 cylinder's radial
+error is below1.7%,0.33%,0.13% with4,6,8controls per ring respectively. Radius
+scaling scales absolute error; cylinder height remains an independent input.
+
+``assets primitive --shape sphere --radius-m 1`` and ``--shape cylinder
+--radius-m .78125 --height-m 1.5625`` use this semantic path, defaultlevel3.
+The box defaults to2levels. Explicit ``--cage-radius-m`` selects the retained raw
+sphere/cylinder path, defaultlevel2. Nominal/cage radius options are mutually
+exclusive. Existing sampled root imports and captured recipes keep their exact
+behavior; ``waxworks.models.Cylinder`` remains the sampled compatibility class.
+Actions use the selected model's default when ``levels=None``.
+
+Object-local and world coordinate frames are separate from the control/evaluated/
+delivery point domains. The cage and surface may use the same world basis while
+having different positions, bounds and indices. Place objects using intended
+parameters and verify actual evaluated surfaces. Never infer visible radius,
+alignment, contacts or a Boolean interface from the larger cage's bounds.
+
+For the tutorial, the order is sparse primitive -> subdivision -> demonstrated
+world-space cuts -> crease-aware delivery. Its future CSG operands are those
+**evaluated cut surfaces in the common world frame**, not control cages.
+A future generic Boolean may use another explicitly declared common operation
+frame; the tutorial's world frame is not a universal numerical requirement. Cage
+sets, evaluated cap/object sets and remapped delivery sets have explicit domains.
+The cap rim is currently edited through cut parameters or explicit materialization;
+it is not a sparse control loop. This does not implement a generic lazy Boolean
+or change the established clean-CSG qualification requirements.

@@ -121,5 +121,17 @@
   "waxworks.commands.mesh_primitives.QuadSphereModifierCommand",
   "waxworks.models.sphere_layout.QuadSphereLayout",
   "waxworks.models.sphere_layout.RadialCubeLayout",
-  "waxworks.models.sphere_layout.SpherifiedCubeLayout"
+  "waxworks.models.sphere_layout.SpherifiedCubeLayout",
+  "waxworks.models.subdivision_primitives.SubdivisionPrimitive",
+  "waxworks.models.subdivision_primitives.SubdivisionBox",
+  "waxworks.models.subdivision_primitives.SubdivisionSphere",
+  "waxworks.models.subdivision_primitives.SubdivisionCylinder",
+  "waxworks.models.subdivision_surface.SubdivisionSurface",
+  "waxworks.models.subdivision_surface.SubdivisionKernel",
+  "waxworks.models.subdivision_surface.PythonSubdivisionKernel",
+  "waxworks.models.subdivision_surface.SubdivisionEvaluation",
+  "waxworks.commands.mesh_primitives.SubdivisionPrimitiveCommand",
+  "waxworks.models.subdivision_primitives.Sphere",
+  "waxworks.models.primitives.Box",
+  "waxworks.models.primitives.Cylinder"
 ]

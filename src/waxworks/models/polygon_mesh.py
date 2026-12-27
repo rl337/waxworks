@@ -91,7 +91,7 @@ class PolygonMesh:
     affect the captured operation. Direct topology-list mutations bypass correspondence guarantees.
     triangulated() fans each face from its first vertex with diagonal v0-v2 for
     quads. Nonplanar quads have that explicitly chosen piecewise-planar surface;
-    loop_cut accepts only simple convex planar traversed quads. No subdivision,
+    loop_cut accepts only simple convex planar traversed quads. No implicit subdivision,
     UVs, skin bindings, implicit attribute interpolation or editor UI is implied.
     Invalid geometry/metadata raises ValueError at evaluation. No files accessed.
 
@@ -106,6 +106,19 @@ class PolygonMesh:
     vertices: list
     faces: list
     vertex_sets: dict = field(default_factory=dict)
+
+    def subdivision_modifier(self, *, levels=2, sharp_edges=(), vertex_set_name=None, membership="add", budget=None):
+        """Capture a deferred finite Catmull–Clark surface, preserving this cage.
+
+        Closed manifold triangle/quad faces only; explicit infinite-sharp edge
+        pairs, integer0..6levels. Optional name captures generated logical IDs
+        with add/remove semantics. Existing IDs/sets survive, positions move at
+        evaluation. ValueError rejects unsupported data; MeshTopologyStopped
+        reports cancellation/deadline. No files, GPU, limit snap or implicit bake.
+        """
+        from waxworks.models.subdivision_surface import SubdivisionSurface
+        return SubdivisionSurface(self, levels=levels, sharp_edges=sharp_edges,
+            vertex_set_name=vertex_set_name, membership=membership, budget=budget)
 
     def __post_init__(self):
         self.vertex_sets = dict(

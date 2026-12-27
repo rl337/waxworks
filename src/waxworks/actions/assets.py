@@ -24,18 +24,21 @@ from waxworks.models.mesh_transform import MeshTransform
 from waxworks.models.polygon_mesh import LoopCutBudget, PolygonMesh
 from waxworks.models.quad_sphere import QuadSphere, QuadSphereMesh
 from waxworks.models.sphere_layout import QuadSphereLayout
+from waxworks.models.subdivision_primitives import SubdivisionPrimitive
+from waxworks.models.subdivision_surface import SubdivisionKernel, SubdivisionSurface
 from waxworks.rendering.backends import WebGLBackend
 
 
 class AssetActions:
     """Compose real catalog, compilation, look, preview and export operations."""
 
-    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder, webgl: WebGLBackend, transforms: MeshBatchService, quad_sphere_layout: QuadSphereLayout):
+    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder, webgl: WebGLBackend, transforms: MeshBatchService, quad_sphere_layout: QuadSphereLayout, subdivision: SubdivisionKernel):
         self.webgl = webgl
         self.catalog = catalog
         self.packs = packs
         self.transforms = transforms
         self.quad_sphere_layout = quad_sphere_layout
+        self.subdivision = subdivision
 
     def list(self) -> dict:
         """Return curated asset/scene IDs; no filesystem writes."""
@@ -72,6 +75,62 @@ class AssetActions:
         if not parts or any(not isinstance(p, Mesh) or not p.vertices or not p.triangles for p in parts):
             raise ValueError("Model must return nonempty Mesh parts")
         return [p.transformed(transform if transform is not None else MeshTransform(), vertex_set_name=vertex_set_name, membership=membership) for p in parts]
+
+    def subdivision_primitive(self, model: SubdivisionPrimitive, *, levels=None, vertex_set_name=None, membership="add", budget=None) -> SubdivisionSurface:
+        """Capture a typed sparse primitive, leaving refinement explicitly deferred.
+
+        Metres/Z-up; integer0..6levels or None/model default (semantic curved shapes3, box/raw cages2).
+        Optional generated logical ID group with
+        add/remove semantics. Cage dimensions and creases belong to the model.
+        No files or GPU; invalid input raises ValueError, budget stop propagates.
+        """
+        if not isinstance(model, SubdivisionPrimitive):
+            raise ValueError("Expected a SubdivisionPrimitive")
+        options = dict(vertex_set_name=vertex_set_name, membership=membership, budget=budget)
+        if levels is not None:
+            options["levels"] = levels
+        return model.subdivision_modifier(**options)
+
+    def evaluate_subdivision(self, source: SubdivisionSurface, *, budget=None):
+        """Evaluate finite surface geometry using the constructor-injected kernel.
+
+        Return immutable canonical geometry, crease metadata, counts and measured
+        kernel time. Recapture validates topology/counts/creases/group correspondence;
+        backend numerical accuracy needs independent qualification. Source stays
+        unchanged. No files; errors/stops propagate.
+        CPU reference is the default, not an implicit GPU or limit-surface solve.
+        """
+        from waxworks.models.mesh_modifiers import _work
+        from waxworks.models.subdivision_surface import _validated_evaluation
+        if type(source) is not SubdivisionSurface:
+            raise ValueError("Expected a SubdivisionSurface")
+        budget, checkpoint = _work(budget)
+        result = self.subdivision.evaluate(source, budget=budget)
+        return _validated_evaluation(source, result, budget, checkpoint)
+
+    def export_subdivision(self, result, output: Path, *, budget=None) -> Path:
+        """Write an evaluated surface GLB with neutral material and crease normals.
+
+        output is an explicit caller path, parent created if necessary. Overwrites
+        that file; no other sources change. Positions are converted from metres/
+        Z-up to glTF Y-up. Named groups remap through normal-fan delivery splits.
+        No textures/paint/UVs or rig. Invalid result/geometry raises ValueError;
+        filesystem failures propagate. Geometry conversion obeys budget; file IO
+        and GLB encoding are synchronous, not hard-time-preemptible.
+        """
+        from waxworks.asset_pack.glb_export import encode_glb
+        from waxworks.assets.meta_object import Shader, shader_parameters
+        from waxworks.models.subdivision_surface import SubdivisionEvaluation
+        if type(result) is not SubdivisionEvaluation:
+            raise ValueError("Expected a SubdivisionEvaluation")
+        part = result.triangulated(budget=budget)
+        shader = Shader("waxworks.shader.subdivision", part.role, "Subdivision clay",
+            "Neutral finite-subdivision geometry qualification.", parameters=shader_parameters(color=(.3,.45,.6)))
+        data = encode_glb([part], [shader.to_dict()], {"copyright": "Original Waxworks geometry, CC BY 4.0"})
+        output = Path(output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(data)
+        return output
 
     def delete_mesh_vertices(self, source: Mesh, vertices, *, vertex_set_name: str | None = None, membership: str = "add") -> Mesh:
         """Delete selected vertices and incident faces through the core Mesh contract.

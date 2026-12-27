@@ -93,7 +93,19 @@
     "waxworks.models.polygon_mesh.PolygonMesh",
     "waxworks.models.polygon_mesh.LoopCutBudget",
     "waxworks.models.polygon_mesh.LoopCutStopped",
-    "waxworks.commands.mesh_primitives.LoopCutMeshCommand"
+    "waxworks.commands.mesh_primitives.LoopCutMeshCommand",
+    "waxworks.models.subdivision_primitives.SubdivisionPrimitive",
+    "waxworks.models.subdivision_primitives.SubdivisionBox",
+    "waxworks.models.subdivision_primitives.SubdivisionSphere",
+    "waxworks.models.subdivision_primitives.SubdivisionCylinder",
+    "waxworks.models.subdivision_surface.SubdivisionSurface",
+    "waxworks.models.subdivision_surface.SubdivisionKernel",
+    "waxworks.models.subdivision_surface.PythonSubdivisionKernel",
+    "waxworks.models.subdivision_surface.SubdivisionEvaluation",
+    "waxworks.commands.mesh_primitives.SubdivisionPrimitiveCommand",
+    "waxworks.models.subdivision_primitives.Sphere",
+    "waxworks.models.primitives.Box",
+    "waxworks.models.primitives.Cylinder"
   ],
   "python-api.html": [
     "compile-asset-example",
@@ -138,6 +150,8 @@
     "procedural-quad-spheres",
     "centre-visible-bisect-caps",
     "injectable-sphere-layouts",
-    "ring-profile-sphere-control"
+    "ring-profile-sphere-control",
+    "sparse-subdivision-primitives",
+    "shape-intent-and-coordinate-domains"
   ]
 }

@@ -1,5 +1,8 @@
 # Polymorphic mesh objects inspired by Efficio
 
+CSG ownership only: superseded by [clean-mesh CSG](2026-12-27-clean-mesh-csg.md).
+The original decision below is retained as history; its other decisions stand.
+
 ## Decision
 
 Use semantic inheritance and typed parameterized constructors for Waxworks models.

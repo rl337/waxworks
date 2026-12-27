@@ -69,12 +69,12 @@ source-person calibration or a finished acting mesh.
 | Bulk static transforms | Implemented captured sources, explicit instances, Config-injected CPU binary64 kernel and cooperative budgets | GPU geometry execution and resident output representation remain open |
 | Component selection and edit transforms | Implemented typed VertexIndices/VertexBox, eager selected edits, explicit pivots and CPU batch/CLI paths | Soft selection and interactive selection remain open; evaluated bisect and closed loop cuts are separate qualified operations |
 | Duplication and assembly | Existing composition in individual object families | Generic replayable modelling workflow; not implied by copying Python arrays |
-| Polygon editing and subdivision | Explicit PolygonMesh triangle/quad cycles, deterministic delivery and closed planar quad-strip loop insertion | Open strips, general subdivision cages/creases and other topology operations remain open |
+| Polygon editing and subdivision | Explicit PolygonMesh triangle/quad cycles, deterministic delivery and closed planar quad-strip loop insertion | Finite closed-cage Catmull–Clark is now implemented below; open strips, adaptive/limit subdivision and other topology operations remain open |
 | Mesh symmetry and full affine modifiers | Immutable mirror/affine recipes, explicit logical counts/sets, concrete materialization and delivery | General modifier graph, selected deferred edits, GPU evaluation remain open |
 | Plane bisect | Evaluated polygon cuts with optional single convex cap and remapped named sets | Multiple/holed caps, general repair and CSG remain unsupported |
 | Sculpt brushes, smoothing, masks, sculpt symmetry | Weighted displacement is only a numerical foundation | Stroke/falloff/selection behavior and visual tests; remains open |
 | Remeshing and geometry joining | No qualified generic implementation | Preserve scope, topology/provenance and validation; remains open |
-| Boolean operations mentioned by the course | Existing ownership boundary places CSG with Efficio | Architectural decision required; no silent Waxworks CSG engine |
+| Boolean operations mentioned by the course | Deferred CSG permitted under MESH-01/MESH-23–24 when evaluation produces a qualified explicit triangle mesh; implementation planned | Local backend, bounded evaluation, independent data/topology/fidelity checks and honest metadata correspondence remain unimplemented; no Boolean action yet |
 | Matcap/surface inspection | Native renderer and mesh previews exist | Demonstrate equivalent form inspection; not full editor UI parity |
 | Later expression, retopology and finish tools | Chapters not fully reviewed | Operation inventory and acceptance remain unreviewed |
 
@@ -294,3 +294,79 @@ selected sphere has6530vertices/13056triangles after cutting, plus the unchanged
 build/temple-cut-receipt.json. Original reference and rotated control-grid/solid
 comparisons are WRREF0047. True subdivision evaluation, crease/cap semantics and
 original-template point placement remain open.
+
+## Planned clean-mesh CSG
+
+The user's revised boundary allows deferred CSG when evaluation produces a clean
+explicit triangle surface (MESH-01/MESH-23). The inspected teaching sequence uses
+Boolean Union at09:30–10:00; equal operand vertex counts are unnecessary for that
+method. The first planned implementation is a bounded local CPU union, after
+backend/terms review and known-outcome fixture qualification. Geometry data,
+solid topology and operation fidelity require independent acceptance. Empty
+results, components/cavities, metadata correspondence/collisions and canonical
+versus render topology need explicit semantics. Current bisect and modifiers do
+not implement CSG. No new method, engine, benchmark or visual pass is claimed.
+See [the boundary decision](adr/2026-12-27-clean-mesh-csg.md) and
+[planned criterion24](requirements/stories/modeller-builds-primitive-blockout.md).
+
+MESH-24 adds the user's economical-topology and source-paint requirement: clean
+nonredundant interfaces, protected shape/field constraints, and no unrequested
+purple faces or incorrect normal interpolation in the blue-sphere/red-box case.
+Canonical geometry and discontinuous per-corner/render attributes remain
+separate. Simplification needs declared errors; a globally minimal triangulation
+is not promised. Vertex painting, transport and rendered fixture acceptance are
+planned and are not supplied by the current named-set or Boolean-free APIs.
+
+
+## Implemented sparse subdivision foundation (MESH-26)
+
+`SubdivisionBox`, `SubdivisionSphere` and `SubdivisionCylinder` now own sparse
+cages with explicit `subdivision_modifier(levels=...)`, bounded finite CPU
+Catmull–Clark evaluation and sharp-edge propagation. `PolygonMesh` exposes the
+same deferred operation. `assets primitive` is the preferred new authoring entry;
+legacy sampled commands retain exact contracts. Application actions receive the
+kernel through constructor injection. Normal-fan delivery splitting preserves
+canonical closure and sharp caps. See `tests/test_subdivision.py` and the public
+guide. Existing historical "unimplemented" notes above describe those editions.
+
+Sphere-like cube cages and circular cylinder rings shrink; cage radius is not an
+analytic evaluated sphere/cylinder radius. Actual4/6/8caps, independent stencils,
+GLB normals and named logical groups are tested. No GPU, adaptive refinement,
+limit sampling/normals, semi-sharp edges, face-varying paint or CSG integration.
+The tutorial/actor source edition is unchanged; a capability demo is not a newly
+accepted tutorial step or acting-level deformation result.
+
+
+## Shape parameters and tutorial adoption (MESH-27)
+
+Preferred `waxworks.models.primitives` constructors Sphere(radius_m),
+Cylinder(radius_m,height_m) and Box(size_m) now derive their control cages from
+shape intent. Raw/sampled constructors remain compatible. Curved shapes use a
+qualified finitelevel3 profile by default; errors at other levels are explicit.
+See tests/test_primitive_intent.py and the public guide for surface/contour
+qualification, scaling and CLI nominal/raw paths.
+
+The private tutorial adopts semantic primitives in a new source edition, with
+26head+18jaw controls, subdivision before fixed demonstrated cuts, distinct
+cage/evaluated/delivery memberships and actual source-frame comparisons. Its
+structural, GLB, static-intersection and browser receipts are private production
+evidence, separate from the core gate. Future CSG aligns/consumes evaluated cut
+world-space surfaces, not control-cage extents; joining has not been implemented
+or performed by this edition. Hidden original template identity remains open.
+
+
+## Jaw back-cut tutorial continuation (criterion31)
+
+The private follow-along can reconstruct the selected44-control source edition,
+verify parent canonical identity, and apply the demonstrated jaw back bisect via
+AssetActions.bisect_mesh. The source sequence348s/350s bounds one jaw operation;
+later sphere cuts are separate. Existing native capabilities suffice. No generic
+CSG, new primitive layout or post-cut subdivision is introduced.
+
+Consecutive cuts need explicit whole-cap selection completion and incidence-based
+top/bottom/back crease reconstruction. Cut intersections and interior cap-fill
+points have different correspondence. Retained surface cycles, volume decrease,
+cap corner normals and actual GLB buffers are independently checked in the
+private verifier. Matched source/result and supplementary cap views are separate
+browser evidence. Numerical/private run receipts remain distinct from public
+component tests and do not claim exact original template/operator recovery.

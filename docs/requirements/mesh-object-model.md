@@ -4,12 +4,15 @@
 
 Adapted from the sibling Efficio working tree: `efficio/objects/base.py`,
 `objects/gears/base.py`, `objects/primitives.py`, and its parameterized-objects
-workflow. Reuse the design principles, not Efficio's CSG implementation or units.
+workflow. Reuse the design principles; do not implicitly import Efficio's runtime or units.
 Waxworks remains metres, right-handed Z up internally.
 
-- **MESH-01:** Waxworks MUST construct explicit mesh topology. No CSG solids,
-  boolean construction trees or CAD backend dependencies. Subdivision-surface
-  modelling belongs here; Efficio owns constructive solid geometry.
+- **MESH-01:** Waxworks MUST resolve modelling operations to explicit mesh
+  topology. Deferred constructive solid geometry (CSG) is permitted when its
+  evaluated triangle surface satisfies MESH-23. Authoring recipes MUST remain
+  distinct from evaluated geometry, with explicit evaluation and no source
+  mutation. Subdivision-surface modelling also belongs here. A CSG recipe alone
+  MUST NOT be presented as a clean mesh, subdivision cage or rigged asset.
 - **MESH-02:** Model objects MUST share an abstract `MeshObject` contract. Concrete
   objects implement `mesh()` polymorphically. Domain classes MUST be categorized
   by what they represent, not collected into general helper modules.
@@ -202,8 +205,134 @@ Waxworks remains metres, right-handed Z up internally.
   an evaluated subdivision surface or an all-quad sphere. Generic limit-surface,
   crease and pole-subdivision behavior remain separate capabilities.
 
+- **MESH-23:** CSG evaluation MUST qualify the canonical indexed triangle surface
+  at three separate levels: valid data, a valid solid boundary, and fidelity to
+  the requested operation. Coordinates MUST be finite, indices valid, triangle
+  areas finite and positive, and duplicate faces absent. Positive-area triangles
+  MUST also satisfy a declared numerical-quality threshold based on relevant
+  operand/component scales; a large scene extent MUST NOT erase small features.
+  Edge and vertex links MUST be manifold; winding, inside/outside and
+  nested cavity shells MUST be consistent. Prohibited self-intersections,
+  overlapping face interiors and retained internal operand surfaces MUST be
+  absent. Adjacent coplanar triangles are permitted. Operation fidelity MUST
+  include independent inside/outside and retained-surface/boundary checks;
+  volume alone MUST NOT certify the Boolean result.
+
+  Components, shell orientation/nesting, signed shell-volume contributions and
+  net solid volume MUST be reported against the requested
+  outcome. Legitimate disconnected solids and empty intersections/subtractions
+  MUST be distinguished from numerical failure; empty success MUST NOT create
+  dummy geometry to satisfy the current nonempty Mesh contract. Fragments MUST
+  NOT be deleted, surfaces smoothed or geometry remeshed implicitly. Unsupported
+  degeneracy, unqualified results, exceeded limits and cancellation MUST produce
+  explicit outcomes distinct from empty success. Partial geometry MAY be retained
+  as labelled diagnostics but MUST NOT be returned as a qualified solid.
+  Capture, evaluation, validation and
+  delivery MUST be bounded and measured; blocking native kernels MUST NOT claim
+  cooperative cancellation without an effective execution boundary.
+
+  Metadata MUST use evidenced source correspondence: preserve demonstrably
+  retained source membership, remove discarded members and capture generated
+  intersection vertices only through an explicit name under MESH-14. Operand
+  set-name collisions MUST have an explicit policy; unrelated equal names MUST
+  NOT silently merge. Unsupported attributes and ambiguous correspondence MUST
+  be reported before claiming preservation. Render-only normal/UV splits MUST
+  preserve the canonical surface and MUST NOT be mistaken for its topology.
+  Clean CSG triangles MUST NOT imply deformation quality, subdivision edge flow
+  or rigging acceptance. The initial backend, result types and public actions
+  remain planned until independently implemented and verified.
+
+- **MESH-24:** CSG output MUST be economical within declared surface, feature
+  and attribute error bounds, while meeting the retained source shapes' authored
+  requirements. Interfaces MUST have conforming nonredundant loops, edges and
+  faces, without duplicate faces, internal operand interfaces, loose geometry,
+  unnecessary repeated splits or avoidable sliver triangles. Required triangle
+  diagonals, curvature samples, protected landmarks, hard creases and attribute
+  seams MUST NOT be removed merely to reduce counts. Minimality MUST be measured
+  against declared tolerances and protected constraints, not claimed as a global
+  optimum. Any simplification MUST be explicit, qualified and included in the
+  execution budget; it MUST NOT conceal a failed Boolean.
+
+  Retained source surfaces MUST carry evidenced paint/constraint-field provenance.
+  Interpolation MUST follow each field's declared semantics within its source;
+  categorical values and hard seams MUST NOT be averaged. An opaque constant-blue
+  sphere and constant-red box union MUST retain the appropriate source colour on
+  each surface without unrequested purple faces. Generated/cut surfaces MUST have
+  an explicit attribute ownership rule or report unsupported evaluation. Required
+  source constraints MUST be preserved or their conflict reported explicitly.
+  Normal behavior MUST follow declared smooth regions and hard creases; newly
+  created adjacency MUST NOT cause unintended normal or colour averaging.
+  Compatible smooth regions MUST NOT acquire a crease solely from operand identity.
+
+  Canonical welded topology MUST remain separate from face-corner attributes or
+  render-only vertex splits needed for discontinuous paint, UVs or normals. Such
+  attribute splits MUST NOT create duplicate canonical faces or unconnected seams.
+  Qualification MUST check geometry, interface redundancy, protected shape/field
+  error, stored/exported attributes and actual shading separately, including the
+  blue-sphere/red-box fixture with a protected painted feature near the seam.
+  Before/after cleanup counts and quality measures MUST accompany error bounds.
+  Vertex painting, CSG attribute transport and minimality qualification
+  remain planned; current named sets or GLB export do not establish them.
+
+- **MESH-25:** When alternatives are otherwise equally suitable and satisfy the
+  task's explicit requirements and established Waxworks contracts, mesh modelling
+  decisions MUST prefer documented Blender behavior. This is a behavioral
+  tie-breaker for new decisions and explicit revisions, not automatic migration
+  of delivered defaults or a universal compatibility claim. Each operation MUST
+  use a declared, coherent Blender reference version; a tutorial's demonstrated
+  version MAY supply that baseline. Material version differences and intentional
+  deviations MUST be recorded with the affected contract or implementation notes.
+  Unknown semantics MUST NOT be guessed or presented as compatible. Qualification
+  MUST record inputs, units/frame, transforms, settings and expected results,
+  comparing topology/membership exactly where appropriate and coordinates within
+  declared tolerances. Screenshots alone MUST NOT certify precise correspondence.
+  Semantic correspondence does not require Blender UI or runtime integration and
+  MUST preserve the established functional API, explicit evaluation and dependency
+  injection contracts. Existing behavior changes require their normal tests,
+  compatibility assessment and documentation; specific user requirements retain
+  priority. Do not require an exhaustive Blender audit where no tie exists.
+
+- **MESH-26:** Preferred new primitive authoring MUST use sparse captured
+  subdivision cages with explicit finite Catmull–Clark evaluation. Keep control,
+  evaluated and delivery counts distinct. The initial CPU reference MUST accept
+  closed consistently oriented manifold triangle/quad cages, validate vertex
+  links, and define smooth/dart/two-edge crease/corner rules for infinite sharp
+  edges with correct child-edge propagation. Preserve source snapshots and old
+  logical vertex identities; generated points gain named membership only under
+  explicit MESH-14 capture. Bound planning, intermediate/final geometry and
+  cancellation. Unsupported boundaries, fractional creases, richer attributes
+  or subdivision modes MUST fail explicitly rather than silently approximate.
+  Primitive cage dimensions, shrinkage, cap design and crease policy MUST be
+  documented. Shared action/CLI evaluation and GLB delivery MUST agree, keeping
+  canonical topology distinct from sharp-normal delivery splits. Retain sampled
+  primitives/recipe kinds and their exact regression evidence for compatibility;
+  do not relabel them subdivision or weaken old topology/radius assertions.
+  Finite refinement MUST NOT imply direct limit evaluation, adaptive tessellation,
+  GPU execution, face-varying paint transport or a qualified CSG control cage.
+
 Follow the [capability ledger](../modelling-tutorial-capabilities.md) and
 [modelling workflow](../../.cursor/skills/parameterized-assets/SKILL.md).
+
+- **MESH-27:** Preferred subdivision primitives MUST accept the intended shape
+  parameters (sphere radius, cylinder radius/height, box dimensions) and derive
+  their sparse control cages from declared,
+  reproducible approximation profile. Keep the control-coordinate radius as an
+  explicit low-level contract rather than silently reinterpreting old raw-cage
+  constructors/recipes. Box dimensions MUST continue to describe its requested
+  box. Fixed sphere-profile coefficients and cylinder compensation MUST derive from an independent unit
+  sphere objective, not private tutorial pixels; constructor calls MUST NOT run
+  a fit. Document finite-level surface/contour error, scale behavior and the
+  difference between nominal radius and exact analytical radius. Preferred CLI
+  sphere/cylinder construction MUST expose radius intent; an explicit old cage path
+  remains available, with conflicting radius options rejected. New tutorial
+  adoption MUST use the semantic radius while preserving its qualified cage,
+  modifier order and selection domains. Object-local/world transforms MUST be
+  distinguished from control/evaluated/delivery point domains even when they
+  share a coordinate basis. Alignment, contacts and tutorial CSG operands MUST
+  use the intended dimensions and actual evaluated surfaces, never substitute
+  control-cage extents. Record the stage/frame at operation boundaries; future
+  joins consume the evaluated cut surfaces in their common world frame.
+  See the parameterized-assets workflow.
 
 ## Planned hierarchy
 

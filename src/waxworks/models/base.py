@@ -16,5 +16,9 @@ class MeshObject(ABC):
 
     @abstractmethod
     def mesh(self, segments: int = 64) -> list[Mesh]:
-        """Build fresh mesh parts in metres, right-handed Z up; no CSG."""
+        """Build fresh explicit mesh parts in metres, right-handed Z up.
+
+        Return evaluated geometry, never an unevaluated CSG recipe. Future CSG
+        evaluation must satisfy the clean-mesh contract before supplying parts.
+        """
         raise NotImplementedError

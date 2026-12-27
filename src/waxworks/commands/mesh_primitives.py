@@ -555,3 +555,72 @@ def _sphere_layout(name):
     from waxworks.models.sphere_layout import RadialCubeLayout, SpherifiedCubeLayout
 
     return RadialCubeLayout() if name == "radial" else SpherifiedCubeLayout()
+
+
+class SubdivisionPrimitiveCommand(CLICommand):
+    """Preferred new primitive workflow: sparse recipe, explicit finite evaluation.
+
+    JSON includes the deferred recipe and CPU result. --glb explicitly writes a
+    neutral delivery file. Existing sampled primitive commands retain contracts.
+    """
+
+    @classmethod
+    def get_name(cls):
+        """Return the preferred general primitive command token."""
+        return "primitive"
+
+    @classmethod
+    def get_description(cls):
+        """Describe sparse control geometry and explicit refinement."""
+        return "Build a sparse subdivision primitive and evaluate finite geometry"
+
+    @classmethod
+    def add_args(cls, parser):
+        """Declare cage dimensions, refinement levels and bounded CPU options."""
+        parser.add_argument("--shape", choices=("box", "sphere", "cylinder"), required=True)
+        parser.add_argument("--size-m", type=float, nargs=3, default=(.2,.2,.2), help="Box cage total XYZ size")
+        radius = parser.add_mutually_exclusive_group()
+        radius.add_argument("--radius-m", type=float, help="Nominal sphere/cylinder radius; derives the control cage")
+        radius.add_argument("--cage-radius-m", type=float, help="Explicit raw control radius; old8-point sphere or cylinder")
+        parser.add_argument("--height-m", type=float, default=.2)
+        parser.add_argument("--ring-vertices", type=int, default=8)
+        parser.add_argument("--levels", type=int, default=None, help="Finite levels; curved shapes3, box/raw cages2")
+        parser.add_argument("--vertex-set-name")
+        parser.add_argument("--membership", choices=("add", "remove"), default="add")
+        parser.add_argument("--max-seconds", type=float, default=10.)
+        parser.add_argument("--max-vertices", type=int, default=100000)
+        parser.add_argument("--glb", type=Path)
+
+    def run(self):
+        """Call shared capture, injected evaluation and optional export actions."""
+        from waxworks.models import (
+            SubdivisionCylinder,
+            SubdivisionSphere,
+        )
+        from waxworks.models.polygon_mesh import MeshTopologyBudget, MeshTopologyStopped
+        from waxworks.models.primitives import Box, Cylinder, Sphere
+        try:
+            if self.args.radius_m is not None and self.args.shape == "box":
+                raise ValueError("--radius-m describes a sphere or cylinder; use --size-m for a box")
+            if self.args.shape == "box":
+                model = Box(tuple(self.args.size_m))
+            elif self.args.shape == "sphere":
+                model = (Sphere(.1 if self.args.radius_m is None else self.args.radius_m)
+                         if self.args.cage_radius_m is None else SubdivisionSphere(self.args.cage_radius_m))
+            else:
+                model = (Cylinder(.1 if self.args.radius_m is None else self.args.radius_m, self.args.height_m, self.args.ring_vertices)
+                         if self.args.cage_radius_m is None else SubdivisionCylinder(self.args.cage_radius_m, self.args.height_m, self.args.ring_vertices))
+            budget = MeshTopologyBudget(max_seconds=self.args.max_seconds, max_vertices=self.args.max_vertices)
+            actions = self.injector.inject(AssetActions)
+            recipe = actions.subdivision_primitive(model, levels=self.args.levels,
+                vertex_set_name=self.args.vertex_set_name, membership=self.args.membership, budget=budget)
+            result = actions.evaluate_subdivision(recipe, budget=budget)
+            record = dict(recipe=recipe.to_dict(), result=result.to_dict(budget=budget))
+            if self.args.glb:
+                record["glb"] = str(actions.export_subdivision(result, self.args.glb, budget=budget))
+        except (ValueError, MeshTopologyStopped, OSError) as exc:
+            print(str(exc), file=sys.stderr)
+            self._exit_code = 1
+            return
+        print(json.dumps(record, indent=2, allow_nan=False))
+        self._exit_code = 0

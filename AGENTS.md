@@ -124,10 +124,18 @@ assets are CC BY 4.0. Preserve third-party terms and per-asset attribution.
 ## Mesh modelling boundary
 
 Read `docs/requirements/mesh-object-model.md`. Waxworks owns explicit meshes and
-subdivision surfaces; Efficio owns CSG. Prefer semantic inheritance, polymorphic
+subdivision surfaces, and may evaluate deferred CSG under MESH-23's clean-mesh
+and MESH-24's economical topology/source paint and normal contract. CSG remains
+planned until implemented and qualified; do not implicitly
+import Efficio or a CAD runtime. Prefer semantic inheritance, polymorphic
 mesh construction and typed parameters over public helper dispatchers. Compose
 owned parts; keep numerical helpers internal. The documented hierarchy is a target
 until migration tests demonstrate it is implemented.
+
+When otherwise equally suitable modelling choices satisfy the user's requirements
+and existing contracts, prefer documented Blender behavior under MESH-25. Declare
+the operation's reference version and record intentional deviations. This guides
+semantics, not UI/runtime integration or automatic changes to delivered defaults.
 
 Keep rendered sound out of Git. Rebuild from Submediant project sources into
 `build/productions/<stable-id>/`. Retain source scores and provenance.

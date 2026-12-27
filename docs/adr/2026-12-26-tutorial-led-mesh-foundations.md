@@ -1,5 +1,8 @@
 # Tutorial-led native mesh foundations
 
+CSG ownership only: superseded by [clean-mesh CSG](2026-12-27-clean-mesh-csg.md).
+The original decision below is retained as history; its other decisions stand.
+
 Richard requests reusable Waxworks capabilities as the Blender Studio modelling
 tutorial proceeds, with Remnant integration afterwards. Existing private repair
 and primitive-character drafts are paused, not adopted as core capabilities.

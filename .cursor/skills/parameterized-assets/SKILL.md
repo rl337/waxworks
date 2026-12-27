@@ -285,6 +285,15 @@ private assets to populate the gallery.
 
 ## Mesh object hierarchy
 
+Apply MESH-25's Blender behavioral tie-breaker when equally suitable choices
+remain after the user's requirements and existing contracts. Use one declared
+Blender version per operation; record material version differences and reasons
+for deviations. Qualify the relevant geometry, attribute, selection and modifier
+semantics with explicit inputs/settings and appropriate exact/toleranced checks.
+Do not infer parity from a tool name or screenshot, migrate delivered defaults
+implicitly, or reproduce UI/runtime structure to match behavior. Unknown semantics
+remain unknown until checked; no exhaustive audit is needed where no tie exists.
+
 For tutorial-led modelling, follow MESH-10–17 and
 [the capability ledger](../../../docs/modelling-tutorial-capabilities.md).
 Inspect actual operations in lesson order, map them to reusable typed core tools,
@@ -292,7 +301,8 @@ and exercise CLI/API application actions before production integration. Keep
 observed, implemented, tested and visually reviewed states separate. A private
 actor recipe does not close a generic capability gap. Static primitive transforms
 do not imply vertex editing, subdivision cages, geometry union, rig transport or
-interactive sculpting. Preserve the Efficio CSG ownership boundary.
+interactive sculpting. Deferred CSG is permitted under MESH-01/MESH-23; keep its
+planned status separate from implemented topology tools.
 Use the evaluated Mesh's eager functional methods for discoverability. For bulk
 work, capture each shared source once and send explicit instance data through the
 injected batch kernel; do not locate Config inside mesh methods. Benchmark total
@@ -349,10 +359,27 @@ Follow `docs/requirements/mesh-object-model.md` (MESH-01–08). Define semantic
 MeshObject subclasses with typed constructor parameters and polymorphic mesh()
 behavior; use component objects for owned parts. Keep lathe/sweep arithmetic
 internal. Do not branch on catalog names, make a class for every fixed-size preset,
-or introduce CSG/boolean solids. Distinguish generic parameters, real standards,
+or introduce unqualified CSG/boolean results. Distinguish generic parameters, real standards,
 and concrete use-site instances. Preserve existing parameter validation and verify
 custom dimensions through both previews and exports. Subdivision control topology
 must remain distinct from triangulated delivery meshes.
+
+For planned CSG, qualify valid triangle data, canonical solid topology and
+operation fidelity separately (MESH-23), plus economical topology and source
+paint/constraint/normal fidelity (MESH-24). Check vertex links as well as edges,
+inside/outside and cavity orientation, self-intersections, internal interfaces
+and retained surface/boundary error; volume is corroboration only. Report valid
+components/cavities and explicit empty success. Never hide failures through
+fragment deletion, remeshing, smoothing or dummy geometry. Keep render-normal/UV
+splits separate from canonical connectivity. Preserve named sets only through
+evidenced correspondence, define operand-name collisions explicitly, and name
+generated intersections only on request. Declare unsupported attributes.
+Select a local kernel through application-action constructor injection; recipes
+must not locate Config. Bound and measure evaluation plus independent validation,
+including an effective stop boundary for blocking kernels. Use known-outcome
+fixtures before the tutorial union, then matched attributed source/result views.
+Clean triangles do not establish rigging or deformation quality. Backend/API
+selection and implementation remain open; no new CSG methods are implied here.
 
 For MESH-18, keep QuadSphere's cube-grid mapping distinct from UVSphere. State
 cube-edge cell divisions, radius units, deterministic logical ordering and
@@ -441,3 +468,76 @@ A ring-profile UVSphere control mesh shares its analytical profile and exact old
 delivery, with planar quad bands and welded triangle pole fans. A sideways
 transverse cut can use strict planar/convex defaults. Do not call this evaluated
 subdivision or all-quad topology; actual subdivision/crease semantics are separate.
+
+For MESH-24, qualify minimality within surface/field/feature tolerances rather
+than claiming a globally minimum triangulation. Remove no protected curvature,
+crease, landmark or paint seam merely to lower counts. Require nonredundant
+conforming interfaces and declared simplification. Preserve source provenance
+and each field's interpolation semantics; categorical values/hard seams do not
+average. Test the blue-sphere/red-box example for unintended purple faces and
+normal interpolation. Distinguish canonical geometric welds from face-corner
+attributes/render-only splits. Declare ownership for generated/cut surfaces and
+report unsupported/conflicting constraints. None of this establishes implemented
+vertex painting, CSG attribute transport or rigging acceptance.
+
+
+### Preferred sparse subdivision primitives (MESH-26)
+
+For explicit raw-cage qualification use SubdivisionBox, SubdivisionSphere or
+SubdivisionCylinder and subdivision_modifier(levels=...). Preferred new authoring
+uses the shape-intent namespace below (MESH-27). Inspect the control
+cage before evaluating. Use AssetActions.subdivision_primitive,
+evaluate_subdivision and export_subdivision (or assets primitive) through Config.
+Keep stored cage, canonical evaluated and normal-split delivery counts distinct.
+Never silently migrate UVSphere/Cylinder/QuadSphere recipes or production inputs.
+
+Current evaluation is finite CPU Catmull–Clark, closed oriented manifold plain
+triangle/quads only, levels0..6. Explicit infinite creases are edge metadata,
+separate from vertex sets. Canonical materialize returns PolygonMesh geometry;
+use result.subdivision_modifier for crease-preserving continuation, or pass
+result.sharp_edges explicitly when refining materialized geometry.
+Existing logical IDs/sets survive movement; generated vertices have no automatic
+membership. Explicit names union generated IDs, remove subtracts them. Validate
+unsupported metadata, cancellation, deadlines, intermediate/output topology and
+normal-split membership budgets. Review exported normals as well as closure.
+
+Box dimensions are exact with all edges sharp. Sphere and cylinder radius fields
+are CONTROL-cage radii, not an analytic/evaluated-radius promise; show shrinkage
+and actual4/6/8ring behavior. The sphere is a rounded cube-like form. Finite caps
+are planar triangle fans with infinite-sharp rims. No GPU, limit normals/sampling,
+adaptive refinement, face-varying paint or CSG cleanup is implemented here.
+
+
+### Shape intent and coordinate domains (MESH-27)
+
+Use `waxworks.models.primitives.Sphere(radius_m)`, `Cylinder(radius_m,height_m)`
+and `Box(size_m)` for new subdivision authoring. Their parameters describe the
+intended primitive; derive cage dimensions internally using the qualified unit
+profile. Raw SubdivisionSphere/Cylinder remain explicit cage compatibility APIs.
+The CLI `assets primitive --shape sphere|cylinder --radius-m ...` uses nominal
+radius; `--cage-radius-m` is mutually exclusive and selects the old raw path.
+Curved intent primitives default to finitelevel3, box/raw cages to2. Never run
+an optimizer in a constructor or quietly project evaluated geometry to a sphere.
+
+Keep object-local/world coordinate frames separate from cage/evaluated/delivery
+point domains. They may share a basis while having different bounds and IDs.
+Align intended primitives and check actual evaluated contacts/overlap; never use
+a larger cage's extent as the effective surface. Tutorial CSG must receive the
+evaluated cut surfaces in the common world frame, not the authoring cages.
+Record operation order and domain at each boundary. Re-create named selections
+explicitly in the chosen domain and verify export remapping. Report finite-level
+surface/contour error and source annotation uncertainty separately. Different
+levels are approximations of the same cage, not independently refitted objects.
+
+
+For consecutive tutorial plane cuts (primitive-blockout criterion31), inspect the
+settled operation on the correct selected object before changing geometry; later
+sphere cuts are separate from the jaw back cut. Reconstruct and pin the parent's
+canonical geometry as well as recipe/source hashes. Apply the cut to evaluated
+surfaces, preserve the parent edition, and keep fixed planes/placements explicit.
+Recompute crease rims by cap-face incidence after clipping: survivor-only edge
+maps miss truncated edges. Explicitly complete old cap memberships for new
+intersections and name the new cap. Shared cap-edge memberships are legitimate.
+Validate retained surface cycles, new intersections versus interior fill points,
+normal fans at cap corners, closure/volume and actual GLB data. Show actual
+before/after lesson frames; supplementary cap views are not source-camera matches.

@@ -17,6 +17,13 @@ from waxworks.models.sphere_layout import (
     RadialCubeLayout,
     SpherifiedCubeLayout,
 )
+from waxworks.models.subdivision_primitives import (
+    Sphere,
+    SubdivisionBox,
+    SubdivisionCylinder,
+    SubdivisionPrimitive,
+    SubdivisionSphere,
+)
 
 __all__ = [
     "QuadSphereLayout",
@@ -27,6 +34,11 @@ __all__ = [
     "DetailLevel",
     "DetailProfile",
     "SceneRole",
+    "Sphere",
+    "SubdivisionPrimitive",
+    "SubdivisionBox",
+    "SubdivisionSphere",
+    "SubdivisionCylinder",
     "MeshObject",
     "Rod",
     "Shell",

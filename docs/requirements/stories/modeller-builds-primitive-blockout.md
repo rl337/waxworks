@@ -3,7 +3,7 @@
 - ID: `modeller_builds_primitive_blockout`
 - Persona: `harlan_jessop`
 - Requirements: MESH-01, MESH-02, MESH-04, MESH-05, MESH-06, MESH-07, MESH-08,
-  MESH-10, MESH-11, MESH-12, MESH-13, MESH-14, MESH-15, MESH-16, MESH-17, MESH-18, MESH-19, MESH-20, MESH-21, MESH-22, DEV-05, DEV-10, DOC-02, DOC-03, DOC-04
+  MESH-10, MESH-11, MESH-12, MESH-13, MESH-14, MESH-15, MESH-16, MESH-17, MESH-18, MESH-19, MESH-20, MESH-21, MESH-22, MESH-23, MESH-24, MESH-25, MESH-26, MESH-27, DEV-05, DEV-10, DOC-02, DOC-03, DOC-04
 
 As Harlan, building original geometry while following a modelling lesson, I want
 reusable sphere/cylinder primitives and static transforms in Waxworks so that I
@@ -163,6 +163,106 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     sideways supports conforming on-ring and between-ring cuts using the default
     planar/convex cutter, with named-set participation and unchanged controls.
     The study distinguishes this cage from actual subdivision evaluation.
+
+24. Planned CSG increment: I request an operation on captured closed solids and
+    explicitly evaluate it to a qualified canonical triangle mesh. I receive
+    separate data/topology/fidelity evidence, declared tolerances, component and
+    cavity reports, honest metadata correspondence and bounded execution.
+    Legitimate empty results are explicit; unsupported or failed cases cannot
+    masquerade as clean meshes. A future shared action/CLI walk first qualifies
+    known-outcome overlap, disjoint, containment, cavity and empty fixtures, with
+    tangency/coincidence either qualified or explicitly rejected. The tutorial
+    sphere–jaw union must produce the intended single solid without an internal
+    interface, preserve immutable operands and be compared against actual lesson
+    frames. Render delivery must preserve the canonical surface. Deformation
+    acceptance is separate. This criterion has no implemented CSG action or
+    passing runtime evidence yet.
+
+25. Planned economical/painted CSG increment: my blue sphere and red box
+    retain their source-surface shape requirements and paint after union. No
+    unrequested purple faces or normal averaging cross the interface. I can
+    inspect conforming nonredundant loops, edges and faces, measured geometry/
+    field error, and the actual exported shading. Necessary curvature, hard
+    creases, paint seams and protected constraints survive any declared
+    simplification. Canonical welded connectivity remains distinct from
+    per-corner attributes/render-only splits. Unsupported field semantics or
+    conflicting constraints fail explicitly. No vertex-paint transport, CSG
+    minimality check or passing render fixture is implemented yet.
+
+26. For a new modelling choice with equally suitable alternatives, I receive
+    the documented Blender behavior under MESH-25, with a declared reference
+    version. Any intentional deviation has a reason in the affected contract or
+    implementation notes. My explicit named-set and other requirements retain
+    priority; existing defaults do not migrate implicitly. Compatibility evidence
+    records geometry, units, transforms, settings and observable results rather
+    than relying only on similar screenshots or tool names. The decision policy
+    is current guidance; parity claims remain qualified operation by operation.
+
+27. I author new box, sphere-like and cylinder primitives from sparse cages,
+    retain an immutable deferred subdivision recipe, inspect control/evaluated
+    counts and explicitly evaluate through the injected application action/CLI.
+    Standard finite Catmull–Clark and infinite creases produce closed oriented
+    results, including triangle-to-quad and extraordinary-vertex cases. Old
+    logical IDs and named sets survive; generated IDs join only explicit groups.
+    Captured source edits, malformed topology, unsupported attributes, limits and
+    cancellation cannot mutate inputs or return partial success. Versioned recipe
+    round trips and nested evaluation agree.
+28. I compare actual4/6/8cylinder cages, cap behavior and finite-level shrinkage,
+    and inspect full geometry with sharp-normal splits through GLB readback and
+    matched previews. The preferred primitive command uses subdivision; existing
+    sampled commands/classes and frozen tutorial/actor sources remain exact.
+    Canonical and render counts are explicit. This migration does not certify
+    paint transport, GPU evaluation, exact analytical spheres or CSG integration.
+
+29. A new private tutorial edition can adopt the qualified subdivision primitives
+    at the existing temple-cut/jaw-bottom checkpoint. Fit sparse control cages
+    against inspected attributed lesson frames in the established normalization;
+    report silhouette/landmark errors in matched views without independently
+    rescaling each result. Preserve the four named selection purposes through
+    explicit sparse-cage re-creation and subsequent supported index remapping;
+    do not claim one-to-one correspondence with the old dense topology. Retain
+    original source inputs, operation order, separate components and current cut
+    planes. Show the actual tutorial frame beside the evaluated result and the
+    editable cage. Validate closure, orientation, sharp cap/plane behavior,
+    named groups, serialized recipes, actual GLB buffers and bounded execution.
+    Source-frame/comparison pixels stay in the private reference/build caches;
+    original source/curation lives in the private production. Source recipe
+    identity, exact hidden Blender settings and user aesthetic approval remain
+    separate from numerical/structural acceptance.
+
+30. I construct a semantic `Sphere(radius_m=...)` using a fixed qualified
+    26-control unit-cage profile scaled to my nominal radius. Box dimensions
+    remain literal. Independently reconstruct its bounded fit and qualify
+    finite-level delivered geometry/contours, deterministic radius scaling and
+    invalid dimensions. Preferred CLI sphere construction uses this radius;
+    explicit raw cage construction and saved recipes retain exact behavior.
+    Mutually exclusive nominal/cage radius options reject conflicts. The tutorial
+    edition reuses these core primitives with qualified cages. Cylinder takes
+    intended radius/height and Box takes its dimensions. Alignment and future
+    tutorial CSG use evaluated world-space surfaces rather than cage bounds;
+    recorded cage/evaluated/delivery memberships remain distinct domains.
+
+31. The next private tutorial edition applies only the demonstrated back bisect
+    to the evaluated jaw. Freeze the selected sparse primitive recipe, object
+    placement, head/temple and previous bottom plane. Inspect the actual settled
+    jaw operation separately from later sphere cuts; record estimated plane,
+    retained side and source settings/uncertainty. Preserve survivor positions,
+    remap named sets and explicitly complete old/new whole-cap selections after
+    intersections create new IDs. Reconstruct top/bottom/back crease boundaries
+    from actual cap-face incidence. Keep canonical geometry exact through
+    level-zero normal delivery. Verify closed topology, orientation, halfspace,
+    cap planes/normals, volume decrease, selection correspondence and actual GLB
+    readback. Rebuild from maintained sources with declared budgets, preserve
+    the parent edition, and show matching before/after source frames beside the
+    full evaluated result. Later sphere cuts, sculpting and joining stay separate.
+
+## CSG implementation status
+
+MESH-23–24 and criteria24–25 record the user's revised architectural condition.
+The backend, deferred recipe/result types, correspondence policy and public
+action/CLI remain unimplemented. The accepted boundary decision is documented in
+docs/adr/2026-12-27-clean-mesh-csg.md. Existing bisect/modifier tests do not qualify
+a Boolean engine; documentation checks establish contract consistency only.
 
 ## Implementation and evidence
 

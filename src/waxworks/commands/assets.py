@@ -22,6 +22,7 @@ from waxworks.commands.mesh_primitives import (
     MeshQuadSphereCommand,
     MeshSphereCommand,
     QuadSphereModifierCommand,
+    SubdivisionPrimitiveCommand,
     SymmetryModifierCommand,
     TransformMeshesCommand,
 )
@@ -257,6 +258,7 @@ class AssetsCommand(Command):
             AssetsInstantiateCommand,
             AssetsPreviewCommand,
             AssetsBuildPackCommand,
+            SubdivisionPrimitiveCommand,
             MeshSphereCommand,
             MeshQuadSphereCommand,
             QuadSphereModifierCommand,

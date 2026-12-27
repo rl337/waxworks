@@ -50,6 +50,10 @@ from waxworks.models.mesh_batch import (
     PythonMeshTransformKernel,
 )
 from waxworks.models.sphere_layout import QuadSphereLayout, RadialCubeLayout
+from waxworks.models.subdivision_surface import (
+    PythonSubdivisionKernel,
+    SubdivisionKernel,
+)
 from waxworks.parameterized_asset_local_work import ParameterizedAssetLocalWork
 from waxworks.paths import (
     RepoRoot,
@@ -257,6 +261,10 @@ class WaxworksConfig(SettingsConfig):
         """Select the shared asset application actions for CLI and acceptance hosts."""
         return AssetActions
 
+    def get_subdivision_kernel_class(self) -> type[SubdivisionKernel]:
+        """Bind finite CPU subdivision; override explicitly after kernel qualification."""
+        return PythonSubdivisionKernel
+
     def get_quad_sphere_layout_class(self) -> type[QuadSphereLayout]:
         """Bind the application cube-sphere coordinate strategy; default radial.
 
@@ -347,6 +355,7 @@ class WaxworksConfig(SettingsConfig):
         self.register(ProjectInjectionStatus, self.get_project_configs_class())
         self.register(ProductionHandoffs, self.get_production_handoffs_class())
         self.register(AssetActions, self.get_asset_actions_class())
+        self.register(SubdivisionKernel, self.get_subdivision_kernel_class())
         self.register(QuadSphereLayout, self.get_quad_sphere_layout_class())
         self.register(MeshTransformKernel, self.get_mesh_transform_kernel_class())
         self.register(MeshBatchService, MeshBatchService)

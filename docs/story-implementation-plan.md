@@ -268,3 +268,14 @@ covers move/reuse, deletion of the entire build tree, corruption/missing inputs
 and unsafe paths. Rebuilding each legacy renderer from scratch remains separate
 from this metadata/relocation evidence. Rebuild Riverbed's spatial master
 from Submediant project sources before playback or muxing. Keep it out of Git.
+
+
+### Primitive blockout criterion31: jaw back-cut continuation
+
+Uses the existing shared AssetActions.bisect_mesh and evaluated-surface pipeline.
+Public component coverage remains tests/test_mesh_bisect.py and
+ tests/test_subdivision.py. The private Remnant tutorial-jaw-back-v001 edition
+reconstructs and verifies its pinned parent, checks retained surface/membership
+correspondence, cap normals, GLB and full browser draws against348s/350s source
+frames. Private receipts, source annotation uncertainty and aesthetic review
+remain separate from the public gate; no later sphere cut or CSG is implied.

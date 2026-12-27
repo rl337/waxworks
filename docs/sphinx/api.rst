@@ -391,3 +391,49 @@ Sphere coordinate strategies
 
 .. autoclass:: waxworks.models.sphere_layout.SpherifiedCubeLayout
    :members:
+
+
+
+Sparse subdivision primitives
+-----------------------------
+
+.. autoclass:: waxworks.models.subdivision_primitives.SubdivisionPrimitive
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_primitives.SubdivisionBox
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_primitives.SubdivisionSphere
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_primitives.SubdivisionCylinder
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_surface.SubdivisionSurface
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_surface.SubdivisionKernel
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_surface.PythonSubdivisionKernel
+   :members:
+
+.. autoclass:: waxworks.models.subdivision_surface.SubdivisionEvaluation
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.SubdivisionPrimitiveCommand
+   :members:
+
+
+
+Shape intent primitives
+-----------------------
+
+.. autoclass:: waxworks.models.subdivision_primitives.Sphere
+   :members:
+
+.. autoclass:: waxworks.models.primitives.Box
+   :members:
+
+.. autoclass:: waxworks.models.primitives.Cylinder
+   :members:

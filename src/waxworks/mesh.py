@@ -25,8 +25,18 @@ from waxworks.models.polygon_mesh import (
     PolygonMesh,
 )
 from waxworks.models.quad_sphere import QuadSphereMesh
+from waxworks.models.subdivision_surface import (
+    PythonSubdivisionKernel,
+    SubdivisionEvaluation,
+    SubdivisionKernel,
+    SubdivisionSurface,
+)
 
 __all__ = [
+    "SubdivisionSurface",
+    "SubdivisionKernel",
+    "PythonSubdivisionKernel",
+    "SubdivisionEvaluation",
     "Mesh",
     "MeshTransform",
     "VertexBox",

@@ -584,6 +584,39 @@
         "tests/test_mesh_piecewise_bisect.py"
       ],
       "limits": "CPU mesh layouts and explicit local piecewise cuts with convex/default or opt-in centre-visible fan caps. No general holes/remesh/subdivision, automatic layout transport, GPU geometry or actor integration. Tutorial identity/visual fidelity are separate."
+    },
+    {
+      "action": "AssetActions.subdivision_primitive",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_subdivision.py",
+        "tests/test_primitive_intent.py"
+      ],
+      "limits": "Finite CPU closed triangle/quad Catmull\u2013Clark with infinite creases; sampled compatibility retained. No GPU, limit sampling, adaptive tessellation or face-varying paint. Preferred shape-intent models derive cages from nominal radii and literal box dimensions; levels=None uses the model default."
+    },
+    {
+      "action": "AssetActions.evaluate_subdivision",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_subdivision.py",
+        "tests/test_primitive_intent.py"
+      ],
+      "limits": "Finite CPU closed triangle/quad Catmull\u2013Clark with infinite creases; sampled compatibility retained. No GPU, limit sampling, adaptive tessellation or face-varying paint. Preferred shape-intent models derive cages from nominal radii and literal box dimensions; levels=None uses the model default."
+    },
+    {
+      "action": "AssetActions.export_subdivision",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_subdivision.py",
+        "tests/test_primitive_intent.py"
+      ],
+      "limits": "Finite CPU closed triangle/quad Catmull\u2013Clark with infinite creases; sampled compatibility retained. No GPU, limit sampling, adaptive tessellation or face-varying paint. Preferred shape-intent models derive cages from nominal radii and literal box dimensions; levels=None uses the model default."
     }
   ],
   "unimplemented": [
