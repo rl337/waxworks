@@ -1,0 +1,54 @@
+[
+  {
+    "id": "shallows",
+    "brand": "Shallows",
+    "product": "SMOKED SPRATS",
+    "diameter_mm": 85,
+    "height_mm": 38,
+    "wall_mm": 0.22,
+    "beads": 2,
+    "vertices": 20736,
+    "label": "shallows.svg",
+    "label_low": 0.1,
+    "label_high": 0.88
+  },
+  {
+    "id": "towpath",
+    "brand": "Towpath",
+    "product": "BAKED BEANS",
+    "diameter_mm": 73,
+    "height_mm": 110,
+    "wall_mm": 0.22,
+    "beads": 6,
+    "vertices": 39168,
+    "label": "towpath.svg",
+    "label_low": 0.1,
+    "label_high": 0.88
+  },
+  {
+    "id": "lowbank",
+    "brand": "Lowbank",
+    "product": "PEACH HALVES",
+    "diameter_mm": 99,
+    "height_mm": 119,
+    "wall_mm": 0.22,
+    "beads": 5,
+    "vertices": 34560,
+    "label": "lowbank.svg",
+    "label_low": 0.1,
+    "label_high": 0.88
+  },
+  {
+    "id": "nightshift",
+    "brand": "Night Shift",
+    "product": "GROUND COFFEE",
+    "diameter_mm": 105,
+    "height_mm": 155,
+    "wall_mm": 0.22,
+    "beads": 4,
+    "vertices": 29952,
+    "label": "nightshift.svg",
+    "label_low": 0.1,
+    "label_high": 0.88
+  }
+]

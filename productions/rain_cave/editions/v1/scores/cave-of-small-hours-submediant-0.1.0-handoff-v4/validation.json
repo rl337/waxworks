@@ -1,0 +1,15 @@
+{
+  "preGainTruePeak": 0.6474377735675699,
+  "commonGain": 1.266530983327652,
+  "discardedTailPeak": 4.851747380285397e-17,
+  "groundRainImpactCount": 5299,
+  "groundRainCaveSend": 0.25,
+  "stemReconstructionMaxError": 7.152557373046875e-07,
+  "stemReconstructionTolerance": 9.5367431640625e-07,
+  "impactCount": 1094,
+  "objectCount": 30,
+  "windCurveCount": 78,
+  "srcImpulsePeakFrame": 64,
+  "durationSeconds": 216,
+  "masterSamplePeak": 0.8203681980219704
+}

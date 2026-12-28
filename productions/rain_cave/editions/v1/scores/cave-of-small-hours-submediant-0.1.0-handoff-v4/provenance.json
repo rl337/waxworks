@@ -1,0 +1,44 @@
+{
+  "title": "Cave of Small Hours",
+  "score_name": "cave-of-small-hours-submediant-0.1.0-handoff-v4",
+  "handoff_version": "v4",
+  "submediant_declared_version": "0.1.0",
+  "version_recorded_date": "2026-12-13",
+  "version_source": "https://github.com/rl337/submediant/blob/574434167c2956958d9f03816907366e350816dd/pyproject.toml",
+  "published_github_release": null,
+  "version_note": "Current main declares 0.1.0; GitHub has no published release. This is a version recorded at scene archival, not proof of the version used to synthesize the handoff. Exact generation sources are preserved and hashed.",
+  "author": "Richard Lee",
+  "duration_seconds": 216,
+  "audio_sample_rate": 48000,
+  "source_files_sha256": {
+    "README.md": "a73a2e6a8824fa3ae007db593124f6f0bcd56a68854b5055200b4f9fae750b0a",
+    "animation-timeline.json": "fbf3e1a9d98cfa6e89bf8f4959bcc3985c2a62d411b9e862f36bd723dfe3df2f",
+    "compose.py": "749a9dce2f572df90977aefe7e2f79a70b0188017799f34222507c7a17daccd0",
+    "composition.json": "e5606cee471dc09cce3965ca0baecca3e6f6b307f092f90b568e2a7852a59ae8",
+    "delivery-audit.json": "174c8006c6bd68416dff419ed01f11f0f95deb79dfa743f008328f228579b70f",
+    "ground-rain-renderer-ledger.json": "7d38d72ba837f135e7e654ae75f8c5d33efba575aff1763c1052e7dc3486c23c",
+    "ground_rain.py": "348b433a0bcd4839ad846776fc88b2c227a7b437962fc64e8309a9271e2cbe59",
+    "renderer-ledger.json": "082493535341d09c6f12b4d565c3fdc8260898bef539675c85e7a336a68b4cd5",
+    "run.json": "e8a783985e1c707c2ecc750fd940039f3836752f1b333fdbcb28bbc5ed5d6e5e",
+    "synthesis-source/scripts/luthier_vessel_study.py": "52c87e7b21d9b14e6fddeeb70150ba69fdfbd1f49f7d79836a68f20459e4794a",
+    "synthesis-source/src/submediant/component_model.py": "34c6bd0a69cce81e0dbb07375cfed8decc706b3408f3d3158650242ec21a7bdd",
+    "synthesis-source/src/submediant/luthier_can_contact.py": "ddfdf5d6dae512b8c8b4ef2923f70e589542399fc32793ffd02efc11f8b6fb5a",
+    "synthesis-source/src/submediant/luthier_vessels.py": "e069c0c98b286a99e180f2d13ca0dc243b280626013838448b68c02d45c4b472",
+    "synthesis-source/src/submediant/mastering_dsp.py": "f3c1316c4adddcb4666044b982208be90da048a5578e31b251ac48b0549f511d",
+    "synthesis-source/src/submediant/vessel_liquids.py": "9a7952322df1525b851674f88d4af460f18d4be2af3bb6638b6f7d382cac133f",
+    "validate.py": "0524993f56466952a38b93f146784af44bbcd9fb2210bdbc3c5d45e513213aad",
+    "validation.json": "f928c04ed14c39b8d57f3cef70d21ee9feac6cc6ca85a079d291a5bee69c080a",
+    "waxworks-scene.json": "3b78e0a44c20d01d7b2fc52924a761f9ca29b61205dd2be58c83981c4229ac44"
+  },
+  "audio_sources": {
+    "master.wav": {
+      "sha256": "40dcb3ac636830733d083e8b27eadcd7fa4f2674a0bb1763f84405e464bb3293",
+      "bytes": 62208068
+    },
+    "listen.wav": {
+      "sha256": "30329b9d60f7ce0207abb34b62b5596cd2626c05d9c204d7401ef274d5c42162",
+      "bytes": 41472044
+    }
+  },
+  "audio_retention": "Generated audio stays in ignored build output and original handoff archive; maintained source score and exact synthesis code are versioned here."
+}

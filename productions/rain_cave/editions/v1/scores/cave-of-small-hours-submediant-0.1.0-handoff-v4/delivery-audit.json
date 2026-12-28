@@ -1,0 +1,85 @@
+{
+  "rainSpectralComparison": {
+    "v3": {
+      "centroidHz": 2838.087895620497,
+      "energyAbove2500Fraction": 0.5148011974291965
+    },
+    "v4": {
+      "centroidHz": 686.0150875036558,
+      "energyAbove2500Fraction": 0.0011485116801145906
+    }
+  },
+  "unchangedRainTimingAndDensity": true,
+  "reconstructionWorstCaseTolerance": 1.0728836059570312e-06,
+  "reconstructionBoundReason": "Five stems plus master; each TPDF quantization error bounded by 1.5 LSB: 6 times 1.5 = 9 LSB.",
+  "originalDryAudioErrorAfterUndoingCommonGain": 9.441164921261449e-08,
+  "rainRelativeLevels": [
+    {
+      "startSeconds": 0,
+      "endSeconds": 12,
+      "rainRelativeToForegroundDb": -23.511288215013483
+    },
+    {
+      "startSeconds": 20,
+      "endSeconds": 84,
+      "rainRelativeToForegroundDb": -19.814504690062847
+    },
+    {
+      "startSeconds": 84,
+      "endSeconds": 148,
+      "rainRelativeToForegroundDb": -15.773465042597232
+    },
+    {
+      "startSeconds": 148,
+      "endSeconds": 196,
+      "rainRelativeToForegroundDb": -17.08302484662745
+    },
+    {
+      "startSeconds": 196,
+      "endSeconds": 211,
+      "rainRelativeToForegroundDb": -25.041283015453008
+    }
+  ],
+  "finalHalfSecondBelowMinus132dB": true,
+  "groundRainImpactCount": 5299,
+  "unchangedOriginalComposition": true,
+  "status": "passed",
+  "decodedPeaks": {
+    "master": {
+      "samplePeak": 0.8203681707382202,
+      "estimatedTruePeak8x": 0.8204264592745253
+    },
+    "glass": {
+      "samplePeak": 0.4347848892211914,
+      "estimatedTruePeak8x": 0.43484217593281693
+    },
+    "tins": {
+      "samplePeak": 0.4321671724319458,
+      "estimatedTruePeak8x": 0.4321766790797307
+    },
+    "wind": {
+      "samplePeak": 0.33547115325927734,
+      "estimatedTruePeak8x": 0.3354752029089964
+    },
+    "rain": {
+      "samplePeak": 0.17345762252807617,
+      "estimatedTruePeak8x": 0.17359984186471966
+    },
+    "cave": {
+      "samplePeak": 0.2685515880584717,
+      "estimatedTruePeak8x": 0.2686022170068094
+    }
+  },
+  "decodedFrameCount": 10368000,
+  "trajectoryChecks": 1094,
+  "exactRendererEventCorrespondence": true,
+  "windCurveIdentity": true,
+  "srcBoundaryImpulseChecks": [
+    0,
+    32,
+    128
+  ],
+  "finiteModalCutoff": "2 amplitude T60 after drive end: -120dB envelope relative to onset; not infinite-support physics",
+  "staticSceneSchema": "Waxworks actual SceneComposition parser round-trip passed separately, 30 placements",
+  "auditionStatus": "User audition required for emotional reading; numerical section levels and scored harmony/rhythm checked"
+}

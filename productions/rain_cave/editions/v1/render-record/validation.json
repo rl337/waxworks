@@ -1,0 +1,992 @@
+[
+  {
+    "frame": 0,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000000.png",
+    "error": {
+      "mean_absolute": 0.00013668754538852576,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 1,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000001.png",
+    "error": {
+      "mean_absolute": 0.00013664467844751068,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 2,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000002.png",
+    "error": {
+      "mean_absolute": 0.00013734315742758006,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 3,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000003.png",
+    "error": {
+      "mean_absolute": 0.00013715403857016056,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 4,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000004.png",
+    "error": {
+      "mean_absolute": 0.0001362235737916566,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 5,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000005.png",
+    "error": {
+      "mean_absolute": 0.00013734063584281447,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 6,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000006.png",
+    "error": {
+      "mean_absolute": 0.0001372927257322682,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 7,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000007.png",
+    "error": {
+      "mean_absolute": 0.00013649842653110626,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 8,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000008.png",
+    "error": {
+      "mean_absolute": 0.00013435507948035184,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 9,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000009.png",
+    "error": {
+      "mean_absolute": 0.00013548474945533767,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 10,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000010.png",
+    "error": {
+      "mean_absolute": 0.00013368685951746953,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 11,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000011.png",
+    "error": {
+      "mean_absolute": 0.00013452150407488098,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 12,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000012.png",
+    "error": {
+      "mean_absolute": 0.0001339667554264504,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 13,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000013.png",
+    "error": {
+      "mean_absolute": 0.00013325819010731864,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 14,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000014.png",
+    "error": {
+      "mean_absolute": 0.0001328143911885742,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 15,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000015.png",
+    "error": {
+      "mean_absolute": 0.0001323832001936577,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 16,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000016.png",
+    "error": {
+      "mean_absolute": 0.0001323882433631889,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 17,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000017.png",
+    "error": {
+      "mean_absolute": 0.00013266813927216976,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 18,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000018.png",
+    "error": {
+      "mean_absolute": 0.00013223442669248767,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 19,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000019.png",
+    "error": {
+      "mean_absolute": 0.00013059035342532076,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 20,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000020.png",
+    "error": {
+      "mean_absolute": 0.0001292917372710401,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 21,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000021.png",
+    "error": {
+      "mean_absolute": 0.00012902697087065277,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 22,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000022.png",
+    "error": {
+      "mean_absolute": 0.0001287848987331558,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 23,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000023.png",
+    "error": {
+      "mean_absolute": 0.00012803850964254013,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 24,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000024.png",
+    "error": {
+      "mean_absolute": 0.00012554970547889937,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 25,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000025.png",
+    "error": {
+      "mean_absolute": 0.00012539841039296376,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 26,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000026.png",
+    "error": {
+      "mean_absolute": 0.00012510338497538932,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 27,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000027.png",
+    "error": {
+      "mean_absolute": 0.00012481340272734609,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 28,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000028.png",
+    "error": {
+      "mean_absolute": 0.000123287843944162,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 29,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000029.png",
+    "error": {
+      "mean_absolute": 0.00012277596223674654,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 30,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000030.png",
+    "error": {
+      "mean_absolute": 0.0001225969297183894,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 31,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000031.png",
+    "error": {
+      "mean_absolute": 0.0001226397966594045,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 32,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000032.png",
+    "error": {
+      "mean_absolute": 0.00012254145485354634,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 33,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000033.png",
+    "error": {
+      "mean_absolute": 0.0001230684660695554,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 34,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000034.png",
+    "error": {
+      "mean_absolute": 0.00012168663761801015,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 35,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000035.png",
+    "error": {
+      "mean_absolute": 0.00012200435729847495,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 36,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000036.png",
+    "error": {
+      "mean_absolute": 0.00012220608407972243,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 37,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000037.png",
+    "error": {
+      "mean_absolute": 0.00012270787944807554,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 38,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000038.png",
+    "error": {
+      "mean_absolute": 0.00012096546437505043,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 39,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000039.png",
+    "error": {
+      "mean_absolute": 0.00012036280561607359,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 40,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000040.png",
+    "error": {
+      "mean_absolute": 0.00012074104333091259,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 41,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000041.png",
+    "error": {
+      "mean_absolute": 0.00012003499959654644,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 42,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000042.png",
+    "error": {
+      "mean_absolute": 0.0001192760025821028,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 43,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000043.png",
+    "error": {
+      "mean_absolute": 0.00011770505527313806,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 44,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000044.png",
+    "error": {
+      "mean_absolute": 0.0001164064391188574,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 45,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000045.png",
+    "error": {
+      "mean_absolute": 0.00011535493827160494,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 46,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000046.png",
+    "error": {
+      "mean_absolute": 0.00011468671830872268,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 47,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000047.png",
+    "error": {
+      "mean_absolute": 0.00011197601468570967,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 48,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000048.png",
+    "error": {
+      "mean_absolute": 0.00011075808924392803,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 49,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000049.png",
+    "error": {
+      "mean_absolute": 0.00010823146130880335,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 50,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000050.png",
+    "error": {
+      "mean_absolute": 0.00010897280722988783,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 51,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000051.png",
+    "error": {
+      "mean_absolute": 0.00010909636488340191,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 52,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000052.png",
+    "error": {
+      "mean_absolute": 0.00010947712418300651,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 53,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000053.png",
+    "error": {
+      "mean_absolute": 0.00010908123537480834,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 54,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000054.png",
+    "error": {
+      "mean_absolute": 0.00011085138788025499,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 55,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000055.png",
+    "error": {
+      "mean_absolute": 0.00011132544581618658,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 56,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000056.png",
+    "error": {
+      "mean_absolute": 0.00011147674090212215,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 57,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000057.png",
+    "error": {
+      "mean_absolute": 0.00011333262728959896,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 58,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000058.png",
+    "error": {
+      "mean_absolute": 0.00011355704833373678,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 59,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000059.png",
+    "error": {
+      "mean_absolute": 0.00011524651012668443,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 60,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000060.png",
+    "error": {
+      "mean_absolute": 0.00011928356733639957,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 61,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000061.png",
+    "error": {
+      "mean_absolute": 0.00012052166545630598,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 62,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000062.png",
+    "error": {
+      "mean_absolute": 0.00012385015734688937,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 63,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000063.png",
+    "error": {
+      "mean_absolute": 0.00012730977164528362,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 64,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000064.png",
+    "error": {
+      "mean_absolute": 0.00012905218671830873,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 65,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000065.png",
+    "error": {
+      "mean_absolute": 0.00012817971838941335,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 66,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000066.png",
+    "error": {
+      "mean_absolute": 0.00012396110707657549,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 67,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000067.png",
+    "error": {
+      "mean_absolute": 0.00011774792221415316,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 68,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000068.png",
+    "error": {
+      "mean_absolute": 0.00010991840151698539,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 69,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000069.png",
+    "error": {
+      "mean_absolute": 0.00010619906398773501,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 70,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000070.png",
+    "error": {
+      "mean_absolute": 0.00010506939401274914,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 71,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000071.png",
+    "error": {
+      "mean_absolute": 0.00010649661099007504,
+      "p99": 0.00392156862745098,
+      "p999": 0.01568627450980392,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 72,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000072.png",
+    "error": {
+      "mean_absolute": 0.00010201071169208425,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 73,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000073.png",
+    "error": {
+      "mean_absolute": 0.00010407336803033972,
+      "p99": 0.00392156862745098,
+      "p999": 0.011764705882352941,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 74,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000074.png",
+    "error": {
+      "mean_absolute": 0.00011043784797869765,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 75,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000075.png",
+    "error": {
+      "mean_absolute": 0.00011276527071734044,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 76,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000076.png",
+    "error": {
+      "mean_absolute": 0.00011476236585169046,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 77,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000077.png",
+    "error": {
+      "mean_absolute": 0.00011659051480674572,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 78,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000078.png",
+    "error": {
+      "mean_absolute": 0.00011775548696844993,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 79,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000079.png",
+    "error": {
+      "mean_absolute": 0.00011973997417897199,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 80,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000080.png",
+    "error": {
+      "mean_absolute": 0.00012343913903009766,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 81,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000081.png",
+    "error": {
+      "mean_absolute": 0.0001263566126038893,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 82,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000082.png",
+    "error": {
+      "mean_absolute": 0.00012735768175582994,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 83,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000083.png",
+    "error": {
+      "mean_absolute": 0.000126780238844509,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.03137254901960784
+    },
+    "passed": true
+  },
+  {
+    "frame": 84,
+    "reference": "build/benchmarks/native-four-20261212-182630/samples-128/adaptive/000084.png",
+    "error": {
+      "mean_absolute": 0.00012849995965464375,
+      "p99": 0.00392156862745098,
+      "p999": 0.0196078431372549,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  },
+  {
+    "frame": 0,
+    "reference": "/Users/richard/dev/waxworks/build/renders/rain-cave-overnight-20261212-234504-f36cc087/references/reference-000.png",
+    "error": {
+      "mean_absolute": 0.00013668754538852576,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.023529411764705882
+    },
+    "passed": true
+  },
+  {
+    "frame": 192,
+    "reference": "/Users/richard/dev/waxworks/build/renders/rain-cave-overnight-20261212-234504-f36cc087/references/reference-008.png",
+    "error": {
+      "mean_absolute": 0.00014869533204228195,
+      "p99": 0.00392156862745098,
+      "p999": 0.023529411764705882,
+      "maximum": 0.03137254901960784
+    },
+    "passed": true
+  },
+  {
+    "frame": 1536,
+    "reference": "/Users/richard/dev/waxworks/build/renders/rain-cave-overnight-20261212-234504-f36cc087/references/reference-064.png",
+    "error": {
+      "mean_absolute": 0.00020131324134592106,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.00784313725490196
+    },
+    "passed": true
+  },
+  {
+    "frame": 2400,
+    "reference": "/Users/richard/dev/waxworks/build/renders/rain-cave-overnight-20261212-234504-f36cc087/references/reference-100.png",
+    "error": {
+      "mean_absolute": 0.00020004740579359316,
+      "p99": 0.00392156862745098,
+      "p999": 0.00392156862745098,
+      "maximum": 0.00784313725490196
+    },
+    "passed": true
+  },
+  {
+    "frame": 5088,
+    "reference": "/Users/richard/dev/waxworks/build/renders/rain-cave-overnight-20261212-234504-f36cc087/references/reference-212.png",
+    "error": {
+      "mean_absolute": 0.00028897109255224723,
+      "p99": 0.00392156862745098,
+      "p999": 0.00784313725490196,
+      "maximum": 0.027450980392156862
+    },
+    "passed": true
+  }
+]

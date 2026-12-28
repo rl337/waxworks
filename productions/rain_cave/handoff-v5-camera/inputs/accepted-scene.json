@@ -1,0 +1,27 @@
+{
+  "scene_id": "rain-cave",
+  "version": 1,
+  "title": "Cave of Small Hours",
+  "accepted_date": "2026-12-13",
+  "production_source": "../../../productions/rain_cave",
+  "source_revision": "37cbc18076743e2b8823736ca1d92078b6be9a7e",
+  "score": "scores/cave-of-small-hours-submediant-0.1.0-handoff-v4/composition.json",
+  "score_provenance": "scores/cave-of-small-hours-submediant-0.1.0-handoff-v4/provenance.json",
+  "timeline": "scores/cave-of-small-hours-submediant-0.1.0-handoff-v4/animation-timeline.json",
+  "duration_seconds": 216,
+  "fps": 24,
+  "frames": 5184,
+  "resolution": [
+    960,
+    540
+  ],
+  "quality": "normal",
+  "samples": 128,
+  "renderer": "Metal combined-normal",
+  "render_record": "render-record/manifest.json",
+  "validation_checks_passed": 90,
+  "movie_sha256": "171ab9cc603f81f2664b017e01702e43917d25af89c8919cbe6769bfabe8c82e",
+  "movie_output": "build/renders/rain-cave-overnight-20261212-234504-f36cc087/combined-normal/rain-cave.mp4",
+  "masthead_contribution": "Lowbank peach tin, weathered paper label, ribbed metal and sparse water beads",
+  "waxworks_revision": "adb37391f0369011a278ab566fe9f80c3cbdb869"
+}
