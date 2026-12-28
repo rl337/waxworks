@@ -134,42 +134,23 @@ class Cylinder(MeshObject):
         _positive(self.radius_m, "radius_m")
         _positive(self.height_m, "height_m")
 
-    def control_mesh(self, segments: int = 64):
-        """Return fresh explicit side quads and cap triangles for native loop cuts.
+    def control_mesh(self, segments: int = 64, *, cap_layout=None):
+        """Return nominal side quads with an explicit CylinderCaps layout.
 
-        Same metric positions/IDs as mesh(); radial segments is12–256. Polygon
-        faces are authoritative and triangulated() is explicit delivery. Naming
-        is opt-in through the returned mesh methods. No imported geometry/files.
+        segments is12..256. Default CenterFanCaps retains exact legacy2n+2IDs,
+        triangle caps and face order. PolygonCaps supplies2nvertices and two
+        authored n-gons. No named sets or files; caller explicitly tessellates
+        for delivery. Invalid dimensions/layout/geometry raise ValueError.
         """
-        from waxworks.models.polygon_mesh import PolygonMesh
+        from waxworks.models.cylinder_caps import CenterFanCaps, CylinderCaps
+        from waxworks.models.polygon_mesh import _capture_polygon
 
         validate_segments(segments)
-        h = self.height_m / 2
-        points = [(0, 0, -h)]
-        for z in (-h, h):
-            for j in range(segments):
-                angle = j * math.tau / segments
-                points.append(
-                    (
-                        self.radius_m * math.cos(angle),
-                        self.radius_m * math.sin(angle),
-                        z,
-                    )
-                )
-        top = len(points)
-        points.append((0, 0, h))
-        faces = []
-        for j in range(segments):
-            k = (j + 1) % segments
-            faces.append((0, 1 + k, 1 + j))
-        for j in range(segments):
-            k = (j + 1) % segments
-            faces.append((1 + j, 1 + k, 1 + segments + k, 1 + segments + j))
-        for j in range(segments):
-            k = (j + 1) % segments
-            faces.append((1 + segments + j, 1 + segments + k, top))
-        result = PolygonMesh("cylinder", "primitive", points, faces)
-        result.triangulated()
+        layout = CenterFanCaps() if cap_layout is None else cap_layout
+        if not isinstance(layout, CylinderCaps):
+            raise ValueError("Expected a CylinderCaps strategy")
+        result = layout.construct(self.radius_m, self.height_m, segments)
+        _capture_polygon(result)
         return result
 
     def mesh(self, segments: int = 64) -> list[Mesh]:

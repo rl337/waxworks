@@ -24,9 +24,13 @@ Documentation = "https://rl337.org/waxworks/"
 Issues = "https://github.com/rl337/waxworks/issues"
 
 [project.optional-dependencies]
+surface = ["numpy==2.5.5"]
+csg = ["manifold3d==4.0.0", "numpy==2.5.5"]
 metal = ["pyobjc-framework-Metal==13.1; sys_platform == 'darwin'"]
 docs = ["sphinx==8.2.3"]
 dev = [
+  "manifold3d==4.0.0",
+  "numpy==2.5.5",
   "pytest==9.2.0",
   "ruff==0.17.7",
   "build==1.6.1",

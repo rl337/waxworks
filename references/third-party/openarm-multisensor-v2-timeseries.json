@@ -1,0 +1,25 @@
+{
+  "id": "openarm-multisensor-v2-timeseries",
+  "title": "OpenArm Multisensor 2.0 — time series and demographics",
+  "kind": "third-party-reference-dataset",
+  "version": "2.0-timeseries-2026-12-21",
+  "description": "Original 75-trial time-series ZIP, readme/errata, demographics and source surveys.",
+  "sources": [
+    "https://simtk.org/frs/?group_id=1617#pack_2254",
+    "https://drive.google.com/drive/folders/1pj5yTKnpGu1HgSylA22fk8XsAkr9dS84"
+  ],
+  "acquisition": "SimTK release 2254 external link, native file 6400, to Google Drive; individual metadata and time_series.zip downloads. Packaged from verified existing local acquisition; originals retained, zero new Internet download.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Included source readme declares CC BY 4.0; cite Hallock et al., Toward Real-Time Muscle Force Inference and Device Control via Optical-Flow-Tracked Muscle Deformation, IEEE TNSRE, 2021, as requested by the source.",
+  "provenance_evidence": [
+    "https://simtk.org/frs/?group_id=1617#pack_2254",
+    "https://drive.google.com/drive/folders/1pj5yTKnpGu1HgSylA22fk8XsAkr9dS84"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "No ultrasound image-frame archives are included.",
+    "Channel mapping, physical units, gains/offsets and processing provenance need verification; no physiological calibration claimed.",
+    "Pickle trials are reference data: never load through a general unpickler or execute embedded reducers.",
+    "Subject numbers are unrelated to earlier OpenArm releases."
+  ]
+}

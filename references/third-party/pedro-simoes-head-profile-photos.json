@@ -1,0 +1,23 @@
+{
+  "id": "pedro-simoes-head-profile-photos",
+  "title": "Pedro Ribeiro Sim\u00f5es \u2014 head reference photographs",
+  "kind": "third-party-reference-photos",
+  "version": "2026-12-21.1",
+  "description": "Individually credited head-contour references and acquisition observations; two original CC BY2.0 photographs.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Woman_profile_portrait_(26138832421).jpg",
+    "https://commons.wikimedia.org/wiki/File:Man_profile_portrait_(5652920331).jpg"
+  ],
+  "acquisition": "Bounded direct HTTPS individual-file acquisition for local inspection; licensed source photos and credits archived separately.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC BY2.0 https://creativecommons.org/licenses/by/2.0/; no endorsement",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Woman_profile_portrait_(26138832421).jpg",
+    "https://commons.wikimedia.org/wiki/File:Man_profile_portrait_(5652920331).jpg"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Uncalibrated camera/pose; not source-person metric or tissue fit.",
+    "Distinct source rights and acquisition group retained."
+  ]
+}

@@ -342,7 +342,8 @@ that one operation without claiming those later tutorial tools.
 Explicit polygons and closed loop cuts
 --------------------------------------
 
-``PolygonMesh`` stores authoritative triangle/quad face cycles. It is distinct
+``PolygonMesh`` stores authoritative triangle/quad cycles and qualified convex
+planar n-gons. It is distinct
 from the evaluated triangle ``Mesh`` used for rendering and export. A loop cut
 uses those quad connections; Waxworks never guesses them from delivery triangles.
 ``Cylinder.control_mesh`` constructs fresh editable geometry from dimensions;
@@ -766,6 +767,106 @@ Capability tests compare local cuts with explicit triangulation, unchanged quads
 named-set remapping and reflections. Tutorial views remain separate evidence.
 
 
+.. _captured-binary-union:
+
+Captured binary solid union
+---------------------------
+
+Install ``waxworks[csg]`` for the pinned local CPU Boolean dependency. Development
+checks install it through ``dev``. Evaluation never downloads dependencies or
+falls back to a different kernel. The native operation is a captured binary
+union; intersection, difference, cavity inputs and ambiguous contacts remain
+unsupported. No Blender or Efficio runtime is imported.
+
+.. doctest::
+
+   >>> from waxworks.models.primitives import Box
+   >>> solid = Box(size_m=(2, 2, 2)).control_mesh()
+   >>> recipe = solid.union_modifier(solid.translated((1, 0, 0)), vertex_set_name='intersection')
+   >>> result = actions.union_meshes(recipe)
+   >>> result.to_dict()['diagnostics']['output_qualification']['net_volume_m3']
+   12.0
+   >>> result.to_dict()['diagnostics']['version']
+   '4.0.0'
+
+``UnionOperand`` owns a labelled snapshot, source corner normals and optional
+protected source IDs. ``MeshUnion`` owns two operands and name-collision policy;
+``MeshUnionResult.materialize()`` explicitly allocates canonical triangles.
+Names remain unchanged when unambiguous. Equal names reject by default; explicit
+``collision_policy='namespace'`` prefixes only collisions with operand labels and
+returns an original-name map. Surviving membership requires source-face/vertex
+evidence; removed IDs disappear and empty groups remain. Generated vertices join
+no old set automatically. ``vertex_set_name`` explicitly captures them. Protection
+is a separate requirement: removing a protected vertex rejects the operation.
+
+``MeshUnionBudget`` bounds input/output counts, memberships and wall seconds.
+The injected ``ManifoldUnionKernel`` executes native evaluation and independent
+qualification in a fresh supervised child using bounded JSON. Cancellation or
+deadline terminates/reaps the child; cleanup may add up to two seconds. Temporary
+files are removed. No hard peak-memory limit is claimed. Diagnostics report actual
+kernel version/path, shell volumes, per-shell quality, embedded intersection and
+sampled inside/outside checks. A failed/unqualified result never becomes a selected
+mesh. ``assets union-meshes`` reads a versioned recipe through the same action.
+
+The result's ``shaded_mesh()`` returns a captured ``CornerNormalMesh``. It preserves
+normalized source shading per face corner; the two operands' normals are not
+averaged across their new interface. Four interior normal-field samples per output triangle and visible source samples
+must agree within0.01radian; this is sampled evidence, not a global bound.
+Source normal partitions are preserved and
+unsupported coalesced correspondence rejects explicitly. ``encode_glb`` and the
+local preview consume these normals; other plain-Mesh operations reject the
+wrapper rather than silently drop shading. Export splits all corners, expands
+named sets and stores ``extras.waxworks_canonical_vertex_ids``. These intentional
+render splits do not change welded geometry. ``CornerNormalMesh.from_smooth_mesh``
+captures existing area-weighted shading from a mesh that already splits IDs at
+creases. Plain Mesh export behavior remains unchanged.
+
+The first union supports one outward genus-zero shell per operand, a common
+material role, and valid disconnected output solids. No hidden repair/remeshing
+or explicit simplification is applied. Source face partitions remain; the result
+is not claimed globally minimal, a sparse subdivision cage, retopology or an
+acting rig. General paint/UV/binding transport and economical cleanup remain open.
+
+
+.. _surface-plane-displacement:
+
+Surface boundaries and explicit displacement
+--------------------------------------------
+
+``PolygonMesh.split_by_plane`` and ``AssetActions.split_mesh_by_plane`` insert a
+conforming boundary while retaining both sides of a closed surface. Unlike a
+filled bisect, they create no interior cap. Unlike ``loop_cut``, they do not
+require or infer a quad strip. Old IDs and memberships remain; shared edge
+intersections append without inherited memberships. Optional capture includes
+new intersections, snapped points and existing plane vertices incident to both
+sides. Tangent/missed planes capture none unless snapping moves an old point.
+Coplanar faces remain once. Crossed quads require planar convex faces unless
+``quad_mode='piecewise'`` explicitly selects their existing delivery diagonal.
+
+``PolygonMesh.displaced`` and ``AssetActions.displace_mesh`` accept one XYZ metre
+vector per source vertex. Unselected vectors must be zero; selection participation
+determines optional membership even for zero motion. Faces and indices remain
+unchanged. The tool rejects malformed vectors, nonfinite results and collapsed
+delivery triangles; it does not certify absence of folds or self-intersections.
+Both tools capture independently, use ``MeshTopologyBudget``, and return no
+partial result on invalid input or cooperative cancellation/deadline. They use
+CPU geometry, without files, implicit subdivision, CSG or GPU execution.
+
+.. doctest::
+
+   >>> cage = Cylinder(.1, .2).control_mesh(12)
+   >>> split = actions.split_mesh_by_plane(cage, MeshPlane(normal=(0, 0, 1)), vertex_set_name='support')
+   >>> len(split.vertices) - len(cage.vertices), len(split.vertex_set('support').indices)
+   (12, 12)
+   >>> shifts = [(0, 0, .01)] * len(split.vertices)
+   >>> moved = actions.displace_mesh(split, shifts, vertex_set_name='moved')
+   >>> moved.faces == split.faces, len(moved.vertex_set('moved').indices) == len(split.vertices)
+   (True, True)
+
+JSON commands ``assets split-mesh-by-plane`` and ``assets displace-mesh`` invoke
+the same actions. Their request/budget options appear in generated CLI help.
+
+
 .. _ring-profile-sphere-control:
 
 Ring-profile sphere control meshes
@@ -1031,3 +1132,539 @@ sets, evaluated cap/object sets and remapped delivery sets have explicit domains
 The cap rim is currently edited through cut parameters or explicit materialization;
 it is not a sparse control loop. This does not implement a generic lazy Boolean
 or change the established clean-CSG qualification requirements.
+
+
+Polygon caps and deferred delivery
+------------------------------------------
+
+The sampled cylinder's default centre-fan caps retain their historical IDs and
+face order. Choose ``PolygonCaps`` explicitly for two authored convex n-gons:
+
+.. doctest::
+
+   >>> from waxworks.models import Cylinder
+   >>> from waxworks.mesh import PolygonCaps, BoundaryOnlyTessellation
+   >>> cap = Cylinder(1, 2).control_mesh(32, cap_layout=PolygonCaps())
+   >>> cap = cap.with_vertex_set("neck")
+   >>> pending = cap.tessellation_modifier()
+   >>> pending.logical_vertex_count, pending.logical_face_count, pending.logical_triangle_count
+   (64, 34, 124)
+   >>> from waxworks.actions import AssetActions
+   >>> from waxworks.di import WaxworksConfig, build_injector
+   >>> result = build_injector(WaxworksConfig()).inject(AssetActions).tessellate_mesh(pending)
+   >>> len(result.materialize().vertex_set("neck").indices)
+   64
+   >>> len(result.face_sources), result.face_sources.count(0)
+   (124, 30)
+   >>> BoundaryOnlyTessellation.from_dict(pending.to_dict()).to_dict() == pending.to_dict()
+   True
+
+``assets tessellate-mesh --input recipe.json`` evaluates that same captured recipe
+and prints triangle geometry, source-face correspondence and source identity.
+Capture retains authored coordinates and polygon cycles; delivery allocation is
+explicit. It may use temporary validation triangles, but stores no delivery mesh.
+No new vertices or inherited memberships are introduced. Render-only normal/UV
+splits are separate from authored vertex counts.
+
+Faces of five through256corners must be simple, strictly convex and planar.
+The relative plane guard is1e-10 plus a coordinate precision guard; strict
+half-plane guard is1e-12 plus precision. Degenerate, concave, crossed, collinear,
+nonplanar or insufficient-precision boundaries reject atomically. Existing
+triangle/quad diagonals and nonplanar-quad semantics remain unchanged. The v0fan
+is deterministic, not an optimal-quality triangulation. General holes, central
+rings and field interpolation are unsupported. Unqualified loop-cut, bisect,
+plane-split, symmetry and subdivision operations reject n-gons; explicitly
+materialize triangle delivery when triangle editing is intended. Subdivision
+must not silently replace an authored polygon cage with its rendering triangles.
+
+
+Native refinement and surface strokes
+------------------------------------------
+
+``AssetActions.refine_mesh`` executes conforming midpoint edge refinement through
+an injected ``SurfaceKernel``. Explicit triangle input is required. The result
+preserves original positions/IDs, appends shared-edge points, reports parent edges
+and source faces, and creates membership only under an explicit destination.
+Optional ``vertices=VertexIndices(...)`` makes an edge eligible only when both
+endpoints are selected. Generated midpoints inherit eligibility for later passes,
+without joining named sets automatically. Faces incident to a split edge use its
+shared midpoint even when another vertex is unselected. No extra closure points
+are allocated. Empty selection is identity; omission retains global behavior.
+The result reports ``maximum_eligible_edge_m`` and
+``eligible_overlong_edges_remaining`` separately from whole-mesh quality. A
+selective result may retain long edges outside the eligible region.
+
+It preserves the piecewise-linear surface; it does not collapse short edges,
+remove bad triangles, or implement constant-detail remeshing/Dyntopo.
+
+``AssetActions.sculpt_mesh`` accepts typed ``SmoothStroke``, ``ScrapeStroke``,
+``DrawStroke``, ``GrabStroke`` or ``CreaseStroke``. Radius is a seed-connected edge-path distance
+in metres. Support and cubic falloff freeze at the input; protected vertices and
+optional input-normal restrictions exclude participants. No automatic symmetry
+is supplied. Compose deliberate strokes and protect a shared seam to prevent
+unintended double application. The native Draw deposits height along an explicit brush normal; it has no strip tip or
+Clay Strips parity. Grab is falloff translation, not a
+qualified Elastic Deform implementation. UI brush strengths are not interchangeable.
+
+Smooth uses uniform-neighbor Jacobi steps and generally shrinks volume. Its
+behavior depends on tessellation density; quality/volume diagnostics report the
+actual change. Scrape uses an explicit plane and moves only positive-side points
+toward it. Crease combines tangential pinch with normal inset about the seed.
+Every stroke caps total displacement, checks finite/noncollapsed locally oriented
+faces with bounded line search, preserves old sets and optionally captures all
+participants including zero-strength edits. These guards are not a global
+self-intersection certificate. Unsupported attributes reject. Recompute normals
+explicitly after sculpting; earlier Boolean shading/fidelity is historical.
+
+.. doctest::
+
+   >>> from waxworks.models.primitives import Box
+   >>> from waxworks.mesh import PolygonMesh, SmoothStroke
+   >>> from waxworks.actions import AssetActions
+   >>> from waxworks.di import WaxworksConfig, build_injector
+   >>> actions = build_injector(WaxworksConfig()).inject(AssetActions)
+   >>> original = PolygonMesh.from_mesh(Box(size_m=(2, 2, 2)).control_mesh().triangulated())
+   >>> refined = actions.refine_mesh(original, target_edge_m=1)
+   >>> refined.to_dict()["diagnostics"]["after"]["max_edge_m"] <= 1.000000001
+   True
+   >>> from waxworks.mesh import VertexIndices
+   >>> local = actions.refine_mesh(original, target_edge_m=1.1, vertices=VertexIndices([0, 1]))
+   >>> local.to_dict()["diagnostics"]["generated_vertices"]
+   1
+   >>> local.materialize().vertices[:8] == original.vertices
+   True
+   >>> local.to_dict()["diagnostics"]["eligible_overlong_edges_remaining"]
+   0
+   >>> stroke = SmoothStroke(seed_vertex=0, radius_m=10, strength=.1, max_displacement_m=.05)
+   >>> sculpt = actions.sculpt_mesh(refined.materialize(), stroke)
+   >>> sculpt.to_dict()["diagnostics"]["max_displacement_m"] <= .050000001
+   True
+
+``assets refine-mesh --input polygons.json --target-edge-m 0.1`` and
+``assets sculpt-mesh --input triangles.json --stroke stroke.json`` share those
+actions. ``refine-mesh --vertices 0 1`` selects eligible endpoints; an empty
+``--vertices`` selects none. JSON results contain independent geometry, lineage
+and diagnostics.
+Both use ``MeshTopologyBudget`` count/deadline/cancellation bounds. Refinement
+preflights expansion and depth; strokes preserve source state on failure. The
+standard-library Python reference binding can be overridden via
+``WaxworksConfig.get_surface_kernel_class``. This establishes no GPU speed claim.
+
+
+Recorded brush dabs
+~~~~~~~~~~~~~~~~~~~
+
+``AssetActions.sculpt_stroke`` accepts an immutable ``BrushStrokePath`` containing
+up to256 explicit ``BrushDab`` samples and a ``SmoothBrush``, ``ScrapeBrush`` or
+``CreaseBrush``.
+Coordinates/radii are evaluated XYZ metres. Each dab recomputes its spatial sphere
+on the current mesh, then freezes support for its guarded iterations. Spatial
+support can reach disconnected surfaces; explicitly protect unwanted vertex IDs.
+The optional continuous front-face influence uses normalized area-weighted input
+geometric vertex normals, independently of display shading.
+
+Scrape samples triangles with centroids inside the dab sphere and positive facing
+toward its supplied orientation. Positive projected area weights the centre and
+normal; protected geometry contributes to sampling. There is no radial weight in
+this estimator. Empty/cancelling samples reject, even when a large triangle crosses
+a small footprint without placing its centroid inside. Centroid sampling is
+triangulation-dependent. The sampled plane, count and area appear in the receipt.
+Smooth uses the existing native Jacobi averaging. Neither brush implies Blender
+strength scheduling, boundary handling or adaptive topology.
+
+.. doctest::
+
+   >>> from waxworks.mesh import BrushDab, BrushStrokePath, SmoothBrush
+   >>> path = BrushStrokePath(SmoothBrush(max_displacement_m=.02), (
+   ...     BrushDab((0, 0, 1), radius_m=3, strength=.1),
+   ...     BrushDab((.2, 0, 1), radius_m=3, strength=.1)))
+   >>> worked = actions.sculpt_stroke(original, path, vertex_set_name="worked")
+   >>> len(worked.to_dict()["dabs"])
+   2
+   >>> worked.materialize().vertex_set("worked").indices == tuple(range(8))
+   True
+   >>> BrushStrokePath.from_dict(path.to_dict()).to_dict() == path.to_dict()
+   True
+
+The existing ``assets sculpt-mesh --stroke path.json`` also accepts the versioned
+``waxworks.brush-path/1`` recipe. One cumulative count/deadline/cancellation budget
+covers capture and all dabs. Failure returns no accepted partial result and leaves
+the input unchanged. The final immutable result has compact per-dab receipts,
+without intermediate mesh retention. Local guards remain separate from global
+intersection validation. No cursor resampling or hidden UI state is inferred.
+
+
+``CreaseBrush`` is a thin adapter to the existing ``CreaseStroke``. Each dab
+requires an outward orientation; its supplied centre and orientation define the
+plane. ``inset_m`` is a nonnegative normal inset in metres, and ``pinch`` is a
+fraction in[0,1] contracting tangential offsets toward that centre. Both are
+split across the dab's iterations. This is native geometry, not Blender Crease
+strength equivalence. Zero pinch forms a normal-inset valley only. The caller
+supplies surface attachment explicitly; no projection is inferred. Overlapping
+dabs/passes accumulate, so measure depth, width and end behavior on a fixture.
+
+.. doctest::
+
+   >>> from waxworks.mesh import CreaseBrush
+   >>> valley = BrushStrokePath(CreaseBrush(inset_m=.01, pinch=.05), (
+   ...     BrushDab((0, 0, 1), 3, .25, (0, 0, 1)),))
+   >>> creased = actions.sculpt_stroke(original, valley)
+   >>> creased.to_dict()["dabs"][0]["stroke_type"]
+   'CreaseStroke'
+
+
+Scheduled Laplacian response
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``SmoothResponse.SCHEDULED_LAPLACIAN`` is an explicit alternative on both
+``SmoothStroke`` and ``SmoothBrush``. For strength s, the budget B=4*s*s gives
+floor(B) full Jacobi substeps followed by a nonzero fractional remainder.
+Zero strength performs one no-op support capture. The fixed centre and radius
+define a spatial sphere; all unprotected vertices are reconsidered and cubic
+falloff is recalculated from current accepted positions at every substep.
+Capture membership unions these participants, including zero-motion ones.
+
+Require ``iterations=1`` and Euclidean support without normal filtering. The
+legacy response and its serialized defaults remain unchanged. The total movement
+cap remains relative to the dab input. Receipts record the actual schedule,
+per-step support counts, cap interventions and accepted guard fractions.
+Guarded/capped outputs are distinct from an unmodified measured response.
+
+.. doctest::
+
+   >>> from waxworks.mesh import SmoothResponse
+   >>> measured = BrushStrokePath(SmoothBrush(
+   ...     response=SmoothResponse.SCHEDULED_LAPLACIAN,
+   ...     max_displacement_m=.02), (BrushDab((0, 0, 1), 3, .6),))
+   >>> result = actions.sculpt_stroke(original, measured)
+   >>> len(result.to_dict()["dabs"][0]["diagnostics"]["substep_strengths"])
+   2
+   >>> result.to_dict()["dabs"][0]["diagnostics"]["response"]
+   'scheduled-laplacian'
+
+Original closed-corner fixtures measure Blender5.2.2 Laplacian Sculpt Smooth under
+an explicitly warmed background procedure, fixed topology, binary masks, spherical
+Smooth falloff and disabled pressure/symmetry. Alternate sampling/diagonals and a
+three-dab sequence are held out. Blender's ``unprojected_size`` is a diameter in
+that version; the adapter doubles Waxworks' radius. The retained cold-first
+background anomaly remains unexplained. This is no claim about historical brush
+versions, open boundaries, adaptive topology, angular modes or whole-head form.
+The normal repository gate reads numerical fixtures without invoking Blender.
+
+
+Explicit conditioning and geometric fairing
+---------------------------------------------
+
+``AssetActions.collapse_mesh`` and ``assets collapse-mesh`` require closed triangle
+solids and the local ``surface`` NumPy extra. Endpoint collapse uses the full
+simplicial link condition, local orientation/area guards and independent complete
+static input/output solid qualification. A surviving endpoint retains its exact
+original position. Every original point represented by that endpoint must remain
+within ``tolerance_m`` of it. This is an original-point bound, not a Hausdorff or
+shape-minimality certificate. Protected endpoints survive; two protected endpoints
+cannot merge. Count-limited qualified partial results are reported separately.
+
+The result records ``old_to_new``, deleted IDs and ancestry. Named sets retain only
+surviving members; deleted members disappear without passing membership through
+ancestry. Empty names survive. Optional capture records surviving changed-face
+participants. Do not silently insert cleanup into refinement or tessellation.
+
+``FairingStroke`` is an alternative to uniform-neighbor Smooth for uneven
+triangulation. It uses positive lumped area mass and complete cotangent FEM
+stiffness, including negative edge weights, in ``(M + dt K) delta = -dt K x``.
+Support freezes at the input and excluded/protected points are fixed. There is
+no spatial post-solve blend. ``strength`` is scalar; total displacement caps and
+local backtracking apply separately. ``time_step_m2`` is squared metres per step.
+Jacobi-PCG has explicit iteration/residual bounds, with an independently recomputed
+raw proposal residual. Diagnostics distinguish solver residuals from accepted
+motion. Fairing generally shrinks; it does not preserve volume, features or ensure
+global nonintersection. Nonconvergence fails atomically. NumPy is required only
+for fairing/collapse; basic refinement and explicit strokes remain Python.
+
+.. doctest::
+
+   >>> from waxworks.mesh import FairingStroke
+   >>> fair = actions.sculpt_mesh(original, FairingStroke(seed_vertex=0, radius_m=10,
+   ...     strength=.2, time_step_m2=.001, max_displacement_m=.01))
+   >>> fair.to_dict()["diagnostics"]["max_displacement_m"] <= .010000001
+   True
+
+Static solid qualification remains conservative for nonadjacent near contacts.
+For an otherwise rejected shared-edge/shared-point pair, an exact dyadic plane
+certificate can prove separation away from that shared feature. It uses the
+original finite coordinates before subtraction. Degenerate planes, mixed/zero
+signs and unshared contacts do not gain that exemption. This is a narrow predicate
+correction, not a clearance or reduced-tolerance claim.
+
+
+Polygon-angle normals and smoothing fans
+----------------------------------------
+
+``PolygonMesh.normal_modifier`` captures authored polygons, exact smooth/flat face
+state and explicit sharp edges. It stores no delivery triangles or normal buffer.
+Evaluation uses unit Newell polygon normals and corner-angle weights before v0-fan
+triangle delivery. Existing ``CornerNormalMesh.from_smooth_mesh`` and preview
+fallbacks retain their area-weighted behavior; this is an explicit new policy.
+
+.. doctest::
+
+   >>> from waxworks.models.primitives import Box
+   >>> from waxworks.mesh import PolygonNormals
+   >>> from waxworks.actions import AssetActions
+   >>> from waxworks.di import WaxworksConfig, build_injector
+   >>> actions = build_injector(WaxworksConfig()).inject(AssetActions)
+   >>> cage = Box(size_m=(2, 2, 2)).control_mesh().with_vertex_set("control")
+   >>> recipe = cage.normal_modifier(smooth_faces=False)
+   >>> recipe.logical_vertex_count, recipe.logical_face_count, recipe.logical_triangle_count
+   (8, 6, 12)
+   >>> shaded = actions.evaluate_normals(recipe)
+   >>> len(shaded.materialize().canonical_mesh().vertices)
+   8
+   >>> len(set(shaded.corner_fans))
+   24
+   >>> restored = PolygonNormals.from_dict(recipe.to_dict())
+   >>> actions.evaluate_normals(restored).to_dict() == shaded.to_dict()
+   True
+
+``smooth_faces=True`` broadcasts to all polygons; otherwise provide an exact bool
+sequence in polygon order. ``sharp_edges`` contains unique existing undirected
+canonical vertex pairs. Fans follow face-corner connectivity: flat faces, marked
+edges, open boundaries and inconsistent winding stop connections. Vertex-only
+contacts stay separate. A single sharp edge in a closed cyclic fan can leave a
+connecting path around the other side; it does not necessarily split that fan.
+Winding seams are reported and are not repaired. Edges used by more than two faces
+reject. Flat faces use their polygon normal at every delivery corner.
+
+Triangles, convex projected quads (including nonplanar quads) and existing qualified
+strictly convex planar n-gons are supported. Nonplanar quads keep their established
+v0 delivery diagonal; the polygon normal differs from its triangle geometric
+normals. Corner angles are unsigned in[0,pi]. Reflex, folded or ambiguous corners
+reject. Locally scaled Newell accumulation and normal/triangle orientation guards
+use relative1e-12 thresholds, not world-space area cutoffs. A fan whose weighted
+sum is at most1e-12 of accumulated angles rejects rather than choosing a fallback.
+These are finite polygon normals, not exact subdivision limit normals.
+
+Capture and each evaluation have separate ``MeshTopologyBudget`` bounds. Evaluation
+and independent kernel-output validation share a deadline/cancellation callback.
+Validation reconstructs the requested fan partition and polygon-angle sums;
+backend normals must agree within1e-6per component, in addition to being unit
+vectors within1e-6. Blocking kernels cannot be forcibly preempted.
+Hard ceilings are100k canonical vertices,200k triangles/600k delivery corners and
+1M expanded named memberships; lower caller limits apply. Invalid data/results
+raise ``ValueError`` and cooperative stops raise ``MeshTopologyStopped`` atomically.
+The injected ``PolygonNormalKernel`` is selected by
+``WaxworksConfig.get_polygon_normal_kernel_class``. The Python reference requires
+no NumPy, graphics application or network. No GPU performance claim is supplied.
+
+The result preserves exact canonical coordinates, delivery indices and named sets,
+including empty names, and supplies polygon/corner/fan lineage. Geometry/policy
+hashes are separate; the source hash binds both. ``materialize()`` returns fresh
+``CornerNormalMesh`` delivery. Export may split render corners without creating
+new canonical/control vertices. Unsupported richer attributes reject. Face flags
+and edges belong to the captured normal modifier; automatic transport through
+later topology edits is unimplemented.
+
+``assets mesh-normals --input normals.json`` evaluates that captured recipe through
+the same action. Keep subdivision controls and shading sharpness separate:
+
+.. doctest::
+
+   >>> surface = cage.subdivision_modifier(levels=1)
+   >>> evaluated = actions.evaluate_subdivision(surface).materialize()
+   >>> all(len(face) == 4 for face in evaluated.faces)
+   True
+   >>> normal_recipe = evaluated.normal_modifier(smooth_faces=True)
+   >>> output = actions.evaluate_normals(normal_recipe).materialize()
+   >>> len(cage.vertices), len(output.canonical_mesh().vertices)
+   (8, 26)
+
+The cage remains source data; finite evaluated polygons precede normal generation
+and triangulation. Subdivision crease edges are not automatically normal-fan
+separators: pass an explicit policy in the evaluated domain. A CSG/sculpt triangle
+mesh already has triangle ownership; normal evaluation cannot recover prior quads
+or an economical cage. Actual tutorial shading, camera and visual agreement need
+separate attributed comparisons and do not follow from these fixtures.
+
+
+For a nonlinear displacement field, refinement must precede evaluation of the
+field at the new original-space samples. Refining an already displaced surface
+preserves its existing piecewise-linear errors. The local-refinement tests use
+an original thin prism and a known quadratic height function: compare delivered
+normals with its analytic differential and heights with interior samples. These
+qualify representation behavior, not a source character or a general maximum
+error certificate. Private studies must also inspect transition faces and retain
+independent final-solid and visual checks.
+
+
+Explicit shared-edge splitting
+--------------------------------
+
+``AssetActions.split_mesh_edges(source, edges)`` splits requested existing edges
+exactly once. Pass a bounded list/tuple of builtin integer ID pairs. Reversed and
+duplicate requests canonicalize after raw-count validation. Each edge receives
+one shared midpoint; conforming triangle templates allocate no additional points.
+Original coordinates, order, IDs and named sets remain exact. New membership is
+opt-in, and result ancestry records parent edges and source faces. Empty input is
+an independent identity. Input must satisfy the existing closed triangle surface
+boundary; richer attributes are not silently transported. The checked action
+verifies the returned midpoints, canonical memberships, owners, orientation and
+represented source surface even with a replacement kernel.
+
+.. doctest::
+
+   >>> split = actions.split_mesh_edges(original, [(0, 1), (1, 0)], vertex_set_name="samples")
+   >>> split.to_dict()["diagnostics"]["generated_vertices"]
+   1
+   >>> split.materialize().vertices[:8] == original.vertices
+   True
+   >>> split.materialize().vertex_set("samples").indices
+   (8,)
+
+``assets split-mesh-edges --input triangles.json --edges edge-pairs.json`` runs
+the same checked action. Count preflight, cooperative cancellation and the full
+capture/kernel/validation time share a bounded operation. Unsupported or invalid
+requests fail without output. This operation is not a recursive remesher or an
+automatic character repair. It lets an independently qualified recipe request
+specific samples and reassess its own error after every pass.
+
+Declare what a mesh comparison means
+------------------------------------
+
+``MeshComparisonIntent`` separates prescribed material-point correspondence from
+surface-form agreement. The former requires material distance and a bound mapping
+identity; the latter requires both directed surface distances. A normal projection
+is only a diagnostic. Neither a small projected residual nor a large tangential
+residual establishes the nearest distance to a bounded target surface.
+
+.. doctest::
+
+   >>> from waxworks.mesh import MeshComparisonIntent, MeshComparisonGoal, MeshObjectKind
+   >>> intent = MeshComparisonIntent(
+   ...     goal=MeshComparisonGoal.SURFACE_FORM, domain="jaw / neutral / world metres",
+   ...     object_kind=MeshObjectKind.OPEN_PATCH, position_tolerance_m=0.001)
+   >>> assessment = intent.assess(candidate_hash="a"*64, target_hash="b"*64,
+   ...     baseline_hash="c"*64, measurements=())
+   >>> assessment.status.value
+   'incomplete'
+   >>> assessment.missing[:2]
+   ('candidate-to-target-distance', 'target-to-candidate-distance')
+
+Supply typed ``MeshComparisonMeasurement``, ``MeshValidityEvidence`` and
+``MeshIdentityEvidence`` receipts to assess measured results. Bind each to the
+exact candidate/target and region/frame domain; bind identity to the expected
+baseline and material evidence to ``mapping_hash``. Metre tolerances are explicit;
+convert study units before constructing evidence. Optional normal criteria require
+the appropriate geometric-normal domain. Shading normals and original-normal
+rotation cannot substitute. Object kind must match the intent: producer checks
+must concern the declared open patch or closed solid.
+
+``MeshIdentityRequirement.PRESERVE`` requires existing IDs and named sets to remain
+intact, while allowing coordinates to move. ``EXPLICIT_REMAP`` permits changed
+identity only with an actual correspondence receipt/hash, a verified remap and
+verified named-set treatment. Selecting it performs no remeshing or remapping.
+
+The assessment checks declarations, not their truth or producing algorithms.
+Validity and identity checks remain separate from similarity. A demonstrated
+violation returns ``fail`` while retaining missing evidence; absent requirements
+return ``incomplete``. A passing assessment retains ``sampled`` scope whenever any
+required receipt is sampled. Exclusions and unmatched observations keep coverage
+incomplete. This API does not estimate distances, certify surfaces, edit meshes,
+choose a backend or establish production visual acceptance.
+
+Selection-based functional editing
+----------------------------------
+
+``PolygonMesh.edit()`` captures a ``MeshEdit`` value with all vertices initially
+selected. Each selection, transform or naming step returns a new context; earlier
+branches remain usable. This is eager functional editing. ``materialize()``
+returns a fresh polygon mesh, and does not execute a deferred command graph.
+Edits act on the explicit source coordinates. A control cage is edited in cage
+coordinates; the context does not infer effective subdivision-surface positions.
+
+.. doctest::
+
+   >>> from waxworks.mesh import PolygonMesh, VertexIndices, VertexSet
+   >>> panel = PolygonMesh("panel", "clay",
+   ...     [(0,0,0), (1,0,0), (0,1,0)], [(0,1,2)], {"tip": [1]})
+   >>> selected = panel.edit().select(VertexSet("tip"))
+   >>> raised = selected.translated((0,0,.2)).store_selection("worked")
+   >>> raised.materialize().vertices[1]
+   (1.0, 0.0, 0.2)
+   >>> selected.materialize().vertices[1], panel.vertices[1]
+   ((1, 0, 0), (1, 0, 0))
+   >>> raised.selected_vertices().indices
+   (1,)
+   >>> raised.materialize().vertex_set("worked").indices
+   (1,)
+
+``select()`` replaces the active IDs, using existing ``VertexIndices``,
+``VertexSet``, ``VertexBox`` or ``None`` selectors. Names and boxes resolve when
+selected against that context's geometry. Transforms and ``store_selection()``
+retain those resolved IDs. Set storage uses existing add/union or remove rules;
+it never silently expands the active selection. Existing ``VertexIndices`` set
+algebra composes selections without a second expression language.
+
+``translated()``, ``scaled()`` and ``rotated()`` reuse existing validation, units,
+reflection behavior and source-preserving geometry. Scale/rotation pivots are
+explicit evaluated-coordinate metres, defaulting to the origin. There is no
+implicit selection median or view/local coordinate frame. Empty selection remains
+a fresh no-op. No group is implicitly created by an edit.
+
+A qualified loop cut deliberately selects just its newly created loop:
+
+.. doctest::
+
+   >>> from waxworks.models import Cylinder
+   >>> cage = Cylinder(1, 2).control_mesh(12)
+   >>> cut = cage.edit().loop_cut((1, 13), fraction=.4, vertex_set_name="support")
+   >>> cut.selected_vertices().indices
+   (26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37)
+   >>> shaped = cut.scaled((.8,.8,1), pivot_m=(0,0,-.2)).materialize()
+   >>> shaped.vertices[:26] == cage.vertices
+   True
+   >>> shaped.vertex_set("support").indices == cut.selected_vertices().indices
+   True
+
+The current seed edge determines traversal independently of the active vertex
+selection. Existing-name capture union/removal is separate from new-loop selection.
+All old IDs/coordinates and memberships remain intact. ``LoopCutBudget`` bounds
+capture, the underlying cut and result validation with cooperative cancellation/
+deadline checks. Only qualified closed planar quad strips are supported; this
+does not qualify loop cutting on an evaluated sculpted or Boolean-cut jaw.
+
+``AssetActions.edit_mesh()`` exposes the same context to application workflows.
+The existing CLI loop-cut command and this context delegate to the same polygon
+operation. There is no serialized edit-command language or new CLI chain parser.
+Materialize before handing a result to existing subdivision, symmetry, CSG,
+shading or service-backed modifier actions. Those explicit boundaries remain.
+General topology remapping, brush paths, semantic ridge/valley construction,
+undo/history persistence and GPU execution are separate work.
+
+
+The design target for subsequent intentions is a recipe that reads like concise
+modelling narration: create and place a mass, trim its planes, add support, taper
+an identified region, then blend a specified feature. Keep named dimensions and
+reference measurements separate from that readable sequence. The current edit
+context supplies selection-based operators; general feature verbs require their
+own geometry implementation and evidence before becoming public operations.
+
+
+Explicit falloff hook updates
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``HookStroke`` applies one explicit metric drag with transverse contraction or
+expansion. ``magnify=0.5`` is neutral. Optional uniformly spaced radial samples
+use linear interpolation on normalized radius; endpoints must be exactly1/0.
+The caller composes current-state updates and supplies each centre. No cursor
+projection, automatic symmetry, elastic continuum or source brush parity is
+implied. Existing caps and guards report when they modify the requested response.
+
+.. doctest::
+
+   >>> from waxworks.mesh import HookStroke, SurfaceDistance
+   >>> hook = HookStroke(seed_vertex=0, centre_m=(0, 0, 1),
+   ...     distance_mode=SurfaceDistance.EUCLIDEAN,
+   ...     radius_m=2, translation_m=(0, 0.02, 0),
+   ...     falloff_samples=(1, 0.5, 0))
+   >>> HookStroke.from_dict(hook.to_dict()) == hook
+   True

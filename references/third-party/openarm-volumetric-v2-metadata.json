@@ -1,0 +1,24 @@
+{
+  "id": "openarm-volumetric-v2-metadata",
+  "title": "OpenArm 2.0 volumetric release — metadata only",
+  "kind": "third-party-reference-dataset",
+  "version": "2.0-metadata-2026-12-21",
+  "description": "Source readme, demographics and segmentation-label definitions for volumetric OpenArm 2.0.",
+  "sources": [
+    "https://simtk.org/frs/?group_id=1617#pack_2104",
+    "https://drive.google.com/drive/folders/1ODqMHNslmhMlCALu5gJQ4OvYgrm72lL-"
+  ],
+  "acquisition": "SimTK release 2104 external link, native file 5747, to Google Drive; selected individually served metadata files. Packaged from verified existing local acquisition; originals retained, zero new Internet download.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Included source readme declares CC BY 4.0; cite OpenArm 2.0, EMBC 2019, Nozik, Hallock and collaborators.",
+  "provenance_evidence": [
+    "https://simtk.org/frs/?group_id=1617#pack_2104",
+    "https://drive.google.com/drive/folders/1ODqMHNslmhMlCALu5gJQ4OvYgrm72lL-"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "No ultrasound volumes, segmentations or subject ZIPs are included.",
+    "Native subject IDs do not establish identity with other OpenArm releases.",
+    "Predicted segmentation and human-verified annotations are distinct; labels are not image payload."
+  ]
+}

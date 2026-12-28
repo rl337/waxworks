@@ -421,6 +421,111 @@ class BisectMeshCommand(LoopCutMeshCommand):
         self._exit_code = 0
 
 
+class UnionMeshCommand(CLICommand):
+    """Evaluate a bounded captured /1 union recipe and print qualified JSON.
+
+    Input file at most64MiB. No geometry/source files are overwritten; supervised
+    temporary worker files are removed. Invalid/unsupported inputs exit1, as do
+    cancellation/deadline failures; no partial result is printed.
+    """
+
+    @classmethod
+    def get_name(cls):
+        """Return the binary union command token."""
+        return "union-meshes"
+
+    @classmethod
+    def get_description(cls):
+        """Return the local union help summary."""
+        return "Evaluate a captured binary solid union with named-set lineage"
+
+    @classmethod
+    def add_args(cls,parser):
+        """Declare bounded recipe input and supervised execution counts/time."""
+        parser.add_argument('--input',type=Path,required=True)
+        parser.add_argument('--max-seconds',type=float,default=60)
+        parser.add_argument('--max-vertices',type=int,default=20000)
+        parser.add_argument('--max-triangles',type=int,default=40000)
+        parser.add_argument('--max-set-memberships',type=int,default=1000000)
+
+    def run(self):
+        """Capture the recipe, invoke injected union action, emit qualified result."""
+        from waxworks.mesh import MeshUnion, MeshUnionBudget, MeshUnionStopped
+
+        try:
+            if self.args.input.stat().st_size>64*1024**2:
+                raise ValueError('Union recipe exceeds64MiB')
+            recipe=MeshUnion.from_dict(json.loads(self.args.input.read_text()))
+            budget=MeshUnionBudget(self.args.max_seconds,self.args.max_vertices,
+                                   self.args.max_triangles,self.args.max_set_memberships)
+            result=self.injector.inject(AssetActions).union_meshes(recipe,budget=budget)
+        except (ValueError,TypeError,KeyError,OSError,MeshUnionStopped) as exc:
+            print(str(exc),file=sys.stderr)
+            self._exit_code=1
+            return
+        print(json.dumps(result.to_dict(),indent=2,allow_nan=False))
+        self._exit_code=0
+
+
+class DisplaceMeshCommand(BisectMeshCommand):
+    """Parse source polygons and indexed metre vectors; emit independent geometry.
+
+    Input: source, displacements_m; optional vertices, vertex_set_name,membership.
+    Same bounded file/budget/error contract as bisect-mesh. No files written.
+    """
+
+    @classmethod
+    def get_name(cls):
+        """Return the explicit displacement command token."""
+        return "displace-mesh"
+
+    @classmethod
+    def get_description(cls):
+        """Return the metre-vector edit summary."""
+        return "Displace selected polygon vertices by indexed metre vectors (JSON)"
+
+    def _execute(self, actions, record, budget):
+        from waxworks.mesh import PolygonMesh
+
+        if set(record) - {"source", "displacements_m", "vertices",
+                          "vertex_set_name", "membership"}:
+            raise ValueError("Unknown displacement request fields")
+        return actions.displace_mesh(PolygonMesh(**record["source"]),
+            record["displacements_m"], vertices=_selector(record.get("vertices")),
+            vertex_set_name=record.get("vertex_set_name"),
+            membership=record.get("membership", "add"), budget=budget)
+
+
+class SplitMeshByPlaneCommand(BisectMeshCommand):
+    """Parse a bounded surface split request; emit polygons retaining both sides.
+
+    Input: source, plane; optional quad_mode, tolerance_m, vertex_set_name,
+    membership. Same file/budget/error contract as bisect-mesh; no cap or files.
+    """
+
+    @classmethod
+    def get_name(cls):
+        """Return the explicit surface-split command token."""
+        return "split-mesh-by-plane"
+
+    @classmethod
+    def get_description(cls):
+        """Return the surface-retention help summary."""
+        return "Insert a plane boundary retaining both surface sides (JSON)"
+
+    def _execute(self, actions, record, budget):
+        from waxworks.mesh import MeshPlane, PolygonMesh
+
+        if set(record) - {"source", "plane", "quad_mode", "tolerance_m",
+                          "vertex_set_name", "membership"}:
+            raise ValueError("Unknown surface split request fields")
+        return actions.split_mesh_by_plane(PolygonMesh(**record["source"]),
+            MeshPlane(**record["plane"]), quad_mode=record.get("quad_mode", "planar"),
+            tolerance_m=record.get("tolerance_m", 1e-9),
+            vertex_set_name=record.get("vertex_set_name"),
+            membership=record.get("membership", "add"), budget=budget)
+
+
 class SymmetryModifierCommand(BisectMeshCommand):
     """Emit a versioned virtual mirror recipe; reflected XYZ is not allocated.
 
@@ -623,4 +728,47 @@ class SubdivisionPrimitiveCommand(CLICommand):
             self._exit_code = 1
             return
         print(json.dumps(record, indent=2, allow_nan=False))
+        self._exit_code = 0
+
+
+class TessellateMeshCommand(CLICommand):
+    """Evaluate a captured boundary-only polygon tessellation JSON recipe."""
+
+    @classmethod
+    def get_name(cls):
+        """Return the supported assets command token."""
+        return "tessellate-mesh"
+
+    @classmethod
+    def get_description(cls):
+        """Return parser-generated help for explicit polygon delivery."""
+        return "Evaluate boundary-only polygon tessellation with face lineage (JSON)"
+
+    @classmethod
+    def add_args(cls, parser):
+        """Declare recipe input and cooperative seconds; no output files written."""
+        parser.add_argument("--input", type=Path, required=True)
+        parser.add_argument("--max-seconds", type=float, default=10)
+
+    def run(self):
+        """Parse typed recipe, call the shared action and print delivered geometry."""
+        from waxworks.mesh import (
+            BoundaryOnlyTessellation,
+            MeshTopologyBudget,
+            MeshTopologyStopped,
+        )
+
+        try:
+            budget = MeshTopologyBudget(max_seconds=self.args.max_seconds)
+            recipe = BoundaryOnlyTessellation.from_dict(
+                json.loads(self.args.input.read_text()), budget=budget
+            )
+            result = self.injector.inject(AssetActions).tessellate_mesh(
+                recipe, budget=budget
+            )
+        except (ValueError, TypeError, KeyError, OSError, MeshTopologyStopped) as exc:
+            print(str(exc), file=sys.stderr)
+            self._exit_code = 1
+            return
+        print(json.dumps(result.to_dict(), allow_nan=False))
         self._exit_code = 0

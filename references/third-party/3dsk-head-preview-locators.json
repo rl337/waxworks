@@ -1,0 +1,21 @@
+{
+  "id": "3dsk-head-preview-locators",
+  "title": "3D.sk \u2014 head reference locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-21.1",
+  "description": "Individually credited head-contour references and acquisition observations; locators only, no source media.",
+  "sources": [
+    "https://www.3d.sk/page/free-human-reference-sample-pack"
+  ],
+  "acquisition": "Bounded direct HTTPS individual-file acquisition for local inspection; only original observations and exact locators archived.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "local preview study only; no redistribution licence established; rejected for neutral calibration; preview study only",
+  "provenance_evidence": [
+    "https://www.3d.sk/page/free-human-reference-sample-pack"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Uncalibrated camera/pose; not source-person metric or tissue fit.",
+    "Distinct source rights and acquisition group retained."
+  ]
+}

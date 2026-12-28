@@ -49,6 +49,12 @@ from waxworks.models.mesh_batch import (
     MeshTransformKernel,
     PythonMeshTransformKernel,
 )
+from waxworks.models.mesh_surface import PythonSurfaceKernel, SurfaceKernel
+from waxworks.models.mesh_union import ManifoldUnionKernel, MeshUnionKernel
+from waxworks.models.polygon_normals import (
+    PolygonNormalKernel,
+    PythonPolygonNormalKernel,
+)
 from waxworks.models.sphere_layout import QuadSphereLayout, RadialCubeLayout
 from waxworks.models.subdivision_surface import (
     PythonSubdivisionKernel,
@@ -265,6 +271,22 @@ class WaxworksConfig(SettingsConfig):
         """Bind finite CPU subdivision; override explicitly after kernel qualification."""
         return PythonSubdivisionKernel
 
+    def get_polygon_normal_kernel_class(self) -> type[PolygonNormalKernel]:
+        """Bind the local polygon-angle fan evaluator; no implicit backend fallback."""
+        return PythonPolygonNormalKernel
+
+    def get_surface_kernel_class(self) -> type[SurfaceKernel]:
+        """Select the local Python triangle refinement/native stroke implementation."""
+        return PythonSurfaceKernel
+
+    def get_mesh_union_kernel_class(self) -> type[MeshUnionKernel]:
+        """Bind pinned local CPU union; override explicitly for qualified kernels.
+
+        Construction performs no import/download/evaluation. The csg extra is
+        required only on union execution; no fallback is selected implicitly.
+        """
+        return ManifoldUnionKernel
+
     def get_quad_sphere_layout_class(self) -> type[QuadSphereLayout]:
         """Bind the application cube-sphere coordinate strategy; default radial.
 
@@ -356,6 +378,9 @@ class WaxworksConfig(SettingsConfig):
         self.register(ProductionHandoffs, self.get_production_handoffs_class())
         self.register(AssetActions, self.get_asset_actions_class())
         self.register(SubdivisionKernel, self.get_subdivision_kernel_class())
+        self.register(MeshUnionKernel, self.get_mesh_union_kernel_class())
+        self.register(SurfaceKernel, self.get_surface_kernel_class())
+        self.register(PolygonNormalKernel, self.get_polygon_normal_kernel_class())
         self.register(QuadSphereLayout, self.get_quad_sphere_layout_class())
         self.register(MeshTransformKernel, self.get_mesh_transform_kernel_class())
         self.register(MeshBatchService, MeshBatchService)

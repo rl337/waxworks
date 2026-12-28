@@ -1,0 +1,22 @@
+{
+  "id": "qwen-image21-head-study-provenance",
+  "title": "Qwen-Image2.1 local head study generation provenance",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-21.1",
+  "description": "Model identity/terms and acquisition observations for eight synthetic head design studies; metadata only.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "acquisition": "Observed existing local ComfyUI installed model names and bounded local inference; no model download, cloud inference or source-photo upload. Metadata-only archive.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Qwen Research License: research/evaluation model use; no claim of production clearance or blanket CC BY output rights.",
+  "provenance_evidence": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Model file names observed; upstream weight hashes unverified.",
+    "Synthetic output is not independent human anatomical evidence."
+  ]
+}

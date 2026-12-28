@@ -1,0 +1,21 @@
+{
+  "id": "jazza-anatomy-public-preview-locators",
+  "title": "Jazza Studios anatomy male/female public-preview locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-21-locators-only",
+  "description": "Two exact public-preview locators, credits and local acquisition observations; no original image or reference-pack payload.",
+  "sources": [
+    "https://www.jazzastudios.com/products/the-anatomy-reference-pack"
+  ],
+  "acquisition": "Documented public-preview inspection; metadata and locators only retained in archive. No purchase, pack download or copyrighted image redistribution.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Source photographs \u00a9 Jazza Studios. No open redistribution licence found. Original Waxworks metadata/curation does not relicense those images.",
+  "provenance_evidence": [
+    "https://www.jazzastudios.com/products/the-anatomy-reference-pack"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Locators may change; cache identity is not upstream authenticity.",
+    "Broad preview detail only; no exact muscle/fat volumes or measured stature."
+  ]
+}

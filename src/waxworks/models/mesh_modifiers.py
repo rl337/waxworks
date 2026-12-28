@@ -424,6 +424,9 @@ def _check_counts(value, budget):
 
 
 def _mirror_value(half, plane, sets, budget, checkpoint, *, normalize=False, seam):
+    from waxworks.models.polygon_mesh import _reject_ngons
+
+    _reject_ngons(half, "Symmetry")
     from waxworks.models.mesh_bisect import _closed, _distance, _unique_seam
 
     # The canonical plane points toward the retained half. Exact seam membership

@@ -1,0 +1,27 @@
+{
+  "id": "qwen-image21-remnant-selected-protagonist-b",
+  "title": "Remnant user-selected protagonist B and body-state studies",
+  "kind": "generated-character-design-images",
+  "version": "2026-12-21.1",
+  "description": "Exact face B selected by user, earlier/current body candidates and a preserved insufficient first current-state trial. Facial approval scope is separate from body fitting/material/anatomy approval.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "acquisition": "Inherited exact selected B portrait plus3local Qwen2.1 body jobs:portrait\u2192earlier body\u2192present body,including1torso repair. No model download/cloud/real-person input.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Model under Qwen Research License; chosen use internal research/evaluation. Wider pixel rights unresolved, no blanket CC BY. Original annotations/prompts CC BY4.0 and graphs/software MIT separately.",
+  "provenance_evidence": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "dependencies": [
+    "qwen-image21-remnant-protagonist-face-candidates@359f37648b66a18ae522ef6514c9cd754465bbce70908931968da01eacb57f26"
+  ],
+  "limitations": [
+    "Face B selected by user; six crew unchanged and A/C remain historical alternatives.",
+    "Body pair visually coherent in frontal views; no calibrated skeleton, mass, tissue, pose or suit-fit measurements.",
+    "Upper-arm deconditioning understated; final skin/hair material and other views remain open.",
+    "First current-state image rejected for insufficient contrast; retained as diagnostic.",
+    "Byte integrity is separate from creative scope, anatomy, rigging and wider rights clearance."
+  ]
+}

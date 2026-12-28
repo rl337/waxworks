@@ -1,0 +1,25 @@
+{
+  "id": "thoroughlyreviewed-shoulder-photo",
+  "title": "ThoroughlyReviewed shoulder photograph: independent continuity context",
+  "kind": "third-party-human-reference-photo",
+  "version": "2026-12-22.1",
+  "description": "Independent photographed shoulder/upper-arm continuity context; no calibrated person, tissue, weights, motion or exact pose claim.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Fitness_Shoulder_Exercise.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/c/cd/Fitness_model_shoulder_exercise_weight_training_%2832004749753%29.jpg",
+    "https://thoroughlyreviewed.com/"
+  ],
+  "acquisition": "Single original photograph via HTTPS from Wikimedia Commons; no dataset pack/model/bulk download.",
+  "acquisition_date": "2026-12-22",
+  "license_observation": "CC BY2.0; retain creator, source, licence and modification notice.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Fitness_Shoulder_Exercise.jpg",
+    "https://creativecommons.org/licenses/by/2.0/"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Clothing/pose/camera occlusion; no source-person dimensions or numerical parameter fit.",
+    "Not temporal/contact-force evidence; original exercise loading differs from the authored passage.",
+    "Separate source credits and licences; no project licence replaces photograph terms."
+  ]
+}

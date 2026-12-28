@@ -420,6 +420,8 @@ def _bisect(
     if type(quad_mode) is not str or quad_mode not in ("planar", "piecewise"):
         raise ValueError("quad_mode must be planar or piecewise")
     snapshot = _capture_polygon(source, checkpoint, budget)
+    from waxworks.models.polygon_mesh import _reject_ngons
+    _reject_ngons(snapshot, "Bisect/symmetry")
     original_edges = (
         _closed(snapshot, checkpoint) if fill else _incidence(snapshot, checkpoint)
     )
@@ -474,6 +476,8 @@ def _bisect(
 def _symmetrize(source, plane, side, tolerance, name, membership, budget):
     budget, checkpoint = _context(plane, side, tolerance, name, membership, budget)
     snapshot = _capture_polygon(source, checkpoint, budget)
+    from waxworks.models.polygon_mesh import _reject_ngons
+    _reject_ngons(snapshot, "Bisect/symmetry")
     _closed(snapshot, checkpoint)
     plan = _clip(
         snapshot, plane, side, tolerance, budget, checkpoint, remove_plane_faces=True

@@ -1,0 +1,21 @@
+{
+  "id": "city-studios-male-posterior-photo",
+  "title": "City Studios Male Posterior Photo",
+  "kind": "third-party-reference-photography",
+  "version": "original-2026-12-21-snapshot",
+  "description": "Source-specific original anatomy photograph, creator/terms and acquisition receipt; applicability in WRREF-0007/0008.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Posterior_view_of_human_male.jpg"
+  ],
+  "acquisition": "Original file opened from source page and retained through documented browser media download; initial shell request429 stopped without retries.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC0 1.0 per source page; not Waxworks original-artwork terms.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Posterior_view_of_human_male.jpg"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Original photography supports qualitative external contour, not exact muscle/fat volumes, anatomical angle limits or calibrated motion.",
+    "Unknown camera/perspective; no physical scale calibrated by Waxworks."
+  ]
+}

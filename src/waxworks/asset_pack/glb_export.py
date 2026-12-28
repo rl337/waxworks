@@ -7,10 +7,11 @@ import struct
 
 from waxworks.asset_pack.material_bake import png_bytes, roughness_pixels, triangle_uvs
 from waxworks.mesh_preview.container_mesh import Mesh
+from waxworks.models.corner_normal_mesh import CornerNormalMesh
 from waxworks.models.mesh_transform import MeshSnapshot
 
 
-def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, textures: list[dict] | None = None) -> bytes:
+def encode_glb(meshes: list[Mesh | CornerNormalMesh], shaders: list[dict], attribution: dict, *, textures: list[dict] | None = None) -> bytes:
     """Encode triangulated geometry and bound PBR surfaces into one GLB.
 
     Source coordinates are metres, right-handed Z up; output uses glTF Y up
@@ -20,6 +21,9 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
     IOR uses KHR_materials_ior. Optional linear roughness PNGs use box UVs.
     Delivery vertices split at face boundaries, preserving smooth normals and
     geometric triangles. No normal map or displacement is baked.
+    Explicit CornerNormalMesh inputs retain their supplied face-corner normals;
+    all corners split and extras.waxworks_canonical_vertex_ids maps delivery IDs
+    back to the captured canonical mesh. Plain Mesh normal behavior is unchanged.
     Named vertex sets are preserved in each mesh's extras.waxworks_vertex_sets,
     with IDs remapped to delivered vertices after any UV splits. This is Waxworks
     metadata; third-party editors need explicit support to restore the sets.
@@ -102,7 +106,8 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
     if not meshes:
         raise ValueError('No mesh parts supplied')
     for source in meshes:
-        mesh = MeshSnapshot.capture(source)
+        explicit_normals = source.corner_normals if type(source) is CornerNormalMesh else None
+        mesh = source._snapshot if type(source) is CornerNormalMesh else MeshSnapshot.capture(source)
         if mesh.role not in roles or not mesh.vertices or not mesh.triangles:
             raise ValueError('Mesh must have geometry and a known material')
         vertices = [(float(x), float(z), -float(y)) for x, y, z in mesh.vertices]
@@ -123,12 +128,16 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
         if any(math.hypot(*n) == 0 for n in normals):
             raise ValueError('Undefined vertex normal')
         normals = [[v / math.hypot(*n) for v in n] for n in normals]
+        if explicit_normals is not None:
+            normals = [(float(x), float(z), -float(y)) for x,y,z in explicit_normals]
         uv = None
         faces = mesh.triangles
         if mesh.role in scales:
             uv = triangle_uvs(mesh.vertices, faces, scales[mesh.role])
+        if uv is not None or explicit_normals is not None:
             vertices = [vertices[i] for face in faces for i in face]
-            normals = [normals[i] for face in faces for i in face]
+            if explicit_normals is None:
+                normals = [normals[i] for face in faces for i in face]
             faces = [tuple(range(i, i + 3)) for i in range(0, len(vertices), 3)]
         primitive = {'attributes': {
             'POSITION': accessor(vertices, 'VEC3', 5126, 34962),
@@ -140,7 +149,7 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
         index = len(doc['meshes'])
         mesh_document = {'name': mesh.name, 'primitives': [primitive]}
         if mesh.vertex_sets:
-            delivered_ids = [i for face in mesh.triangles for i in face] if uv is not None else range(len(mesh.vertices))
+            delivered_ids = [i for face in mesh.triangles for i in face] if uv is not None or explicit_normals is not None else range(len(mesh.vertices))
             groups = {}
             memberships = 0
             for name, ids in mesh.vertex_sets:
@@ -154,6 +163,8 @@ def encode_glb(meshes: list[Mesh], shaders: list[dict], attribution: dict, *, te
                         memberships += 1
                 groups[name] = remapped
             mesh_document['extras'] = {'waxworks_vertex_sets': groups}
+        if explicit_normals is not None:
+            mesh_document.setdefault('extras', {})['waxworks_canonical_vertex_ids'] = [i for face in mesh.triangles for i in face]
         doc['meshes'].append(mesh_document)
         doc['nodes'].append({'name': mesh.name, 'mesh': index})
         doc['scenes'][0]['nodes'].append(index)

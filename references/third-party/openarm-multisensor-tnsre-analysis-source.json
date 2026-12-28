@@ -1,0 +1,22 @@
+{
+  "id": "openarm-multisensor-tnsre-analysis-source",
+  "title": "OpenArm Multisensor 2.0 associated analysis \u2014 selected source files",
+  "kind": "third-party-reference-source-subset",
+  "version": "ae635da29c722269edff8936bba6aff864e9688f-selected",
+  "description": "OpenArm Multisensor 2.0 associated analysis \u2014 selected source files",
+  "sources": [
+    "https://github.com/lhallock/openarm-multisensor/tree/ae635da29c722269edff8936bba6aff864e9688f"
+  ],
+  "acquisition": "Selected raw.githubusercontent.com text files from pinned tnsre-dev commit; GitHub API branch/tree metadata only.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Original source readme explicitly declares CC BY4.0. Preserve the release/source attribution. Waxworks contributes only selection/provenance and its separate analysis.",
+  "provenance_evidence": [
+    "https://github.com/lhallock/openarm-multisensor/tree/ae635da29c722269edff8936bba6aff864e9688f"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Selected source/text only, not a complete repository or executable installation.",
+    "Associated analysis source is not a verified acquisition binary.",
+    "Source code is retained for inspection; no bundled source is executed."
+  ]
+}

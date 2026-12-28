@@ -7,6 +7,20 @@ Adapted from the sibling Efficio working tree: `efficio/objects/base.py`,
 workflow. Reuse the design principles; do not implicitly import Efficio's runtime or units.
 Waxworks remains metres, right-handed Z up internally.
 
+- **MESH-28:** Surface plane splitting MUST retain both sides of a captured closed
+  explicit triangle/quad surface, share each source-edge intersection once, and
+  create no cap or internal interface. Preserve old IDs and memberships, append
+  intersections without inherited membership, and retain outward winding.
+  Declare planar versus piecewise crossed-quad interpretation, snapping tolerance,
+  optional affected-set capture, and bounded atomic failure. This is an evaluated
+  topology edit, not a quad-strip loop cut, topology reduction or CSG.
+- **MESH-29:** Explicit polygon displacement MUST capture one finite metric XYZ
+  vector per source vertex, require zero vectors outside the declared selection,
+  preserve topology/IDs/unselected positions and use selection participation for
+  optional named membership. Reject invalid lengths, nonfinite results, collapsed
+  delivery faces and resource stops atomically. Indexed validity alone does not
+  certify absence of folds, inversions or self-intersections.
+
 - **MESH-01:** Waxworks MUST resolve modelling operations to explicit mesh
   topology. Deferred constructive solid geometry (CSG) is permitted when its
   evaluated triangle surface satisfies MESH-23. Authoring recipes MUST remain
@@ -373,3 +387,194 @@ introduced. Regression fixtures cover six models at two resolutions and two size
 existing manifold, volume and decoded GLB tests remain required.
 
 Workflow: [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL.md).
+
+
+- **MESH-30:** Explicit polygon caps MAY use simple strictly convex planar n-gons
+  of5..256corners, with stable authored IDs/sets and bounded validation. Existing
+  triangle/quad semantics and sampled primitive defaults MUST remain unchanged.
+  A captured versioned boundary-only tessellation recipe MUST distinguish stored
+  authored topology, logical delivery counts and explicit allocation. Evaluation
+  MUST return n-2triangles per face, no added vertices, source-face correspondence
+  and unchanged memberships; it MUST be deterministic and source-independent.
+  Planarity/convexity, count/deadline/cancellation and unsupported-operator errors
+  MUST be atomic. Unqualified operators MUST reject n-gons deliberately. Central
+  rings, concavity, holes, n-gon subdivision and field transport remain separate.
+
+- **MESH-31:** Native sculpt preparation MAY refine a closed triangle surface
+  through conforming shared-edge midpoint splits. Preserve the represented
+  piecewise-linear surface, original IDs and named sets; generated IDs acquire
+  membership only under explicit capture. Return parent-edge/source-face lineage,
+  count/quality diagnostics and bounded atomic outcomes. This is refinement,
+  not collapse remeshing, topology reduction or Blender Dyntopo parity.
+  Optional explicit VertexIndices select eligible edges by both endpoints.
+  Shared midpoints propagate eligibility; incident unselected faces split for
+  conformity without extra closure midpoints. Preserve old IDs/sets exactly;
+  generated eligibility does not imply named membership. Completion concerns
+  eligible edges only, with eligible and whole-mesh lengths reported separately.
+  Omitted selection retains global refinement; empty selection is identity.
+- **MESH-32:** Bounded native Smooth/Scrape/Draw/Grab/Crease strokes MUST use explicit
+  typed metric parameters and connected surface support, preserve topology and
+  unselected/protected vertices, cap total displacement and reject local face
+  inversions/collapse atomically. State smoothing weights/shrinkage, scrape-plane
+  side/falloff and crease pinch/inset semantics. Preserve IDs/sets; optional names
+  capture participation. Recompute delivery normals explicitly after geometry
+  changes. Unsupported attributes MUST reject; original Boolean correspondence
+  remains history, not current normal/surface fidelity. No Elastic Deform or
+  dynamic-collapse parity claim follows from native falloff displacement.
+
+- **MESH-33:** Bounded endpoint short-edge collapse MAY condition closed triangle
+  surfaces before refinement. Require full simplicial link compatibility and
+  valid affected/final links, reject duplicate/collapsed/inverted output and
+  globally qualify the complete static solid before success. Deterministic
+  endpoint retention and original-point cluster radius bound MUST prevent
+  accumulated point drift. Protection guarantees vertex survival/position, not
+  unchanged incident faces. Compact once with explicit survivor/deleted/ancestry
+  maps. Named sets remap survivors only, remove deleted members and keep empty
+  names; no automatic inheritance from deleted points. Optional capture names
+  record surviving vertices in changed faces. Distinguish completed eligibility,
+  qualified partial count stop and atomic failure; report remaining short edges.
+  This is not a global Hausdorff, minimality, bilateral symmetry or Dyntopo proof.
+
+- **MESH-34:** Native implicit cotangent fairing MUST assemble a symmetric FEM
+  stiffness and positive lumped mass with explicit fixed/protected support.
+  Preserve complete element contributions, including negative cotangent weights.
+  Bound sparse solver memory, iterations, time and failure; independently
+  recompute the final linear residual before accepting a proposal. Apply only
+  declared scalar strength, total displacement cap and local validity safeguards;
+  report those changes separately from raw solver residuals. Support MUST enter
+  the solve, not a post-solve spatial gradient. Define squared-metre time steps,
+  zero-step behavior, rigid/scaled equivariance and planar-interior limits.
+  This remains native geometry fairing, not Blender Smooth parity, collision
+  freedom, volume preservation or generally zero tangential motion.
+
+
+- **MESH-35:** Polygon-based normal evaluation MUST calculate unit polygon normals
+  and corner-angle-weighted smooth fans before delivery triangulation. Explicit
+  smooth/flat face flags and authored sharp-edge pairs MUST define shading domains
+  independently of canonical geometry or subdivision crease geometry. Capture
+  source polygons and policy as a deferred immutable recipe; evaluate through an
+  injected bounded kernel shared by application action and CLI. Preserve canonical
+  coordinates, face delivery order, IDs and named memberships, including empty
+  sets. Output explicit delivery corner normals, face/corner/fan correspondence
+  and source identity. Validate unsupported geometry, flags, connectivity, counts,
+  expanded memberships, cancellation/deadline and undefined normals atomically.
+  Existing smooth-builder/default-renderer contracts MUST remain unchanged.
+  Qualified finite-subdivision tests MUST evaluate retained polygons before
+  triangle delivery; do not infer a recovered cage or limit normals from evaluated
+  CSG/sculpt triangles. Tutorial shading states and visual acceptance stay separate
+  from mathematical fixtures and source implementation observations.
+
+
+Operator tuning evidence for MESH-25/MESH-32 must name the reference operation,
+version, settings and input coordinates. Use small original meshes and independent
+numeric results before selecting a production parameter. Selected-point response
+fixtures do not establish whole-brush or implicit-fairing equivalence. Offline
+regression tests consume numeric data; the modelling core and test gate do not
+invoke or require Blender.
+
+
+MESH-31 also permits explicit one-pass edge-pair refinement. Validate bounded raw
+requests before canonicalization, require existing edges, allocate exactly one
+shared midpoint per edge and no unrequested closure points. Preserve the original
+piecewise-linear surface and canonical coordinates/sets, with face/edge lineage.
+The shared action independently verifies kernel results; the CLI calls that action.
+This does not establish automatic error estimation or character shape acceptance.
+
+
+- **MESH-36:** Mesh comparison MUST require explicit material-correspondence or
+  surface-form intent, region/frame domain, typed patch/solid context, metric
+  tolerance and identity policy. Assess typed supplied receipts without implying
+  geometry measurement or certificate verification. Bind artifact identities,
+  expected baseline, prescribed mapping where applicable, units, coverage and
+  producer receipt. Surface form requires both directed surface distances;
+  normal projection and material residuals MUST NOT substitute. Optional normal
+  criteria distinguish material geometric normals from matched geometric normals;
+  shading and original-normal rotation are not substitutes. Separate finite,
+  nondegenerate, topology, object orientation and intersection qualification from
+  similarity; material correspondence also checks prescribed-map orientation.
+  PRESERVE concerns canonical IDs/sets, not unchanged coordinates; EXPLICIT_REMAP
+  requires correspondence/provenance and verified named-set treatment for changes.
+  Missing evidence remains incomplete; demonstrated violations fail while keeping
+  missing reasons. Sampled passes retain their scope and exclusions/unmatched
+  observations prevent complete coverage. No remesher, distance estimator,
+  automatic repair or production visual acceptance follows from this contract.
+
+
+- **MESH-37:** An alternative immutable polygon edit context MAY retain a captured
+  mesh and explicit canonical selection across existing functional operations.
+  Initial selection is all; selecting replaces it against current geometry/sets.
+  Named references resolve at selection time. Transforms and explicit set storage
+  retain active IDs, established units/pivots, union/removal membership and atomic
+  error semantics. Source, earlier branches and returned materializations MUST be
+  independent. Empty selection remains an explicit fresh no-op. Reuse qualified
+  operators; do not introduce an alternate geometry engine, hidden UI state,
+  executor registry, persistence format or implicit pivot/solver. Expose deferred
+  versus eager behavior explicitly and keep service-backed modifiers on their
+  existing typed action boundary. Tutorial action inventories MUST distinguish
+  observation, inferred intention, implemented native support and unrecovered or
+  unreviewed work. See the reference-led-visual-improvement skill.
+
+
+MESH-37 additionally supports the already-qualified append-only closed-strip loop
+cut: current seed IDs determine traversal independently of active selection, and
+success explicitly selects exactly the newly appended loop IDs. Named capture
+add/remove is independent of that active selection, including existing names.
+Prior geometry/IDs/memberships and contexts remain exact; unsupported strips and
+budget/cancellation failures are atomic. This does not imply general topology
+selection transport or loop cutting on evaluated sculpt meshes.
+
+
+Intention API design under MESH-37 SHOULD let an ordinary modelling recipe read
+like a concise narration of the demonstrated construction: create/place a mass,
+trim a plane, add support, shape a region and blend an identified feature. Separate
+named dimensions/reference measurements from the readable operation sequence.
+Use precise modelling verbs with typed targets and observable geometric meaning;
+fluent spelling alone is not feature authoring. Composite intentions must execute
+qualified constituent work and expose relevant controls/invariants. Do not invent
+a natural-language parser, hide an unsupported algorithm behind a readable name or
+claim recovered narration/stroke parameters that were not inspected.
+
+
+- **MESH-38:** Native sculpt intentions MAY execute explicitly sampled immutable
+  Smooth/Scrape brush paths through the injected surface kernel and shared action
+  and CLI. Bound dab counts and use one cumulative capture/execution deadline.
+  Recompute spatial support and a Scrape plane from current geometry before each
+  dab, then freeze them within that dab. Define plane sampling, orientation,
+  strength, displacement limits, protected IDs and optional continuous front-face
+  weighting explicitly. Preserve legacy stroke defaults and record identities.
+  Keep local orientation safeguards; reject unsupported or empty plane samples
+  without an axis fallback. A failed/cancelled path MUST return no accepted partial
+  mesh and MUST preserve input geometry and memberships. Return an independent
+  final snapshot and bounded per-dab receipts. No inferred cursor resampling,
+  pressure, adaptive topology, global collision certificate or vendor brush parity
+  follows from this native slice. Qualify original small fixtures before head use.
+  See the parameterized-assets and reference-led-visual-improvement skills.
+
+
+MESH-38 additionally permits an explicit scheduled Laplacian Smooth response. For
+strength s, schedule floor(4*s*s) full Jacobi substeps and any nonzero remainder;
+zero strength captures support with one no-op. Reconsider every unprotected vertex
+in the fixed Euclidean sphere and recompute cubic falloff from current accepted
+positions at every substep. Capture the union, including supported zero-motion
+vertices. Require iterations=1 and reject angular/geodesic variants until qualified.
+Keep the total displacement cap relative to dab input and report cap/guard changes
+separately from unmodified measured response. Preserve legacy defaults/identities.
+Warm external numeric fixtures qualify the specified configuration only. Endpoint
+contact experiments and visual effectiveness remain separate from this response.
+
+
+MESH-38 also supports sampled native Crease: an oriented dab defines the plane
+through its explicit centre, with nonnegative metric inset and pinch fraction
+in[0,1]. Execute existing CreaseStroke semantics, without a second geometry
+engine or implicit surface projection. Qualify zero/nonzero pinch and immutable
+path replay. An inset-only valley and overlapping passes require achieved shape
+measurements; neither establishes vendor response or preceding broad shaping.
+
+
+MESH-38 permits a narrow explicit native falloff hook (criterion65). HookStroke
+requires one incremental update, an explicit Euclidean centre and metric drag;
+transverse contraction/expansion and optional bounded uniform radial samples are
+local controls. Retain legacy stroke defaults. Qualify current-state sequences,
+curve convergence, zero motion, covariance, preservation and guard interventions.
+Separate source brush identity and measured numeric response from recovered
+teacher gestures; do not invent an unobserved drag from a final shape residual.

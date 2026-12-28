@@ -1,0 +1,24 @@
+{
+  "id": "reaching-31030252-v1-s15773-subset",
+  "title": "Multimodal reaching dataset v1 — participant s15773 subset",
+  "kind": "third-party-reference-dataset",
+  "version": "1-s15773-subset-2026-12-21",
+  "description": "Selected participant original HDF5 and ultrasound movie, source metadata CSV, exceptions, schema and acquisition configuration.",
+  "sources": [
+    "https://doi.org/10.6084/m9.figshare.31030252.v1",
+    "https://api.figshare.com/v2/articles/31030252/versions/1"
+  ],
+  "acquisition": "Bounded exact HTTP 206 range retrieval of selected ZIP members from Figshare file 61615807; existing metadata CSV retained. No full 2 GB archive download. Packaged from verified existing local acquisition; originals retained, zero new Internet download.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Dataset v1 declares CC BY 4.0; source authors retain credit. Article/method link https://pmc.ncbi.nlm.nih.gov/articles/PMC13149674/ is a locator, not a bundled article.",
+  "provenance_evidence": [
+    "https://doi.org/10.6084/m9.figshare.31030252.v1",
+    "https://api.figshare.com/v2/articles/31030252/versions/1"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Partial original archive only; whole-archive MD5 is recorded from source metadata but unverified by selective acquisition.",
+    "Member CRC and local SHA identities were verified; they do not verify the entire upstream archive.",
+    "No calibrated whole-person, spatial modality registration, whole-muscle volume or tissue mechanics claim."
+  ]
+}

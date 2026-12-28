@@ -1,0 +1,28 @@
+{
+  "id": "qwen-image21-remnant-crew-pose-pilot",
+  "title": "Remnant crew pose-design pilot: selected B, two states and three poses",
+  "kind": "generated-character-pose-design-images",
+  "version": "2026-12-22.1",
+  "description": "Eight generated candidates for six protagonist state/pose cases, including two diagnosed recovery layout repairs; authored skeleton/contacts/camera, actual-mesh comparisons and separate visual verdicts.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "acquisition": "Existing local Qwen2.1 Comfy workflow;8diffusion jobs and2deterministic input crops, no model or dataset download/cloud fallback.",
+  "acquisition_date": "2026-12-22",
+  "license_observation": "Existing Qwen Research License recorded by parent study; private research/evaluation. Wider pixel rights unresolved. Original prompts/guides/annotations CC BY4.0, software MIT separately; no blanket pixel licence.",
+  "provenance_evidence": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "dependencies": [
+    "qwen-image21-remnant-selected-protagonist-b@4c4df90521a583ba507f1971c8eef8c2ce3c426a46e49f81344f89eba9ae79c9"
+  ],
+  "limitations": [
+    "Authored generated design targets, not independent anatomy, camera, contact, motion-capture or temporal validation.",
+    "Camera/framing and copied guide-artifact failures retained with separate per-image verdicts.",
+    "Same authored pose drives skeleton guide/model rendering; a generated image cannot validate those kinematics.",
+    "Current fuller actor squat has3triangle crossings, retained as a failed skin diagnostic.",
+    "Quantized installed-model upstream hashes unverified; no model weights archived.",
+    "No geometry/control changes, no checkout/reported-use or wider-rights claims."
+  ]
+}

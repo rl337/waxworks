@@ -8,21 +8,83 @@ allocation; existing eager geometry methods retain their return contracts.
 """
 
 from waxworks.mesh_preview.container_mesh import Mesh
+from waxworks.models.corner_normal_mesh import CornerNormalMesh
+from waxworks.models.cylinder_caps import CenterFanCaps, CylinderCaps, PolygonCaps
 from waxworks.models.mesh_batch import (
     MeshBatchBudget,
     MeshInstance,
     MeshTransformStopped,
 )
+from waxworks.models.mesh_brush import (
+    BrushDab,
+    BrushStrokeFailed,
+    BrushStrokePath,
+    BrushStrokeResult,
+    CreaseBrush,
+    ScrapeBrush,
+    SculptBrush,
+    SmoothBrush,
+)
+from waxworks.models.mesh_comparison import (
+    MeshAssessmentStatus,
+    MeshComparisonAssessment,
+    MeshComparisonGoal,
+    MeshComparisonIntent,
+    MeshComparisonMeasurement,
+    MeshEvidenceScope,
+    MeshIdentityEvidence,
+    MeshIdentityRequirement,
+    MeshMeasurementKind,
+    MeshObjectKind,
+    MeshValidityEvidence,
+)
+from waxworks.models.mesh_edit_context import MeshEdit
 from waxworks.models.mesh_modifiers import AffineMesh, MirroredMesh
 from waxworks.models.mesh_plane import MeshPlane
 from waxworks.models.mesh_selection import VertexBox, VertexIndices, VertexSet
+from waxworks.models.mesh_surface import (
+    CreaseStroke,
+    DrawStroke,
+    FairingStroke,
+    GrabStroke,
+    HookStroke,
+    PythonSurfaceKernel,
+    ScrapeStroke,
+    SmoothResponse,
+    SmoothStroke,
+    SurfaceDistance,
+    SurfaceKernel,
+    SurfaceNormalWeight,
+    SurfaceResult,
+    SurfaceStroke,
+)
+from waxworks.models.mesh_tessellation import (
+    BoundaryOnlyTessellation,
+    TessellationResult,
+)
 from waxworks.models.mesh_transform import MeshTransform
+from waxworks.models.mesh_union import (
+    ManifoldUnionKernel,
+    MeshUnion,
+    MeshUnionBudget,
+    MeshUnionError,
+    MeshUnionKernel,
+    MeshUnionResult,
+    MeshUnionStopped,
+    UnionOperand,
+)
 from waxworks.models.polygon_mesh import (
     LoopCutBudget,
     LoopCutStopped,
     MeshTopologyBudget,
     MeshTopologyStopped,
     PolygonMesh,
+)
+from waxworks.models.polygon_normals import (
+    PolygonNormalEvaluation,
+    PolygonNormalKernel,
+    PolygonNormals,
+    PythonPolygonNormalKernel,
 )
 from waxworks.models.quad_sphere import QuadSphereMesh
 from waxworks.models.subdivision_surface import (
@@ -33,6 +95,31 @@ from waxworks.models.subdivision_surface import (
 )
 
 __all__ = [
+    "MeshEdit",
+    "MeshAssessmentStatus",
+    "MeshComparisonAssessment",
+    "MeshComparisonGoal",
+    "MeshComparisonIntent",
+    "MeshComparisonMeasurement",
+    "MeshEvidenceScope",
+    "MeshIdentityEvidence",
+    "MeshIdentityRequirement",
+    "MeshMeasurementKind",
+    "MeshObjectKind",
+    "MeshValidityEvidence",
+
+    "PolygonNormals", "PolygonNormalKernel", "PythonPolygonNormalKernel", "PolygonNormalEvaluation",
+    "FairingStroke",
+    "DrawStroke",
+    "SurfaceStroke", "SmoothStroke", "SmoothResponse", "ScrapeStroke", "GrabStroke", "HookStroke", "CreaseStroke",
+    "SurfaceKernel", "PythonSurfaceKernel", "SurfaceResult",
+    "BrushDab", "BrushStrokeFailed", "BrushStrokePath", "BrushStrokeResult",
+    "SculptBrush", "SmoothBrush", "CreaseBrush", "ScrapeBrush", "SurfaceDistance", "SurfaceNormalWeight",
+    "CylinderCaps", "CenterFanCaps", "PolygonCaps",
+    "BoundaryOnlyTessellation", "TessellationResult",
+    "CornerNormalMesh", "MeshUnion", "UnionOperand", "MeshUnionBudget",
+    "MeshUnionKernel", "ManifoldUnionKernel", "MeshUnionResult",
+    "MeshUnionError", "MeshUnionStopped",
     "SubdivisionSurface",
     "SubdivisionKernel",
     "PythonSubdivisionKernel",

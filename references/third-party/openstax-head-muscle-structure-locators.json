@@ -1,0 +1,20 @@
+{
+  "id": "openstax-head-muscle-structure-locators",
+  "title": "OpenStax head and neck muscle structural interpretation locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-21.1",
+  "description": "Primary chapter locator and original qualified structural observations for WRREF0013; not visual shape evidence.",
+  "sources": [
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back"
+  ],
+  "acquisition": "Direct primary webpage reading; no content download. Original locator/observation metadata only.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "No publisher text or figures redistributed; original locator observations only. Source terms remain publisher-specific.",
+  "provenance_evidence": [
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Text structure does not establish outward shape, calibrated dimensions or motion timing."
+  ]
+}

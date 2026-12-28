@@ -1,0 +1,22 @@
+{
+  "id": "openarm-us-streaming-tracker-source",
+  "title": "OpenArm associated ultrasound tracker \u2014 selected source files",
+  "kind": "third-party-reference-source-subset",
+  "version": "7a356cc15865599d8171b994df9d13e85f9cc447-selected",
+  "description": "OpenArm associated ultrasound tracker \u2014 selected source files",
+  "sources": [
+    "https://github.com/lhallock/us-streaming/tree/7a356cc15865599d8171b994df9d13e85f9cc447"
+  ],
+  "acquisition": "Selected raw.githubusercontent.com text files from pinned master commit; no repository clone or dependency installation.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Original source readme explicitly declares CC BY4.0. Preserve the release/source attribution. Waxworks contributes only selection/provenance and its separate analysis.",
+  "provenance_evidence": [
+    "https://github.com/lhallock/us-streaming/tree/7a356cc15865599d8171b994df9d13e85f9cc447"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Selected source/text only, not a complete repository or verified acquisition binary.",
+    "Source computes a resized-image vertical pixel distance; no source-specific millimetre conversion established.",
+    "Recorder link and named historical branch were unavailable; source code is never executed by packaging."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "criles23-squats-wikipedia-video",
+  "title": "Squats Wikipedia \u2014 CRiles23",
+  "kind": "third-party-reference-video",
+  "version": "original-2026-12-21-snapshot",
+  "description": "Complete already-acquired reference clip. Source imagery is not embedded in generated actor movies or GLBs.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Squats_Wikipedia.webm"
+  ],
+  "acquisition": "Bounded direct original-media download from Wikimedia, within25MiB file cap; metadata API403 was not retried.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC BY-SA 3.0 per source Commons page; retain source terms, not Waxworks original-artwork licence.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Squats_Wikipedia.webm"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Reference is used for broad authored-pose cues, not physiological comfort limits or actor morphology matching.",
+    "Squat view is often cropped; only limited forward-arm context is qualified.",
+    "Local SHA identity does not establish an independently verified upstream checksum."
+  ]
+}

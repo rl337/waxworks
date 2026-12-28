@@ -1,0 +1,24 @@
+{
+  "id": "openarm-multisensor-v2-sub02-image-sample",
+  "title": "OpenArm Multisensor 2.0 Subject 2 \u2014 selected image/text sample",
+  "kind": "third-party-reference-source-subset",
+  "version": "2-sub02-10-50-90pct-2026-12-21",
+  "description": "OpenArm Multisensor 2.0 Subject 2 \u2014 selected image/text sample",
+  "sources": [
+    "https://simtk.org/frs/?group_id=1617#pack_2254",
+    "https://drive.google.com/file/d/1RuAlwnOLfdoZANpGm8RY57367Ph0oMoF/view"
+  ],
+  "acquisition": "Verified exact HTTP206 ZIP-directory and selected-member range retrieval from public Google Drive 2.zip; no full archive download.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Original source readme explicitly declares CC BY4.0. Preserve the release/source attribution. Waxworks contributes only selection/provenance and its separate analysis.",
+  "provenance_evidence": [
+    "https://simtk.org/frs/?group_id=1617#pack_2254",
+    "https://drive.google.com/file/d/1RuAlwnOLfdoZANpGm8RY57367Ph0oMoF/view"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Only six text files and twelve native301x244 raw/filtered JPGs; not continuous video, full archive, 3D geometry or high-detail tissue acceptance.",
+    "Whole archive271176035bytes was not downloaded or checksum-verified; selected member CRCs/SHA verified.",
+    "Two early selected frames precede the numerical time-series recording; not all images establish synchronized numeric pairs."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "openstax-chest-shoulder-anatomy-locators",
+  "title": "OpenStax chest and shoulder anatomy locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-23.1",
+  "description": "Figure11.23 supports the pectoral fan and deltoid wrapping relationship. It is explanatory anatomy, not measured Liam geometry or tissue mechanics.",
+  "sources": [
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs",
+    "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/e5ba9b5bb7343a347f55336ebd7a61f3b35b0cdc"
+  ],
+  "acquisition": "Primary page and bounded276558byte Figure11.23 inspection in local acquisition cache; archive contains locators/original observations only, no figure pixels.",
+  "acquisition_date": "2026-12-23",
+  "license_observation": "Live2026-12-23 footer identifies CC BY-NC-SA4.0 with additional stated AI/commercial-use permission conditions. No publisher text/figure redistributed in this package; preserve source-specific terms, not an assumed earlier CC BY grant.",
+  "provenance_evidence": [
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs",
+    "https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/e5ba9b5bb7343a347f55336ebd7a61f3b35b0cdc"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Locator/our original interpretation only; no redistributed publisher content.",
+    "No calibrated anatomical shape, force or motion acceptance."
+  ]
+}

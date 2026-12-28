@@ -1,0 +1,22 @@
+{
+  "id": "usc-image-metrics-digital-emily-locators",
+  "title": "USC ICT / Image Metrics \u2014 head reference locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-21.2",
+  "description": "Exact Digital Emily neutral photo and expression-paper locators, local inspection observations; no copyrighted source media.",
+  "sources": [
+    "https://vgl.ict.usc.edu/Research/DigitalEmily/",
+    "https://vgl.ict.usc.edu/Research/DigitalEmily/DigitalEmily_CVMP2009.pdf"
+  ],
+  "acquisition": "Bounded direct HTTPS individual-file acquisition for local inspection; only original observations and exact locators archived.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "public research figure; no redistribution licence established; small face detail inadequate; public research photograph; no redistribution licence established",
+  "provenance_evidence": [
+    "https://vgl.ict.usc.edu/Research/DigitalEmily/"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Uncalibrated camera/pose; not source-person metric or tissue fit.",
+    "Distinct source rights and acquisition group retained."
+  ]
+}

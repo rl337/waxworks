@@ -13,18 +13,29 @@ from pyiv.command import CLICommand, Command
 from waxworks.actions import AssetActions
 from waxworks.assets.compile_error import AssetCompileError
 from waxworks.assets.vocabulary import CONSTRUCTION_MODES
+from waxworks.commands.mesh_normals import MeshNormalsCommand
 from waxworks.commands.mesh_primitives import (
     BisectMeshCommand,
     DeleteMeshVerticesCommand,
+    DisplaceMeshCommand,
     LoopCutMeshCommand,
     MaterializeMeshCommand,
     MeshCylinderCommand,
     MeshQuadSphereCommand,
     MeshSphereCommand,
     QuadSphereModifierCommand,
+    SplitMeshByPlaneCommand,
     SubdivisionPrimitiveCommand,
     SymmetryModifierCommand,
+    TessellateMeshCommand,
     TransformMeshesCommand,
+    UnionMeshCommand,
+)
+from waxworks.commands.mesh_surface import (
+    CollapseMeshCommand,
+    RefineMeshCommand,
+    SculptMeshCommand,
+    SplitMeshEdgesCommand,
 )
 
 
@@ -267,6 +278,15 @@ class AssetsCommand(Command):
             DeleteMeshVerticesCommand,
             LoopCutMeshCommand,
             BisectMeshCommand,
+            UnionMeshCommand,
+            DisplaceMeshCommand,
+            TessellateMeshCommand,
+            MeshNormalsCommand,
+            CollapseMeshCommand,
+            RefineMeshCommand,
+            SplitMeshEdgesCommand,
+            SculptMeshCommand,
+            SplitMeshByPlaneCommand,
             SymmetryModifierCommand,
             MaterializeMeshCommand,
         ]

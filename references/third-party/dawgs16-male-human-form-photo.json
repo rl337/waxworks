@@ -1,0 +1,22 @@
+{
+  "id": "dawgs16-male-human-form-photo",
+  "title": "Dawgs16 Male Human Form Photo",
+  "kind": "third-party-reference-photography",
+  "version": "original-2026-12-21-snapshot",
+  "description": "Source-specific original anatomy photograph, creator/terms and acquisition receipt; applicability in WRREF-0007/0008.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Male_human_form_1.png"
+  ],
+  "acquisition": "Original file opened from source page and retained through documented browser media download.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC BY-SA 4.0 per source page; not Waxworks original-artwork terms.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Male_human_form_1.png"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Original photography supports qualitative external contour, not exact muscle/fat volumes, anatomical angle limits or calibrated motion.",
+    "Unknown camera/perspective; no physical scale calibrated by Waxworks.",
+    "Arms-raised torso-context only; knees/calves/feet cropped, changing head/trunk pose. Rejected for leg volume and neutral shoulder calibration."
+  ]
+}

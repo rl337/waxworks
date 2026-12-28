@@ -1,0 +1,22 @@
+{
+  "id": "paul-sandburg-jumping-jacks-video",
+  "title": "Jumping Jacks \u2014 Paul Sandburg Fitness",
+  "kind": "third-party-reference-video",
+  "version": "original-2026-12-21-snapshot",
+  "description": "Complete already-acquired reference clip. Source imagery is not embedded in generated actor movies or GLBs.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Jumping_Jacks-GcfADxQr0kI.webm"
+  ],
+  "acquisition": "Previously acquired direct Wikimedia original; no new download in this batch.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC BY 3.0 per source Commons page; retain source terms, not Waxworks original-artwork licence.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Jumping_Jacks-GcfADxQr0kI.webm"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Reference is used for broad authored-pose cues, not physiological comfort limits or actor morphology matching.",
+    "Squat view is often cropped; only limited forward-arm context is qualified.",
+    "Local SHA identity does not establish an independently verified upstream checksum."
+  ]
+}

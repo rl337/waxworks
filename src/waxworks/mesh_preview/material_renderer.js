@@ -80,12 +80,13 @@ function createMaterialRenderer(data) {
     const normals=mesh.vertices.map(()=>[0,0,0]);
     for(const t of mesh.triangles){const [a,b,c]=t.map(i=>mesh.vertices[i]);const u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const i of t)for(let k=0;k<3;k++)normals[i][k]+=n[k];}
     for(const n of normals){let d=Math.hypot(...n)||1;for(let k=0;k<3;k++)n[k]/=d;}
+    if(mesh.corner_normals && (mesh.corner_normals.length!==3*mesh.triangles.length || mesh.corner_normals.some(n=>n.length!==3 || !n.every(Number.isFinite) || Math.abs(Math.hypot(...n)-1)>1e-6)))throw Error('Invalid explicit corner normals');
     const count=mesh.triangles.length*3;
     const vertices=new Float32Array(count*8);
     mesh.triangles.forEach((t,f)=>t.forEach((i,j)=>{
       const corner=3*f+j;
       vertices.set(mesh.vertices[i],8*corner);
-      vertices.set(normals[i],8*corner+3);
+      vertices.set(mesh.corner_normals?mesh.corner_normals[corner]:normals[i],8*corner+3);
       vertices.set(mesh.uvs[corner],8*corner+6);
     }));
     const item={buffer:gl.createBuffer(),count};

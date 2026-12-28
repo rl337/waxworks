@@ -1,0 +1,24 @@
+{
+  "id": "aarchiba-lateral-foot-photo",
+  "title": "Aarchiba foot/ankle photograph: scoped form reference",
+  "kind": "third-party-human-reference-photo",
+  "version": "2026-12-22.1",
+  "description": "Broad photographed heel/ankle/foot surface context. Unknown person dimensions and tissue quantities; no metric, temporal, force or source-person fit claim.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Foot-outside.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/8/8e/Foot-outside.jpg"
+  ],
+  "acquisition": "One original photograph via verified-TLS HTTPS from Wikimedia Commons; no dataset pack or bulk download.",
+  "acquisition_date": "2026-12-22",
+  "license_observation": "Public domain dedication; retain author, exact source, licence and modification notice.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Foot-outside.jpg",
+    "https://commons.wikimedia.org/wiki/File:Foot-outside.jpg"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Unknown morphology/camera/loading; independent from Liam and other photographed people.",
+    "Aarchiba modest native resolution supports broad contour only; Correogsk toes and upper calf cropped.",
+    "Source terms remain separate from Waxworks notes, code and original geometric construction."
+  ]
+}

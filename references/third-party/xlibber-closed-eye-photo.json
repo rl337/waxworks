@@ -1,0 +1,23 @@
+{
+  "id": "xlibber-closed-eye-photo",
+  "title": "xlibber Eye Eye closed eyelid photograph",
+  "kind": "third-party-reference-photo",
+  "version": "2026-12-21.1",
+  "description": "Closed lid margin/fold; lashes obscure contact; sex, scale and blink timing unknown",
+  "sources": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/68/Eye_Eye_%284222642572%29.jpg",
+    "https://commons.wikimedia.org/wiki/File:Eye_Eye_(4222642572).jpg"
+  ],
+  "acquisition": "Bounded individual HTTP download from Wikimedia Commons; unchanged original pixels and per-asset credits archived separately.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC BY2.0 https://creativecommons.org/licenses/by/2.0/",
+  "provenance_evidence": [
+    "https://upload.wikimedia.org/wikipedia/commons/6/68/Eye_Eye_%284222642572%29.jpg",
+    "https://commons.wikimedia.org/wiki/File:Eye_Eye_(4222642572).jpg"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Static photo, unknown metric scale and subject parameters; not calibrated deformation data.",
+    "See WRREF0013 for crop, visibility and source-specific limits."
+  ]
+}

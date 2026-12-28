@@ -143,6 +143,8 @@ class SubdivisionSurface:
         if type(levels) is not int or not 0 <= levels <= 6:
             raise ValueError("Subdivision levels must be an integer0..6")
         source = _capture_polygon(cage, checkpoint, budget)
+        from waxworks.models.polygon_mesh import _reject_ngons
+        _reject_ngons(source, "Subdivision")
         edges, _, _ = _topology(source.faces, len(source.vertices), checkpoint)
         sharp = _creases(sharp_edges, edges)
         count, faces, triangles = _counts(

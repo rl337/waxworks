@@ -65,7 +65,20 @@ dist = next(d for d in distributions(path=[sys.argv[1]]) if d.metadata['Name'] =
 assert dist.metadata['License-Expression'] == 'MIT'
 assert 'pose' not in dist.metadata.get_all('Provides-Extra', [])
 assert not any(name in requirement.lower() for requirement in (dist.requires or [])
-               for name in ('mediapipe', 'opencv', 'numpy'))
+               for name in ('mediapipe', 'opencv'))
+# NumPy is explicitly scoped to CSG/surface/dev extras, never a pose dependency
+# or an eager import of the default CLI. Preserve the original default boundary.
+from packaging.requirements import Requirement
+optional = [Requirement(r) for r in (dist.requires or [])
+            if Requirement(r).name.lower() in ('numpy', 'manifold3d')]
+assert {r.name.lower() for r in optional} == {'numpy', 'manifold3d'}
+assert all(r.marker and not r.marker.evaluate({'extra': ''}) for r in optional)
+assert all(r.marker.evaluate({'extra': 'csg'}) or r.marker.evaluate({'extra': 'dev'})
+           or (r.name.lower() == 'numpy' and r.marker.evaluate({'extra': 'surface'}))
+           for r in optional)
+assert any(r.name.lower() == 'numpy' and r.marker.evaluate({'extra': 'surface'}) for r in optional)
+assert not any(r.name.lower() == 'manifold3d' and r.marker.evaluate({'extra': 'surface'}) for r in optional)
+assert 'numpy' not in sys.modules and 'manifold3d' not in sys.modules
 entries = {e.name: e for e in dist.entry_points if e.group == 'console_scripts'}
 assert set(entries) == {'waxworks'}, entries
 sys.argv = ['waxworks', 'info']

@@ -617,9 +617,136 @@
         "tests/test_primitive_intent.py"
       ],
       "limits": "Finite CPU closed triangle/quad Catmull\u2013Clark with infinite creases; sampled compatibility retained. No GPU, limit sampling, adaptive tessellation or face-varying paint. Preferred shape-intent models derive cages from nominal radii and literal box dimensions; levels=None uses the model default."
+    },
+    {
+      "action": "AssetActions.split_mesh_by_plane",
+      "cli": "assets split-mesh-by-plane",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_plane_split.py"
+      ],
+      "limits": "CPU explicit closed surface plane insertion retaining both sides, no cap; not a quad-strip loop cut or CSG."
+    },
+    {
+      "action": "AssetActions.displace_mesh",
+      "cli": "assets displace-mesh",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_displacement.py",
+        "tests/test_mesh_pucker_regressions.py"
+      ],
+      "limits": "CPU indexed metric displacements on explicit polygons; unchanged topology does not certify no folds, inversions or intersections."
+    },
+    {
+      "action": "AssetActions.union_meshes",
+      "cli": "assets union-meshes",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_union.py",
+        "tests/test_corner_normal_mesh.py"
+      ],
+      "limits": "Captured binary union with explicit memberships, corner normals, source-face lineage and supervised local qualification; broad MESH24 cleanup/paint/UV/rig transport remain unqualified."
+    },
+    {
+      "action": "AssetActions.tessellate_mesh",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_tessellation.py"
+      ],
+      "limits": "MESH-30/criterion42: convex planar n-gons and boundary-only delivery; private neck migration/source visual evidence separate. No concavity, holes, central rings or n-gon subdivision."
+    },
+    {
+      "action": "AssetActions.refine_mesh",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_surface.py",
+        "tests/test_mesh_local_refinement.py"
+      ],
+      "limits": "Native closed triangle preparation/strokes with explicit provenance and bounds. No global intersection certificate, vendor brush parity, GPU or full sculpt engine claim. Criterion52 adds selected eligible edges; completion concerns that region, not all output edges."
+    },
+    {
+      "action": "AssetActions.sculpt_mesh",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_surface.py",
+        "tests/test_mesh_fairing.py",
+        "tests/test_mesh_smooth_reference.py",
+        "tests/test_mesh_scheduled_smooth.py",
+        "tests/test_mesh_hook_stroke.py"
+      ],
+      "limits": "Native closed triangle preparation/strokes with explicit provenance and bounds. No global intersection certificate, vendor brush parity, GPU or full sculpt engine claim. Criterion51 additionally qualifies the measured pinned-neighbour selected-point Mesh Smooth response; whole-brush/sculpt/fairing/subdivision equivalence and character tuning remain separate. Criterion63 adds explicit spatial scheduled Laplacian smoothing; binary protection, no angular filtering. Warm measured configuration only; not general brush parity. Criterion65 executes explicit native HookStroke, with curve controls and safeguards; no automatic drag reconstruction, symmetry or elastic continuum."
+    },
+    {
+      "action": "AssetActions.collapse_mesh",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_collapse.py"
+      ],
+      "limits": "MESH-33: bounded endpoint collapse of closed triangle solids with survivor-only membership and complete static input/output qualification; no Hausdorff, minimality or attribute transport claim."
+    },
+    {
+      "action": "AssetActions.evaluate_normals",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_polygon_normals.py"
+      ],
+      "limits": "MESH-35/criteria47\u201349: bounded polygon-angle normals, explicit face state/sharp fans, canonical preservation and finite-subdivision fixtures. Private head comparison separate; no limit normals, automatic policy transport or Blender runtime parity."
+    },
+    {
+      "action": "AssetActions.split_mesh_edges",
+      "cli": "assets split-mesh-edges",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_edge_split.py"
+      ],
+      "limits": "MESH31/criterion54 explicit shared-edge splits only; closed triangles, unchanged source surface/IDs/sets, no automatic remesher."
+    },
+    {
+      "action": "AssetActions.edit_mesh",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_edit.py"
+      ],
+      "limits": "Captures immutable eager polygon edit context; tested named selections, transforms, storage, append-only loop cut and existing CLI parity. No serialized command language, general topology transport or semantic sculpt feature."
+    },
+    {
+      "action": "AssetActions.sculpt_stroke",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_brush.py",
+        "tests/test_mesh_scheduled_smooth.py",
+        "tests/test_mesh_crease_brush.py"
+      ],
+      "limits": "MESH-38/criterion61: explicit bounded Smooth/Scrape dabs, native local-plane sampling, atomic final result. No remeshing, cursor resampling, GPU or vendor parity. Criterion63 adds explicit spatial scheduled Laplacian smoothing; binary protection, no angular filtering. Warm measured configuration only; not general brush parity. Criterion64 executes explicit native Crease paths through the same kernel; no feature completion or vendor response implied."
     }
   ],
   "unimplemented": [
+    {
+      "story": "animator_accepts_regional_anatomy",
+      "reason": "Manual review procedure. No application action automates regional anatomy acceptance or visual sign-off."
+    },
     {
       "story": "animator_reviews_authored_motion",
       "reason": "Planned capability: no complete source-revision, derivative-lineage or motion-authoring workflow exists yet; no placeholder action or acceptance claim."

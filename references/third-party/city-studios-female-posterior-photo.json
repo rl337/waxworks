@@ -1,0 +1,21 @@
+{
+  "id": "city-studios-female-posterior-photo",
+  "title": "City Studios / KYO \u2014 posterior female reference photograph",
+  "kind": "third-party-reference-photography",
+  "version": "original-2026-12-21-snapshot",
+  "description": "Original independently credited posterior female photograph and provenance; legs qualified, neck partly hair-occluded.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Posterior_view_of_human_female.jpg"
+  ],
+  "acquisition": "Documented browser original-media download; bounded individual image.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "CC0 1.0 per source description page. Preserve preferred anonymity and attribution context.",
+  "provenance_evidence": [
+    "https://commons.wikimedia.org/wiki/File:Posterior_view_of_human_female.jpg"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Leg envelope independent context; shoulder/neck partly obscured by hair and trunk tilt. Source person explicitly prefers unnamed; retain that preference.",
+    "Different person from Jazza; source-reported stature must not scale another person."
+  ]
+}

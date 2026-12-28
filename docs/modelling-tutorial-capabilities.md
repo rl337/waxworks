@@ -5,7 +5,7 @@ following Blender Studio's *Stylized Character Workflow*, then use those tools
 in an original production. Remnant integration is paused. An actor-specific
 numerical recipe does not establish a general modelling capability.
 
-**Current temple checkpoint:** the fresh private Remnant study reproduces one
+**Historical temple checkpoint:** the fresh private Remnant study reproduced one
 filled unilateral temple cut, keeping negative X and the earlier jaw placement
 (WRREF0045). Plane x≈0.79R is source-image estimated, not a recovered numeric tool
 value. The user then proposed a sideways latitude/longitude ring sphere. Its
@@ -63,6 +63,8 @@ source-person calibration or a finished acting mesh.
 
 | Capability | Current status | Remaining qualification |
 | --- | --- | --- |
+| Retained-surface plane boundary | MESH-28 explicit closed-surface split, shared intersections and append-only IDs, action/CLI, optional named capture | Allocates evaluated geometry; not a sparse quad-strip loop, CSG, simplifier or deferred operation |
+| Indexed polygon displacement | MESH-29 captured metre vectors, regional selection, immutable action/CLI and bounded validation | No automatic deformation field, rig/attribute transport or fold-free certificate; private shaping requires independent evidence |
 | Quad-sphere primitive | MESH-18 semantic QuadSphere and deferred QuadSphereMesh, shared eager/recipe builder, action/CLI, opt-in sets and bounded affine serialization | Mathematical mapping is explicit; source template placement/preparation fidelity remains open; CPU geometry only |
 | Sphere/cylinder primitives | Implemented UVSphere/Cylinder models and action/CLI paths; closed outward metric geometry tested | Texture UVs and richer editing topology remain separate |
 | Object translation/rotation/nonuniform scale | Implemented eager Mesh.translated/rotated/scaled/transformed methods, typed MeshTransform and action/CLI agreement | Static geometry only; legacy Mesh builders remain mutable |
@@ -73,8 +75,8 @@ source-person calibration or a finished acting mesh.
 | Mesh symmetry and full affine modifiers | Immutable mirror/affine recipes, explicit logical counts/sets, concrete materialization and delivery | General modifier graph, selected deferred edits, GPU evaluation remain open |
 | Plane bisect | Evaluated polygon cuts with optional single convex cap and remapped named sets | Multiple/holed caps, general repair and CSG remain unsupported |
 | Sculpt brushes, smoothing, masks, sculpt symmetry | Weighted displacement is only a numerical foundation | Stroke/falloff/selection behavior and visual tests; remains open |
-| Remeshing and geometry joining | No qualified generic implementation | Preserve scope, topology/provenance and validation; remains open |
-| Boolean operations mentioned by the course | Deferred CSG permitted under MESH-01/MESH-23–24 when evaluation produces a qualified explicit triangle mesh; implementation planned | Local backend, bounded evaluation, independent data/topology/fidelity checks and honest metadata correspondence remain unimplemented; no Boolean action yet |
+| Remeshing and geometry joining | Captured binary union is qualified separately; generic remeshing/retopology remains open | Preserve topology, source fields and validation; no automatic cage reconstruction |
+| Boolean operations mentioned by the course | Captured MeshUnion, local pinned CPU kernel, supervised bounded evaluation, independent solid/fidelity checks, explicit named correspondence and corner-normal export | Binary union only; cavity inputs, other Boolean operations, paint/UV/rig transport and economical cleanup remain unqualified |
 | Matcap/surface inspection | Native renderer and mesh previews exist | Demonstrate equivalent form inspection; not full editor UI parity |
 | Later expression, retopology and finish tools | Chapters not fully reviewed | Operation inventory and acceptance remain unreviewed |
 
@@ -295,19 +297,24 @@ build/temple-cut-receipt.json. Original reference and rotated control-grid/solid
 comparisons are WRREF0047. True subdivision evaluation, crease/cap semantics and
 original-template point placement remain open.
 
-## Planned clean-mesh CSG
+## Captured binary union and remaining clean-mesh CSG
 
 The user's revised boundary allows deferred CSG when evaluation produces a clean
 explicit triangle surface (MESH-01/MESH-23). The inspected teaching sequence uses
 Boolean Union at09:30–10:00; equal operand vertex counts are unnecessary for that
-method. The first planned implementation is a bounded local CPU union, after
-backend/terms review and known-outcome fixture qualification. Geometry data,
-solid topology and operation fidelity require independent acceptance. Empty
-results, components/cavities, metadata correspondence/collisions and canonical
-versus render topology need explicit semantics. Current bisect and modifiers do
-not implement CSG. No new method, engine, benchmark or visual pass is claimed.
+method. The first implementation is a bounded local CPU binary union after
+backend/terms review and known-outcome fixture qualification. MeshUnion captures
+the sources; AssetActions.union_meshes uses a constructor-injected kernel and a
+supervised JSON worker. Data, solid topology, embedded intersections, source
+lineage, sampled operation fidelity and normal-field error are checked separately.
+Disjoint output uses complete per-source-triangle area coverage as well. Named
+sets retain evidenced surviving IDs; generated IDs join only an explicit capture.
+CornerNormalMesh preserves actual shading through the supported export/preview.
+Plain Mesh behavior remains unchanged. Cavity inputs and other Boolean operations
+remain unsupported; two nonempty union operands cannot yield successful empty output.
 See [the boundary decision](adr/2026-12-27-clean-mesh-csg.md) and
-[planned criterion24](requirements/stories/modeller-builds-primitive-blockout.md).
+[criterion40](requirements/stories/modeller-builds-primitive-blockout.md) and
+[native implementation decision](adr/2026-12-27-native-binary-mesh-union.md).
 
 MESH-24 adds the user's economical-topology and source-paint requirement: clean
 nonredundant interfaces, protected shape/field constraints, and no unrequested
@@ -315,7 +322,7 @@ purple faces or incorrect normal interpolation in the blue-sphere/red-box case.
 Canonical geometry and discontinuous per-corner/render attributes remain
 separate. Simplification needs declared errors; a globally minimal triangulation
 is not promised. Vertex painting, transport and rendered fixture acceptance are
-planned and are not supplied by the current named-set or Boolean-free APIs.
+planned and are not supplied by the limited neutral-material union API.
 
 
 ## Implemented sparse subdivision foundation (MESH-26)
@@ -370,3 +377,87 @@ cap corner normals and actual GLB buffers are independently checked in the
 private verifier. Matched source/result and supplementary cap views are separate
 browser evidence. Numerical/private run receipts remain distinct from public
 component tests and do not claim exact original template/operator recovery.
+
+
+## Separate neck tutorial placement (criterion41)
+
+The private course neck step uses the existing nominal sampled Cylinder and
+captured affine modifier with explicit materialization. The observed source is
+a finite32-sided capped cylinder, so a raw compensated subdivision cage is not
+used as a nominal surface. Fan-cap triangulation differs explicitly. No new core
+mesh operation is required. Exact qualified-head geometry/shading/set identity,
+source side/front placement and actual export/renderer checks are private edition
+evidence; they do not establish later joining, sculpting or rig acceptance.
+
+
+## Polygon delivery and native primitive-head completion tools (MESH-30–34)
+
+Explicit polygon caps and deferred boundary-only tessellation preserve authored
+rim IDs and names; the private neck now has64vertices,34faces and124delivery
+triangles. Bounded conforming refinement, endpoint collapse and typed native
+surface strokes share application actions/CLI. Geometric fairing supplements
+uniform-neighbor averaging with an implicit cotangent solve and measured residuals.
+
+The private current-lesson replay records jaw corrections, explicit conditioning,
+refinement, fairing/Scrape, underside Draw, Grab, Crease and finishing Scrape.
+These are declared native interpretations: refinement is not Dyntopo, Draw is not
+Clay Strips, Grab is not Elastic Deform. Unknown cursor pressure/path and source
+orbit cameras remain explicit. Private geometry/export/visual/cold-build receipts
+qualify the lesson separately from reusable tests. This is a primitive blockout;
+whole-course, acting rig, retopology and GPU sculpt capabilities remain open.
+
+
+## Polygon normal domains (MESH-35)
+
+Captured PolygonNormals now retains authored face ownership, explicit smooth/flat
+face state and sharp-edge smoothing fans before triangle delivery. Typed injected
+execution and the shared action/CLI preserve canonical IDs/sets and return corner
+lineage and separate geometry/policy identities. Existing default area shading is
+unchanged. Independent unequal-area, retessellation, flat/sharp, open/dart/winding,
+malformed-kernel and actual export fixtures qualify this limited behavior.
+
+Finite-subdivision fixtures evaluate quad surfaces before normals and delivery,
+retaining the8/26vertex box/sphere cages. This does not recover prior polygons or
+limit normals in an already evaluated CSG/sculpt head. Tutorial Dyntopo flat/smooth
+state, shape agreement and production visual acceptance remain separate evidence.
+
+
+## Explicit sampled sculpt paths (MESH-38)
+
+SmoothBrush and ScrapeBrush execute ordered spatial dabs through the injected
+surface kernel. The application action and existing sculpt-mesh CLI share the
+versioned recipe. Support and the local Scrape plane are recomputed per dab, with
+optional continuous front-face influence. Budgets cover the whole atomic path;
+receipts contain compact diagnostics rather than intermediate meshes. Original
+fixtures qualify mechanics, not Blender brush-strength/boundary equivalence.
+Cursor interpolation, adaptive split/collapse and later course brushes remain gaps.
+
+
+## Scheduled Smooth qualification (MESH-38, criteria62–63)
+
+Explicit SCHEDULED_LAPLACIAN retains the legacy Jacobi default and shares the
+existing stroke/brush/action/CLI. Measured closed-corner fixed-topology fixtures
+qualify its squared-strength schedule and current-position radial weights, with
+density, alternate diagonal and three-dab holdouts. Protection and per-dab caps
+remain explicit. The warmed Blender5.2.2 procedure and unresolved cold-first
+anomaly are recorded, without historical or general brush parity. Private
+endpoint acceptance of the isolated Scrape crossing is experimental; no public
+collision option, swept-path guarantee or new accepted head follows.
+
+
+## Explicit moving Crease paths (MESH-38, criterion64)
+
+CreaseBrush now forwards an oriented sampled path to the existing native
+CreaseStroke. Inset, tangential pinch, protection, per-dab budgets and guards
+retain those semantics. Zero/nonzero pinch, rotation, composition, CLI and atomic
+failure tests qualify the adapter. Rounded two-pass valley studies measure
+actual extent/width/depth and cumulative overlap separately. They do not qualify
+Blender Crease strength, Elastic Hook or completed head form.
+
+
+Criterion65 adds explicit native falloff HookStroke through sculpt_mesh and its
+existing CLI. Source-named brushes require actual type/curve inspection; custom
+falloff and transverse pinch differ from a simple Grab. Core tests qualify the
+original numeric contract. Private external brush measurements, source-specific
+controls and the corrected observed-action chain remain separate. Missing source
+drag paths do not authorize inferred head motion or tutorial completion.

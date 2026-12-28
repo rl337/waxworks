@@ -1,0 +1,21 @@
+{
+  "id": "ttuhsc-elpaso-chest-shoulder-locators",
+  "title": "Texas Tech El Paso chest and shoulder attachment locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-23.1",
+  "description": "Pectoralis major/deltoid attachment and axillary-fold rows support attachment relationships, not subject dimensions or posed mechanics.",
+  "sources": [
+    "https://anatomy.ttuhscep.edu/musculoskeletal_system/axilla_tables.html"
+  ],
+  "acquisition": "Direct primary anatomy-table reading; no publisher image or passage copied.",
+  "acquisition_date": "2026-12-23",
+  "license_observation": "Site-specific source terms; no blanket redistribution grant claimed. Payload is our locator/interpretation metadata only.",
+  "provenance_evidence": [
+    "https://anatomy.ttuhscep.edu/musculoskeletal_system/axilla_tables.html"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Locator/our original interpretation only; no redistributed publisher content.",
+    "No calibrated anatomical shape, force or motion acceptance."
+  ]
+}

@@ -1,4 +1,4 @@
-"""Editable triangle/quad faces, explicitly separate from triangle delivery."""
+"""Editable polygon faces, explicitly separate from triangle delivery."""
 
 from __future__ import annotations
 
@@ -77,13 +77,14 @@ class LoopCutBudget(MeshTopologyBudget):
 
 @dataclass
 class PolygonMesh:
-    """Authoritative editable triangle/quad faces in metres, right-handed Z up.
+    """Authoritative editable polygon faces in metres, right-handed Z up.
 
     Args:
         name: Nonempty part name.
         role: Nonempty material role.
         vertices: XYZ position sequence; legacy builders may mutate the list.
-        faces: Oriented3/4vertex cycles; no authoritative triangle copy is stored.
+        faces: Oriented3/4cycles or strictly convex planar5..256corner n-gons.
+            No authoritative triangle copy is stored.
         vertex_sets: Optional named memberships, copied/normalized at construction.
 
     Functional methods capture/validate one source state and return independent
@@ -106,6 +107,31 @@ class PolygonMesh:
     vertices: list
     faces: list
     vertex_sets: dict = field(default_factory=dict)
+
+    def edit(self):
+        """Capture an immutable selection-based functional edit context.
+
+        Return MeshEdit with all vertices selected. select()/transforms/set storage
+        return fresh contexts; materialize() returns independent PolygonMesh data.
+        Existing eager operations remain unchanged. No global selection, deferred
+        execution graph, implicit topology remapping or backend discovery.
+        """
+        from waxworks.models.mesh_edit_context import MeshEdit
+
+        return MeshEdit(self)
+
+    def normal_modifier(self, *, smooth_faces=True, sharp_edges=(), budget=None):
+        """Capture polygon-angle shading without allocating delivery normals.
+
+        Bool or explicit per-face smooth flags; existing unique sharp edge pairs.
+        Return PolygonNormals with unchanged authored IDs/sets. Evaluate explicitly
+        through AssetActions.evaluate_normals or an explicit PolygonNormalKernel.
+        No geometry edits, automatic subdivision-crease coupling, face-state
+        transport through later edits, files or default-normal migration.
+        """
+        from waxworks.models.polygon_normals import PolygonNormals
+
+        return PolygonNormals(self, smooth_faces=smooth_faces, sharp_edges=sharp_edges, budget=budget)
 
     def subdivision_modifier(self, *, levels=2, sharp_edges=(), vertex_set_name=None, membership="add", budget=None):
         """Capture a deferred finite Catmull–Clark surface, preserving this cage.
@@ -256,6 +282,52 @@ class PolygonMesh:
 
         return _affine(self, transform, pivot_m, budget)
 
+    def collapsed_edges(self, *, kernel, tolerance_m, max_collapses=512, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
+        """Return endpoint-cleanup SurfaceResult through an explicit SurfaceKernel.
+
+        Metres/Z-up, closed triangle input; named survivors remap, deleted members
+        disappear and ancestry remains separate. Kernel requires complete static
+        solid qualification and bounds count/time/point displacement. No implicit
+        execution service, shading transport or source mutation.
+        """
+        return kernel.collapse(self,tolerance_m=tolerance_m,max_collapses=max_collapses,
+            protected_vertices=protected_vertices,vertex_set_name=vertex_set_name,
+            membership=membership,budget=budget)
+
+    def refined_edges(self, *, kernel, target_edge_m, max_passes=8, vertex_set_name=None, membership="add", budget=None):
+        """Return bounded triangle SurfaceResult using an explicitly supplied kernel.
+
+        Source remains unchanged; target is positive metres,0..8passes. Preserve
+        original IDs/sets; generated midpoint capture is optional. SurfaceKernel
+        owns execution, resource errors and cooperative stops. No implicit kernel
+        construction, polygon triangulation, collapse or shading transport.
+        """
+        return kernel.refine(self,target_edge_m=target_edge_m,max_passes=max_passes,
+            vertex_set_name=vertex_set_name,membership=membership,budget=budget)
+
+    def sculpted(self, stroke, *, kernel, vertex_set_name=None, membership="add", budget=None):
+        """Return bounded native stroke SurfaceResult through an explicit kernel.
+
+        Plain closed triangle surface and SurfaceStroke, metres/Z-up. Preserve
+        topology and source; optionally capture participants. SurfaceKernel
+        supplies support/orientation/budget semantics. No implicit shading or
+        symmetry; callers explicitly recompute normals after displacement.
+        """
+        return kernel.sculpt(self,stroke,vertex_set_name=vertex_set_name,
+            membership=membership,budget=budget)
+
+    def tessellation_modifier(self, *, budget=None):
+        """Capture BoundaryOnlyTessellation without allocating delivery geometry.
+
+        Retain authored IDs/sets and polygon snapshot. Deterministic v0 fans;
+        n-gons must be strictly convex and planar. MeshTopologyBudget bounds
+        capture and logical output; ValueError rejects unsupported input and
+        MeshTopologyStopped reports cancellation/deadline. No files or cache.
+        """
+        from waxworks.models.mesh_tessellation import BoundaryOnlyTessellation
+
+        return BoundaryOnlyTessellation(self, budget=budget)
+
     def triangulated(self) -> Mesh:
         """Capture then fan-triangulate to a fresh Mesh, preserving named IDs.
 
@@ -293,6 +365,31 @@ class PolygonMesh:
 
         return _loop_cut(self, seed_edge, fraction, vertex_set_name, membership, budget)
 
+    def split_by_plane(
+        self, plane: MeshPlane, *, quad_mode="planar", tolerance_m=1e-9,
+        vertex_set_name=None, membership="add", budget=None,
+    ) -> PolygonMesh:
+        """Insert shared plane intersections, retaining both sides without a cap.
+
+        Closed manifold triangle/quad surface in metres/Z-up. Old IDs and named
+        memberships remain; points within tolerance_m snap to the plane. New
+        intersections append by source-edge identity without inherited sets.
+        Optional destination captures new, snapped and existing transverse plane
+        vertices (incident to both sides); a tangent/missed plane captures none
+        unless snapping moves a vertex. Coplanar faces occur once. add/remove
+        membership follows with_vertex_set. Source and result are independent.
+
+        Crossed quads require planar convex faces by default; explicit piecewise
+        splits their existing v0-v2 delivery triangles, preserving local diagonal
+        identity. Untouched faces remain. MeshTopologyBudget bounds capture,
+        output and cooperative time. Invalid/unsupported geometry or limits raise
+        ValueError; MeshTopologyStopped reports cancellation/deadline. No CSG,
+        topology reduction, quad inference, files, GPU or subdivision is implied.
+        """
+        from waxworks.models.mesh_plane_split import _split
+
+        return _split(self, plane, tolerance_m, vertex_set_name, membership, budget, quad_mode)
+
     def selected_vertices(self, vertices=None) -> VertexIndices:
         """Return fixed immutable IDs resolved on the captured polygon mesh."""
         snapshot = _capture_polygon(self)
@@ -300,6 +397,43 @@ class PolygonMesh:
         return VertexIndices(
             tuple(range(len(snapshot.vertices))) if ids is None else ids
         )
+
+    def union_modifier(self, other, *, left_label="left", right_label="right",
+                       left_corner_normals=None, right_corner_normals=None,
+                       collision_policy="error", vertex_set_name=None):
+        """Capture a deferred binary MeshUnion; no Boolean or implicit allocation.
+
+        Sources are explicit metric PolygonMeshes. Optional corner normals follow
+        triangulated face/corner order; absent means flat shading. Equal set names
+        reject by default; namespace explicitly renames only collisions. A supplied
+        capture name later unions generated output IDs without inheritance. Explicit
+        evaluation needs an injected/local kernel; see MeshUnion/UnionOperand for
+        protection, supported solids, budgets and failure semantics. No source edit.
+        """
+        from waxworks.models.mesh_union import MeshUnion, UnionOperand
+
+        return MeshUnion(UnionOperand(left_label,self,corner_normals=left_corner_normals),
+            UnionOperand(right_label,other,corner_normals=right_corner_normals),
+            collision_policy=collision_policy,vertex_set_name=vertex_set_name)
+
+    def displaced(self, displacements_m, *, vertices=None, vertex_set_name=None,
+                  membership="add", budget=None) -> PolygonMesh:
+        """Return polygons moved by one finite XYZ metre vector per source ID.
+
+        Capture source, selector and indexed vectors; None selects all vertices.
+        Require zero vectors outside the selection. Preserve unselected points,
+        face cycles, indices and old sets. Optional destination captures the whole
+        selection, including zero-motion participants, with add/remove semantics.
+        Output containers are independent. MeshTopologyBudget bounds capture,
+        geometry, metadata and cooperative time. Invalid/nonfinite inputs, limits,
+        overflow or collapsed delivery triangles raise ValueError;
+        MeshTopologyStopped reports cancellation/deadline. Winding is unchanged;
+        folds, inversions or self-intersections are not automatically detected or
+        repaired. No files, rig binding, field evaluation, GPU or CSG is implied.
+        """
+        from waxworks.models.mesh_displacement import _displace
+
+        return _displace(self, displacements_m, vertices, vertex_set_name, membership, budget)
 
     def vertex_set_names(self) -> tuple[str, ...]:
         """Return validated names in sorted order without modifying the source."""
@@ -435,9 +569,11 @@ class _PolygonSnapshot:
         faces = [
             (face[0], *reversed(face[1:])) if reflected else face for face in self.faces
         ]
-        return PolygonMesh(
+        result = PolygonMesh(
             self.name, self.role, list(mesh.vertices), faces, dict(mesh.vertex_sets)
         )
+        _capture_polygon(result)
+        return result
 
 
 def _triangles(face):
@@ -486,8 +622,8 @@ def _capture_polygon(source, checkpoint=None, budget=None):
                 checkpoint()
             if i >= budget.max_faces:
                 raise ValueError("Polygon face capture budget exceeded")
-            if len(face) not in (3, 4):
-                raise ValueError("Only triangle/quad face records are supported")
+            if not 3 <= len(face) <= 256:
+                raise ValueError("Polygon faces require3..256corners")
             face = tuple(face[j] for j in range(len(face)))
             if any(
                 type(v) is not int or not 0 <= v < len(vertices) for v in face
@@ -499,6 +635,8 @@ def _capture_polygon(source, checkpoint=None, budget=None):
             seen.add(key)
             if len(triangles) + len(face) - 2 > budget.max_triangles:
                 raise ValueError("Polygon triangulation budget exceeded")
+            if len(face) > 4:
+                _qualify_ngon(face, vertices, checkpoint)
             faces.append(face)
             triangles.extend(_triangles(face))
     except (TypeError, IndexError, KeyError, OverflowError) as exc:
@@ -508,3 +646,47 @@ def _capture_polygon(source, checkpoint=None, budget=None):
         source.vertex_sets, len(vertices), budget.max_vertex_set_memberships, checkpoint
     )
     return _PolygonSnapshot(name, role, tuple(vertices), tuple(faces), sets)
+
+
+def _reject_ngons(snapshot, operation):
+    if any(len(face) > 4 for face in snapshot.faces):
+        raise ValueError(f"{operation} supports triangle/quad faces only; n-gons require explicit tessellation")
+
+
+def _qualify_ngon(face, vertices, checkpoint=None):
+    """Strict half-plane certificate in a translated/scaled local plane frame."""
+    import math
+
+    origin = vertices[face[0]]
+    points = [tuple(vertices[i][k]-origin[k] for k in range(3)) for i in face]
+    scale = max(math.hypot(*p) for p in points)
+    if not scale or not math.isfinite(scale):
+        raise ValueError("Degenerate n-gon extent")
+    guard = 128*math.ulp(max(abs(x) for i in face for x in vertices[i]))/scale
+    if guard > 1e-6:
+        raise ValueError("Insufficient precision for n-gon qualification")
+    points = [tuple(x/scale for x in p) for p in points]
+
+    def cross(a, b):
+        return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+
+    candidates = [cross(points[i], points[i+1]) for i in range(1,len(points)-1)]
+    normal = max(candidates,key=lambda p: math.hypot(*p))
+    length = math.hypot(*normal)
+    if length <= max(1e-12, guard):
+        raise ValueError("Degenerate n-gon plane")
+    normal = tuple(x/length for x in normal)
+    if any(abs(sum(a*b for a,b in zip(p,normal))) > max(1e-10,guard) for p in points):
+        raise ValueError("N-gon must be planar")
+    for i,a in enumerate(points):
+        if checkpoint:
+            checkpoint()
+        b=points[(i+1)%len(points)]
+        edge=tuple(b[k]-a[k] for k in range(3))
+        for j,p in enumerate(points):
+            if j in (i,(i+1)%len(points)):
+                continue
+            v=tuple(p[k]-a[k] for k in range(3))
+            side=sum(x*y for x,y in zip(cross(edge,v),normal))
+            if side <= max(1e-12,guard):
+                raise ValueError("N-gon must be simple and strictly convex")

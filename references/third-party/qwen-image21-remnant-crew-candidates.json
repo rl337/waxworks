@@ -1,0 +1,25 @@
+{
+  "id": "qwen-image21-remnant-crew-candidates",
+  "title": "Remnant fictional crew synthetic candidate masters v001",
+  "kind": "generated-character-design-images",
+  "version": "2026-12-21.2",
+  "description": "Eight candidate masters for seven fictional people: two newly generated Han Chinese protagonist states and six inherited crew images with unchanged bytes. Exact parent relations, prompts and qualified review. Creative design proposals, not anatomical evidence or approved cast.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "acquisition": "Existing local studio ComfyUI Qwen2.1 inference on NVIDIA GB10,25steps/image; no model download or real-person photo inputs. Generated output masters retained unchanged; editorial sheets separate.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Model under Qwen Research License; chosen present batch use private research/evaluation. Wider output rights unresolved; no blanket CC BY/commercial clearance. Original prompts/annotations CC BY4.0 and API graph/software MIT separately.",
+  "provenance_evidence": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Synthetic fictional candidates, not approved character canon or measured human anatomy.",
+    "Hero visually related; identical skeleton unmeasured, upper-arm deconditioning understated.",
+    "Full-body faces/extremities lack fine construction detail.",
+    "Equal pixel sheet presentation is not physical-height calibration.",
+    "Authority means archived bytes, not design approval or rights clearance."
+  ]
+}

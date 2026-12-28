@@ -437,3 +437,201 @@ Shape intent primitives
 
 .. autoclass:: waxworks.models.primitives.Cylinder
    :members:
+
+
+Captured binary union and corner shading
+----------------------------------------
+
+.. autoclass:: waxworks.models.corner_normal_mesh.CornerNormalMesh
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.UnionOperand
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.MeshUnion
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.MeshUnionBudget
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.MeshUnionResult
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.MeshUnionKernel
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.ManifoldUnionKernel
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.MeshUnionError
+   :members:
+
+.. autoclass:: waxworks.models.mesh_union.MeshUnionStopped
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.UnionMeshCommand
+   :members:
+
+
+Polygon caps and deferred tessellation
+------------------------------------------
+
+.. autoclass:: waxworks.models.cylinder_caps.CylinderCaps
+   :members:
+
+.. autoclass:: waxworks.models.cylinder_caps.CenterFanCaps
+   :members:
+
+.. autoclass:: waxworks.models.cylinder_caps.PolygonCaps
+   :members:
+
+.. autoclass:: waxworks.models.mesh_tessellation.BoundaryOnlyTessellation
+   :members:
+
+.. autoclass:: waxworks.models.mesh_tessellation.TessellationResult
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_primitives.TessellateMeshCommand
+   :members:
+
+
+Native triangle surface operations
+----------------------------------------
+
+.. autoclass:: waxworks.models.mesh_surface.SurfaceStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.SmoothStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.ScrapeStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.GrabStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.HookStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.CreaseStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.SurfaceKernel
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.PythonSurfaceKernel
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.SurfaceResult
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_surface.RefineMeshCommand
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_surface.SculptMeshCommand
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.DrawStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.FairingStroke
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_surface.CollapseMeshCommand
+   :members:
+
+
+.. autoclass:: waxworks.models.polygon_normals.PolygonNormals
+   :members:
+
+.. autoclass:: waxworks.models.polygon_normals.PolygonNormalKernel
+   :members:
+
+.. autoclass:: waxworks.models.polygon_normals.PythonPolygonNormalKernel
+   :members:
+
+.. autoclass:: waxworks.models.polygon_normals.PolygonNormalEvaluation
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_normals.MeshNormalsCommand
+   :members:
+
+
+
+.. autoclass:: waxworks.commands.mesh_surface.SplitMeshEdgesCommand
+   :members:
+
+Mesh comparison intentions
+--------------------------
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshAssessmentStatus
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshComparisonAssessment
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshComparisonGoal
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshComparisonIntent
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshComparisonMeasurement
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshEvidenceScope
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshIdentityEvidence
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshIdentityRequirement
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshMeasurementKind
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshObjectKind
+   :members:
+
+.. autoclass:: waxworks.models.mesh_comparison.MeshValidityEvidence
+   :members:
+
+Functional edit context
+-----------------------
+
+.. autoclass:: waxworks.models.mesh_edit_context.MeshEdit
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.BrushDab
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.SculptBrush
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.SmoothBrush
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.ScrapeBrush
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.BrushStrokePath
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.BrushStrokeResult
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.BrushStrokeFailed
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.SurfaceDistance
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.SurfaceNormalWeight
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.SmoothResponse
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.CreaseBrush
+   :members:

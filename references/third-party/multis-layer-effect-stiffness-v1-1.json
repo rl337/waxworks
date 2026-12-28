@@ -1,0 +1,24 @@
+{
+  "id": "multis-layer-effect-stiffness-v1-1",
+  "title": "MULTIS layer-effect-on-stiffness data and scripts 1.1",
+  "kind": "third-party-reference-dataset",
+  "version": "1.1-local-subset-2026-12-21",
+  "description": "Original data_and_scripts.zip, licence, acknowledgement and readme; aggregated layer/indentation data.",
+  "sources": [
+    "https://simtk.org/frs/?group_id=1032#pack_2344",
+    "https://simtk.org/frs/download_confirm.php/file/6637/data_and_scripts.zip?group_id=1032"
+  ],
+  "acquisition": "SimTK download confirmation followed by direct archive download; native file 6637. Packaged from verified existing local acquisition; originals retained, zero new Internet download.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Included license.txt states all items in the folder CC BY 4.0. Preserve funding/acknowledgements; no endorsement is implied. Included acknowledgements spell Erica E. Neumann.",
+  "provenance_evidence": [
+    "https://simtk.org/frs/?group_id=1032#pack_2344",
+    "https://simtk.org/frs/download_confirm.php/file/6637/data_and_scripts.zip?group_id=1032"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Only file 6637 is acquired; separate master-table downloads were login-blocked.",
+    "Original archive includes third-party analysis scripts; none is executed by packaging.",
+    "Headers do not establish physical units; indentation is not active contraction."
+  ]
+}

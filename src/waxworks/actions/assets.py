@@ -20,8 +20,11 @@ from waxworks.models.mesh_batch import (
 )
 from waxworks.models.mesh_modifiers import AffineMesh, MirroredMesh
 from waxworks.models.mesh_plane import MeshPlane
+from waxworks.models.mesh_surface import SurfaceKernel
 from waxworks.models.mesh_transform import MeshTransform
+from waxworks.models.mesh_union import MeshUnion, MeshUnionKernel
 from waxworks.models.polygon_mesh import LoopCutBudget, PolygonMesh
+from waxworks.models.polygon_normals import PolygonNormalKernel, PolygonNormals
 from waxworks.models.quad_sphere import QuadSphere, QuadSphereMesh
 from waxworks.models.sphere_layout import QuadSphereLayout
 from waxworks.models.subdivision_primitives import SubdivisionPrimitive
@@ -32,13 +35,160 @@ from waxworks.rendering.backends import WebGLBackend
 class AssetActions:
     """Compose real catalog, compilation, look, preview and export operations."""
 
-    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder, webgl: WebGLBackend, transforms: MeshBatchService, quad_sphere_layout: QuadSphereLayout, subdivision: SubdivisionKernel):
+    def __init__(self, catalog: AssetCatalog, packs: AssetPackBuilder, webgl: WebGLBackend, transforms: MeshBatchService, quad_sphere_layout: QuadSphereLayout, subdivision: SubdivisionKernel, union: MeshUnionKernel, surface: SurfaceKernel, polygon_normals: PolygonNormalKernel):
         self.webgl = webgl
         self.catalog = catalog
         self.packs = packs
         self.transforms = transforms
         self.quad_sphere_layout = quad_sphere_layout
         self.subdivision = subdivision
+        self.union = union
+        self.surface = surface
+        self.polygon_normals = polygon_normals
+
+    def edit_mesh(self, source: PolygonMesh):
+        """Capture a plain polygon mesh for immutable selection-based editing.
+
+        Return MeshEdit, all vertices initially selected, source/branches isolated.
+        Existing pure polygon operations perform eager transforms and named-set
+        updates; explicit materialize() returns fresh PolygonMesh containers.
+        Metres/Z-up, explicit evaluated pivots, canonical IDs and existing bounded
+        validation apply. ValueError rejects unsupported/richer/invalid input.
+        No files, selection globals, alternate executor or kernel lookup.
+        """
+        if type(source) is not PolygonMesh:
+            raise ValueError("Expected a plain PolygonMesh")
+        return source.edit()
+
+    def evaluate_normals(self, recipe: PolygonNormals, *, budget=None):
+        """Evaluate captured polygon normals through the injected qualified kernel.
+
+        Input is PolygonNormals in metres/Z-up with explicit smooth/flat flags
+        and authored sharp edges. Return PolygonNormalEvaluation: unchanged
+        canonical geometry/sets, explicit corner shading and polygon/fan lineage.
+        MeshTopologyBudget bounds capture-independent evaluation, delivery counts,
+        expanded memberships and cooperative seconds. Independently validate kernel
+        output preservation/normal/lineage contracts. ValueError rejects unsupported
+        or invalid results; MeshTopologyStopped reports atomic cancellation/deadline.
+        No files, geometry edits, automatic sharpness, default migration or GPU.
+        """
+        if type(recipe) is not PolygonNormals:
+            raise ValueError("Expected captured PolygonNormals")
+        return recipe.evaluate(kernel=self.polygon_normals, budget=budget)
+
+    def collapse_mesh(self, source, *, tolerance_m, max_collapses=512, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
+        """Condition short edges through the injected globally qualifying surface kernel.
+
+        Closed triangle PolygonMesh, positive metric tolerance and0..10000collapse
+        count. Return SurfaceResult with survivor/deletion/ancestry maps, retained
+        source coordinates, remapped sets and actual quality/solid diagnostics.
+        Protected VertexIndices survive; incident geometry may change. Optional
+        capture records surviving changed-face participants. Require installed
+        surface extra for NumPy static solid checks. ValueError rejects invalid,
+        unsupported or unqualified work; MeshTopologyStopped reports bounded
+        stops atomically. No field transport, global surface-distance or vendor
+        remeshing parity claim. No files or implicit downloads.
+        """
+        return self.surface.collapse(source,tolerance_m=tolerance_m,max_collapses=max_collapses,
+            protected_vertices=protected_vertices,vertex_set_name=vertex_set_name,
+            membership=membership,budget=budget)
+
+    def refine_mesh(self, source, *, target_edge_m, vertices=None, max_passes=8, vertex_set_name=None, membership="add", budget=None):
+        """Refine explicit closed triangle polygons through the injected surface kernel.
+
+        Positive target_edge_m, optional VertexIndices (both endpoints select an
+        edge; None means all, empty means none),0..8passes. Midpoints propagate
+        eligibility, not named membership; incident outside faces split to stay
+        conforming. Completion/length diagnostics distinguish eligible edges
+        from the whole mesh. Original coordinates and memberships stay exact.
+        MeshTopologyBudget bounds capture,
+        output and cooperative seconds. Return SurfaceResult with old IDs/sets,
+        explicit generated capture and parent-edge/face lineage. ValueError
+        rejects unsupported geometry/limits or unsatisfied target; stops raise
+        MeshTopologyStopped atomically. No files, collapse, normals or GPU claim.
+        """
+        return self.surface.refine(source,target_edge_m=target_edge_m,vertices=vertices,max_passes=max_passes,
+            vertex_set_name=vertex_set_name,membership=membership,budget=budget)
+
+    def split_mesh_edges(self, source, edges, *, vertex_set_name=None, membership="add", budget=None):
+        """Split explicit existing triangle-edge pairs once through the injected kernel.
+
+        source is a closed triangle PolygonMesh. edges is a bounded builtin
+        list/tuple of two distinct builtin vertex IDs per pair; reversed and
+        duplicate requests canonicalize. One shared midpoint is added per edge;
+        incident faces conform without extra points. Empty input is identity.
+        Return SurfaceResult with old coordinates/IDs/sets, explicit generated
+        membership and complete edge/face ancestry. Action checks the requested
+        midpoints, memberships and represented source surface independently.
+        MeshTopologyBudget covers counts, capture, kernel and validation time.
+        Invalid/unsupported inputs or kernel results raise ValueError; cooperative
+        stops raise MeshTopologyStopped atomically. No files, normals, reference
+        application or recursive/automatic refinement.
+        """
+        from waxworks.models.mesh_surface import _checked_edge_split
+        return _checked_edge_split(self.surface, source, edges, vertex_set_name, membership, budget)
+
+    def sculpt_mesh(self, source, stroke, *, vertex_set_name=None, membership="add", budget=None):
+        """Apply a typed native surface stroke through the injected surface kernel.
+
+        Closed triangle PolygonMesh, metric SurfaceStroke; return SurfaceResult.
+        Preserve IDs/topology/old sets, protect explicit IDs and optionally capture
+        participants. Connected support, total displacement and local-orientation
+        guards follow PythonSurfaceKernel; global intersections require separate
+        checks. Invalid/unsupported input raises ValueError; bounded stops raise
+        MeshTopologyStopped without source mutation. Normals are invalidated;
+        no implicit shading, vendor brush parity, files or automatic symmetry.
+        """
+        return self.surface.sculpt(source,stroke,vertex_set_name=vertex_set_name,
+            membership=membership,budget=budget)
+
+    def sculpt_stroke(self, source, path, *, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
+        """Execute an explicit sampled BrushStrokePath through the injected kernel.
+
+        source is a closed triangle PolygonMesh in evaluated XYZ metres. Each
+        dab recomputes its spatial footprint and optional local plane from current
+        geometry. protected_vertices is VertexIndices, default empty; optional
+        named capture uses existing add/remove rules. One MeshTopologyBudget
+        covers capture and every dab. Return BrushStrokeResult with a fresh final
+        mesh and per-dab receipts; input/earlier branches remain unchanged.
+        ValueError rejects malformed inputs, BrushStrokeFailed identifies a failed
+        dab, and MeshTopologyStopped propagates cancellation/deadline. No accepted
+        partial result, files, cursor interpolation, remeshing or vendor parity.
+        """
+        from waxworks.models.mesh_brush import BrushStrokePath
+        if type(path) is not BrushStrokePath:
+            raise ValueError("Expected BrushStrokePath")
+        return path.evaluate(source,self.surface,protected_vertices=protected_vertices,vertex_set_name=vertex_set_name,membership=membership,budget=budget)
+
+    def tessellate_mesh(self, recipe, *, budget=None):
+        """Evaluate captured boundary-only polygon delivery with source-face lineage.
+
+        BoundaryOnlyTessellation in metres/Z-up; return TessellationResult with
+        no generated vertices and preserved authored IDs/sets. MeshTopologyBudget
+        bounds complete output and cooperative time. Invalid input/limits raise
+        ValueError; MeshTopologyStopped reports cancellation/deadline atomically.
+        No files, renderer, GPU, source mutation or implicit subdivision.
+        """
+        from waxworks.models.mesh_tessellation import BoundaryOnlyTessellation
+
+        if type(recipe) is not BoundaryOnlyTessellation:
+            raise ValueError("Expected captured BoundaryOnlyTessellation")
+        return recipe.evaluate(budget=budget)
+
+    def union_meshes(self, recipe: MeshUnion, *, budget=None):
+        """Evaluate a captured binary union through the constructor-injected kernel.
+
+        Metres/Z-up, immutable operands, explicit set-name collisions and generated
+        capture. Return MeshUnionResult with canonical mesh, corner shading,
+        lineage and qualification diagnostics. MeshUnionBudget bounds counts and
+        native/validation work in a reaped local worker. MeshUnionError reports
+        invalid/unsupported/unqualified solids or missing csg dependency;
+        MeshUnionStopped reports cancellation/deadline, without a partial result.
+        No network, source mutation, CSG difference/intersection or implicit remesh.
+        """
+        if type(recipe) is not MeshUnion:
+            raise ValueError("Expected a captured MeshUnion")
+        return self.union.evaluate(recipe,budget=budget)
 
     def list(self) -> dict:
         """Return curated asset/scene IDs; no filesystem writes."""
@@ -189,6 +339,37 @@ class AssetActions:
         if type(source) is not PolygonMesh:
             raise ValueError("Expected an explicit PolygonMesh source")
         return source.bisected(plane, keep=keep, fill=fill, cap_mode=cap_mode, quad_mode=quad_mode, tolerance_m=tolerance_m, vertex_set_name=vertex_set_name, membership=membership, budget=budget)
+
+    def displace_mesh(self, source: PolygonMesh, displacements_m, *, vertices=None, vertex_set_name=None, membership="add", budget=None) -> PolygonMesh:
+        """Apply captured per-source-ID XYZ metre vectors to selected polygons.
+
+        One vector per source vertex; unselected vectors must be zero. Preserve
+        topology, IDs and old sets; optional destination captures selected IDs,
+        including zero-motion participants. MeshTopologyBudget bounds atomic
+        execution. ValueError rejects invalid vectors, limits or collapsed faces;
+        MeshTopologyStopped reports cancellation/deadline. Does not certify no
+        folds/inversions/self-intersections. No files, source mutation or GPU.
+        """
+        if type(source) is not PolygonMesh:
+            raise ValueError("Expected an explicit PolygonMesh source")
+        return source.displaced(displacements_m, vertices=vertices,
+            vertex_set_name=vertex_set_name, membership=membership, budget=budget)
+
+    def split_mesh_by_plane(self, source: PolygonMesh, plane: MeshPlane, *, quad_mode="planar", tolerance_m=1e-9, vertex_set_name=None, membership="add", budget=None) -> PolygonMesh:
+        """Allocate a conforming plane boundary while retaining both surface sides.
+
+        Closed explicit polygons in metres/Z-up; no cap or internal interface.
+        Old IDs/sets remain, intersections append without inherited memberships.
+        Optional affected capture and planar/piecewise interpretation follow
+        PolygonMesh.split_by_plane. MeshTopologyBudget bounds geometry/metadata
+        and cooperative time. ValueError rejects invalid/unsupported inputs;
+        MeshTopologyStopped reports cancellation/deadline. No source mutation,
+        files, CSG, renderer, GPU or implicit subdivision work occurs.
+        """
+        if type(source) is not PolygonMesh:
+            raise ValueError("Expected an explicit PolygonMesh source")
+        return source.split_by_plane(plane, quad_mode=quad_mode, tolerance_m=tolerance_m,
+            vertex_set_name=vertex_set_name, membership=membership, budget=budget)
 
     def symmetry_modifier(self, source: PolygonMesh, plane: MeshPlane | None = None, *, source_side="positive", tolerance_m=1e-9, vertex_set_name=None, membership="add", budget=None) -> MirroredMesh:
         """Build a captured mirror recipe without allocating reflected XYZ.

@@ -58,6 +58,23 @@ reference common components explicitly instead of duplicating them.
 
 ## Pass 0 — whole production review
 
+### Author through qualified intentions
+
+For multi-step object/system construction, let the main recipe read like the
+modeller's narration. Each intention identifies the feature or behaviour to form,
+named target/coordinate frame, reference-derived parameters, protected controls
+and the real operation that produces it. Keep dimensions and fitting data outside
+that sequence. Use existing functional mesh methods and injected actions first;
+introduce a shared operation only when a reusable geometric behaviour is proven.
+
+Retain the actual subordinate edits, input/output identities and support/validity
+receipts so a later mismatch can be traced to its first appearance. Compare with
+consistent inspection settings before compensating in a later intention. Isolate
+clipping or discretization failures in small fixtures; a meaningful verb must not
+hide a discontinuous field, inadequate topology or an unimplemented mechanism.
+See MESH-37 and the reference-led-visual-improvement workflow. Source-specific
+parameters, character specializations and construction guides stay private.
+
 Before a multi-object revision, inventory the actual shot across time. Include
 variants, background instances, detached parts, painted substitutes, effects
 and shared materials. Compare existing references, code and representative
@@ -530,7 +547,7 @@ surface/contour error and source annotation uncertainty separately. Different
 levels are approximations of the same cage, not independently refitted objects.
 
 
-For consecutive tutorial plane cuts (primitive-blockout criteria31–32), inspect the
+For consecutive tutorial plane cuts (primitive-blockout criteria31–35), inspect the
 settled operation on the correct selected object before changing geometry; later
 sphere cuts are separate from the jaw back cut. Reconstruct and pin the parent's
 canonical geometry as well as recipe/source hashes. Apply the cut to evaluated
@@ -548,3 +565,106 @@ Check whether old/new caps actually intersect before requiring shared corners;
 disjoint caps must preserve the old cap surface exactly. Fit plane height only,
 reserve the visible horizontal endpoint for validation, and keep later profile
 cuts separate. Record the estimated plane and annotation uncertainty explicitly.
+
+For tutorial profile bisects, identify the selected object and the settled single
+cut before a selection/view change. Record the source view basis explicitly:
+Bottom Orthographic uses +X screen-right and +Y screen-down, unlike side view.
+Freeze scale/placement and infer the plane from the visible line, with unfitted
+intersection endpoints as a bounded comparison. Complete clipped old cap sets
+and crease rims from incidence. Do not add an opposite/mirrored cut unless the
+lesson actually demonstrates it in the selected sequence.
+
+When the lesson cuts the sphere after the jaw, measure the sphere's own settled
+line. Nearby cuts need not be coplanar: never snap independent object surfaces
+or copy the jaw plane without source evidence. Check old-cap intersections on
+actual evaluated geometry, explicitly complete clipped memberships, and require
+exact preservation of disjoint old caps. Freeze the fit before endpoint tests;
+keep raster sampling precision distinct from source parameter accuracy.
+
+For a whole-course follow-along, inventory the actual selected course and retain
+per-lesson reviewed/implemented/verified/open states in the private production.
+Continue through authorized steps without repeated per-cut approval requests.
+Qualify missing generic tools separately; never label metadata discovery or a
+capability fixture as a completed lesson. Keep course characters separate from
+production actors. For Symmetrize, verify the corrected source direction and
+explicit logical/allocated boundaries. Bilateral-purpose set completion is an
+explicit authored recipe operation, never automatic mirror inheritance.
+
+### Reusable humanoid knowledge
+
+For the native binary CSG union, use captured UnionOperands and MeshUnion through
+AssetActions.union_meshes. The user's direct request and native-union ADR resolve
+the previous Efficio-only ownership for this operation. Preserve names when
+unambiguous; collisions require an explicit namespace decision. Preserve actual
+corner-normal shading with CornerNormalMesh, never by silently unwrapping a plain
+Mesh. Generated intersection IDs join a group only under an explicit capture.
+Keep source-face partitions, qualified surface geometry, sampled normal-field
+error and economical cleanup as separate claims. Do not call the result a sparse
+cage, remeshed surface or rig. Missing dependencies and unsupported fields fail
+explicitly; no network/download belongs in evaluation or offline validation.
+
+When an evaluated cut surface lacks a qualified quad strip, do not infer quads
+from delivery triangles or broaden loop_cut silently. Use the explicit retained
+surface plane split when its geometry matches the shaping intent; label the
+different topology. For a sparse-cage edit propagated through a dense surface,
+author correspondence explicitly and submit captured metric vectors through
+displace_mesh. Preserve a failed material-point comparison separately from
+regional geometric surface evidence; geometric agreement does not qualify UV,
+paint or rig binding transport. Keep source pivot estimates and sampled bounds
+explicit. See MESH-28–29 and the retained-support-boundary ADR.
+
+When studying or building a humanoid, maintain the humanoid-building guide in the private production repository,
+alongside its evidence. For the course study, resolve
+`ProjectActions.source("stylized-character-workflow", "notes/humanoid-building.md")`.
+Do not copy this private guide into the main repository or public site.
+Explain shape intent, coordinate and index domains, named-region lineage,
+continuity and deformation purposes in Waxworks terminology. Put source-editor
+commands/shortcuts in attributed course reference notes. Update known capability
+limits and actual examples as stages pass; do not present planned sculpting,
+anatomy, rigging or retopology as implemented. Keep the guide useful to future
+agents independently of the particular course or character.
+
+
+For MESH-35 normal work, retain authored polygon/corner ownership until normal
+calculation. Choose explicit smooth/flat faces and shading sharp-edge fans;
+subdivision creases and geometric crease brushes are separate. Capture a deferred
+policy and evaluate via the injected shared action with bounded outputs. Preserve
+canonical IDs/sets and report delivery correspondence. Test finite subdivided
+polygons without relabeling an evaluated CSG/sculpt surface as a sparse cage.
+Keep legacy defaults stable; tutorial display-state agreement needs visual evidence.
+
+
+For MESH-38 sampled sculpt intentions, freeze explicit typed dabs, protection and
+budgets before running a head trial. Qualify tilted/uneven planar, angular-support,
+ordering and later-failure fixtures first. Recompute support and local Scrape plane
+on each dab's current mesh; retain receipts and independent final static/visual
+checks. Protection stops movement but not plane sampling. Keep native smoothing,
+centroid sampling and fixed topology distinct from source brush parity. If inherited
+elements block the trial, diagnose topology rather than weakening the guard.
+
+
+For scheduled Laplacian Smooth, select SmoothResponse explicitly; do not retune or
+replace legacy Jacobi silently. Use one spatial dab without normal filtering and
+record the automatic strength schedule, current-position influence, participant
+union and any cap/guard intervention. Qualify both measured response and form.
+Preserve cold measurement anomalies and actual reference context; a warm numeric
+match does not qualify historical brushes or whole-head acceptance. Keep frozen
+endpoint contact experiments separate and never infer swept-path safety.
+
+
+For an ascending groove or similar feature, define its extent, banks, depth
+direction and endpoint fades before brushing. CreaseBrush uses an explicit native
+surface-attached centre and outward normal; keep source landmarks distinct from
+that attachment. Test the full overlapping path and pass count on small regular
+and uneven rounded surfaces, including nonzero pinch forwarding. Measure actual
+width/depth rather than equating brush radius with FWHM or treating overlap
+predictions as achieved shape. Keep broad mass shaping separate from valley
+formation; a final Crease pass cannot replace missing earlier Elastic Hook work.
+
+
+For an observed custom Hook, inspect the actual brush type/settings instead of
+inferring an elastic model from its name. HookStroke performs one explicit
+incremental falloff update; callers own centre integration, current-state order
+and symmetry. Keep source custom curve data private with attribution. Qualify
+neutral/contraction/expansion, zero drag, sampling convergence and safeguard
+receipts before a head replay. Numeric agreement does not recover a cursor path.

@@ -1,0 +1,21 @@
+{
+  "id": "usc-activision-digital-ira-locators",
+  "title": "USC ICT / Activision / Oleg Alexander et al. \u2014 head reference locators",
+  "kind": "third-party-reference-metadata",
+  "version": "2026-12-21.1",
+  "description": "Individually credited head-contour references and acquisition observations; locators only, no source media.",
+  "sources": [
+    "https://vgl.ict.usc.edu/Research/DigitalIra/"
+  ],
+  "acquisition": "Bounded direct HTTPS individual-file acquisition for local inspection; only original observations and exact locators archived.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "research poster; no open redistribution licence established",
+  "provenance_evidence": [
+    "https://vgl.ict.usc.edu/Research/DigitalIra/"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Uncalibrated camera/pose; not source-person metric or tissue fit.",
+    "Distinct source rights and acquisition group retained."
+  ]
+}

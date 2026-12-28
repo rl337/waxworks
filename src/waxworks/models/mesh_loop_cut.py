@@ -151,6 +151,8 @@ def _loop_cut(source, seed_edge, fraction, name, membership, budget):
     if not _finite_number(fraction) or not 0 < fraction < 1:
         raise ValueError("Loop fraction must be finite and strictly between 0 and 1")
     snapshot = _capture_polygon(source, checkpoint, budget)
+    from waxworks.models.polygon_mesh import _reject_ngons
+    _reject_ngons(snapshot, "Loop cut")
     if max(seed) >= len(snapshot.vertices):
         raise ValueError("Seed edge index out of range")
     edges = _incidence(snapshot, checkpoint)

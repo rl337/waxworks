@@ -1,0 +1,25 @@
+{
+  "id": "qwen-image21-remnant-protagonist-face-candidates",
+  "title": "Remnant fresh protagonist facial candidates v003",
+  "kind": "generated-character-design-images",
+  "version": "2026-12-21.1",
+  "description": "Three fresh text-only portrait alternatives and two diagnostic C-derived body trials after the user rejected v002. No previous face conditioning, no approved matched body states.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1",
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "acquisition": "Existing local studio Qwen2.1 inference,25steps/image; three text-only portraits and two generated-portrait-parent body trials. No models downloaded or real-person photos uploaded.",
+  "acquisition_date": "2026-12-21",
+  "license_observation": "Model under Qwen Research License; current use private research/evaluation. Wider output rights unresolved; annotations/prompts CC BY4.0 and graphs/software MIT separately, not blanket pixel licence.",
+  "provenance_evidence": [
+    "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Han Chinese male identity user-specified; no image classification or population anatomy claim.",
+    "A/B/C user selection open. Previous v002 depiction rejected by user.",
+    "C body trials have unreconciled relative head/limb presentation; diagnostic only.",
+    "Portrait skin/hair finish more photographic than final house style.",
+    "Source integrity is not creative, anatomical, rigging or rights approval."
+  ]
+}
