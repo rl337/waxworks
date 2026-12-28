@@ -1,0 +1,949 @@
+{
+  "seed": 1997,
+  "units": "metres",
+  "up": "Z",
+  "objects": [
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": 1.6759580820279476,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_50",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.1898168449181434,
+        0.9902484490672044,
+        0.43436200382012674
+      ],
+      "original_position_m": [
+        -1.55,
+        0.35,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -1.6621548321201,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_53",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.4856319033260164,
+        0.9817070889633881,
+        0.4340784546248162
+      ],
+      "original_position_m": [
+        -0.98,
+        0.35,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -1.7521300024246655,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_55",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.7351369620613721,
+        0.9603633623240583,
+        0.43395532052452623
+      ],
+      "original_position_m": [
+        -0.41,
+        0.35,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": 1.0597118855642433,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_57",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.8105386641033614,
+        0.9102932314199061,
+        0.43398209907316687
+      ],
+      "original_position_m": [
+        0.16,
+        0.35,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -0.6877520673546176,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_58",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.8653203036830397,
+        0.8828939543799319,
+        0.43601597273029347
+      ],
+      "original_position_m": [
+        0.73,
+        0.35,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -1.0686665049137574,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_60",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.9991752437771345,
+        1.039726482231499,
+        0.435127895940813
+      ],
+      "original_position_m": [
+        1.3,
+        0.35,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": 0.9016382281197943,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_62",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.0818282386804463,
+        0.9785782813074927,
+        0.43419516215265863
+      ],
+      "original_position_m": [
+        -1.55,
+        0.97,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -1.6996695849775765,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_64",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.2877504158076398,
+        0.9565682915022521,
+        0.43418880362721796
+      ],
+      "original_position_m": [
+        -0.98,
+        0.97,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -2.7951153040168695,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_65",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.1326804419810625,
+        0.8773955362749534,
+        0.43581957117039094
+      ],
+      "original_position_m": [
+        -0.41,
+        0.97,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": 2.3308299197946747,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_67",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.8320687459049145,
+        0.9801140639525433,
+        0.43403880699069286
+      ],
+      "original_position_m": [
+        0.16,
+        0.97,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": 1.503044133239194,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_69",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.6017915971156429,
+        1.034751298587353,
+        0.4346835820764028
+      ],
+      "original_position_m": [
+        0.73,
+        0.97,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -2.065240545996459,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_70",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.633957612876158,
+        0.9724505915576412,
+        0.43363893828692457
+      ],
+      "original_position_m": [
+        1.3,
+        0.97,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -2.941598658281415,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_72",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.7538918251498572,
+        1.0514530511952815,
+        0.4353683024397712
+      ],
+      "original_position_m": [
+        -1.55,
+        1.59,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -0.6296072847725571,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_74",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.708591464673488,
+        1.0347032601248356,
+        0.43493505874615057
+      ],
+      "original_position_m": [
+        -0.98,
+        1.59,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -2.5018127096862655,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_76",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.43260513573363,
+        1.0170440911665528,
+        0.4336977700941942
+      ],
+      "original_position_m": [
+        -0.41,
+        1.59,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": 2.337650817540929,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_77",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -1.6847755650039655,
+        0.8775433734373143,
+        0.4352051498377722
+      ],
+      "original_position_m": [
+        0.16,
+        1.59,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -1.680665701384997,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_79",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.5285922164584953,
+        0.9257799667960288,
+        0.4344357080186438
+      ],
+      "original_position_m": [
+        0.73,
+        1.59,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "bench_plank",
+      "label_rotation_rad": -1.0872028757558243,
+      "instrument_group": "dinging_bottles",
+      "source_id": "glass_81",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        -0.9645242973229337,
+        0.9240529754602725,
+        0.4346537835074005
+      ],
+      "original_position_m": [
+        1.3,
+        1.59,
+        0.12
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "tin_block_1",
+      "label_rotation_rad": -1.5094947404272612,
+      "instrument_group": "percussion_tins",
+      "source_id": "tin_low",
+      "preset": "tin_open_73_110",
+      "asset_id": "waxworks.tin_open_73_110",
+      "parameters": {
+        "diameter_m": 0.073,
+        "height_m": 0.11,
+        "wall_m": 0.0002
+      },
+      "position_m": [
+        1.3011105695998886,
+        1.8374301299297318,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        -0.9,
+        2.65,
+        0.1
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": null,
+      "label_asset": null
+    },
+    {
+      "support_id": "tin_block_0",
+      "label_rotation_rad": -2.7818535787940513,
+      "instrument_group": "percussion_tins",
+      "source_id": "tin_back",
+      "preset": "can_standard_330",
+      "asset_id": "waxworks.can_standard_330",
+      "parameters": {
+        "diameter_m": 0.066,
+        "height_m": 0.1152,
+        "wall_m": 0.0002
+      },
+      "position_m": [
+        0.8076341577766613,
+        1.9276915638684677,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        -0.30000000000000004,
+        2.65,
+        0.1
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": null,
+      "label_asset": null
+    },
+    {
+      "support_id": "tin_block_1",
+      "label_rotation_rad": 0.6828736333894638,
+      "instrument_group": "percussion_tins",
+      "source_id": "tin_tick",
+      "preset": "can_slim_250",
+      "asset_id": "waxworks.can_slim_250",
+      "parameters": {
+        "diameter_m": 0.0534,
+        "height_m": 0.134,
+        "wall_m": 0.0002
+      },
+      "position_m": [
+        1.152936474134614,
+        1.9207869216843925,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        0.29999999999999993,
+        2.65,
+        0.1
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": null,
+      "label_asset": null
+    },
+    {
+      "support_id": "tin_block_2",
+      "label_rotation_rad": -2.8540153613905455,
+      "instrument_group": "percussion_tins",
+      "source_id": "tin_answer",
+      "preset": "tin_open_73_110",
+      "asset_id": "waxworks.tin_open_73_110",
+      "parameters": {
+        "diameter_m": 0.073,
+        "height_m": 0.11,
+        "wall_m": 0.0002
+      },
+      "position_m": [
+        1.5740944412679143,
+        1.918795015471395,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        0.8999999999999998,
+        2.65,
+        0.1
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": null,
+      "label_asset": null
+    },
+    {
+      "support_id": "wind_block_0",
+      "label_rotation_rad": 1.3026077632344109,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_50",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        0.5825534842876244,
+        -0.15439530278601793,
+        0.39087500000000003
+      ],
+      "original_position_m": [
+        -1.4,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "wind_block_1",
+      "label_rotation_rad": -1.9166579342369672,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_53",
+      "preset": "bottle_bordeaux_750",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        0.9337076408789807,
+        -0.22059337508573773,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        -0.9999999999999999,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": null
+    },
+    {
+      "support_id": "wind_block_1",
+      "label_rotation_rad": 1.9161898547484082,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_57",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        1.034400548856843,
+        -0.20444383798421994,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        -0.5999999999999999,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": null
+    },
+    {
+      "support_id": "wind_block_1",
+      "label_rotation_rad": -1.8262614508566761,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_58",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        1.10007461128506,
+        -0.2694662864090752,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        -0.19999999999999973,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "wind_block_2",
+      "label_rotation_rad": -1.6746374422317578,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_60",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        1.6482750175914092,
+        -0.1646105818688611,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        0.20000000000000018,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    },
+    {
+      "support_id": "wind_block_2",
+      "label_rotation_rad": 1.0178147076695572,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_62",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        1.420908320958835,
+        -0.10323056403841463,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        0.6000000000000001,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "brown",
+      "label_asset": "subtidal-amber-ale.svg"
+    },
+    {
+      "support_id": "wind_block_2",
+      "label_rotation_rad": -2.4346376784414043,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_65",
+      "preset": "bottle_swing_500",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        1.4550472334911346,
+        -0.18378016475289416,
+        0.19367500000000004
+      ],
+      "original_position_m": [
+        1.0000000000000004,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "green",
+      "label_asset": null
+    },
+    {
+      "support_id": "wind_block_3",
+      "label_rotation_rad": -1.315977235710222,
+      "instrument_group": "droning_bottles",
+      "source_id": "wind_64",
+      "preset": "bottle_longneck_330",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "position_m": [
+        1.8746518215542243,
+        -0.2058832580547361,
+        0.39087500000000003
+      ],
+      "original_position_m": [
+        1.4000000000000004,
+        -0.1,
+        0.5
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "glass_variant": "clear",
+      "label_asset": "lantern-lager.svg"
+    }
+  ],
+  "camera_keys": [
+    {
+      "section": "beach",
+      "eye_m": [
+        0,
+        -5,
+        0.3
+      ],
+      "target_m": [
+        0,
+        -9,
+        0.2
+      ]
+    },
+    {
+      "section": "reveal",
+      "eye_m": [
+        0,
+        3,
+        1.1
+      ],
+      "target_m": [
+        0,
+        -3,
+        0.4
+      ]
+    },
+    {
+      "section": "ceiling",
+      "eye_m": [
+        0,
+        3,
+        1.1
+      ],
+      "target_m": [
+        0,
+        1.8,
+        2.6
+      ]
+    }
+  ],
+  "status": "blockout; no animation, foley or collision acceptance"
+}

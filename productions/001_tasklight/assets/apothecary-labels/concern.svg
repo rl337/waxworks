@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="96mm" viewBox="0 0 600 720" role="img" aria-labelledby="title desc">
+<title id="title">Concern — apothecary label</title>
+<desc id="desc">Clean cream paper label with crisp double border and editable serif lettering. Original concept by Richard Lee. CC BY 4.0.</desc>
+<rect width="600" height="720" rx="12" fill="#faf6e9"/>
+<g id="double-border" fill="none" stroke="#202020">
+<rect x="26" y="26" width="548" height="668" rx="8" stroke-width="4"/>
+<rect x="37" y="37" width="526" height="646" rx="4" stroke-width="1.5"/>
+</g><g id="lettering" fill="#202020" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold">
+<text x="300" y="218" font-size="126" font-weight="700" textLength="470" lengthAdjust="spacingAndGlyphs">Concern</text>
+<text x="300" y="275" font-size="37" font-weight="700" textLength="220" lengthAdjust="spacingAndGlyphs">REMEDY for</text>
+<text x="300" y="332" font-size="40" font-weight="700" textLength="480" lengthAdjust="spacingAndGlyphs">Observing Anything at All</text>
+<text x="300" y="407" font-size="34" font-weight="700" textLength="470" lengthAdjust="spacingAndGlyphs">Relieves Perpetual Worry and</text>
+<text x="300" y="453" font-size="36" font-weight="700" textLength="440" lengthAdjust="spacingAndGlyphs">Nervous Hand-Wringing.</text>
+<text x="300" y="500" font-size="35" font-weight="700" textLength="440" lengthAdjust="spacingAndGlyphs">An Instant Cure for quper</text>
+<text x="300" y="546" font-size="36" font-weight="700" textLength="340" lengthAdjust="spacingAndGlyphs">Ignoring Problems.</text>
+<text x="300" y="645" font-size="23" font-weight="400" textLength="450" lengthAdjust="spacingAndGlyphs">Take As Soon as You Start Paying Attention.</text>
+</g><g id="rules" fill="none" stroke="#202020" stroke-width="1.5"><path d="M66 360H534"/><path d="M66 603H534"/></g></svg>

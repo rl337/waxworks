@@ -1,0 +1,43 @@
+{
+  "status": "provisional; retime to Submediant score",
+  "fps": 24,
+  "sample_rate_hz": 48000,
+  "duration_seconds": 300,
+  "sections": [
+    {
+      "id": "beach",
+      "start_seconds": 0,
+      "end_seconds": 55
+    },
+    {
+      "id": "reveal",
+      "start_seconds": 55,
+      "end_seconds": 100
+    },
+    {
+      "id": "first_drips",
+      "start_seconds": 100,
+      "end_seconds": 155
+    },
+    {
+      "id": "ceiling_build",
+      "start_seconds": 155,
+      "end_seconds": 205
+    },
+    {
+      "id": "climax",
+      "start_seconds": 205,
+      "end_seconds": 250
+    },
+    {
+      "id": "decay",
+      "start_seconds": 250,
+      "end_seconds": 292
+    },
+    {
+      "id": "silence",
+      "start_seconds": 292,
+      "end_seconds": 300
+    }
+  ]
+}

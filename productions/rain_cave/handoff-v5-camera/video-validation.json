@@ -1,0 +1,30 @@
+{
+  "status": "decode_passed",
+  "videoPayloadSha256": "SHA256=f7524defbdf2d16ce38866d16bf36c03542e972cce901e7ca98dafa091f6d08c",
+  "picturesUnchanged": true,
+  "command": [
+    "/Users/richard/dev/submediant/.venv/lib/python3.13/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+    "-nostdin",
+    "-n",
+    "-i",
+    "/Users/richard/dev/waxworks/build/renders/rain-cave-overnight-20261212-234504-f36cc087/combined-normal/rain-cave.mp4",
+    "-i",
+    "/Users/richard/dev/submediant/build/music/cave-of-small-hours/v5-riverbed-camera-03/master.wav",
+    "-map",
+    "0:v:0",
+    "-map",
+    "1:a:0",
+    "-c:v",
+    "copy",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "320k",
+    "-t",
+    "216",
+    "-movflags",
+    "+faststart",
+    "/Users/richard/dev/submediant/build/music/cave-of-small-hours/v5-riverbed-camera-03/riverbed-camera-mix.mp4"
+  ],
+  "audio": "AAC 320kbps preview; PCM master is authoritative"
+}

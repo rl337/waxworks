@@ -1,0 +1,175 @@
+{
+  "owner": "Richard / Submediant local composition",
+  "purpose": "Camera-following open-riverbed spatial remix of accepted film",
+  "createdUtc": "2026-12-13T15:02:25.067766+00:00",
+  "command": ".venv/bin/python local-music/songs/cave-of-small-hours/spatial_remix.py",
+  "status": "complete",
+  "retention": "Retain synchronized film/audio edition and camera/source provenance",
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pyiv": "1.1.1"
+  },
+  "parent": "/Users/richard/dev/submediant/build/music/cave-of-small-hours/v4",
+  "files": {
+    "spatial-mix.json": {
+      "sha256": "c09d517ac633ac0331cf3661768b50a6380b923bc2c4e96b06b2db05d2d26760",
+      "bytes": 7195
+    },
+    "master.wav": {
+      "sha256": "b4882b02297706d29feda68fcb08afc7794f2a7e8e081b260e95e1dbf243f770",
+      "bytes": 62208068
+    },
+    "audit_spatial_film.py": {
+      "sha256": "43b9f07aa7872df31b5542b070c742a6eb70ce25767a9bb74e02f996860098a9",
+      "bytes": 3700
+    },
+    "wind.wav": {
+      "sha256": "36be4879b9ca695b671e026707af5a8e384f2a5b8b88635117a26dd3d442d116",
+      "bytes": 62208068
+    },
+    "spatial-controls.npz": {
+      "sha256": "b24aeee6639f326009b350322ad0a5e08b9a7391ca55a3d4be42ce02de3ef5b4",
+      "bytes": 6748398
+    },
+    "video-validation.json": {
+      "sha256": "583fb978ab0a1fcce6b6f53c61be942a9bfc39fd3afc0479739e93c5bcd380f5",
+      "bytes": 928
+    },
+    "spatial_remix.py": {
+      "sha256": "234c0a59d59dd1bdeff3abb349964f8bb975069b972e51877086a30b06a6659e",
+      "bytes": 22807
+    },
+    "film-alignment-validation.json": {
+      "sha256": "6372ca2c7f15ef5a5042a26421c0c2daf80aaadb6114ca393c110784795a32be",
+      "bytes": 1602
+    },
+    "video-mux.log": {
+      "sha256": "2e79b75860863ddb27d71fb35b732aa903d9852471d3b6d0f301b057e25b9052",
+      "bytes": 4393
+    },
+    "glass.wav": {
+      "sha256": "d0243fa014a9bfd41beab8b0e2c31c7b0bb868861a7818f70f63533dfb141a4d",
+      "bytes": 62208068
+    },
+    "riverbed-camera-mix.mp4": {
+      "sha256": "98c2a7c69a2125f709da4c68e2d896743ac546faf58611bf83b0d6e9e8cf0de0",
+      "bytes": 26609125
+    },
+    "tins.wav": {
+      "sha256": "4b098f7f103fae20d7d325e0a074e12a4afe9732bc3f0674efffccd0885a25a2",
+      "bytes": 62208068
+    },
+    "README.md": {
+      "sha256": "97e7765b25ae59f34211eb4ce29b2081071b85dba1828df253f43310b7153fad",
+      "bytes": 1768
+    },
+    "spatial-video-framecrc.txt": {
+      "sha256": "b07a00712113727f55921f2ec63e14771fda73e9f77868822c33acd0f5b30366",
+      "bytes": 336961
+    },
+    "animation-timeline.json": {
+      "sha256": "d8b3822d26fddd2fd529cf29365266995aa0743505e31e6f0030ff03d3c86083",
+      "bytes": 5641747
+    },
+    "renderer-ledger.json": {
+      "sha256": "2f962b50be4a7a6d0b46930c3fa0af11b21944232fdd533717b07f7a3e00d507",
+      "bytes": 2067200
+    },
+    "rain.wav": {
+      "sha256": "5036d0fd5f773fc2a7ff4b4d50d6005b8b4377440e9254011b4bef039a70e30a",
+      "bytes": 62208068
+    },
+    "outdoor_reflections.wav": {
+      "sha256": "bfff2f59236626070544dd110fde34a776517e67e10667dd8453994149b2ffac",
+      "bytes": 62208068
+    },
+    "audio-validation.json": {
+      "sha256": "e92b3d6bc5da579372ea128e6355581080dc96305aaac18c8929ab71e10d9824",
+      "bytes": 1364
+    },
+    "composition.json": {
+      "sha256": "e5606cee471dc09cce3965ca0baecca3e6f6b307f092f90b568e2a7852a59ae8",
+      "bytes": 2192502
+    },
+    "original-video-framecrc.txt": {
+      "sha256": "b07a00712113727f55921f2ec63e14771fda73e9f77868822c33acd0f5b30366",
+      "bytes": 336961
+    },
+    "listen.wav": {
+      "sha256": "8cae34547bdf0e7acde5dbdb04e7216af149eab9cfd2050cf9d3c9ceab067ae9",
+      "bytes": 41472044
+    },
+    "waxworks-scene.json": {
+      "sha256": "37405f3f3f42131969eb843fcbfa1ba26562f54e54067276acfd548482bb4b73",
+      "bytes": 11777
+    },
+    "movie-decode.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "inputs/parent-composition.json": {
+      "sha256": "e5606cee471dc09cce3965ca0baecca3e6f6b307f092f90b568e2a7852a59ae8",
+      "bytes": 2192502
+    },
+    "inputs/waxworks-scene-sampler.py": {
+      "sha256": "8d14764f62e5a681ab3bf094edb5bd4b4954f898ba620a3ea7c7fab57ffc2f05",
+      "bytes": 4485
+    },
+    "inputs/drip-cues.json": {
+      "sha256": "8b41ad2803abc2e99dcdbb7e8329ce639e30ff80dee0189449f65b7826ac32d1",
+      "bytes": 1984368
+    },
+    "inputs/camera.json": {
+      "sha256": "c25c4e1d9fa95b6d9cc1b6c1c2e20af8cea8eac5247cef3df934301075451b6b",
+      "bytes": 960860
+    },
+    "inputs/accepted-scene.json": {
+      "sha256": "af00e46c7551d8d009737be517c2b2fb8a1d15babeba56250fc3fddc337d97be",
+      "bytes": 1146
+    },
+    "inputs/instrument-groups.json": {
+      "sha256": "5460cbf2ff35efd6affc3b77e12b6a45037ab591263db275f8817b96f44cdf25",
+      "bytes": 26804
+    },
+    "inputs/verified-film-inputs.json": {
+      "sha256": "74da0ace1640c276abcec32d316801f1dc32b0569e9f83fd9483837fdcacfa72",
+      "bytes": 8879
+    },
+    "inputs/layout.json": {
+      "sha256": "0356651d9c805c6039d695e87464c33b9b0c98e7e683b220fc48ecdc8a81136a",
+      "bytes": 21591
+    },
+    "inputs/parent-run.json": {
+      "sha256": "e8a783985e1c707c2ecc750fd940039f3836752f1b333fdbcb28bbc5ed5d6e5e",
+      "bytes": 4079
+    },
+    "inputs/review.json": {
+      "sha256": "aa9746f94c9d87b5ad45f2c7f8cbb6192fc773f540147f9f79f698efe432e961",
+      "bytes": 2181
+    },
+    "inputs/parent-ground_rain.py": {
+      "sha256": "348b433a0bcd4839ad846776fc88b2c227a7b437962fc64e8309a9271e2cbe59",
+      "bytes": 4195
+    },
+    "inputs/parent-animation-timeline.json": {
+      "sha256": "fbf3e1a9d98cfa6e89bf8f4959bcc3985c2a62d411b9e862f36bd723dfe3df2f",
+      "bytes": 5546564
+    },
+    "inputs/accepted-render-manifest.json": {
+      "sha256": "0334e596a824a13fe10168e42a930fa7bb204ad88bdf3195776744daf3cba9e6",
+      "bytes": 5337
+    },
+    "inputs/parent-source.zip": {
+      "sha256": "2af6935a71e0d4437746d7967ccaaca5c471971d36338da083ec6f7374778ebf",
+      "bytes": 29292
+    },
+    "inputs/__pycache__/parent-ground_rain.cpython-313.pyc": {
+      "sha256": "0bdc92c1757d4d41911cae479e0a10dbc2c827ede7e7016aeac77f406f089fd7",
+      "bytes": 8088
+    }
+  },
+  "additionalValidationCommand": ".venv/bin/python local-music/songs/cave-of-small-hours/audit_spatial_film.py",
+  "metadataReview": "Final review corrected inherited cave-tail clock description to outdoor134ms taps and renamed timeline rain send. No audio/video samples changed."
+}

@@ -1,0 +1,577 @@
+{
+  "scene_id": "waxworks.cave_small_hours",
+  "label": "Cave of Small Hours",
+  "summary": "Accepted riverbed object positions; historical scene ID retained for source identity.",
+  "placements": [
+    {
+      "placement_id": "glass_50",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.1898168449181434,
+        0.9902484490672044,
+        0.43436200382012674
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_53",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.4856319033260164,
+        0.9817070889633881,
+        0.4340784546248162
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_55",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.7351369620613721,
+        0.9603633623240583,
+        0.43395532052452623
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_57",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.8105386641033614,
+        0.9102932314199061,
+        0.43398209907316687
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_58",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.8653203036830397,
+        0.8828939543799319,
+        0.43601597273029347
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_60",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.9991752437771345,
+        1.039726482231499,
+        0.435127895940813
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_62",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.0818282386804463,
+        0.9785782813074927,
+        0.43419516215265863
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_64",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.2877504158076398,
+        0.9565682915022521,
+        0.43418880362721796
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_65",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.1326804419810625,
+        0.8773955362749534,
+        0.43581957117039094
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_67",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.8320687459049145,
+        0.9801140639525433,
+        0.43403880699069286
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_69",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.6017915971156429,
+        1.034751298587353,
+        0.4346835820764028
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_70",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.633957612876158,
+        0.9724505915576412,
+        0.43363893828692457
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_72",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.7538918251498572,
+        1.0514530511952815,
+        0.4353683024397712
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_74",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.708591464673488,
+        1.0347032601248356,
+        0.43493505874615057
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_76",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.43260513573363,
+        1.0170440911665528,
+        0.4336977700941942
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_77",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -1.6847755650039655,
+        0.8775433734373143,
+        0.4352051498377722
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_79",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.5285922164584953,
+        0.9257799667960288,
+        0.4344357080186438
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "glass_81",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        -0.9645242973229337,
+        0.9240529754602725,
+        0.4346537835074005
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "tin_low",
+      "asset_id": "waxworks.tin_open_73_110",
+      "parameters": {
+        "diameter_m": 0.073,
+        "height_m": 0.11,
+        "wall_m": 0.0002
+      },
+      "location_m": [
+        1.3011105695998886,
+        1.8374301299297318,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "tin_back",
+      "asset_id": "waxworks.can_standard_330",
+      "parameters": {
+        "diameter_m": 0.066,
+        "height_m": 0.1152,
+        "wall_m": 0.0002
+      },
+      "location_m": [
+        0.8076341577766613,
+        1.9276915638684677,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "tin_tick",
+      "asset_id": "waxworks.can_slim_250",
+      "parameters": {
+        "diameter_m": 0.0534,
+        "height_m": 0.134,
+        "wall_m": 0.0002
+      },
+      "location_m": [
+        1.152936474134614,
+        1.9207869216843925,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "tin_answer",
+      "asset_id": "waxworks.tin_open_73_110",
+      "parameters": {
+        "diameter_m": 0.073,
+        "height_m": 0.11,
+        "wall_m": 0.0002
+      },
+      "location_m": [
+        1.5740944412679143,
+        1.918795015471395,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_50",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        0.5825534842876244,
+        -0.15439530278601793,
+        0.39087500000000003
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_53",
+      "asset_id": "waxworks.bottle_bordeaux_750",
+      "parameters": {
+        "diameter_m": 0.076,
+        "height_m": 0.3,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        0.9337076408789807,
+        -0.22059337508573773,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_57",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        1.034400548856843,
+        -0.20444383798421994,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_58",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        1.10007461128506,
+        -0.2694662864090752,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_60",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        1.6482750175914092,
+        -0.1646105818688611,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_62",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        1.420908320958835,
+        -0.10323056403841463,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_65",
+      "asset_id": "waxworks.bottle_swing_500",
+      "parameters": {
+        "diameter_m": 0.08,
+        "height_m": 0.236,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        1.4550472334911346,
+        -0.18378016475289416,
+        0.19367500000000004
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement_id": "wind_64",
+      "asset_id": "waxworks.bottle_longneck_330",
+      "parameters": {
+        "diameter_m": 0.058,
+        "height_m": 0.225,
+        "wall_m": 0.0025
+      },
+      "location_m": [
+        1.8746518215542243,
+        -0.2058832580547361,
+        0.39087500000000003
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
