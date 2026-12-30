@@ -93,3 +93,9 @@ projects without importing code. A new film starts active, a study or still idle
 Completion stops previews. An enabled watcher revisits selection between batches,
 rotates peers at the lowest incomplete tier and yields to foreground work.
 Unsupported projects must be observable and must not block other projects.
+
+The current automatic-preview policy caps new work at1080p. A production with
+only2160p work remaining is reported paused by policy and launches no render.
+Existing UHD caches and explicit delivery commands remain available. Lower-tier
+work still takes priority, and a paused production does not block its peers.
+Evidence: `tests/test_reed_idle.py::test_automatic_preview_ceiling_preserves_lower_tiers`.

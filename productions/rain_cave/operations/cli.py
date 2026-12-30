@@ -28,7 +28,7 @@ class LocalProcess:
     """Replace this job with a fixed production script, retaining its process group."""
     def execute(self,script: Path,arguments: list[str]):
         script=script.resolve()
-        if script not in (ROOT/"scripts/reed_draft.py",ROOT/"scripts/reed_idle.py",ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
+        if script not in (ROOT/"scripts/reed_draft.py",ROOT/"scripts/reed_idle.py",ROOT/"scripts/reed_timeline.py", ROOT/"scripts/moving_ray_study.py", ROOT/"local-assets/productions/remnant/editions/film-v002/blocking_preview.py", ROOT/"local-assets/productions/remnant/editions/film-v003/blocking_preview.py", ROOT/"local-assets/productions/remnant/editions/film-v004/blocking_preview.py") and script != ROOT/"local-assets/productions/snowdrift/source/benchmark/trial.py" and not any(script.is_relative_to(ProductionManager(ProductionWorkspace(ROOT)).source(ident)) for ident in ('riverbed-resonance','first-light')) or script.suffix!='.py':raise ValueError('Invalid production script')
         os.chdir(ROOT)
         os.execv(sys.executable,[sys.executable,str(script),*arguments])
 

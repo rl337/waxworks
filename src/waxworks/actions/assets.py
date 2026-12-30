@@ -60,6 +60,21 @@ class AssetActions:
             raise ValueError("Expected a plain PolygonMesh")
         return source.edit()
 
+    def evaluate_shell(self, recipe, *, budget=None):
+        """Materialize a captured InwardShell as a qualified closed PolygonMesh.
+
+        Metric fixed-outer inward offset with caller-supplied unit directions;
+        preserve outer IDs/sets, append inner IDs and close one boundary rim.
+        MeshTopologyBudget bounds allocation and static solid qualification.
+        ValueError rejects wrong recipe types or invalid output; cancellation or
+        deadline raises MeshTopologyStopped atomically. Uses the local surface
+        extra; no files, renderer, automatic normals, GPU or other-object checks.
+        """
+        from waxworks.models.mesh_inward_shell import InwardShell
+        if type(recipe) is not InwardShell:
+            raise ValueError("Expected InwardShell")
+        return recipe.materialize(budget=budget)
+
     def evaluate_normals(self, recipe: PolygonNormals, *, budget=None):
         """Evaluate captured polygon normals through the injected qualified kernel.
 
@@ -76,22 +91,51 @@ class AssetActions:
             raise ValueError("Expected captured PolygonNormals")
         return recipe.evaluate(kernel=self.polygon_normals, budget=budget)
 
-    def collapse_mesh(self, source, *, tolerance_m, max_collapses=512, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
+    def flip_mesh_edges(self, source, edges, *, plane, protected_edges=(), fixed_faces=(), budget=None):
+        """Execute only an ordered projected edge-flip sequence through the kernel.
+
+        Closed triangle PolygonMesh in metres/Z-up, MeshPlane, and up to10000
+        current vertex-ID pairs. Inserted diagonals may be requested later; order
+        is retained without deduplication. Each quad must project consistently and
+        strictly convexly, with an absent replacement diagonal. Existing protected
+        edges and fixed source face slots are captured. Return EdgeFlipResult:
+        unchanged vertices/IDs/sets, deterministic rewritten face slots, bounded
+        composed source-ancestor sets and actual two-parent steps. Caller replay
+        verifies the exact requested result; kernel owns complete static solid
+        input/output checks. Geometry may change despite stationary vertices.
+        ValueError rejects invalid or unsupported requests/results atomically;
+        MeshTopologyStopped reports cumulative deadline/cancellation stops. No
+        files, automatic conditioning, normals or field/shading transport.
+        """
+        from waxworks.models.mesh_edge_flip import _checked_flip_edges
+        return _checked_flip_edges(self.surface, source, edges, plane=plane,
+                                  protected_edges=protected_edges, fixed_faces=fixed_faces, budget=budget)
+
+    def collapse_mesh(self, source, *, tolerance_m, max_collapses=512, edges=None, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
         """Condition short edges through the injected globally qualifying surface kernel.
 
         Closed triangle PolygonMesh, positive metric tolerance and0..10000collapse
         count. Return SurfaceResult with survivor/deletion/ancestry maps, retained
         source coordinates, remapped sets and actual quality/solid diagnostics.
         Protected VertexIndices survive; incident geometry may change. Optional
-        capture records surviving changed-face participants. Require installed
-        surface extra for NumPy static solid checks. ValueError rejects invalid,
+        capture records surviving changed-face participants.
+        edges=None preserves global cleanup; an explicit bounded list/tuple of
+        existing source-ID pairs restricts eligibility, with empty selecting none.
+        Reversed/duplicate pairs normalize. Deleted endpoints never retarget to
+        survivors; invalid/protected targets never authorize neighboring edges.
+        Targeted calls capture inputs and independently verify returned geometry,
+        memberships and actual collapse sequence against those source pairs.
+        Unsupported injected targeting kernels fail explicitly; omitted selection
+        preserves their legacy invocation. Diagnostics include per-target outcomes.
+        Require installed surface extra for NumPy static solid checks. ValueError rejects invalid,
         unsupported or unqualified work; MeshTopologyStopped reports bounded
         stops atomically. No field transport, global surface-distance or vendor
         remeshing parity claim. No files or implicit downloads.
         """
-        return self.surface.collapse(source,tolerance_m=tolerance_m,max_collapses=max_collapses,
-            protected_vertices=protected_vertices,vertex_set_name=vertex_set_name,
-            membership=membership,budget=budget)
+        from waxworks.models.mesh_collapse import _checked_edge_collapse
+        return _checked_edge_collapse(self.surface, source, tolerance_m=tolerance_m,
+            max_collapses=max_collapses, edges=edges, protected_vertices=protected_vertices,
+            vertex_set_name=vertex_set_name, membership=membership, budget=budget)
 
     def refine_mesh(self, source, *, target_edge_m, vertices=None, max_passes=8, vertex_set_name=None, membership="add", budget=None):
         """Refine explicit closed triangle polygons through the injected surface kernel.

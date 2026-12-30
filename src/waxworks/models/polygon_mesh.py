@@ -120,6 +120,23 @@ class PolygonMesh:
 
         return MeshEdit(self)
 
+    def inward_shell_modifier(self, *, thickness_m, directions, vertex_set_name=None, membership="add", budget=None):
+        """Capture a fixed-outer inward shell of one oriented triangle/quad disk.
+
+        Positive thickness_m is metres; directions supplies one finite unit
+        outward offset direction per vertex. Return immutable InwardShell with
+        logical counts; no inner coordinates allocated until materialize().
+        Outer IDs/sets remain; appended inner IDs capture only when named.
+        MeshTopologyBudget bounds capture/output; invalid fields/topology raise
+        ValueError, cancellation/deadline MeshTopologyStopped. Materialization
+        additionally rejects unqualified closed solids using the surface extra.
+        No auto normals, even-thickness correction, files, GPU or other-object
+        collision check. See InwardShell for the narrow supported contract.
+        """
+        from waxworks.models.mesh_inward_shell import InwardShell
+        return InwardShell(self, thickness_m=thickness_m, directions=directions,
+            vertex_set_name=vertex_set_name, membership=membership, budget=budget)
+
     def normal_modifier(self, *, smooth_faces=True, sharp_edges=(), budget=None):
         """Capture polygon-angle shading without allocating delivery normals.
 
@@ -282,17 +299,50 @@ class PolygonMesh:
 
         return _affine(self, transform, pivot_m, budget)
 
-    def collapsed_edges(self, *, kernel, tolerance_m, max_collapses=512, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
+    def flipped_edges(self, edges, *, kernel, plane, protected_edges=(), fixed_faces=(), budget=None):
+        """Return a captured ordered edge-flip result through an explicit kernel.
+
+        Closed triangle solid in metres/Z-up. MeshPlane qualifies affected convex
+        projected quads; edges are current vertex-ID pairs in execution order.
+        Vertex coordinates/IDs/sets stay exact; face geometry and normals change.
+        Protected existing edges and fixed face slots reject touching steps.
+        Return EdgeFlipResult with composed operation ancestors, not material
+        face correspondence. ValueError or MeshTopologyStopped fails atomically;
+        budget covers capture, kernel and caller replay. No service construction,
+        automatic search, shading transport, files or unchanged-surface claim.
+        """
+        from waxworks.models.mesh_edge_flip import _checked_flip_edges
+        return _checked_flip_edges(kernel, self, edges, plane=plane,
+                                  protected_edges=protected_edges, fixed_faces=fixed_faces, budget=budget)
+
+    def collapsed_edges(self, *, kernel, tolerance_m, max_collapses=512, edges=None, protected_vertices=None, vertex_set_name=None, membership="add", budget=None):
         """Return endpoint-cleanup SurfaceResult through an explicit SurfaceKernel.
 
         Metres/Z-up, closed triangle input; named survivors remap, deleted members
         disappear and ancestry remains separate. Kernel requires complete static
         solid qualification and bounds count/time/point displacement. No implicit
         execution service, shading transport or source mutation.
+        edges=None retains global eligibility; a bounded list/tuple of existing
+        source vertex pairs targets only those edges, empty targets none. Pairs
+        normalize; deleted endpoints are never retargeted. Invalid requests or
+        unsupported/substituting kernels raise ValueError. Cooperative count/time
+        bounds and membership semantics are unchanged; results record target outcomes.
+
+        >>> from waxworks.mesh import PolygonMesh, PythonSurfaceKernel
+        >>> collapse_source = PolygonMesh('tetra', 'primitive',
+        ...     [(0,0,0),(1,0,0),(0,1,0),(0,0,1)],
+        ...     [(0,2,1),(0,1,3),(0,3,2),(1,2,3)])
+        >>> collapse_result = collapse_source.collapsed_edges(kernel=PythonSurfaceKernel(),
+        ...     tolerance_m=.1, edges=[])
+        >>> collapse_result.to_dict()['diagnostics']['requested_edges']
+        []
+        >>> collapse_result.materialize().to_dict() == collapse_source.to_dict()
+        True
         """
-        return kernel.collapse(self,tolerance_m=tolerance_m,max_collapses=max_collapses,
-            protected_vertices=protected_vertices,vertex_set_name=vertex_set_name,
-            membership=membership,budget=budget)
+        from waxworks.models.mesh_collapse import _checked_edge_collapse
+        return _checked_edge_collapse(kernel, self, tolerance_m=tolerance_m,
+            max_collapses=max_collapses, edges=edges, protected_vertices=protected_vertices,
+            vertex_set_name=vertex_set_name, membership=membership, budget=budget)
 
     def refined_edges(self, *, kernel, target_edge_m, max_passes=8, vertex_set_name=None, membership="add", budget=None):
         """Return bounded triangle SurfaceResult using an explicitly supplied kernel.

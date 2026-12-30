@@ -33,6 +33,7 @@ from waxworks.commands.mesh_primitives import (
 )
 from waxworks.commands.mesh_surface import (
     CollapseMeshCommand,
+    FlipMeshEdgesCommand,
     RefineMeshCommand,
     SculptMeshCommand,
     SplitMeshEdgesCommand,
@@ -317,6 +318,7 @@ class AssetsCommand(Command):
             TessellateMeshCommand,
             MeshNormalsCommand,
             CollapseMeshCommand,
+            FlipMeshEdgesCommand,
             RefineMeshCommand,
             SplitMeshEdgesCommand,
             SculptMeshCommand,

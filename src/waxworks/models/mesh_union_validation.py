@@ -122,6 +122,15 @@ def embedded_check(vertices, faces, tolerance, *, checkpoint=None, statistics=No
                         faces[j],
                         checkpoint=checkpoint,
                         statistics=statistics,
+                    ) or (
+                        not shared
+                        and _exact_clearance_separation(
+                            a,
+                            b,
+                            tolerance,
+                            checkpoint=checkpoint,
+                            statistics=statistics,
+                        )
                     ):
                         continue
                     raise ValueError(
@@ -155,6 +164,15 @@ def embedded_check(vertices, faces, tolerance, *, checkpoint=None, statistics=No
                         faces[j],
                         checkpoint=checkpoint,
                         statistics=statistics,
+                    ) or (
+                        not shared
+                        and _exact_clearance_separation(
+                            a,
+                            b,
+                            tolerance,
+                            checkpoint=checkpoint,
+                            statistics=statistics,
+                        )
                     ):
                         continue
                     raise ValueError(
@@ -424,13 +442,84 @@ def boundary_coverage(sources, vertices, faces, normals, owners, face_ids):
     )
 
 
+def _exact_clearance_separation(a, b, tolerance, *, checkpoint=None, statistics=None):
+    """Certify a strict metric gap for an otherwise ambiguous triangle rejection.
+
+    Exact rational arithmetic on stored binary floats bounds the physical gap
+    along at most17 axes. A certificate is sufficient, not a complete distance
+    algorithm. Inconclusive, degenerate and nonfinite inputs decline. This
+    internal fallback does not change the caller's tolerance or topology policy.
+    The caller's cumulative checkpoint covers capture and every tested axis.
+    """
+    import math
+    from fractions import Fraction
+
+    def check():
+        if checkpoint:
+            checkpoint()
+
+    def count(key):
+        if statistics is not None:
+            key = "clearance-" + key
+            statistics[key] = statistics.get(key, 0) + 1
+
+    check()
+    count("attempts")
+    if not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("Expected finite nonnegative clearance tolerance")
+    if any(not math.isfinite(float(x)) for t in (a, b) for p in t for x in p):
+        count("nonfinite")
+        return False
+    a, b = [[tuple(Fraction(float(x)) for x in p) for p in t] for t in (a, b)]
+
+    def sub(x, y):
+        return tuple(i - j for i, j in zip(x, y))
+
+    def cross(x, y):
+        return (
+            x[1] * y[2] - x[2] * y[1],
+            x[2] * y[0] - x[0] * y[2],
+            x[0] * y[1] - x[1] * y[0],
+        )
+
+    def dot(x, y):
+        return sum(i * j for i, j in zip(x, y))
+
+    ea = [sub(a[(i + 1) % 3], a[i]) for i in range(3)]
+    eb = [sub(b[(i + 1) % 3], b[i]) for i in range(3)]
+    na, nb = cross(ea[0], ea[1]), cross(eb[0], eb[1])
+    if not any(na) or not any(nb):
+        count("degenerate")
+        return False
+    axes = (
+        [na, nb]
+        + [cross(x, y) for x in ea for y in eb]
+        + [cross(e, na) for e in ea]
+        + [cross(e, nb) for e in eb]
+    )
+    tol = Fraction(float(tolerance))
+    for axis in axes:
+        check()
+        norm_squared = dot(axis, axis)
+        if not norm_squared:
+            continue
+        av, bv = [dot(p, axis) for p in a], [dot(p, axis) for p in b]
+        gap = max(min(av) - max(bv), min(bv) - max(av))
+        if gap > 0 and gap * gap > tol * tol * norm_squared:
+            count("proved")
+            return True
+    count("declined")
+    return False
+
+
 def _exact_shared_feature_separation(
     vertices, first, second, *, checkpoint=None, statistics=None
 ):
     """Refine a fuzzy rejection only with an exact shared-feature separation proof.
 
     Original finite binary coordinates become exact rationals before arithmetic.
-    No unshared near contacts, coplanar overlaps or zero/mixed-side cases pass.
+    No unshared near contacts or interior overlaps pass. Inconclusive face-plane
+    tests may use exact zero-gap support confinement to the canonical feature.
     This proves only represented open-interior separation, not clearance or
     perturbation stability. Work is bounded to two triangles and checkpoints.
     """
@@ -482,5 +571,47 @@ def _exact_shared_feature_separation(
             count("proved-open-interior-separation")
             return True
         count("zero-sign" if 0 in signs else "mixed-sign")
+
+    # Opposite intersection rays can meet only at the shared feature even when
+    # both face planes cut the other triangle. A supporting plane with one
+    # support face contained in the shared feature certifies that case exactly.
+    def cross(x, y):
+        return (
+            x[1] * y[2] - x[2] * y[1],
+            x[2] * y[0] - x[0] * y[2],
+            x[0] * y[1] - x[1] * y[0],
+        )
+
+    edge_vectors = [
+        [
+            tuple(points[face[(j + 1) % 3]][k] - points[face[j]][k] for k in range(3))
+            for j in range(3)
+        ]
+        for face in (first, second)
+    ]
+    ea, eb = edge_vectors
+    na, nb = planes[0][1], planes[1][1]
+    axes = (
+        [cross(x, y) for x in ea for y in eb]
+        + [cross(e, na) for e in ea]
+        + [cross(e, nb) for e in eb]
+    )
+    for axis in axes:
+        if checkpoint:
+            checkpoint()
+        if not any(axis):
+            continue
+        projection = {i: sum(x * y for x, y in zip(p, axis)) for i, p in points.items()}
+        for left, right in ((first, second), (second, first)):
+            maximum = max(projection[i] for i in left)
+            minimum = min(projection[i] for i in right)
+            if maximum != minimum:
+                continue
+            left_support = {i for i in left if projection[i] == maximum}
+            right_support = {i for i in right if projection[i] == minimum}
+            if left_support <= shared or right_support <= shared:
+                count("proved-open-interior-separation")
+                count("proved-shared-support-separation")
+                return True
     count("proof-declined")
     return False

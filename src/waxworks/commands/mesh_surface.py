@@ -128,6 +128,8 @@ class CollapseMeshCommand(RefineMeshCommand):
         """Declare source, tolerance, limits, protection and optional capture."""
         parser.add_argument("--input", type=Path, required=True)
         parser.add_argument("--tolerance-m", type=float, required=True)
+        parser.add_argument("--edges", type=Path,
+                            help="Optional JSON source-edge allowlist; empty selects none")
         parser.add_argument("--max-collapses", type=int, default=512)
         parser.add_argument("--max-seconds", type=float, default=10)
         parser.add_argument("--protected-vertices", type=int, nargs="*", default=[])
@@ -141,6 +143,7 @@ class CollapseMeshCommand(RefineMeshCommand):
             source,
             tolerance_m=self.args.tolerance_m,
             max_collapses=self.args.max_collapses,
+            edges=None if self.args.edges is None else json.loads(self.args.edges.read_text()),
             protected_vertices=VertexIndices(self.args.protected_vertices),
             vertex_set_name=self.args.vertex_set_name,
             membership=self.args.membership,
@@ -178,3 +181,32 @@ class SplitMeshEdgesCommand(RefineMeshCommand):
             membership=self.args.membership,
             budget=budget,
         )
+
+
+class FlipMeshEdgesCommand(RefineMeshCommand):
+    """Replay ordered current-edge JSON through AssetActions.flip_mesh_edges."""
+
+    @classmethod
+    def get_name(cls):
+        """Return the explicit edge-flip assets command token."""
+        return 'flip-mesh-edges'
+
+    @classmethod
+    def get_description(cls):
+        """Return help describing bounded explicit projected quad rewrites."""
+        return 'Execute ordered projected triangle-edge flips with lineage (JSON)'
+
+    @classmethod
+    def add_args(cls,parser):
+        """Declare source/sequence, metric plane, protection and cooperative budget."""
+        parser.add_argument('--input',type=Path,required=True)
+        parser.add_argument('--edges',type=Path,required=True)
+        parser.add_argument('--normal',type=float,nargs=3,required=True)
+        parser.add_argument('--point-m',type=float,nargs=3,default=(0,0,0))
+        parser.add_argument('--protected-edges',type=Path)
+        parser.add_argument('--fixed-faces',type=int,nargs='*',default=[])
+        parser.add_argument('--max-seconds',type=float,default=10)
+
+    def _execute(self,actions,source,budget):
+        from waxworks.mesh import MeshPlane
+        return actions.flip_mesh_edges(source,json.loads(self.args.edges.read_text()),plane=MeshPlane(point_m=self.args.point_m,normal=self.args.normal),protected_edges=() if self.args.protected_edges is None else json.loads(self.args.protected_edges.read_text()),fixed_faces=self.args.fixed_faces,budget=budget)

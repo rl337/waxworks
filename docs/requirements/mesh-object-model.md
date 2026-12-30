@@ -306,6 +306,20 @@ Waxworks remains metres, right-handed Z up internally.
   compatibility assessment and documentation; specific user requirements retain
   priority. Do not require an exhaustive Blender audit where no tie exists.
 
+  Blender tutorial execution MUST use the
+  [tool-equivalence workflow](../../.cursor/skills/blender-tutorial-equivalence/SKILL.md).
+  Before a dependent operation, interpret the actual tool and relevant UI
+  controls, and reuse or establish a versioned, scoped mapping to a qualified
+  Waxworks capability. Missing behavior MUST be understood, implemented when
+  necessary and qualified before dependent execution; a similar name or matching
+  strength value is insufficient. Separate input calibration, raw response,
+  delivery safeguards and unknown instructor gestures. Maintain a reusable tool
+  map and production evidence; retain failed comparisons and declared exclusions.
+  Reuse applicable evidence rather than requalifying every invocation. Explicitly
+  authorized native alternatives MUST remain labelled alternatives, without
+  retroactively invalidating accepted historical work or implying equivalence.
+  This is an agent workflow requirement, not an implemented runtime parity gate.
+
 - **MESH-26:** Preferred new primitive authoring MUST use sparse captured
   subdivision cages with explicit finite Catmull–Clark evaluation. Keep control,
   evaluated and delivery counts distinct. The initial CPU reference MUST accept
@@ -433,6 +447,11 @@ Workflow: [parameterized assets](../../.cursor/skills/parameterized-assets/SKILL
   names; no automatic inheritance from deleted points. Optional capture names
   record surviving vertices in changed faces. Distinguish completed eligibility,
   qualified partial count stop and atomic failure; report remaining short edges.
+  An explicit source-edge allowlist MAY restrict eligibility: omitted means all,
+  empty means none. Canonicalize bounded existing source pairs once. Never
+  substitute an unrequested incident edge or retarget a deleted endpoint to its
+  survivor. Report requested edges, actual ancestry and per-target outcomes;
+  targeting does not override tolerance, protection or validity qualification.
   This is not a global Hausdorff, minimality, bilateral symmetry or Dyntopo proof.
 
 - **MESH-34:** Native implicit cotangent fairing MUST assemble a symmetric FEM
@@ -548,8 +567,28 @@ claim recovered narration/stroke parameters that were not inspected.
   final snapshot and bounded per-dab receipts. No inferred cursor resampling,
   pressure, adaptive topology, global collision certificate or vendor brush parity
   follows from this native slice. Qualify original small fixtures before head use.
+  Normal-dependent influence MAY opt into geometric triangle-corner angle
+  estimation. Keep area estimation as the unchanged default, renderer normals
+  independent, and zero/cancelling normals without a fallback direction. Plane
+  sampling and supplied stroke directions retain their existing semantics.
   See the parameterized-assets and reference-led-visual-improvement skills.
 
+  Internal accommodation allocation defaults to300unknown points and permits
+  an explicit allowance up to768, with at most2048context points/triangles.
+  Check actual equation dimensions and conservative working-storage estimates
+  before dense allocation; the working-storage ceiling is512MiB. Larger admission
+  MUST preserve the same mathematical problem, bounds, response and quality
+  predicates. Report measured process memory separately from this estimate.
+
+
+MESH-38 also supports explicit fixed-plane Scrape paths. A caller-owned metric
+plane remains constant across dabs and supplies removal direction/facing; an
+optional conflicting dab orientation MUST reject rather than replace that plane.
+Use the existing one-sided Scrape stroke, bounds and atomic path execution.
+Record a supplied target plane separately from locally sampled geometry and
+serialize it with the brush recipe. Plane authorship/region selection remain
+explicit; finite coverage does not guarantee exact planarity, preserved curvature
+or continuous attachment. Default locally sampled Scrape remains unchanged.
 
 MESH-38 additionally permits an explicit scheduled Laplacian Smooth response. For
 strength s, schedule floor(4*s*s) full Jacobi substeps and any nonzero remainder;
@@ -561,6 +600,18 @@ Keep the total displacement cap relative to dab input and report cap/guard chang
 separately from unmodified measured response. Preserve legacy defaults/identities.
 Warm external numeric fixtures qualify the specified configuration only. Endpoint
 contact experiments and visual effectiveness remain separate from this response.
+
+Smooth MAY explicitly choose positive mean-value one-ring weights instead of
+uniform neighbour averaging. Use geometric corner half-angle weights divided by
+edge length, normalized with finite stable arithmetic. Recompute them on the
+current accepted geometry each substep; undefined contributions reject without a
+uniform fallback. Planar linear precision applies to a valid interior disk, not
+an open boundary or arbitrary nonplanar ring. Preserve legacy defaults and recipe
+identities; propagate the typed option through strokes, brushes, action and CLI.
+The native scheduled/mean-value combination does not inherit the recorded
+uniform-stencil Blender-response qualification. Small fixtures must demonstrate
+planar drift removal and useful bank rounding before production use; positive
+weights do not replace orientation, quality or intersection checks.
 
 
 MESH-38 also supports sampled native Crease: an oriented dab defines the plane
@@ -578,3 +629,51 @@ local controls. Retain legacy stroke defaults. Qualify current-state sequences,
 curve convergence, zero motion, covariance, preservation and guard interventions.
 Separate source brush identity and measured numeric response from recovered
 teacher gestures; do not invent an unobserved drag from a final shape residual.
+
+MESH-38 additionally supports one explicit Clay Strips dab through the existing
+surface action/CLI (criterion66). Plane centre, normal, perpendicular tangent,
+nominal lateral half-width, signed offset, gain and inversion MUST be explicit.
+Footprint heads are immutable typed options: a rounded square with an explicit
+edge curve, or an opt-in Gaussian with documented sigma/radius relation and a C1
+finite cutoff beyond the nominal radius. Normal-depth response is independent
+of lateral influence and applies once. Support bounds MUST cover square corners,
+Gaussian tails and the signed depth band. Preserve legacy defaults and recipe
+identities. Qualify each measured prefix and held-out original fixture before
+head use; viewport state, local-plane sampling, pressure, topology and tutorial
+likeness remain distinct. Neither a Gaussian choice nor a human-readable
+intention name may silently substitute for an observed tutorial brush.
+
+
+  Explicit AreaScrapeBrush additionally qualifies vertex-sampled plane centres
+  and angle-normal sums, independent sampling radii, sampled-plane footprints,
+  declared overlap and squared UI strength. Original-gesture sampling versus
+  current accepted geometry is explicit; one native dab is one active update.
+  Optional sampled Scrape falloff retains legacy defaults and recipes. External
+  qualification is scoped to maintained original numerical fixtures, not a core
+  Blender dependency, interactive event reconstruction or historical parity.
+
+- **MESH-39:** A captured inward-shell modifier MAY thicken one consistently
+  oriented manifold triangle/quad disk with exactly one simple boundary loop.
+  Require explicit finite unit outward offset directions per vertex and positive
+  thickness in metres. Retain outer coordinates, IDs and historical memberships;
+  append inward-offset vertices without implicit membership, reverse inner faces
+  and close the boundary with quads. Report logical versus allocated counts and
+  deterministic correspondence. Bound capture, metadata, output and evaluation
+  with MeshTopologyBudget and cancellation. Reject invalid topology, unsuitable
+  directions, degenerate/inverted or self-intersecting output atomically. No
+  automatic normals, even-thickness correction, adjustable offset, GPU, arbitrary
+  Solidify parity or constant shortest-distance thickness claim. Qualify planar
+  and spherical fixtures through the application action before creative use.
+
+- **MESH-40:** Explicit projected edge flips MAY rewrite two triangle face slots
+  per ordered current-edge request on closed oriented solids. Capture source,
+  plane, requests, protected edges and fixed faces under bounded work. Require
+  strict projected convexity/consistent orientation, an absent new diagonal and
+  valid current adjacency. Execute the complete sequence or fail atomically;
+  never search, skip steps or substitute edges. Preserve every vertex coordinate,
+  ID, count and named membership. Face slots are not geometric face identities:
+  record two-parent rewrites and bounded composed source-ancestor sets. Qualify
+  input/output solids, invalidate normals, and independently verify injected
+  sequence/geometry/lineage results. Surface similarity needs separate evidence;
+  fixed vertices do not guarantee an unchanged piecewise-linear surface. This
+  does not introduce a Delaunay search, remesher or open-patch production mode.

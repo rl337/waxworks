@@ -962,6 +962,28 @@ need versioned inputs/settings, exact topology or membership where appropriate,
 and declared coordinate tolerances. Similar names or images alone do not prove
 parity. Unsupported or unverified operations remain labelled accordingly.
 
+Following Blender tutorials
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tutorial execution requires the project's ``blender-tutorial-equivalence`` skill.
+Identify the actual tool and translate relevant UI state into expected behavior:
+radius units, strength/pressure, falloff, plane controls, pinch/magnify, stroke
+sampling, temporary modifiers, symmetry and topology settings. Friendly brush
+names and equally numbered controls do not establish an equivalent operation.
+
+Reuse a mapping that covers the required version, parameters, input assumptions
+and delivery policy. Otherwise investigate and qualify the missing behavior on
+simple inputs, implementing a reusable capability or explicit option where needed,
+before executing dependent tutorial work. Keep raw response separate from input
+calibration, caps, guards and accommodation. Unknown instructor paths remain
+unknown even when the tool response is qualified.
+
+Maintain general mappings in the skill's tool map and source-specific evidence
+in the private production. Preserve failed comparisons and scope limits.
+Explicitly authorized native alternatives remain alternatives; accepted historical
+studies do not acquire parity claims. This is a modelling workflow obligation,
+not an automatic compatibility detector or a Blender runtime dependency.
+
 Sparse subdivision primitives
 -----------------------------
 
@@ -1255,7 +1277,8 @@ Recorded brush dabs
 ~~~~~~~~~~~~~~~~~~~
 
 ``AssetActions.sculpt_stroke`` accepts an immutable ``BrushStrokePath`` containing
-up to256 explicit ``BrushDab`` samples and a ``SmoothBrush``, ``ScrapeBrush`` or
+up to256 explicit ``BrushDab`` samples and a ``SmoothBrush``, ``ScrapeBrush``,
+``PlaneScrapeBrush`` or
 ``CreaseBrush``.
 Coordinates/radii are evaluated XYZ metres. Each dab recomputes its spatial sphere
 on the current mesh, then freezes support for its guarded iterations. Spatial
@@ -1269,8 +1292,31 @@ normal; protected geometry contributes to sampling. There is no radial weight in
 this estimator. Empty/cancelling samples reject, even when a large triangle crosses
 a small footprint without placing its centroid inside. Centroid sampling is
 triangulation-dependent. The sampled plane, count and area appear in the receipt.
-Smooth uses the existing native Jacobi averaging. Neither brush implies Blender
+Smooth uses the existing native Jacobi averaging. These brushes do not imply Blender
 strength scheduling, boundary handling or adaptive topology.
+
+``PlaneScrapeBrush`` instead takes one explicit ``MeshPlane`` in the same evaluated
+metre coordinate frame as the mesh. Every dab reuses that plane, even after the
+surface changes. The plane normal supplies removal direction and front-facing
+influence; an optional conflicting dab normal rejects. Receipts report
+``target_plane`` and ``plane_source='explicit'`` without claiming a sampled plane.
+This adapter uses the existing one-sided ``ScrapeStroke`` and path safeguards.
+Region selection and plane authorship remain explicit. Finite strength/coverage
+may leave different residual heights; continuity and attachment require their
+own geometric and visual qualification.
+
+The requested response is one-sided. Default native motion caps and scalar
+backtracking retain it; a custom accommodation policy may adjust eligible
+neighbors unless it separately enforces the plane-side constraint. Assess the
+delivered geometry as well as the request when using such a policy.
+
+.. doctest::
+
+   >>> from waxworks.mesh import MeshPlane, PlaneScrapeBrush, BrushDab, BrushStrokePath
+   >>> fixed = PlaneScrapeBrush(plane=MeshPlane(normal=(0,0,1)))
+   >>> fixed_path = BrushStrokePath(fixed, (BrushDab((0,0,1), 3, .1),))
+   >>> fixed_path.to_dict()['brush']['parameters']['plane']['normal']
+   [0.0, 0.0, 1.0]
 
 .. doctest::
 
@@ -1313,6 +1359,63 @@ dabs/passes accumulate, so measure depth, width and end behavior on a fixture.
    'CreaseStroke'
 
 
+Geometric normals for brush influence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Normal-dependent brush influence uses geometric input normals independently of
+renderer shading. ``SurfaceVertexNormal.AREA`` retains the legacy triangle-area
+sums. Explicit ``ANGLE`` instead accumulates each delivered triangle's unit
+normal weighted by its corner angle. On a planar cap, changing only a diagonal
+can change area-weighted influence; angle weighting preserves the demonstrated
+corner-normal contribution and fixed-plane point response. This is not general
+retessellation invariance: neighbour smoothing, centroid-footprint plane sampling
+and the subsequently delivered surface can still differ.
+
+The option changes estimated normals used by angular eligibility/weighting;
+caller-supplied directions and local Scrape plane sampling remain unchanged.
+Zero/cancelling sums exclude normal-filtered points without an invented direction.
+Legacy recipes omit the default; stroke and brush JSON retain explicit opt-in.
+
+.. doctest::
+
+   >>> from waxworks.mesh import SurfaceVertexNormal, ScrapeBrush
+   >>> angled = ScrapeBrush(front_faces_only=True,
+   ...     normal_estimation=SurfaceVertexNormal.ANGLE)
+   >>> recipe = BrushStrokePath(angled, (BrushDab((0, 0, 1), 3, .2, (0, 0, 1)),))
+   >>> recipe.to_dict()['brush']['parameters']['normal_estimation'] == 'angle'
+   True
+
+Geometric Smooth stencil
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+``SmoothStencil.UNIFORM`` keeps the existing arithmetic neighbour mean.
+Explicit ``MEAN_VALUE`` instead weights the two edges at each incident corner
+by ``tan(angle/2) / edge_length`` and normalizes their summed contributions.
+An interior vertex of an irregular planar disk remains stationary, so smoothing
+does not redistribute already-flat samples merely because their spacing is
+uneven. Nonplanar banks still move; curved surfaces can shrink and remain
+sampling dependent. The surface kernel requires closed, oriented topology.
+
+Weights are recomputed from accepted geometry each substep using stable
+half-angle evaluation and logarithmic normalization. Undefined corners reject;
+there is no alternate uniform fallback. Protection, radial falloff, total dab
+motion caps and independent delivery guards retain their meanings. Positive
+weights alone do not certify valid geometry or intersections. The stencil is
+independent of rendered normals and strength scheduling. The native scheduled
+mean-value combination does not inherit the recorded uniform-stencil vendor
+response qualification.
+
+.. doctest::
+
+   >>> from waxworks.mesh import SmoothStencil, SmoothBrush, SmoothResponse
+   >>> brush = SmoothBrush(stencil=SmoothStencil.MEAN_VALUE,
+   ...     response=SmoothResponse.SCHEDULED_LAPLACIAN)
+   >>> path = BrushStrokePath(brush, (BrushDab((0, 0, 0), 1, .3),))
+   >>> path.to_dict()['brush']['parameters']['stencil'] == 'mean-value'
+   True
+   >>> BrushStrokePath.from_dict(path.to_dict()) == path
+   True
+
 Scheduled Laplacian response
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1352,6 +1455,55 @@ versions, open boundaries, adaptive topology, angular modes or whole-head form.
 The normal repository gate reads numerical fixtures without invoking Blender.
 
 
+Explicit ordered diagonal replacement
+--------------------------------------
+
+``PolygonMesh.flipped_edges`` and ``AssetActions.flip_mesh_edges`` execute an
+ordered current-edge list with an explicit ``MeshPlane``. The first public slice
+requires a closed outward-oriented triangle solid. Each affected quad must
+project consistently and strictly convexly, and its replacement diagonal must
+be absent. Full input and flip-only output solid checks still apply. This uses
+the local ``surface`` extra and CPU; the plane is not a global chart certificate.
+
+Keep all vertex coordinates, IDs, named memberships and triangle counts exact.
+Two deterministic face slots are rewritten per step; their geometric surfaces
+change. ``EdgeFlipResult.face_ancestors`` contains composed source-face ancestor
+sets, not material weights. Actual steps retain both parent cycles. Recompute
+normals for the new cycles. Stationary vertices do not preserve the represented
+surface or establish a distance bound.
+
+Requests are ordered, not deduplicated. Later steps may name newly inserted
+diagonals. Missing, protected or otherwise invalid steps fail the entire call;
+there is no search, substitution, skipped step or partial success. Pass existing
+``protected_edges`` and ``fixed_faces`` source storage slots explicitly. An empty
+sequence returns a fresh validated identity. Up to10000 raw pairs, a one-million
+composed-ancestor membership ceiling and ``MeshTopologyBudget`` bound the work.
+The action captures and independently replays the exact result; the injected
+kernel owns complete static solid qualification. Unsupported providers fail
+explicitly. No files, automatic conditioning, shading or attribute transport.
+
+``assets flip-mesh-edges --input mesh.json --edges ordered.json --normal 0 0 1``
+reads ordered JSON pairs and prints the result, geometry and lineage. Optional
+``--protected-edges`` reads another JSON pair list; ``--fixed-faces`` names
+immutable source slots. The same cumulative deadline covers the complete action.
+
+.. doctest::
+
+   >>> from waxworks.mesh import PolygonMesh, MeshPlane, PythonSurfaceKernel
+   >>> points = [(x,y,z) for z in (-.2,0) for x,y in ((0,0),(1,0),(1,.1),(0,1))]
+   >>> faces = [(4,5,7),(5,6,7),(0,3,1),(1,3,2)]
+   >>> for i in range(4):
+   ...     j = (i+1)%4
+   ...     faces += [(i,j,j+4),(i,j+4,i+4)]
+   >>> cage = PolygonMesh('prism', 'example', points, faces, {'top':[4,5,6,7]})
+   >>> rewrite = cage.flipped_edges([(5,7)], kernel=PythonSurfaceKernel(), plane=MeshPlane(normal=(0,0,1)))
+   >>> rewrite.materialize().vertices == cage.vertices
+   True
+   >>> rewrite.face_ancestors[:2]
+   ((0, 1), (0, 1))
+   >>> rewrite.materialize().to_dict()['vertex_sets']
+   {'top': [4, 5, 6, 7]}
+
 Explicit conditioning and geometric fairing
 ---------------------------------------------
 
@@ -1363,6 +1515,25 @@ original position. Every original point represented by that endpoint must remain
 within ``tolerance_m`` of it. This is an original-point bound, not a Hausdorff or
 shape-minimality certificate. Protected endpoints survive; two protected endpoints
 cannot merge. Count-limited qualified partial results are reported separately.
+
+Pass ``edges=[(a, b)]`` to target only existing captured source edges. Omit the
+argument (or pass ``None``) for existing global cleanup; ``edges=[]`` performs no
+collapse and returns a fresh, validated identity. Reversed/duplicate pairs
+canonicalize after a bounded raw request check. An invalid, protected or too-long
+target never authorizes a shorter neighbor. Deleted endpoints are not retargeted
+to survivors. A surviving requested edge uses the current geometry checks.
+
+``assets collapse-mesh --input mesh.json --tolerance-m .02 --edges edges.json``
+reads a JSON pair list. ``requested_edges`` and ``edge_target_outcomes`` use source
+IDs; the latter records ``collapsed``, ``not-short``, ``protected``,
+``rejected-by-validity-checks``, ``removed-by-another-target-collapse`` or
+``count-limit``. Count-limited targets are not certified otherwise admissible.
+With explicit selection, remaining-short-edge diagnostics cover that selection
+only. ``collapse_steps`` records actual removed/retained source endpoints.
+The action and functional method capture and verify returned targeting, geometry,
+face ancestry and memberships independently of the injected kernel. Existing
+injected implementations keep their old invocation when selection is omitted;
+unsupported targeting fails explicitly without global fallback.
 
 The result records ``old_to_new``, deleted IDs and ancestry. Named sets retain only
 surviving members; deleted members disappear without passing membership through
@@ -1668,3 +1839,82 @@ implied. Existing caps and guards report when they modify the requested response
    ...     falloff_samples=(1, 0.5, 0))
    >>> HookStroke.from_dict(hook.to_dict()) == hook
    True
+
+Explicit Clay Strips and brush heads
+------------------------------------
+
+``ClayStripsStroke`` operates on a supplied plane and orthonormal frame. The
+nominal ``radius_m`` is a lateral half-width, unchanged when the brush head is
+replaced. A signed offset and inversion define the active normal-depth band.
+Its parabolic depth response multiplies lateral head influence once. This is
+one native dab through ``AssetActions.sculpt_mesh`` and the existing JSON CLI;
+plane estimation, pressure, cursor interpolation and topology are not inferred.
+
+``RoundedSquareBrushHead`` retains a full inner square with rounded corners and
+an explicit edge curve. ``GaussianBrushHead`` is optional: with its defaults,
+sigma is half the nominal radius and support extends to1.5times that radius.
+A cubic taper over the final half-sigma makes both value and first radial
+derivative vanish at the cutoff. Changing heads can change integrated influence;
+peak normalization does not equalize displaced volume. Compare strength and
+spacing separately. These options currently apply to explicit Clay Strips;
+legacy stroke defaults and serialized identities stay unchanged.
+
+.. doctest::
+
+   >>> from waxworks.mesh import ClayStripsStroke, GaussianBrushHead, SurfaceDistance
+   >>> strip = ClayStripsStroke(seed_vertex=0, radius_m=.1,
+   ...     centre_m=(0,0,0), normal_m=(0,0,1), tangent_m=(1,0,0),
+   ...     plane_offset_m=.018, distance_mode=SurfaceDistance.EUCLIDEAN,
+   ...     brush_head=GaussianBrushHead())
+   >>> strip.brush_head.support_extent
+   1.5
+   >>> strip.brush_head.influence(1.1, 0) > 0
+   True
+
+Original synthetic Blender5.2.2 fixture measurements qualify the explicit response
+at every prefix, including a held-out grid. Their coherent orthographic viewport
+and explicit supplied-location configuration are part of that evidence. They do
+not establish arbitrary viewport reconstruction, historical strength equivalence,
+local-plane policies, auto-smoothing, adaptive topology or character acceptance.
+
+
+Inward shells with supplied directions
+--------------------------------------
+
+One open triangle/quad disk can become a fixed-outer shell. Supply explicit
+unit outward directions and thickness in metres; the modifier retains the outer
+coordinates and appends inward-offset copies. It reverses inner faces and closes
+one boundary with quads. New IDs inherit no old groups. This is useful for radial
+sphere halves and planar patches; automatic normals and general Solidify parity
+are outside this contract. The surface extra supplies static solid validation.
+
+.. doctest::
+
+   >>> from waxworks.mesh import PolygonMesh
+   >>> patch = PolygonMesh('patch', 'clay', [(0,0,0),(1,0,0),(0,1,0)], [(0,1,2)])
+   >>> shell = patch.inward_shell_modifier(thickness_m=.02, directions=[(0,0,1)]*3)
+   >>> shell.stored_vertex_count, shell.logical_vertex_count
+   (3, 6)
+   >>> shell.materialize().vertices[-1]
+   (0.0, 1.0, -0.02)
+
+Use ``AssetActions.evaluate_shell`` to execute the same captured operation in
+application workflows. CPU only; no CLI adapter is supplied for this narrow
+increment. Materialization rejects degenerate, inward or intersecting output
+under the existing static predicate. Offsetting by a displacement length does
+not establish constant shortest-distance thickness or other-object clearance.
+
+Scoped area-plane Scrape
+-------------------------
+
+``AreaScrapeBrush`` represents active vertex-sampled planing dabs. The caller
+supplies a view-facing direction, sampling radius factors, curve and overlap
+factor. Its footprint is centred on the sampled plane, with squared UI strength.
+``accumulate=False`` retains original gesture samples across a brush path;
+``True`` samples accepted current geometry. Existing ``ScrapeBrush`` remains the
+face-centroid estimator, and ``PlaneScrapeBrush`` retains an authored fixed plane.
+
+The offline original slab fixtures cover a migrated installed reference subset:
+one-sided height1/depth0, no pressure, stabilization, tilt or adaptive topology.
+They do not reconstruct interactive spacing or the instructor's cursor events.
+Caps and geometric delivery safeguards are separately observable.

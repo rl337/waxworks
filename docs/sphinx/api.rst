@@ -615,6 +615,12 @@ Functional edit context
 .. autoclass:: waxworks.models.mesh_brush.ScrapeBrush
    :members:
 
+.. autoclass:: waxworks.models.mesh_brush.AreaScrapeBrush
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush.PlaneScrapeBrush
+   :members:
+
 .. autoclass:: waxworks.models.mesh_brush.BrushStrokePath
    :members:
 
@@ -630,8 +636,77 @@ Functional edit context
 .. autoclass:: waxworks.models.mesh_surface.SurfaceNormalWeight
    :members:
 
+.. autoclass:: waxworks.models.mesh_surface.SurfaceVertexNormal
+   :members:
+
 .. autoclass:: waxworks.models.mesh_surface.SmoothResponse
    :members:
 
+.. autoclass:: waxworks.models.mesh_surface.SmoothStencil
+   :members:
+
 .. autoclass:: waxworks.models.mesh_brush.CreaseBrush
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush_heads.BrushHead
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush_heads.RoundedSquareBrushHead
+   :members:
+
+.. autoclass:: waxworks.models.mesh_brush_heads.GaussianBrushHead
+   :members:
+
+.. autoclass:: waxworks.models.mesh_surface.ClayStripsStroke
+   :members:
+
+.. autoclass:: waxworks.models.mesh_inward_shell.InwardShell
+   :members:
+
+.. autoclass:: waxworks.models.mesh_edge_flip.EdgeFlipResult
+   :members:
+
+.. autoclass:: waxworks.commands.mesh_surface.FlipMeshEdgesCommand
+   :members:
+
+Production units and layout
+---------------------------
+
+.. autoclass:: waxworks.production.units.ProductionUnit
+   :members:
+
+.. autoclass:: waxworks.production.units.PreviewLevel
+   :members:
+
+.. autoclass:: waxworks.production.units.LayoutClip
+   :members:
+
+.. autoclass:: waxworks.production.units.Layout
+   :members:
+
+.. autoclass:: waxworks.production.units.UnitProduction
+   :members:
+
+.. autoclass:: waxworks.production.unit_encoding.EncoderProgram
+   :members:
+
+.. autoclass:: waxworks.production.unit_encoding.MovieEncoder
+   :members:
+
+.. autoclass:: waxworks.production.unit_encoding.FFmpegEncoder
+   :members:
+
+.. autoclass:: waxworks.production.unit_encoding.PassCancelled
+   :members:
+
+.. autoclass:: waxworks.production.unit_preview.UnitRenderer
+   :members:
+
+.. autoclass:: waxworks.production.unit_preview.UnitPreview
+   :members:
+
+.. autoclass:: waxworks.actions.units.UnitActions
+   :members:
+
+.. autoclass:: waxworks.commands.units.UnitsCommand
    :members:

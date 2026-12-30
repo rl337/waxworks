@@ -279,3 +279,78 @@ reconstructs and verifies its pinned parent, checks retained surface/membership
 correspondence, cap normals, GLB and full browser draws against348s/350s source
 frames. Private receipts, source annotation uncertainty and aesthetic review
 remain separate from the public gate; no later sphere cut or CSG is implied.
+
+Clay Strips criterion66 adds the explicit-frame single-dab operation and optional
+rounded-square/Gaussian heads through the existing sculpt action/CLI. Evidence:
+`tests/test_clay_strips.py` and original synthetic warmed/held-out external numeric
+fixtures. Private per-dab sampling, reference interpretation, mesh-resolution
+qualification and artist likeness are distinct; no whole-course, Dyntopo or
+historical source parity follows.
+
+
+### Primitive blockout criterion67: supplied-direction inward shells
+
+MESH-39 introduces a captured fixed-outer shell over one triangle/quad disk,
+explicit outward directions, appended inner IDs, closed rim and static solid
+qualification. AssetActions.evaluate_shell executes the real CPU operation.
+tests/test_mesh_inward_shell.py contains17 action/component cases, including
+planar/radial geometry, immutable capture, named-set add/remove collisions,
+rotated mirror and GLB delivery, invalid and crossing fields, thickness,
+topology and budgets/cancellation. CLI adapter, automatic normals, generalized
+Solidify and GPU remain explicit gaps. Private eye placement, crease choices,
+inter-part contacts and tutorial likeness are separate visual evidence.
+
+### Exact triangle-clearance repair (MESH-33, criterion45)
+
+The neutral near-parallel nonshared reproducer fails before the internal bounded
+clearance certificate. Predicate/collapse/pucker component checks pass42cases
+after it; the private exact motivating pair passes at its unchanged tolerance.
+Strict dyadic thresholds, crossings/overlaps/touching and cancellation are covered.
+Full repository checks and complete private input/local-repair outcomes are
+recorded separately; no accepted character correction follows from this evidence.
+See `docs/adr/2026-12-28-exact-triangle-clearance.md`.
+
+### Explicit source-edge collapse targeting (MESH-33, criterion45)
+
+Optional fixed source pairs are available through functional mesh/action/kernel
+and JSON CLI. Omitted selection retains legacy kernel invocation; empty is a
+validated identity. Targets never inherit deleted endpoints or substitute shorter
+neighbors.22collapse regressions (66combined surface/predicate cases) cover red
+pre-feature controls, actual edge choice, request capture/bounds, inadmissibility,
+legacy/incorrect injected kernels, cancellation, CLI and verified memberships.
+Explicit-call postconditions replay eligibility and per-step safety, geometry,
+face ancestry, survivor/deletion maps and memberships within the cumulative budget.
+Private exact-edge qualification, sections and visual repair acceptance remain
+separate; a rejected target is not automatic permission for another operation.
+See `docs/adr/2026-12-28-explicit-collapse-edge-targeting.md`.
+
+### Ordered projected edge flips (MESH-40, criterion67)
+
+Expose an exact ordered current-edge executor through mesh, injected action and
+CLI. Keep coordinates/IDs/sets and counts, protect explicit edges and face slots,
+record two-parent composed ancestry, and qualify closed input/output solids.
+Original regressions include invalid3D output despite convex projection,
+ancestry storage failure, inserted-diagonal requests and injected-result replay.
+The private regional study separately freezes chart supports and defect clusters;
+its failed chin and successful cheek evidence cannot be inferred from core tests.
+See `docs/adr/2026-12-29-explicit-projected-edge-flips.md`.
+
+
+### Production units and layout (RENDER-07–10)
+
+`producer_previews_production_units` now has constructor-injected `UnitActions`,
+strict unit/layout contracts, explicit pinned local codec assembly, the `units`
+CLI and an idle adapter with a per-level unit → render → layout barrier.
+`tests/test_production_units.py` exercises source clocks, exact cut order, edit
+reuse, corruption, cancellation and two preview tiers with a deterministic codec.
+This is independent of private production rendering and artistic acceptance;
+production-owned renderers must publish verified RGB PNG receipts.
+
+## Private atmosphere generation integration
+
+`producer_previews_production_units` criterion7 has a private Remnant prototype.
+Ten focused lifecycle/HTTP tests, a verified native-history export, actual codec
+pilot and generation/rollback studies are production evidence, separate from the
+core action suite. Full production preview progress and acceptance remain in the
+private handoff. See [publication decision](adr/2026-12-29-private-bake-generations.md).
+Shared particle/water formats and public bake actions remain future work.

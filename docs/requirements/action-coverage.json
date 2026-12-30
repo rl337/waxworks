@@ -704,9 +704,12 @@
         "tests/test_mesh_fairing.py",
         "tests/test_mesh_smooth_reference.py",
         "tests/test_mesh_scheduled_smooth.py",
-        "tests/test_mesh_hook_stroke.py"
+        "tests/test_mesh_hook_stroke.py",
+        "tests/test_clay_strips.py",
+        "tests/test_sculpt_vertex_normals.py",
+        "tests/test_mesh_smooth_stencil.py"
       ],
-      "limits": "Native closed triangle preparation/strokes with explicit provenance and bounds. No global intersection certificate, vendor brush parity, GPU or full sculpt engine claim. Criterion51 additionally qualifies the measured pinned-neighbour selected-point Mesh Smooth response; whole-brush/sculpt/fairing/subdivision equivalence and character tuning remain separate. Criterion63 adds explicit spatial scheduled Laplacian smoothing; binary protection, no angular filtering. Warm measured configuration only; not general brush parity. Criterion65 executes explicit native HookStroke, with curve controls and safeguards; no automatic drag reconstruction, symmetry or elastic continuum."
+      "limits": "Native closed triangle preparation/strokes with explicit provenance and bounds. No global intersection certificate, vendor brush parity, GPU or full sculpt engine claim. Criterion51 additionally qualifies the measured pinned-neighbour selected-point Mesh Smooth response; whole-brush/sculpt/fairing/subdivision equivalence and character tuning remain separate. Criterion63 adds explicit spatial scheduled Laplacian smoothing; binary protection, no angular filtering. Warm measured configuration only; not general brush parity. Criterion65 executes explicit native HookStroke, with curve controls and safeguards; no automatic drag reconstruction, symmetry or elastic continuum. Criterion66 adds explicit-plane/frame Clay Strips, rounded-square and optional tapered Gaussian heads; existing stroke defaults unchanged. No implicit sampling or source cursor reconstruction. Explicit SurfaceVertexNormal.ANGLE changes geometric angular influence; AREA default and omitted recipes remain identical. Fixed-plane point controls do not establish invariant plane sampling or whole-surface response."
     },
     {
       "action": "AssetActions.collapse_mesh",
@@ -716,7 +719,7 @@
       "evidence": [
         "tests/test_mesh_collapse.py"
       ],
-      "limits": "MESH-33: bounded endpoint collapse of closed triangle solids with survivor-only membership and complete static input/output qualification; no Hausdorff, minimality or attribute transport claim."
+      "limits": "MESH-33: bounded endpoint collapse of closed triangle solids with survivor-only membership and complete static input/output qualification; no Hausdorff, minimality or attribute transport claim. Optional explicit source-edge targeting is captured and independently checked; no neighbor substitution or retargeting."
     },
     {
       "action": "AssetActions.evaluate_normals",
@@ -757,9 +760,83 @@
       "evidence": [
         "tests/test_mesh_brush.py",
         "tests/test_mesh_scheduled_smooth.py",
-        "tests/test_mesh_crease_brush.py"
+        "tests/test_mesh_crease_brush.py",
+        "tests/test_sculpt_vertex_normals.py",
+        "tests/test_mesh_smooth_stencil.py",
+        "tests/test_plane_scrape_brush.py",
+        "tests/test_area_scrape_brush.py"
       ],
-      "limits": "MESH-38/criterion61: explicit bounded Smooth/Scrape dabs, native local-plane sampling, atomic final result. No remeshing, cursor resampling, GPU or vendor parity. Criterion63 adds explicit spatial scheduled Laplacian smoothing; binary protection, no angular filtering. Warm measured configuration only; not general brush parity. Criterion64 executes explicit native Crease paths through the same kernel; no feature completion or vendor response implied."
+      "limits": "MESH-38/criterion61: explicit bounded Smooth/Scrape dabs, native local-plane sampling, atomic final result. No remeshing, cursor resampling, GPU or vendor parity. Criterion63 adds explicit spatial scheduled Laplacian smoothing; binary protection, no angular filtering. Warm measured configuration only; not general brush parity. Criterion64 executes explicit native Crease paths through the same kernel; no feature completion or vendor response implied. Explicit SurfaceVertexNormal.ANGLE changes geometric angular influence; AREA default and omitted recipes remain identical. Fixed-plane point controls do not establish invariant plane sampling or whole-surface response. PlaneScrapeBrush explicitly reuses a supplied plane; no region estimator or automatic planarity guarantee. AreaScrapeBrush qualifies explicit active-dab vertex sampling, original/current gesture snapshots, overlap/UI response and sampled curves against owned offline installed-reference fixtures. Interactive events, historical parity and private head delivery remain separate."
+    },
+    {
+      "action": "AssetActions.evaluate_shell",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_inward_shell.py"
+      ],
+      "limits": "MESH-39 one-disk supplied-direction inward shell; CPU static qualification. API only, CLI adapter and general Solidify remain unsupported."
+    },
+    {
+      "action": "AssetActions.flip_mesh_edges",
+      "stories": [
+        "modeller_builds_primitive_blockout"
+      ],
+      "evidence": [
+        "tests/test_mesh_edge_flip.py"
+      ],
+      "limits": "MESH-40/criterion67: explicit ordered projected flips on closed oriented triangle solids; constant vertices, exact sets, composed source-face ancestry and complete static input/output qualification. No automatic conditioning, surface-preservation, attribute interpolation, open-patch API or vendor remeshing claim."
+    },
+    {
+      "action": "UnitActions.unit_directory",
+      "stories": [
+        "producer_previews_production_units"
+      ],
+      "evidence": [
+        "tests/test_production_units.py"
+      ],
+      "limits": "RENDER-07\u201310: equal-rate silent PNG footage, hard cuts and 1080p ceiling; deterministic injected codec evidence. Real codec integration and artistic acceptance are separate."
+    },
+    {
+      "action": "UnitActions.publish_unit",
+      "stories": [
+        "producer_previews_production_units"
+      ],
+      "evidence": [
+        "tests/test_production_units.py"
+      ],
+      "limits": "RENDER-07\u201310: equal-rate silent PNG footage, hard cuts and 1080p ceiling; deterministic injected codec evidence. Real codec integration and artistic acceptance are separate."
+    },
+    {
+      "action": "UnitActions.status",
+      "stories": [
+        "producer_previews_production_units"
+      ],
+      "evidence": [
+        "tests/test_production_units.py"
+      ],
+      "limits": "RENDER-07\u201310: equal-rate silent PNG footage, hard cuts and 1080p ceiling; deterministic injected codec evidence. Real codec integration and artistic acceptance are separate."
+    },
+    {
+      "action": "UnitActions.render_pass",
+      "stories": [
+        "producer_previews_production_units"
+      ],
+      "evidence": [
+        "tests/test_production_units.py"
+      ],
+      "limits": "RENDER-07\u201310: equal-rate silent PNG footage, hard cuts and 1080p ceiling; deterministic injected codec evidence. Real codec integration and artistic acceptance are separate."
+    },
+    {
+      "action": "UnitActions.layout_pass",
+      "stories": [
+        "producer_previews_production_units"
+      ],
+      "evidence": [
+        "tests/test_production_units.py"
+      ],
+      "limits": "RENDER-07\u201310: equal-rate silent PNG footage, hard cuts and 1080p ceiling; deterministic injected codec evidence. Real codec integration and artistic acceptance are separate."
     }
   ],
   "unimplemented": [

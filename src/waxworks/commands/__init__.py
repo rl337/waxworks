@@ -20,8 +20,10 @@ from waxworks.commands.operator_tools import (
 from waxworks.commands.projects import ProjectsCommand
 from waxworks.commands.recipes import RecipesCommand
 from waxworks.commands.render import RenderCommand
+from waxworks.commands.units import UnitsCommand
 
 ROOT_COMMANDS: Dict[str, Type[Command]] = {
+    "units": UnitsCommand,
     "render": RenderCommand,
     "info": InfoCommand,
     "check": CheckCommand,

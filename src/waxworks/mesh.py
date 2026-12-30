@@ -16,14 +16,21 @@ from waxworks.models.mesh_batch import (
     MeshTransformStopped,
 )
 from waxworks.models.mesh_brush import (
+    AreaScrapeBrush,
     BrushDab,
     BrushStrokeFailed,
     BrushStrokePath,
     BrushStrokeResult,
     CreaseBrush,
+    PlaneScrapeBrush,
     ScrapeBrush,
     SculptBrush,
     SmoothBrush,
+)
+from waxworks.models.mesh_brush_heads import (
+    BrushHead,
+    GaussianBrushHead,
+    RoundedSquareBrushHead,
 )
 from waxworks.models.mesh_comparison import (
     MeshAssessmentStatus,
@@ -38,11 +45,14 @@ from waxworks.models.mesh_comparison import (
     MeshObjectKind,
     MeshValidityEvidence,
 )
+from waxworks.models.mesh_edge_flip import EdgeFlipResult
 from waxworks.models.mesh_edit_context import MeshEdit
+from waxworks.models.mesh_inward_shell import InwardShell
 from waxworks.models.mesh_modifiers import AffineMesh, MirroredMesh
 from waxworks.models.mesh_plane import MeshPlane
 from waxworks.models.mesh_selection import VertexBox, VertexIndices, VertexSet
 from waxworks.models.mesh_surface import (
+    ClayStripsStroke,
     CreaseStroke,
     DrawStroke,
     FairingStroke,
@@ -51,12 +61,14 @@ from waxworks.models.mesh_surface import (
     PythonSurfaceKernel,
     ScrapeStroke,
     SmoothResponse,
+    SmoothStencil,
     SmoothStroke,
     SurfaceDistance,
     SurfaceKernel,
     SurfaceNormalWeight,
     SurfaceResult,
     SurfaceStroke,
+    SurfaceVertexNormal,
 )
 from waxworks.models.mesh_tessellation import (
     BoundaryOnlyTessellation,
@@ -95,6 +107,11 @@ from waxworks.models.subdivision_surface import (
 )
 
 __all__ = [
+    "InwardShell",
+    "BrushHead",
+    "GaussianBrushHead",
+    "RoundedSquareBrushHead",
+    "ClayStripsStroke",
     "MeshEdit",
     "MeshAssessmentStatus",
     "MeshComparisonAssessment",
@@ -107,19 +124,51 @@ __all__ = [
     "MeshMeasurementKind",
     "MeshObjectKind",
     "MeshValidityEvidence",
-
-    "PolygonNormals", "PolygonNormalKernel", "PythonPolygonNormalKernel", "PolygonNormalEvaluation",
+    "PolygonNormals",
+    "PolygonNormalKernel",
+    "PythonPolygonNormalKernel",
+    "PolygonNormalEvaluation",
     "FairingStroke",
     "DrawStroke",
-    "SurfaceStroke", "SmoothStroke", "SmoothResponse", "ScrapeStroke", "GrabStroke", "HookStroke", "CreaseStroke",
-    "SurfaceKernel", "PythonSurfaceKernel", "SurfaceResult",
-    "BrushDab", "BrushStrokeFailed", "BrushStrokePath", "BrushStrokeResult",
-    "SculptBrush", "SmoothBrush", "CreaseBrush", "ScrapeBrush", "SurfaceDistance", "SurfaceNormalWeight",
-    "CylinderCaps", "CenterFanCaps", "PolygonCaps",
-    "BoundaryOnlyTessellation", "TessellationResult",
-    "CornerNormalMesh", "MeshUnion", "UnionOperand", "MeshUnionBudget",
-    "MeshUnionKernel", "ManifoldUnionKernel", "MeshUnionResult",
-    "MeshUnionError", "MeshUnionStopped",
+    "SurfaceStroke",
+    "SmoothStroke",
+    "SmoothResponse",
+    "SmoothStencil",
+    "ScrapeStroke",
+    "GrabStroke",
+    "HookStroke",
+    "CreaseStroke",
+    "SurfaceKernel",
+    "PythonSurfaceKernel",
+    "SurfaceResult",
+    "EdgeFlipResult",
+    "BrushDab",
+    "BrushStrokeFailed",
+    "BrushStrokePath",
+    "BrushStrokeResult",
+    "SculptBrush",
+    "SmoothBrush",
+    "CreaseBrush",
+    "ScrapeBrush",
+    "AreaScrapeBrush",
+    "PlaneScrapeBrush",
+    "SurfaceDistance",
+    "SurfaceNormalWeight",
+    "SurfaceVertexNormal",
+    "CylinderCaps",
+    "CenterFanCaps",
+    "PolygonCaps",
+    "BoundaryOnlyTessellation",
+    "TessellationResult",
+    "CornerNormalMesh",
+    "MeshUnion",
+    "UnionOperand",
+    "MeshUnionBudget",
+    "MeshUnionKernel",
+    "ManifoldUnionKernel",
+    "MeshUnionResult",
+    "MeshUnionError",
+    "MeshUnionStopped",
     "SubdivisionSurface",
     "SubdivisionKernel",
     "PythonSubdivisionKernel",

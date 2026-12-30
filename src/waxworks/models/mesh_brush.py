@@ -13,10 +13,13 @@ from waxworks.models.mesh_surface import (
     CreaseStroke,
     ScrapeStroke,
     SmoothResponse,
+    SmoothStencil,
     SmoothStroke,
     SurfaceDistance,
     SurfaceNormalWeight,
+    SurfaceVertexNormal,
     _cross,
+    _geometric_vertex_normals,
     _sub,
 )
 from waxworks.models.mesh_transform import _finite_number, _vector
@@ -81,11 +84,15 @@ class SculptBrush(ABC):
     vertex normals. Otherwise support has radial weighting only. Euclidean spheres
     can reach nearby disconnected surfaces; protect unwanted IDs explicitly.
     These are native operations, not Blender boundary/strength/parity claims.
+    normal_estimation defaults to SurfaceVertexNormal.AREA; explicit ANGLE uses
+    geometric triangle-corner angles for normal-dependent influence only.
+    It does not change local-plane sampling or renderer normals.
     """
 
     iterations: int = 1
     max_displacement_m: float = 0.1
     front_faces_only: bool = False
+    normal_estimation: SurfaceVertexNormal = SurfaceVertexNormal.AREA
 
     def __post_init__(self):
         if type(self.iterations) is not int or not 1 <= self.iterations <= 64:
@@ -94,6 +101,8 @@ class SculptBrush(ABC):
             raise ValueError("Brush motion cap must be positive finite metres")
         if type(self.front_faces_only) is not bool:
             raise ValueError("Expected front_faces_only bool")
+        if type(self.normal_estimation) is not SurfaceVertexNormal:
+            raise ValueError("Expected typed geometric normal estimation")
 
     def _parameters(self, mesh, dab, protected, checkpoint, normal):
         if self.front_faces_only and normal is None:
@@ -108,6 +117,7 @@ class SculptBrush(ABC):
             protected_vertices=protected,
             distance_mode=SurfaceDistance.EUCLIDEAN,
             normal_m=normal if self.front_faces_only else None,
+            normal_estimation=self.normal_estimation,
             normal_weighting=SurfaceNormalWeight.FRONT_FACING
             if self.front_faces_only
             else SurfaceNormalWeight.HARD,
@@ -129,14 +139,21 @@ class SmoothBrush(SculptBrush):
     squared-strength substep schedule and current-position weights. It requires
     iterations=1 and front_faces_only=False; unsupported combinations reject.
     Qualified warmed-reference fixtures do not establish general brush parity.
+    stencil defaults to SmoothStencil.UNIFORM. Explicit MEAN_VALUE recomputes
+    positive geometric half-angle/edge-length weights on accepted geometry and
+    retains planar linear precision on a valid interior disk. Its scheduled
+    combination is native, outside the recorded uniform-stencil qualification.
     """
 
     response: SmoothResponse = SmoothResponse.JACOBI
+    stencil: SmoothStencil = SmoothStencil.UNIFORM
 
     def __post_init__(self):
         super().__post_init__()
         if type(self.response) is not SmoothResponse:
             raise ValueError("Expected typed SmoothResponse")
+        if type(self.stencil) is not SmoothStencil:
+            raise ValueError("Expected typed SmoothStencil")
         if self.response is SmoothResponse.SCHEDULED_LAPLACIAN and (
             self.iterations != 1 or self.front_faces_only
         ):
@@ -148,6 +165,7 @@ class SmoothBrush(SculptBrush):
         return SmoothStroke(
             **self._parameters(mesh, dab, protected, checkpoint, dab.normal_m),
             response=self.response,
+            stencil=self.stencil,
         ), {}
 
 
@@ -216,6 +234,177 @@ class ScrapeBrush(SculptBrush):
 
 
 @dataclass(frozen=True, kw_only=True)
+class AreaScrapeBrush(SculptBrush):
+    """One active vertex-sampled, one-sided plane update with explicit UI response.
+
+    Despite the name, this estimator uses vertices, not face-area weights. Within
+    separate positive radius factors, sample geometric angle-weighted unit
+    normals facing dab.normal_m (the caller's view direction). The normal is a
+    cubic-distance weighted sum. The centre is the mean of sample positions
+    pulled toward the cursor by that cubic weight. Masked/protected points still
+    contribute. Empty, nonfacing or cancelling samples raise ValueError; there is
+    no back-facing fallback. All faces must be explicit triangles.
+
+    area_radius_factor and normal_radius_factor default.5, each in(0,2]. The
+    sampled plane centre becomes the effective spherical footprint centre;
+    cursor centre remains in receipts. UI strength becomes strength**2 times
+    (1+overlap_factor)/2, where explicit overlap_factor is in[0,1], default1.
+    Optional falloff_samples has ScrapeStroke's uniformly sampled curve contract.
+    None uses cubic falloff. Movement remains positive-side removal only.
+
+    accumulate=False samples the original gesture surface throughout a
+    BrushStrokePath; True samples each current accepted dab input. A direct
+    single-dab construction uses its own input. No state is stored in the brush.
+    One native dab is one active update, with iterations=1 and no front-face
+    influence filter. It does not represent positioning events, stationary
+    cursor events, pressure, spacing, symmetry, stabilization, tilt, depth/fill,
+    remeshing or historical Blender behavior. Existing caps and guards apply
+    after the raw field; qualified raw agreement does not certify delivery.
+    No external runtime, file or service side effects occur.
+
+    >>> from waxworks.mesh import AreaScrapeBrush, BrushDab, BrushStrokePath
+    >>> brush = AreaScrapeBrush(overlap_factor=1)
+    >>> brush.accumulate, brush.iterations, brush.area_radius_factor
+    (False, 1, 0.5)
+    >>> path = BrushStrokePath(brush, (BrushDab((0,0,0), 1, .4, (0,0,1)),))
+    >>> BrushStrokePath.from_dict(path.to_dict()).to_dict() == path.to_dict()
+    True
+    """
+
+    area_radius_factor: float = 0.5
+    normal_radius_factor: float = 0.5
+    overlap_factor: float = 1.0
+    accumulate: bool = False
+    falloff_samples: tuple | None = None
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.iterations != 1 or self.front_faces_only:
+            raise ValueError("Area Scrape requires one active update without front filtering")
+        for value in (self.area_radius_factor, self.normal_radius_factor):
+            if not _finite_number(value) or not 0 < value <= 2:
+                raise ValueError("Sampling radius factors must be in(0,2]")
+        if not _finite_number(self.overlap_factor) or not 0 <= self.overlap_factor <= 1:
+            raise ValueError("Overlap factor must be in[0,1]")
+        if type(self.accumulate) is not bool:
+            raise ValueError("Expected accumulate bool")
+        if self.falloff_samples is not None:
+            # Share the immutable stroke curve contract without executing work.
+            curve = ScrapeStroke(seed_vertex=0, radius_m=1,
+                                 plane=MeshPlane(normal=(0,0,1)),
+                                 falloff_samples=self.falloff_samples).falloff_samples
+            object.__setattr__(self, "falloff_samples", curve)
+
+    def _stroke(self, mesh, dab, protected, checkpoint):
+        return self._stroke_from_reference(mesh, mesh, dab, protected, checkpoint)
+
+    def _stroke_from_reference(self, mesh, reference, dab, protected, checkpoint):
+        if dab.normal_m is None:
+            raise ValueError("Area Scrape needs an explicit view-facing direction")
+        checkpoint()
+        if len(mesh.vertices) != len(reference.vertices) or len(mesh.faces) != len(reference.faces):
+            raise ValueError("Area Scrape reference topology is incompatible")
+        for i, (current_face, source_face) in enumerate(zip(mesh.faces, reference.faces)):
+            if i % 512 == 0:
+                checkpoint()
+            if tuple(current_face) != tuple(source_face):
+                raise ValueError("Area Scrape reference face ordering is incompatible")
+            if len(source_face) != 3:
+                raise ValueError("Area Scrape requires explicit triangles")
+        normals = _geometric_vertex_normals(reference.vertices, reference.faces,
+                                            SurfaceVertexNormal.ANGLE, checkpoint)
+        point_sum = [0.0] * 3
+        normal_sum = [0.0] * 3
+        point_count = normal_count = 0
+        pr = dab.radius_m * self.area_radius_factor
+        nr = dab.radius_m * self.normal_radius_factor
+        for i, (p, normal) in enumerate(zip(reference.vertices, normals)):
+            if i % 512 == 0:
+                checkpoint()
+            length = math.hypot(*normal)
+            if not length or sum(a*b for a,b in zip(normal, dab.normal_m)) <= 0:
+                continue
+            distance = math.dist(p, dab.centre_m)
+            if distance <= pr:
+                t = 1 - distance / pr
+                weight = t*t*(3-2*t)
+                point_count += 1
+                for k in range(3):
+                    point_sum[k] += dab.centre_m[k] + (p[k]-dab.centre_m[k])*(1-weight)
+            if distance <= nr:
+                t = 1 - distance / nr
+                weight = t*t*(3-2*t)
+                normal_count += 1
+                for k in range(3):
+                    normal_sum[k] += normal[k] / length * weight
+        length = math.hypot(*normal_sum)
+        if not point_count or not normal_count or length <= 1e-12 * normal_count:
+            raise ValueError("Area Scrape samples are empty, nonfacing or cancelling")
+        plane = MeshPlane(tuple(x/point_count for x in point_sum),
+                          tuple(x/length for x in normal_sum))
+        effective_strength = dab.strength**2 * (1+self.overlap_factor)/2
+        effective = BrushDab(plane.point_m, dab.radius_m, effective_strength)
+        stroke = ScrapeStroke(plane=plane, falloff_samples=self.falloff_samples,
+                             **self._parameters(mesh, effective, protected, checkpoint, None))
+        return stroke, dict(sampled_plane=plane.to_dict(), sampled_vertices=point_count,
+                            sampled_normal_vertices=normal_count,
+                            cursor_centre_m=list(dab.centre_m),
+                            effective_footprint_centre_m=list(plane.point_m),
+                            effective_strength=effective_strength,
+                            overlap_factor=self.overlap_factor,
+                            sampling_source="current-dab" if self.accumulate else "gesture-original")
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlaneScrapeBrush(SculptBrush):
+    """Approach one explicit plane throughout a sampled brush path.
+
+    ``plane`` is an immutable MeshPlane in evaluated XYZ metres, right-handed
+    Z up; it is never sampled from the mesh or moved with a dab. Moving a mesh
+    to another coordinate frame requires explicitly transforming its plane.
+    Centres, radii and strengths still control each dab's current footprint.
+    The plane's oriented normal supplies positive-side removal and, when enabled,
+    front-facing influence. An optional dab normal must agree with that unit
+    normal within1e-10 dimensionless Euclidean distance between unit normals;
+    conflicting orientations raise ValueError. BrushDab normalizes that input.
+
+    Execution reuses ScrapeStroke. The request removes positive-side protrusion
+    without filling recesses or crossing the plane. Default native caps/scalar
+    backtracking retain that behavior; a custom proposal-delivery policy may
+    redistribute eligible neighbor motion unless it enforces those constraints
+    independently. Inspect requested/delivered receipts for that distinction.
+    No new solver or implicit mirroring. Existing protection and safeguards apply.
+    Finite strength/coverage may leave residual heights; a supplied plane does
+    not certify regional planarity, smooth attachment or Blender brush parity.
+    Receipts identify a supplied target plane, never a sampled plane. No files
+    or services are created by this value.
+
+    >>> from waxworks.mesh import BrushDab, BrushStrokePath, MeshPlane, PlaneScrapeBrush
+    >>> path = BrushStrokePath(PlaneScrapeBrush(plane=MeshPlane(normal=(0,0,1))),
+    ...                        (BrushDab((0,0,0), 1),))
+    >>> path.to_dict()['brush']['parameters']['plane']['normal']
+    [0.0, 0.0, 1.0]
+    >>> BrushStrokePath.from_dict(path.to_dict()).to_dict() == path.to_dict()
+    True
+    """
+
+    plane: MeshPlane
+
+    def __post_init__(self):
+        super().__post_init__()
+        if type(self.plane) is not MeshPlane:
+            raise ValueError("Expected explicit scrape MeshPlane")
+
+    def _stroke(self, mesh, dab, protected, checkpoint):
+        if dab.normal_m is not None and math.dist(dab.normal_m, self.plane.normal) > 1e-10:
+            raise ValueError("Dab orientation conflicts with fixed scrape plane")
+        return ScrapeStroke(
+            plane=self.plane,
+            **self._parameters(mesh, dab, protected, checkpoint, self.plane.normal),
+        ), dict(target_plane=self.plane.to_dict(), plane_source="explicit")
+
+
+@dataclass(frozen=True, kw_only=True)
 class CreaseBrush(SculptBrush):
     """Sampled native planar pinch/inset using an explicit oriented dab.
 
@@ -262,12 +451,15 @@ class BrushStrokeFailed(ValueError):
 class BrushStrokePath:
     """Ordered native brush samples with fixed topology and atomic evaluation.
 
-    brush is SmoothBrush, ScrapeBrush or CreaseBrush; dabs is a nonempty tuple/list of at most
+    brush is SmoothBrush, ScrapeBrush, AreaScrapeBrush, PlaneScrapeBrush or CreaseBrush; dabs is a nonempty tuple/list of at most
     256 BrushDab values, captured as an immutable tuple. No spacing interpolation,
     pressure inference or sampling-density invariance. The application action
     supplies its injected SurfaceKernel. Every dab uses the current mesh, then
     freezes its plane/support for that dab, except scheduled Smooth recalculates
-    spatial weights at each substep. One cumulative MeshTopologyBudget
+    spatial weights at each substep. One path is one gesture for AreaScrapeBrush:
+    accumulate=False samples its initial geometry, True samples accepted current
+    geometry, including preceding delivery corrections. Separate gestures use
+    separate paths and refresh their original sampling snapshot. One cumulative MeshTopologyBudget
     covers capture, all dabs and final result capture; cancellation propagates as
     MeshTopologyStopped. BrushStrokeFailed reports other per-dab errors without
     returning an accepted partial mesh. Input coordinates/topology/sets stay intact.
@@ -291,6 +483,15 @@ class BrushStrokePath:
     def to_dict(self):
         """Return a plain replay recipe, with metres and explicit typed brush tag."""
         parameters = dict(vars(self.brush))
+        if isinstance(self.brush, PlaneScrapeBrush):
+            parameters["plane"] = self.brush.plane.to_dict()
+        if self.brush.normal_estimation is SurfaceVertexNormal.AREA:
+            parameters.pop("normal_estimation")
+        if (
+            isinstance(self.brush, SmoothBrush)
+            and self.brush.stencil is SmoothStencil.UNIFORM
+        ):
+            parameters.pop("stencil")
         if (
             isinstance(self.brush, SmoothBrush)
             and self.brush.response is SmoothResponse.JACOBI
@@ -316,6 +517,8 @@ class BrushStrokePath:
             types = {
                 "SmoothBrush": SmoothBrush,
                 "ScrapeBrush": ScrapeBrush,
+                "AreaScrapeBrush": AreaScrapeBrush,
+                "PlaneScrapeBrush": PlaneScrapeBrush,
                 "CreaseBrush": CreaseBrush,
             }
             if (
@@ -325,8 +528,16 @@ class BrushStrokePath:
             ):
                 raise ValueError("Invalid brush fields")
             parameters = dict(b["parameters"])
+            if b["type"] == "PlaneScrapeBrush":
+                parameters["plane"] = MeshPlane(**parameters["plane"])
             if "response" in parameters:
                 parameters["response"] = SmoothResponse(parameters["response"])
+            if "stencil" in parameters:
+                parameters["stencil"] = SmoothStencil(parameters["stencil"])
+            if "normal_estimation" in parameters:
+                parameters["normal_estimation"] = SurfaceVertexNormal(
+                    parameters["normal_estimation"]
+                )
             return cls(
                 types[b["type"]](**parameters),
                 [BrushDab(**d) for d in record["dabs"]],
@@ -374,9 +585,15 @@ class BrushStrokePath:
         for index, dab in enumerate(self.dabs):
             checkpoint()
             try:
-                stroke, sampled = self.brush._stroke(
-                    current, dab, protected, checkpoint
-                )
+                if isinstance(self.brush, AreaScrapeBrush):
+                    reference = current if self.brush.accumulate else snapshot
+                    stroke, sampled = self.brush._stroke_from_reference(
+                        current, reference, dab, protected, checkpoint
+                    )
+                else:
+                    stroke, sampled = self.brush._stroke(
+                        current, dab, protected, checkpoint
+                    )
                 remaining = deadline - perf_counter()
                 if remaining <= 0:
                     raise MeshTopologyStopped("Brush path stopped")

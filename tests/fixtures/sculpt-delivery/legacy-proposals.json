@@ -1,0 +1,1003 @@
+{
+  "source": {
+    "name": "cube",
+    "role": "clay",
+    "vertices": [
+      [
+        -1,
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1,
+        -1
+      ],
+      [
+        1,
+        1,
+        -1
+      ],
+      [
+        -1,
+        1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        -1,
+        1,
+        1
+      ]
+    ],
+    "faces": [
+      [
+        0,
+        3,
+        2
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        4,
+        6,
+        7
+      ],
+      [
+        0,
+        1,
+        5
+      ],
+      [
+        0,
+        5,
+        4
+      ],
+      [
+        1,
+        2,
+        6
+      ],
+      [
+        1,
+        6,
+        5
+      ],
+      [
+        2,
+        3,
+        7
+      ],
+      [
+        2,
+        7,
+        6
+      ],
+      [
+        3,
+        0,
+        4
+      ],
+      [
+        3,
+        4,
+        7
+      ]
+    ],
+    "vertex_sets": {
+      "original": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "jacobi",
+      "stroke": {
+        "schema": "waxworks.surface-stroke/1",
+        "type": "SmoothStroke",
+        "parameters": {
+          "seed_vertex": 0,
+          "radius_m": 4,
+          "strength": 0.1,
+          "iterations": 1,
+          "max_displacement_m": 0.1,
+          "protected_vertices": [],
+          "normal_m": null,
+          "normal_min_dot": 0.0
+        }
+      },
+      "result": {
+        "schema": "waxworks.surface-result/1",
+        "mesh": {
+          "name": "cube",
+          "role": "clay",
+          "vertices": [
+            [
+              -0.9272393124891001,
+              -0.9514928749927334,
+              -0.9514928749927334
+            ],
+            [
+              0.975,
+              -0.95,
+              -0.95
+            ],
+            [
+              0.9751471862576143,
+              0.9834314575050762,
+              -0.9834314575050762
+            ],
+            [
+              -0.975,
+              0.95,
+              -0.95
+            ],
+            [
+              -0.96,
+              -0.94,
+              0.96
+            ],
+            [
+              0.9792893218813452,
+              -0.9896446609406726,
+              0.9792893218813452
+            ],
+            [
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              -1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "faces": [
+            [
+              0,
+              3,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              6,
+              7
+            ],
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              5,
+              4
+            ],
+            [
+              1,
+              2,
+              6
+            ],
+            [
+              1,
+              6,
+              5
+            ],
+            [
+              2,
+              3,
+              7
+            ],
+            [
+              2,
+              7,
+              6
+            ],
+            [
+              3,
+              0,
+              4
+            ],
+            [
+              3,
+              4,
+              7
+            ]
+          ],
+          "vertex_sets": {
+            "authored": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "original": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        },
+        "diagnostics": {
+          "operation": "SmoothStroke",
+          "backend": "python-cpu",
+          "participants": 6,
+          "max_displacement_m": 0.10000000000000005,
+          "line_search_halvings": [
+            0
+          ],
+          "accepted_step_fractions": [
+            1.0
+          ],
+          "minimum_area_ratio": 0.9090855797273099,
+          "before": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 4.0,
+            "max_edge_m": 2.8284271247461903,
+            "median_edge_m": 2.0,
+            "min_edge_m": 2.0,
+            "max_edge_squared_over_double_area": 2.0000000000000004,
+            "volume_m3": 8.0
+          },
+          "after": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 3.6363423189092394,
+            "max_edge_m": 2.7991929677323943,
+            "median_edge_m": 1.9836563526911688,
+            "min_edge_m": 1.902093180050701,
+            "max_edge_squared_over_double_area": 2.0599031010204953,
+            "volume_m3": 7.389382417539158
+          },
+          "current_boolean_surface_fidelity": false,
+          "global_self_intersection_certified": false,
+          "normals": "invalidated; explicitly recompute delivery",
+          "support": "input seed-connected edge-path ball; fixed weights",
+          "automatic_symmetry": false,
+          "solver_history": []
+        },
+        "face_sources": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "edge_parents": []
+      }
+    },
+    {
+      "name": "scheduled",
+      "stroke": {
+        "schema": "waxworks.surface-stroke/1",
+        "type": "SmoothStroke",
+        "parameters": {
+          "seed_vertex": 0,
+          "radius_m": 3,
+          "strength": 0.6,
+          "iterations": 1,
+          "max_displacement_m": 0.1,
+          "protected_vertices": [],
+          "normal_m": null,
+          "normal_min_dot": 0.0,
+          "distance_mode": "euclidean",
+          "centre_m": [
+            0,
+            0,
+            0
+          ],
+          "response": "scheduled-laplacian"
+        }
+      },
+      "result": {
+        "schema": "waxworks.surface-result/1",
+        "mesh": {
+          "name": "cube",
+          "role": "clay",
+          "vertices": [
+            [
+              -0.9280806306474452,
+              -0.9509133596459612,
+              -0.9508257582602024
+            ],
+            [
+              0.9651760458286419,
+              -0.9338535800583956,
+              -0.933577538853336
+            ],
+            [
+              0.9280806306474452,
+              0.9509133596459612,
+              -0.9508257582602024
+            ],
+            [
+              -0.9651760458286419,
+              0.9338535800583956,
+              -0.933577538853336
+            ],
+            [
+              -0.9509133596459612,
+              -0.9280806306474452,
+              0.9508257582602024
+            ],
+            [
+              0.9338535800583956,
+              -0.9651760458286419,
+              0.933577538853336
+            ],
+            [
+              0.9509133596459612,
+              0.9280806306474452,
+              0.9508257582602024
+            ],
+            [
+              -0.9338535800583956,
+              0.9651760458286419,
+              0.933577538853336
+            ]
+          ],
+          "faces": [
+            [
+              0,
+              3,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              6,
+              7
+            ],
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              5,
+              4
+            ],
+            [
+              1,
+              2,
+              6
+            ],
+            [
+              1,
+              6,
+              5
+            ],
+            [
+              2,
+              3,
+              7
+            ],
+            [
+              2,
+              7,
+              6
+            ],
+            [
+              3,
+              0,
+              4
+            ],
+            [
+              3,
+              4,
+              7
+            ]
+          ],
+          "vertex_sets": {
+            "authored": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "original": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        },
+        "diagnostics": {
+          "operation": "SmoothStroke",
+          "backend": "python-cpu",
+          "participants": 8,
+          "max_displacement_m": 0.10000000000000006,
+          "line_search_halvings": [
+            0,
+            0
+          ],
+          "accepted_step_fractions": [
+            1.0,
+            1.0
+          ],
+          "minimum_area_ratio": 0.884045205639271,
+          "before": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 4.0,
+            "max_edge_m": 2.8284271247461903,
+            "median_edge_m": 2.0,
+            "min_edge_m": 2.0,
+            "max_edge_squared_over_double_area": 2.0000000000000004,
+            "volume_m3": 8.0
+          },
+          "after": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 3.536180822557084,
+            "max_edge_m": 2.657494966720448,
+            "median_edge_m": 1.8934120999332298,
+            "min_edge_m": 1.8676804539132665,
+            "max_edge_squared_over_double_area": 1.9846208572307849,
+            "volume_m3": 6.809426331027783
+          },
+          "current_boolean_surface_fidelity": false,
+          "global_self_intersection_certified": false,
+          "normals": "invalidated; explicitly recompute delivery",
+          "support": "All unprotected vertices reconsidered each substep; current-position Euclidean sphere/cubic weights; participant union",
+          "automatic_symmetry": false,
+          "solver_history": [],
+          "centre_m": [
+            0,
+            0,
+            0
+          ],
+          "response": "scheduled-laplacian",
+          "substep_strengths": [
+            1.0,
+            0.43999999999999995
+          ],
+          "substep_participants": [
+            8,
+            8
+          ],
+          "displacement_cap_vertices_per_step": [
+            8,
+            8
+          ],
+          "response_modified_by_safeguards": true
+        },
+        "face_sources": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "edge_parents": []
+      }
+    },
+    {
+      "name": "draw",
+      "stroke": {
+        "schema": "waxworks.surface-stroke/1",
+        "type": "DrawStroke",
+        "parameters": {
+          "seed_vertex": 0,
+          "radius_m": 3,
+          "strength": 0.3,
+          "iterations": 1,
+          "max_displacement_m": 0.1,
+          "protected_vertices": [],
+          "normal_m": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "normal_min_dot": 0.0,
+          "height_m": 0.1
+        }
+      },
+      "result": {
+        "schema": "waxworks.surface-result/1",
+        "mesh": {
+          "name": "cube",
+          "role": "clay",
+          "vertices": [
+            [
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            [
+              1.0,
+              -1.0,
+              -1.0
+            ],
+            [
+              1.0,
+              1.0,
+              -1.0
+            ],
+            [
+              -1.0,
+              1.0,
+              -1.0
+            ],
+            [
+              -1.0,
+              -1.0,
+              1.0077777777777779
+            ],
+            [
+              1.0,
+              -1.0,
+              1.0002831488843766
+            ],
+            [
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              -1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "faces": [
+            [
+              0,
+              3,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              6,
+              7
+            ],
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              5,
+              4
+            ],
+            [
+              1,
+              2,
+              6
+            ],
+            [
+              1,
+              6,
+              5
+            ],
+            [
+              2,
+              3,
+              7
+            ],
+            [
+              2,
+              7,
+              6
+            ],
+            [
+              3,
+              0,
+              4
+            ],
+            [
+              3,
+              4,
+              7
+            ]
+          ],
+          "vertex_sets": {
+            "authored": [
+              4,
+              5
+            ],
+            "original": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        },
+        "diagnostics": {
+          "operation": "DrawStroke",
+          "backend": "python-cpu",
+          "participants": 2,
+          "max_displacement_m": 0.007777777777777883,
+          "line_search_halvings": [
+            0
+          ],
+          "accepted_step_fractions": [
+            1.0
+          ],
+          "minimum_area_ratio": 1.0,
+          "before": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 4.0,
+            "max_edge_m": 2.8284271247461903,
+            "median_edge_m": 2.0,
+            "min_edge_m": 2.0,
+            "max_edge_squared_over_double_area": 2.0000000000000004,
+            "volume_m3": 8.0
+          },
+          "after": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 4.0,
+            "max_edge_m": 2.8339321807231506,
+            "median_edge_m": 2.000015123399611,
+            "min_edge_m": 2.0,
+            "max_edge_squared_over_double_area": 2.007792901234568,
+            "volume_m3": 8.01055913629329
+          },
+          "current_boolean_surface_fidelity": false,
+          "global_self_intersection_certified": false,
+          "normals": "invalidated; explicitly recompute delivery",
+          "support": "input seed-connected edge-path ball; fixed weights",
+          "automatic_symmetry": false,
+          "solver_history": []
+        },
+        "face_sources": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "edge_parents": []
+      }
+    },
+    {
+      "name": "capped-hook",
+      "stroke": {
+        "schema": "waxworks.surface-stroke/1",
+        "type": "HookStroke",
+        "parameters": {
+          "seed_vertex": 0,
+          "radius_m": 3,
+          "strength": 0.7,
+          "iterations": 1,
+          "max_displacement_m": 0.01,
+          "protected_vertices": [],
+          "normal_m": null,
+          "normal_min_dot": 0.0,
+          "distance_mode": "euclidean",
+          "centre_m": [
+            0,
+            0,
+            0
+          ],
+          "translation_m": [
+            0.5,
+            0,
+            0
+          ],
+          "magnify": 0.5,
+          "falloff_samples": null
+        }
+      },
+      "result": {
+        "schema": "waxworks.surface-result/1",
+        "mesh": {
+          "name": "cube",
+          "role": "clay",
+          "vertices": [
+            [
+              -0.99,
+              -1.0,
+              -1.0
+            ],
+            [
+              1.01,
+              -1.0,
+              -1.0
+            ],
+            [
+              1.01,
+              1.0,
+              -1.0
+            ],
+            [
+              -0.99,
+              1.0,
+              -1.0
+            ],
+            [
+              -0.99,
+              -1.0,
+              1.0
+            ],
+            [
+              1.01,
+              -1.0,
+              1.0
+            ],
+            [
+              1.01,
+              1.0,
+              1.0
+            ],
+            [
+              -0.99,
+              1.0,
+              1.0
+            ]
+          ],
+          "faces": [
+            [
+              0,
+              3,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              6,
+              7
+            ],
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              0,
+              5,
+              4
+            ],
+            [
+              1,
+              2,
+              6
+            ],
+            [
+              1,
+              6,
+              5
+            ],
+            [
+              2,
+              3,
+              7
+            ],
+            [
+              2,
+              7,
+              6
+            ],
+            [
+              3,
+              0,
+              4
+            ],
+            [
+              3,
+              4,
+              7
+            ]
+          ],
+          "vertex_sets": {
+            "authored": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "original": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        },
+        "diagnostics": {
+          "operation": "HookStroke",
+          "backend": "python-cpu",
+          "participants": 8,
+          "max_displacement_m": 0.010000000000000009,
+          "line_search_halvings": [
+            0
+          ],
+          "accepted_step_fractions": [
+            1.0
+          ],
+          "minimum_area_ratio": 1.0,
+          "before": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 4.0,
+            "max_edge_m": 2.8284271247461903,
+            "median_edge_m": 2.0,
+            "min_edge_m": 2.0,
+            "max_edge_squared_over_double_area": 2.0000000000000004,
+            "volume_m3": 8.0
+          },
+          "after": {
+            "vertices": 8,
+            "triangles": 12,
+            "edges": 18,
+            "minimum_double_area_m2": 4.0,
+            "max_edge_m": 2.8284271247461903,
+            "median_edge_m": 2.0,
+            "min_edge_m": 2.0,
+            "max_edge_squared_over_double_area": 2.0000000000000004,
+            "volume_m3": 8.0
+          },
+          "current_boolean_surface_fidelity": false,
+          "global_self_intersection_certified": false,
+          "normals": "invalidated; explicitly recompute delivery",
+          "support": "Ambient Euclidean sphere with frozen radial weights; disconnected surfaces permitted",
+          "automatic_symmetry": false,
+          "solver_history": [],
+          "centre_m": [
+            0,
+            0,
+            0
+          ],
+          "requested_translation_m": [
+            0.5,
+            0,
+            0
+          ],
+          "magnify": 0.5,
+          "radial_falloff": "native-cubic",
+          "curve_samples": 0,
+          "displacement_cap_vertices_per_step": [
+            8
+          ],
+          "response_modified_by_safeguards": true
+        },
+        "face_sources": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "edge_parents": []
+      }
+    }
+  ]
+}

@@ -53,6 +53,21 @@ the implementation status below is separate from that contract.
   Store generated evidence under ignored `build/`; promote compact records into
   a scene edition under ASSET-07. Report unavailable metrics explicitly.
 
+- **RENDER-07 — Production units:** Units MUST retain stable identities, explicit
+  source clocks and immutable completed-footage receipts. Quality, dimensions and
+  source bytes MUST be verified before assembly; unavailable footage fails closed.
+- **RENDER-08 — Render pass:** Concatenate complete unit footage in a declared
+  deterministic order for review. The reel is derived output; its absolute offsets
+  MUST NOT replace unit-local source selections in the maintained edit.
+- **RENDER-09 — Layout pass:** An editable layout MUST identify unit/source ranges
+  and final order separately from render identities. Initial equal-rate speed-one
+  hard cuts may reject unsupported audio, transitions and retiming explicitly.
+  Outputs MUST pin actual consumed source bytes and be promoted only after decode.
+- **RENDER-10 — Preview-level barrier:** A unit-based production MUST complete its
+  render pass and current layout pass at each quality level before advancing.
+  Selection MUST report work without performing it. Layout-only changes MUST
+  preserve valid rendered units; cancellation MUST preserve verified sources.
+
 ## Acceptance anchors
 
 1. RENDER-01–02: Run a short job through the real watcher/CLI; observe heartbeat,

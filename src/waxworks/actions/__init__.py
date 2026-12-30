@@ -4,6 +4,7 @@ from .assets import AssetActions
 from .generator import GeneratorActions
 from .operator import InfoActions, OperatorActions
 from .projects import ProjectActions
+from .units import UnitActions
 
 __all__ = [
     "AssetActions",
@@ -11,6 +12,7 @@ __all__ = [
     "InfoActions",
     "OperatorActions",
     "ProjectActions",
+    "UnitActions",
     "FrameActions",
     "FrameSessionActions",
     "SceneActions",

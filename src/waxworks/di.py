@@ -38,6 +38,7 @@ from waxworks.actions import (
     OperatorActions,
     ProjectActions,
     SceneActions,
+    UnitActions,
 )
 from waxworks.actions.projects import ProjectInjectionStatus
 from waxworks.asset_pack.pack_builder import AssetPackBuilder
@@ -71,6 +72,7 @@ from waxworks.paths import (
 from waxworks.production.handoffs import ProductionHandoffs
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
+from waxworks.production.unit_encoding import FFmpegEncoder, MovieEncoder
 from waxworks.recipes import WAXWORKS_GRAPH_TEMPLATES
 from waxworks.rendering.backends import (
     BackendChain,
@@ -331,6 +333,14 @@ class WaxworksConfig(SettingsConfig):
         """Select verified frame workflow actions; callers provide run identity and codec."""
         return FrameActions
 
+    def get_movie_encoder_class(self) -> type[MovieEncoder]:
+        """Select local unit-movie codec; encoding requires explicit pinned FFmpeg/Pillow."""
+        return FFmpegEncoder
+
+    def get_unit_actions_class(self) -> type[UnitActions]:
+        """Select unit/render/layout actions shared by CLI and production adapters."""
+        return UnitActions
+
     def configure(self) -> None:
         """Register inherited bindings, workspace paths, and the curated asset catalog."""
         super().configure()
@@ -390,6 +400,8 @@ class WaxworksConfig(SettingsConfig):
         self.register(ProjectActions, self.get_project_actions_class())
         self.register(SceneActions, self.get_scene_actions_class())
         self.register(FrameActions, self.get_frame_actions_class())
+        self.register(MovieEncoder, self.get_movie_encoder_class())
+        self.register(UnitActions, self.get_unit_actions_class())
 
 
 class TimelineRenderer(ABC):

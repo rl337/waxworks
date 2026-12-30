@@ -8,6 +8,10 @@ from waxworks.di import ProjectConfigs, TimelineRenderer
 from waxworks.production.manager import ProductionManager
 from waxworks.production.project import ProductionWorkspace
 
+# Temporary operator policy: keep automatic preview storage at HD or below.
+# Manual delivery renders and existing UHD caches retain their identities.
+MAX_AUTOMATIC_PREVIEW_HEIGHT = 1080
+
 
 def select(manager, configs, last):
     """Return the next adapter and report, rotating ties by stable ID."""
@@ -31,6 +35,9 @@ def select(manager, configs, last):
             if height is not None:
                 if height not in (480, 1080, 2160):
                     raise ValueError("Unsupported preview resolution")
+                if height > MAX_AUTOMATIC_PREVIEW_HEIGHT:
+                    report[ident] = f"Paused by preview policy: {height}p exceeds {MAX_AUTOMATIC_PREVIEW_HEIGHT}p"
+                    continue
                 jobs[ident] = (height, adapter)
             report[ident] = height or "complete"
         except Exception as exc:
@@ -52,7 +59,8 @@ def run_batch(root, queue, priority, atomic):
         last = ""
     ident, adapter, report = select(manager, configs, last)
     state = dict(
-        last=ident or last, selected=ident, projects=report, updated=time.time()
+        last=ident or last, selected=ident, projects=report, updated=time.time(),
+        max_preview_height=MAX_AUTOMATIC_PREVIEW_HEIGHT,
     )
     if ident == "reed-bed" and getattr(adapter, "preview_slot", None) == "spark":
         state.update(job=os.environ.get("WAXWORKS_SLOT_JOB"),slot="spark")

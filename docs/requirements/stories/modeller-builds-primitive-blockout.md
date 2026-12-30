@@ -3,7 +3,7 @@
 - ID: `modeller_builds_primitive_blockout`
 - Persona: `harlan_jessop`
 - Requirements: MESH-01, MESH-02, MESH-04, MESH-05, MESH-06, MESH-07, MESH-08,
-  MESH-10, MESH-11, MESH-12, MESH-13, MESH-14, MESH-15, MESH-16, MESH-17, MESH-18, MESH-19, MESH-20, MESH-21, MESH-22, MESH-23, MESH-24, MESH-25, MESH-26, MESH-27, MESH-28, MESH-29, MESH-35, MESH-36, MESH-37, DEV-05, DEV-10, DOC-02, DOC-03, DOC-04
+  MESH-10, MESH-11, MESH-12, MESH-13, MESH-14, MESH-15, MESH-16, MESH-17, MESH-18, MESH-19, MESH-20, MESH-21, MESH-22, MESH-23, MESH-24, MESH-25, MESH-26, MESH-27, MESH-28, MESH-29, MESH-35, MESH-36, MESH-37, MESH-38, MESH-39, MESH-40, DEV-05, DEV-10, DOC-02, DOC-03, DOC-04
 
 As Harlan, building original geometry while following a modelling lesson, I want
 reusable sphere/cylinder primitives and static transforms in Waxworks so that I
@@ -198,6 +198,16 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     records geometry, units, transforms, settings and observable results rather
     than relying only on similar screenshots or tool names. The decision policy
     is current guidance; parity claims remain qualified operation by operation.
+
+    When following a Blender tutorial, I use the required tool-equivalence skill
+    to translate the actual operation and UI settings into their modelling effect.
+    I reuse a qualified mapping within its declared scope; if needed behavior is
+    missing, I investigate, implement and qualify it on simple inputs before
+    dependent tutorial execution. My tool map records version/control/adapter
+    scope, evidence and limits. Native alternatives, raw response, guarded delivery
+    and unrecovered teacher gestures remain distinct. Missing mappings block
+    dependent execution without blocking tool development. This is workflow
+    guidance; coverage checks do not certify operator equivalence.
 
 27. I author new box, sphere-like and cylinder primitives from sparse cages,
     retain an immutable deferred subdivision recipe, inspect control/evaluated
@@ -405,6 +415,22 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     and report ancestry separately. Compare actual quality, movement, volume and
     visible form before accepting cleanup; a count-limited qualified partial
     result is distinct from satisfying every possible short edge or failed work.
+    A fuzzy nonshared near-parallel triangle rejection can be refined only by
+    an exact certificate of clearance strictly greater than the unchanged
+    tolerance. Qualify original separated, crossing, overlapping and touching
+    pairs, strict threshold boundaries and cancellation. Failure to find a
+    certificate retains rejection; it is not a complete distance computation.
+    For exactly one or two shared canonical vertices, an exact zero-gap support
+    plane may instead certify that any intersection is confined to that shared
+    feature. Distinguish this from positive clearance; retain rejection of
+    interior overlap, duplicate faces and coincident points with different IDs.
+    I can restrict collapse through an explicit source-edge list in the mesh,
+    application action and JSON CLI. Empty selects none; omitted preserves global
+    cleanup. Reversed/duplicate existing pairs normalize; malformed/nonexistent
+    edges fail atomically. A shorter unrequested neighbor is never substituted.
+    If an earlier collapse deletes a target endpoint, that target is not moved
+    to the survivor. Report each target outcome, including protected, too-long,
+    invalid and count-limited targets, with the actual membership correspondence.
 
 46. I can use a bounded native geometric fairing stroke when graph-neighbor
     smoothing is inadequate on uneven tessellation. Explicit fixed support,
@@ -561,6 +587,116 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     explicit verified correspondence, and show matched before/after flat, smooth
     and silhouette views. Propagate the narration, measurable outcome, invariant
     and checkpoint pattern to the modelling skill and private construction guide.
+    A private regional fairing alternative must first qualify its complete chart
+    and halo, including projected overlap and branch coverage, then demonstrate
+    affine invariance, curved-form retention alongside corrugation reduction and
+    protected genuine features on compact fixtures. Freeze its formulation and
+    parameters before a bounded real-patch trial. Preserve canonical named sets,
+    neck and the original section/view comparisons; numerical qualification does
+    not imply recovered tutorial actions or an accepted head repair.
+    A boundary-preserving regional intention declares exact incident-facet
+    preservation or a bounded actual inside/outside facet relationship. The
+    exact collar protects both incident facets against topology and displacement;
+    the relationship policy fixes outside geometry and both face cycles, then
+    independently checks the permitted dihedral change. Keep genuine feature
+    edge/incident-facet protection explicit and distinct. Qualify
+    flip-only and displacement-only seam fixtures before applying it to the
+    character. Determine editable-support feasibility before solving; retain all
+    original defect faces, use only a declared bounded expansion inside the
+    qualified chart, and merge overlapping supports before solving. Check the
+    collar's inner interface as well as the original perimeter so a seam cannot
+    merely move inward. Accepted neighboring repairs and all named sets remain
+    exact; insufficient domain is explicit rather than a reduced test population.
+    When explicitly redesigning the regional construction, distinguish genuine
+    protected landmarks and outer banks from artificial boundaries introduced by
+    diagnostic extraction. Freeze the redesigned semantic domain before solving,
+    retain every original diagnostic population and declare disconnected editable
+    components accurately. A connected surface may contain separate editable
+    lobes around a held prominence. Prove on small fixtures that releasing an
+    artificial interior hold improves the shape without releasing a real feature.
+    Keep the prior failed local experiments and their guards unchanged.
+    A replacement surface may explicitly relinquish fidelity to old interior
+    samples and be constructed from the retained banks by bounded minimum
+    bending. Declare its zero-screening objective, assess rank/conditioning and
+    verify feasibility/KKT without hidden regularization. Solver convergence is
+    separate from angular, form, profile, transition and complete-solid acceptance.
+    Explicit reference-guided profile goals retain their raw source values,
+    calibration offsets and authored heights separately. Freeze sample locations
+    and test feasibility before construction; do not clip or discard incompatible
+    goals. Declare whether preserving an intentional sharp feature retains its
+    curve and normal-fan partition or also its incident tissue orientations.
+    A curve-only policy freezes the verified feature classification, retains
+    nonfeature transition guards and reports changed intentional-edge angles.
+    Small-fixture and numerical passes do not qualify a regional after-state;
+    failed constructions remain local diagnostics with the selected mesh exact.
+    A fine-first brush experiment explicitly refines a known source, authors the
+    detailed result, then encodes and reconstructs that result. Separate unchanged
+    preparation, acceptable authoring and faithful representation. Ordered
+    midpoint ancestry may retain post-authoring original-index positions plus
+    generated-point vector residuals; preserve the fine topology, exact old named
+    memberships and protected coordinates. Verify independent fine-only detail,
+    moved second-level parents, reconstruction error and derived normals. Reject
+    mismatched ancestry, topology, identities, nonfinite data or budgets. This
+    internal proof is not inverse subdivision, lossy compression, animation detail
+    transport, an automatic pressure repair or accepted character geometry.
+    A target-preserving accommodation experiment freezes the requested field,
+    explicit core/aggregate response measurements, correction footprint and
+    budgets before solving. Corrections are relative to the proposal: other
+    brush-affected points keep their requested positions and genuinely protected
+    points remain exact. Correction freedom fades at its boundary. Independently
+    check target fidelity, cumulative motion, all touched faces and incident-edge
+    transitions; qualified small fixtures precede any character retry. Retain
+    infeasible or unsuccessful attempts without pressure reduction, support
+    expansion or target changes. A local witness does not qualify an unchecked
+    full proposal or a subsequent multi-dab path.
+    An earlier-stroke audit distinguishes an inherited defect, a new delivered
+    geometric artifact, an intended sharp feature and a reduced trial. Verify
+    chronological input/output identities and exact native replay before blaming
+    a stroke. Freeze the first demonstrated artifact's original proposal,
+    protection, response measurements and complete correction halo; qualify the
+    historical replay on compact regression fixtures before accommodation. Show
+    matched input, original result and accommodated result, retaining unsuccessful
+    attempts and later selected geometry. Historical findings alone do not
+    authorize replacing the current character or replaying every later stroke.
+    A fresh sculpt replay starts from the maintained primitive construction and
+    re-executes the modelling intentions through the requested facial stage.
+    It does not seed construction from a previously evaluated character or replay
+    old corrective vertex displacements as new strokes. Qualify the explicitly
+    selected delivery policy on small multi-stroke fixtures before using it;
+    separate requested deformation, accommodation and any pressure reduction.
+    Keep the existing selected scene unchanged and preserve the independently
+    constructed neck and named selections or verified topology correspondence.
+    Compare fixed cross-section planes at every modelling step, including input,
+    requested and delivered geometry. Saved source states are exact-stage targets
+    only where their temporal identity is established; otherwise label them as
+    stage-separated guides. A stopped prefix is not a completed fresh head.
+    An early broad-form correction verifies that the intention's starting state,
+    effective brush coverage and positional holds suit that stage. A supplemental
+    pass for a later surface is not an early-stage recipe. Isolate a protection
+    ablation from the revised coverage branch, start both from the same qualified
+    input and retain the quality policy. Preserve memberships separately from
+    positional holds. Require improved broad form before downstream feature replay.
+    Resource qualification may explicitly raise the internal unknown-point
+    allowance above its unchanged 300-point default, up to 768. Retain the
+    2048-point/triangle context bounds, exact equation counts and a conservative
+    512MiB working-storage estimate before matrix allocation. Verify that
+    allocation admission does not alter targets, derivatives or constraints;
+    retain the failed lower-budget trial and measured process memory separately.
+    A bounded private intention controller can stop dabbing at a frozen measured
+    limit. Check complete bilateral passes, all regional targets and independent
+    preservation guards. Distinguish target reached, stalled, budget exhausted
+    and rejected. Do not promote a partial pass or treat stopped execution as
+    success. Reuse action admission receipts; do not repeat expensive validation
+    just to decide whether another pass is worthwhile. Generic/public API
+    exposure remains separate from this production pilot.
+    A preparation repair isolates inherited creases, collapse amplification,
+    connectivity-dependent brush response and shading in separate small cases.
+    Retain authored planar-face ancestry when simplification changes its support;
+    bounded plane restoration may be lifted through verified midpoint ancestry
+    while preserving existing point IDs and named memberships. Qualify the exact
+    collapse case and a controlled fan/connectivity comparison before head use.
+    Coplanar flips preserve the represented surface only with verified convex
+    coverage; noncoplanar seam changes need their own explicit form assessment.
 
 61. I can execute a recorded bounded path of Smooth or local-plane Scrape dabs
     through the same injected action and CLI. Dabs recompute support/plane on the
@@ -570,6 +706,41 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     later-dab failure/cancellation on original small meshes. One cumulative budget
     covers the whole path. Native smoothing, centroid plane sampling and fixed
     topology remain explicit limitations; source brush parity is separate.
+    Normal-dependent influence can explicitly choose triangle-corner angle
+    estimation while retaining legacy area estimation by default. A controlled
+    coplanar diagonal change must preserve that angle-normal contribution and
+    its fixed-plane point response; this does not certify arbitrary retessellation
+    invariance of smoothing, sampled planes or delivered surface geometry.
+    An opt-in mean-value Smooth stencil can keep a valid irregular planar
+    interior one-ring stationary while rounding its nonplanar bank. Separate
+    cap-normal motion from tangential drift, capture the first artifact-producing
+    raw substep with complete neighbour context, and qualify the correction on
+    original cap/bank and thin-ring fixtures before replay. Retain uniform
+    averaging as the unchanged default. Keep stencil choice independent of
+    strength scheduling; the alternative is a native combination, not an
+    extension of the measured vendor-response qualification. Verify positive
+    normalized weights, rigid/scale equivariance, meaningful bank rounding,
+    protection, actual set continuity and explicit rejection of undefined rings.
+    Geometric guards and whole-object visual review remain independent.
+
+    An explicit fixed-plane Scrape brush can reuse one caller-declared metric
+    plane across a sampled path. Every dab retains that plane while recomputing
+    current support; centres, radii and strengths do not resample its target.
+    The plane normal defines positive-side removal and facing influence. Reject
+    conflicting optional dab orientations, preserve atomic failure/cancellation
+    and serialize the plane with the recipe. Qualify planar fixed points,
+    protrusion removal without filling or overshoot, equivalence to explicit
+    strokes, coordinate covariance and immutable inputs through the shared action
+    and CLI. Region selection and plane authorship remain explicit intentions;
+    finite coverage does not guarantee complete planarity or smooth attachment.
+    Local sampled-plane Scrape and legacy recipe identities stay unchanged.
+    An explicit vertex-sampled Area Scrape variant can use separate normal and
+    centre radii, view-facing samples, sampled-plane footprint, squared UI
+    strength with declared overlap, and a sampled falloff. Original-gesture
+    sampling and current-surface accumulation are explicit path choices. One dab
+    is one active update, without implicit cursor events. Qualify original and
+    held-out measured fixtures, immutable replay, protection and set continuity;
+    retain legacy defaults and report raw versus guarded delivery separately.
 
 62. I can qualify sculpt refinement on a small original joined-mass fixture before
     editing the head. Record the measured reference sculpt operator/version,
@@ -610,6 +781,17 @@ in build/named-sets-receipt.json; the traceability map alone is not acceptance.
     gestures distinct. A missing drag or unsupported operation blocks the
     dependent tutorial replay rather than silently substituting a different tool.
 
+66. I can use an explicitly framed Clay Strips stroke through the existing sculpt
+    action and CLI, with its plane centre, normal, tangent, signed offset, gain,
+    inversion and nominal half-width recorded. Its rounded-square brush head
+    remains the default; an optional Gaussian head declares its width and finite,
+    continuous tail beyond the nominal radius. Head influence and normal-depth
+    response remain separate. Qualify every prefix against original measured
+    fixtures and a fresh held-out grid, with fixed tolerances, protected IDs,
+    serialization, bounds and legacy-stroke regression. Screen/plane sampling,
+    historical vendor parity, adaptive topology and tutorial likeness remain
+    separately qualified private work.
+
 ## CSG implementation status
 
 MESH-23–24 and criteria24–25 record the user's revised architectural condition.
@@ -619,6 +801,15 @@ general paint/UV transport and economical simplification remain unqualified.
 See docs/adr/2026-12-27-native-binary-mesh-union.md. Independent solid/lineage/
 normal/export fixtures establish runtime evidence; documentation checks alone
 establish contract consistency only.
+
+67. As Harlan, I can capture one open triangle/quad disk as an inward shell,
+    supply unit offset directions and metric thickness, inspect logical counts,
+    then explicitly evaluate it through AssetActions. The outer geometry and old
+    sets remain exact; inner IDs are appended and named only when requested.
+    Planar and spherical cases close with outward rims, while malformed fields,
+    unsupported topology, collapse, intersections and exhausted budgets fail
+    without mutating inputs. tests/test_mesh_inward_shell.py qualifies MESH-39;
+    tutorial eye placement and likeness remain private visual evidence.
 
 ## Implementation and evidence
 
@@ -649,3 +840,14 @@ head scene was explicitly discarded by the user, including its source and
 rendered copies. Its reconstruction paths and scene-specific acceptance are
 removed. Current reset evidence belongs in build/tutorial-restart-receipt.json;
 tutorial fidelity must be demonstrated afresh rather than inferred from tool tests.
+
+67. I can execute an explicit ordered sequence of projected triangle-edge flips
+    through the mesh method, shared application action and JSON CLI. Existing
+    source positions, IDs, counts and named sets stay exact; two deterministic
+    face slots change per step with honest composed two-parent lineage. Inserted
+    diagonals may be requested later. Protect selected edges and fixed faces;
+    reject malformed, nonconvex, missing, duplicate-diagonal or exhausted work
+    atomically. Require closed oriented solid input/output and a supplied metric
+    plane for local quad qualification, not a global height chart. Validate
+    injected results against the exact captured sequence. Small closed fixtures
+    prove mechanics; private patch conditioning and visual repair remain separate.

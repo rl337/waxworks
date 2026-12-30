@@ -51,3 +51,12 @@ quality/radius values, preserving worker/settings across schedules. Separate
 legacy-production checks run when those checkouts exist; absent checkouts are
 explicitly unavailable integration evidence, while present malformed checkouts
 fail normally. No private production source is required for the shared contract.
+
+The trusted Remnant blocking edition has explicit launcher entries for the maintained
+`film-v002/blocking_preview.py`, `film-v003/blocking_preview.py` and
+`film-v004/blocking_preview.py` editions under
+`local-assets/productions/remnant/editions/`; this
+does not authorize arbitrary private scripts. Its CPU inspection preview binds
+through the existing TimelineRenderer and shared idle selection. Private
+character, remote encoding/recovery and visual review evidence remain in the
+production; they are not public renderer or final-film acceptance.

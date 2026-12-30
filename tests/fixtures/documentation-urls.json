@@ -147,13 +147,37 @@
     "waxworks.models.mesh_brush.SculptBrush",
     "waxworks.models.mesh_brush.SmoothBrush",
     "waxworks.models.mesh_brush.ScrapeBrush",
+    "waxworks.models.mesh_brush.AreaScrapeBrush",
+    "waxworks.models.mesh_brush.PlaneScrapeBrush",
     "waxworks.models.mesh_brush.BrushStrokePath",
     "waxworks.models.mesh_brush.BrushStrokeResult",
     "waxworks.models.mesh_brush.BrushStrokeFailed",
     "waxworks.models.mesh_surface.SurfaceDistance",
     "waxworks.models.mesh_surface.SurfaceNormalWeight",
+    "waxworks.models.mesh_surface.SurfaceVertexNormal",
     "waxworks.models.mesh_surface.SmoothResponse",
-    "waxworks.models.mesh_brush.CreaseBrush"
+    "waxworks.models.mesh_surface.SmoothStencil",
+    "waxworks.models.mesh_brush.CreaseBrush",
+    "waxworks.models.mesh_brush_heads.BrushHead",
+    "waxworks.models.mesh_brush_heads.RoundedSquareBrushHead",
+    "waxworks.models.mesh_brush_heads.GaussianBrushHead",
+    "waxworks.models.mesh_surface.ClayStripsStroke",
+    "waxworks.models.mesh_inward_shell.InwardShell",
+    "waxworks.models.mesh_edge_flip.EdgeFlipResult",
+    "waxworks.commands.mesh_surface.FlipMeshEdgesCommand",
+    "waxworks.production.units.ProductionUnit",
+    "waxworks.production.units.PreviewLevel",
+    "waxworks.production.units.LayoutClip",
+    "waxworks.production.units.Layout",
+    "waxworks.production.units.UnitProduction",
+    "waxworks.production.unit_encoding.EncoderProgram",
+    "waxworks.production.unit_encoding.MovieEncoder",
+    "waxworks.production.unit_encoding.FFmpegEncoder",
+    "waxworks.production.unit_encoding.PassCancelled",
+    "waxworks.production.unit_preview.UnitRenderer",
+    "waxworks.production.unit_preview.UnitPreview",
+    "waxworks.actions.units.UnitActions",
+    "waxworks.commands.units.UnitsCommand"
   ],
   "python-api.html": [
     "compile-asset-example",
@@ -187,7 +211,9 @@
   "productions/001-riverbed.html": [
     "production-001"
   ],
-  "production-workflow.html": [],
+  "production-workflow.html": [
+    "units-render-pass-and-layout-pass"
+  ],
   "production-management.html": [],
   "mesh-modelling.html": [
     "functional-mesh-modelling",

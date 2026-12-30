@@ -62,6 +62,7 @@ Continue existing registered productions in place. See PROD-08 in
 | `write-requirements` | Durable requirements and matching workflow updates |
 | `parameterized-assets` | Asset definitions, meta objects, scenes, and game manifests |
 | `reference-led-visual-improvement` | Direct high-quality internet evidence, attributed library entries and matched comparisons before visual changes to objects or systems |
+| `blender-tutorial-equivalence` | Required before Blender tutorial operations: interpret UI/tool semantics, reuse or qualify an equivalent Waxworks capability, and maintain the scoped tool map |
 | `anatomy-physiology-development` | Coupled body construction, species research, regional acceptance and upkeep of docs/anatomy-modelling.md and production body guides |
 | `production-management` | Register, validate and explicitly move production sources; Git stays manual |
 | `production-rendering` | Film preflight, matching-quality benchmarks, overnight jobs, resume, soundtrack verification and source editions |
