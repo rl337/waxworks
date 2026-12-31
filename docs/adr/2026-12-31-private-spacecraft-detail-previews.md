@@ -33,3 +33,17 @@ and cancellation checks, a cold source checkout, and actual remote execution.
 Core unit-action tests remain the public acceptance evidence for the reusable
 render/layout coordinator. A private integration receipt is not a new public
 application action or an automatic claim of artistic acceptance.
+
+The planetary-lander continuation (REM-SHIP-B-01) owns a separate still-only
+worker, cache, desired/completed pointers and review endpoint. It reuses the
+existing leased transport and validated numeric part cache without changing C's
+sources or identity. A B-owned boundary reconstructs render semantics from the
+requested immutable configuration. The source loader checks its historical
+geometry prefix before extracting finish overlays; fixed versus lifting ownership
+is tested at intermediate placements. The existing wrapper composes B with the
+C/survey wrapper, with separate persisted turns and explicit failure yielding.
+All pending gives approximately half the opportunities to B and one quarter each
+to C and survey. Eleven decoded, hash-verified stills replace the C movie contract
+for this B study; no new motion acceptance is inferred. The shared watcher still
+owns machine reservations. Actual pickup, cancellation, cold-source and geometry
+receipts remain private integration evidence.

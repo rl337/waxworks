@@ -70,3 +70,11 @@ failed identities and immutable source/artifact receipts. Its static geometry,
 matched visual review and actual remote pickup evidence remain private; no new
 public renderer or continuous deployment acceptance is inferred. See
 `docs/adr/2026-12-31-private-spacecraft-detail-previews.md`.
+
+The subsequent private planetary-lander detail study (REM-SHIP-B-01) uses the
+same preview principles for eleven static inspection views and protected wiring.
+Its independent cache and completed gallery preserve the existing moon-lander
+identity and survey edit. Static interface, complete wire/channel-envelope,
+fixed/lifting ownership, numeric-cache and nested scheduling checks are private
+evidence. Chute/envelope dynamics, compact sensor stowage and final-film visual
+acceptance remain open.
