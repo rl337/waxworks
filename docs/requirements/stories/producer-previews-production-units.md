@@ -55,3 +55,18 @@ neutral deterministic encoder doubles and scheduler ordering, detached plan expo
 codec study is separate integration evidence; doubles do not qualify MP4 delivery.
 No private mission, remote connection or graphics device is required for the
 offline suite. Actual unit imagery and artistic acceptance remain separate.
+
+A separate private Remnant carrier-deployment inspection applies the immutable
+source, bounded-frame, recovery and verified-movie principles without replacing
+the mission unit footage or layout. Its production contract precedes authoring;
+editable mesh/motion/camera sources, eight focused tests, actual Spark recovery,
+432-frame silent full-decode receipt and visual review live in the private
+`probe-deployment-v001` edition. This is private renderer integration evidence,
+not a new public unit action, orbital simulation or continuous collision proof.
+
+A private spacecraft-detail continuation (REM-SHIP-C-01) uses a production-owned
+idle adapter beside the survey, with bounded alternating opportunities, explicit
+failed identities and immutable source/artifact receipts. Its static geometry,
+matched visual review and actual remote pickup evidence remain private; no new
+public renderer or continuous deployment acceptance is inferred. See
+`docs/adr/2026-12-31-private-spacecraft-detail-previews.md`.

@@ -450,9 +450,10 @@
       "path": "docs/requirements/stories/producer-previews-production-units.md",
       "evidence": [
         "tests/test_production_units.py",
-        "docs/adr/2026-12-29-private-bake-generations.md"
+        "docs/adr/2026-12-29-private-bake-generations.md",
+        "docs/adr/2026-12-31-private-spacecraft-detail-previews.md"
       ],
-      "limits": "Implemented unit/render/layout actions and two-tier coordinator, exercised with an injected deterministic codec. Real codec provisioning, production-owned renderers and artistic acceptance are separate. Criterion 7 has a private Remnant history-to-display integration: immutable input generations, candidate export/pilot, generation-safe immutable review aliases, rollback reuse and actual HTTP/codec receipts. Private checks are distinct from core action tests; full replacement reel progress is maintained in the production. Shared bake actions and particle/water formats remain unimplemented. A driven cloud/storm refinement candidate is in development; active previews remain pinned to the accepted weather stack, and new physical guidance requires separate numerical and resource admission."
+      "limits": "Implemented unit/render/layout actions and two-tier coordinator, exercised with an injected deterministic codec. Real codec provisioning, production-owned renderers and artistic acceptance are separate. Criterion 7 has a private Remnant history-to-display integration: immutable input generations, candidate export/pilot, generation-safe immutable review aliases, rollback reuse and actual HTTP/codec receipts. Private checks are distinct from core action tests; full replacement reel progress is maintained in the production. Shared bake actions and particle/water formats remain unimplemented. A driven cloud/storm refinement candidate is in development; active previews remain pinned to the accepted weather stack, and new physical guidance requires separate numerical and resource admission. REM-SHIP-C-01 adds a private production-owned spacecraft detail adapter beside survey work; source/artifact integrity, bounded fairness, cancellation and visual evidence are maintained privately and do not qualify a new public renderer or continuous deployment."
     }
   ],
   "requirements": [
