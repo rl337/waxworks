@@ -43,6 +43,14 @@ must precede advancing to the next level. Editing must reuse valid rendered work
    has passed its publication checks. Initial integration may be private;
    reusable particle/water formats and a shared cache API remain future work.
 
+8. When multiple unit cameras observe one physical mission, use one evaluated
+   world and explicit source-to-mission mapping for scene state, mounted cameras,
+   weather and map diagnostics. Keep exposure, physical time, source footage and
+   edit time distinct. Declare event ownership, telemetry loss, trajectory and
+   imaging approximations. Private adapters may implement this without adding a
+   public ephemeris API; their actual numerical, recovery and visual evidence is
+   separate from core unit-assembly acceptance.
+
 ## Implementation and evidence
 
 `waxworks.production.units`, `waxworks.production.unit_encoding`,
@@ -78,3 +86,10 @@ identity and survey edit. Static interface, complete wire/channel-envelope,
 fixed/lifting ownership, numeric-cache and nested scheduling checks are private
 evidence. Chute/envelope dynamics, compact sensor stowage and final-film visual
 acceptance remain open.
+
+A private shared-clock continuation implements criterion 8 through a production
+adapter and native proxy views. Its exact source/preview mapping, selected coast
+invariants, camera mounts, witness visibility and edit-cache separation have
+private focused evidence. Remote pickup, completed-tier delivery and artistic
+acceptance require their actual receipts. See
+`docs/adr/2026-12-31-private-shared-mission-clock.md`.
